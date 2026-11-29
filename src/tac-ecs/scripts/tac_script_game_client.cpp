@@ -76,8 +76,8 @@ namespace Tac
     TAC_UNUSED_PARAMETER( errors );
 		TAC_TIMELINE_BEGIN;
 
-    auto scriptMatchmaker{ TAC_NEW ScriptMatchmaker };
-		mScriptRoot->AddChild( scriptMatchmaker );
+    //  auto scriptMatchmaker{ TAC_NEW ScriptMatchmaker };
+    //  mScriptRoot->AddChild( scriptMatchmaker );
 
 		auto scriptSplash { TAC_NEW ScriptSplash };
 		mScriptRoot->AddChild( scriptSplash );
@@ -145,6 +145,7 @@ namespace Tac
 		//ImGui::Checkbox( "Skip splash screen", &mSkipSplashScreen );
 	}
 
+#if 0
 	ScriptMatchmaker::ScriptMatchmaker()
 	{
 		mName = kScriptMatchmakerName;
@@ -334,6 +335,7 @@ namespace Tac
 		//  mSocket->DebugImgui();
 		//}
 	}
+#endif
 
 	ScriptMainMenu::ScriptMainMenu()
 	{
@@ -835,6 +837,7 @@ namespace Tac
 
 
 
+#if 0
 	struct ConnectToServerJob : public Job
 	{
     void Execute( Errors& ) override;
@@ -847,6 +850,7 @@ namespace Tac
     mMatchmaker->TryConnect();
     errors = mMatchmaker->mConnectionErrors;
   }
+#endif
 
 
 	ScriptMainMenu2::ScriptMainMenu2()
@@ -929,13 +933,13 @@ namespace Tac
 
 		TAC_TIMELINE_BEGIN;
 
-		ScriptMatchmaker* matchMaker {
-      ( ScriptMatchmaker* )mScriptRoot->GetThread( kScriptMatchmakerName ) };
+		//ScriptMatchmaker* matchMaker {
+  //    ( ScriptMatchmaker* )mScriptRoot->GetThread( kScriptMatchmakerName ) };
 
-		ConnectToServerJob* job { TAC_NEW ConnectToServerJob };
-		job->mMatchmaker = matchMaker;
-    
-		mConnectToServerJob = job;
+		//ConnectToServerJob* job { TAC_NEW ConnectToServerJob };
+		//job->mMatchmaker = matchMaker;
+  //  
+		//mConnectToServerJob = job;
 
 		TAC_TIMELINE_KEYFRAME;
 		TAC_TIMELINE_KEYFRAME;

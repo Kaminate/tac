@@ -275,7 +275,7 @@ namespace Tac
       TAC_CALL( DesktopEventApi::ApplyQueuedEvents( errors ) ); // apply queued wndproc events to keyboard/window state
       TAC_CALL( DesktopApp::Update( errors ) );
       TAC_CALL( Platform::PlatformFrameEnd( errors ) );
-      TAC_CALL( Network::NetApi::Update( errors ) );
+      //TAC_CALL( Network::NetApi::Update( errors ) );
       TAC_CALL( sSettingsRoot.Tick( errors ) );
       TAC_CALL( DesktopAppUpdateSimulation( errors ) );
       TAC_CALL( DesktopAppRender( errors ) );

@@ -17,7 +17,7 @@ namespace Tac
   struct Job;
   struct ScriptMainMenu;
   struct ScriptSplash;
-  struct ScriptMatchmaker;
+  //struct ScriptMatchmaker;
   struct ScriptGameClient;
 
   struct TimelineAction
@@ -60,6 +60,7 @@ namespace Tac
     void DebugImgui( Errors& ) override;
   };
 
+#if 0
   struct ScriptMatchmaker : public ScriptThread
   {
     ScriptMatchmaker();
@@ -88,6 +89,7 @@ namespace Tac
     bool             mTryAutoConnect                {};
     GameTime        mConnectionAttemptStartSeconds {};
   };
+#endif
 
   // Mirrored in server.js
   static const String kMatchMessageCreateRoom = "create room";

@@ -1,3 +1,4 @@
+#if 0 // todo: replace all this shit with steamworks
 // Networking interface ( udp, tcp websockets )
 #pragma once
 #include "tac-engine-core/shell/tac_shell_time.h"
@@ -56,7 +57,7 @@ namespace Tac::Network
     void DebugImgui();
     void Send( const HTTPRequest&, Errors& );
     void Send( StringView, Errors& );
-    void OnMessage( void* bytes, int byteCount );
+    void OnMessage();
     virtual void Send( void* bytes, int byteCount, Errors& ) = 0;
     virtual void TCPTryConnect( StringView hostname, u16 port, Errors& ) = 0;
 
@@ -71,6 +72,7 @@ namespace Tac::Network
     Vector< SocketCallbackData >        mTCPOnConnectionClosed    {};
     bool                                mRequiresWebsocketFrame   {};
     SocketCallbackData                  mKeepaliveOverride        {};
+    Vector< u8 >                        mRecvBuf                  {};
   };
 
   struct HTTPRequest
@@ -113,3 +115,4 @@ namespace Tac::Network
 
 } // namespace Tac::Network
 
+#endif

@@ -1,7 +1,10 @@
+#if 0 // todo: replace all this shit with steamworks
+
 #include "tac_net_winsock.h" // self-inc
 
 #include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/containers/tac_set.h"
+#include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/dataprocess/tac_log.h"
@@ -44,7 +47,7 @@ namespace Tac::Network
     auto GetSockets() -> Vector< Socket* > override;
 
     Set< SocketWinsock* >      mSocketWinsocks           {};
-    bool                       mPrintReceivedMessages    {};
+    //bool                       mPrintReceivedMessages    {};
     // TODO: Only send a keepalive if we haven't received a message within mKeepaliveIntervalSeconds
     GameTime                  mKeepaliveNextSeconds     {};
     GameTimeDelta        mKeepaliveIntervalSeconds { 30.0f };
@@ -275,7 +278,7 @@ namespace Tac::Network
     {
       TAC_RAISE_ERROR( GetWSAErrorString( wsaErrorCode ) );
     }
-    mPrintReceivedMessages = true;
+    //mPrintReceivedMessages = true;
   }
 
   auto NetWinsock::CreateSocket( StringView name,
@@ -358,40 +361,51 @@ namespace Tac::Network
         }
       }
 
-      const int recvBufByteCount { 1024 };
-      char recvBuf[ recvBufByteCount ]  {};
-      int recvResult { recv( socketWinsock->mSocket, recvBuf, recvBufByteCount, 0 ) };
-      if( recvResult == SOCKET_ERROR )
+      Array< char, 1024 > recvBuf;
+      for(;;)
       {
-        const int wsaErrorCode { WSAGetLastError() };
-        if( wsaErrorCode == WSAEWOULDBLOCK )
-          continue;
-
-        if( wsaErrorCode == WSAECONNRESET || // An existing connection was forcibly closed by the remote host
-            wsaErrorCode == WSAECONNABORTED ) // An established connection was aborted by the software in your host machine.
+        const int recvResult { recv( socketWinsock->mSocket, recvBuf.data(), recvBuf.size(), 0 ) };
+        if( recvResult == 0 )
         {
+          // connection has been gracefully closed
           socketWinsock->mRequestDeletion = true;
-          continue;
+          break;
         }
+        else if( recvResult == SOCKET_ERROR )
+        {
+          const int wsaErrorCode { WSAGetLastError() };
+          if( wsaErrorCode == WSAEWOULDBLOCK )
+          {
+            // no more data to receive
+            break;
+          }
 
-        const String errorMsg { GetWSAErrorString( wsaErrorCode ) };
-        TAC_RAISE_ERROR( errorMsg);
-      }
-      else if( recvResult == 0 )
-      {
-        // connection has been gracefully closed
-        socketWinsock->mRequestDeletion = true;
-        continue;
+          if( wsaErrorCode == WSAECONNRESET || // An existing connection was forcibly closed by the remote host
+              wsaErrorCode == WSAECONNABORTED ) // An established connection was aborted by the software in your host machine.
+          {
+            socketWinsock->mRequestDeletion = true;
+            break;
+          }
+
+          const String errorMsg { GetWSAErrorString( wsaErrorCode ) };
+          TAC_RAISE_ERROR( errorMsg );
+        }
+        else
+        {
+          const int prevSize{ socketWinsock->mRecvBuf.size() };
+          socketWinsock->mRecvBuf.resize( prevSize + recvResult );
+          MemCpy( socketWinsock->mRecvBuf.data() + prevSize, recvBuf.data(), recvResult );
+        }
       }
 
       socketWinsock->mElapsedSecondsOnLastRecv = GameTimer::GetElapsedTime();
-      if( mPrintReceivedMessages )
-      {
-        const StringView recvMsg( recvBuf, recvResult );
-        LogApi::LogMessagePrintLine( String() + "Received message: " + recvMsg );
-      }
+      //if( mPrintReceivedMessages )
+      //{
+      //  const StringView recvMsg( recvBuf, recvResult );
+      //  LogApi::LogMessagePrintLine( String() + "Received message: " + recvMsg );
+      //}
 
-      socketWinsock->OnMessage( recvBuf, recvResult );
+      socketWinsock->OnMessage();
     }
 
     Vector< SocketWinsock* > socketWinsocks;
@@ -415,3 +429,4 @@ void Tac::Win32InitWinsock( Errors& errors )
 {
   Network::sNetWinsock.Init( errors );
 }
+#endif

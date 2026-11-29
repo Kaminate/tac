@@ -331,7 +331,7 @@ namespace Tac::Render
     const DX12UploadAllocator::DynAlloc upload{
       context->mGPUUploadAllocator.Allocate( ( int )uploadBytes, errors ) };
 
-    MemSet( upload.mCPUAddr, 0, upload.mByteCount );
+    MemSet( ( char* )upload.mPageCPUAddr + upload.mResourceOffest, 0, upload.mByteCount );
 
     const int mip0Offset{ RoundUpToNearestMultiple( ( int )upload.mResourceOffest,
                                                     D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT ) };
@@ -354,14 +354,9 @@ namespace Tac::Render
       for( int iRow{}; iRow < srcH; ++iRow )
       {
         char* src{ ( char* )subRsc.mBytes + subRsc.mPitch * iRow };
-        char* dst{ ( char* )upload.mCPUAddr // mUnoffsetCPUAddr???
+        char* dst{ ( char* )upload.mPageCPUAddr
           + uploadSubRscOffset
           + uploadSubRscRowPitch * iRow };
-
-        if( iRow == 512 )
-          ++asdf;
-
-
         MemCpy( dst, src, srcW * texFmtSize );
       }
 

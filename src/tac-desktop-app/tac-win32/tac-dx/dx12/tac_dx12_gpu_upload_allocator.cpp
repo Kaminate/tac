@@ -12,6 +12,22 @@ namespace Tac::Render
 
   // GPUUploadAllocator
 
+  auto DX12UploadAllocator::DynAlloc::GetUploadPage() const -> DX12UploadPage*
+  {
+    if( mLargePageIndex != -1 )
+      return &mParent->mLargePages[ mLargePageIndex ];
+    if( mActivePageIndex != -1 )
+      return &mParent->mActivePages[ mActivePageIndex ];
+    TAC_ASSERT_INVALID_CODE_PATH;
+    return nullptr;
+  }
+
+  auto DX12UploadAllocator::DynAlloc::GetResource() const -> DX12Resource&
+  {
+    DX12UploadPage* page{ GetUploadPage() };
+    return page->mResource;
+  }
+
   auto DX12UploadAllocator::Allocate( const int byteCount, Errors& errors ) -> DynAlloc
   {
     // byteCount allowed to be 0
@@ -68,25 +84,13 @@ namespace Tac::Render
     TAC_ASSERT( pageToAllocateFrom );
     TAC_ASSERT( activePageIndex != -1 || largePageIndex != -1 );
 
-    const u64 offset{ ( u64 )mCurPageUsedByteCount };
-    mCurPageUsedByteCount += byteCount;
-
-    const D3D12_GPU_VIRTUAL_ADDRESS gpuAddr{ pageToAllocateFrom->mGPUAddr + offset };
-    void* cpuAddr{ ( u8* )pageToAllocateFrom->mCPUAddr + offset };
-
-#if 0
-    return DynAlloc
+    u64 offset{};
+    if( activePageIndex != -1 )
     {
-      .mResource          { pageToAllocateFrom->mBuffer.Get() },
-      .mResourceState     { &pageToAllocateFrom->mResourceState },
-      .mResourceOffest    { offset },
-      .mGPUAddr           { gpuAddr },
-      .mCPUAddr           { cpuAddr },
-      .mUnoffsetCPUAddr   { pageToAllocateFrom->mCPUAddr },
-      .mByteCount         { byteCount },
-      .mResourceByteCount { pageToAllocateFrom->mByteCount },
-    };
-#else
+      offset = ( u64 )mCurPageUsedByteCount;
+      mCurPageUsedByteCount += byteCount;
+    }
+
     return DynAlloc
     {
       .mParent            { this },
@@ -94,10 +98,9 @@ namespace Tac::Render
       .mLargePageIndex    { largePageIndex },
       .mByteCount         { byteCount },
       .mResourceOffest    { offset },
-      .mGPUAddr           { gpuAddr },
-      .mCPUAddr           { cpuAddr },
+      .mPageGPUAddr       { pageToAllocateFrom->mGPUAddr },
+      .mPageCPUAddr       { pageToAllocateFrom->mCPUAddr },
     };
-#endif
   }
 
   // call at end of each context

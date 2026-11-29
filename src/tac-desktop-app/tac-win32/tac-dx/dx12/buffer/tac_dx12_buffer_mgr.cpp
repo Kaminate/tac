@@ -266,7 +266,8 @@ namespace Tac::Render
         DX12UploadAllocator::DynAlloc allocation{
           context->mGPUUploadAllocator.Allocate( byteCount, errors ) };
 
-        MemCpy( allocation.mCPUAddr, params.mBytes, params.mByteCount );
+        void* dst{ ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest };
+        MemCpy( dst, params.mBytes, params.mByteCount );
 
         const UINT64 dstResourceOffset{};
         commandList->CopyBufferRegion( resource,
@@ -428,8 +429,8 @@ namespace Tac::Render
       const DX12UploadAllocator::DynAlloc allocation{
         uploadAllocator->Allocate( byteCount, errors ) };
 
-      buffer.mMappedCPUAddr = allocation.mCPUAddr;
-      buffer.mGPUVirtualAddr = allocation.mGPUAddr;
+      buffer.mMappedCPUAddr = ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest;
+      buffer.mGPUVirtualAddr = allocation.mPageGPUAddr + allocation.mResourceOffest;
 
 #if 0
       buffer.mResource.SetState( allocation.GetResourceStates() ); // ???

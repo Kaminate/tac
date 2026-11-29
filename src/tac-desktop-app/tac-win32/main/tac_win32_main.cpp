@@ -26,7 +26,7 @@ int CALLBACK WinMain( _In_     HINSTANCE hInstance,
   Win32SetStartupParams( hInstance, hPrevInstance, lpCmdLine, nCmdShow );
   //Win32MouseEdgeInit();
   Win32OSInit();
-  TAC_CALL_RET( Win32InitWinsock( errors ) );
+  //TAC_CALL_RET( Win32InitWinsock( errors ) );
   TAC_CALL_RET( Win32InitXInput( errors ) );
   TAC_CALL_RET( Win32WindowManagerInit( errors ) );
   TAC_CALL_RET( sDX12Device.Init( errors ) );

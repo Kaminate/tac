@@ -58,55 +58,16 @@ namespace Tac::Render
   {
     struct DynAlloc
     {
-#if 0
-      ID3D12Resource*           mResource          {};
-      D3D12_RESOURCE_STATES*    mResourceState     {};
-      u64                       mResourceOffest    {};
-      D3D12_GPU_VIRTUAL_ADDRESS mGPUAddr           {}; // already offset
-      void*                     mCPUAddr           {}; // already offset
-      void*                     mUnoffsetCPUAddr   {};
-      int                       mByteCount         {}; // Bytes for just this allocation
-      int                       mResourceByteCount {}; // Bytes for this whole resource
-#else
+      auto GetUploadPage() const -> DX12UploadPage*;
+      auto GetResource() const -> DX12Resource&;
+
       DX12UploadAllocator*      mParent            {};
       int                       mActivePageIndex   { -1 };
       int                       mLargePageIndex    { -1 };
       int                       mByteCount         {}; // Bytes for just this allocation
       u64                       mResourceOffest    {};
-      D3D12_GPU_VIRTUAL_ADDRESS mGPUAddr           {}; // already offset
-      void*                     mCPUAddr           {}; // already offset
-
-
-      auto GetUploadPage() const -> DX12UploadPage*
-      {
-        if( mLargePageIndex != -1 )
-          return &mParent->mLargePages[ mLargePageIndex ];
-        if( mActivePageIndex != -1 )
-          return &mParent->mActivePages[ mActivePageIndex ];
-        TAC_ASSERT_INVALID_CODE_PATH;
-        return nullptr;
-      }
-
-      //ID3D12Resource* GetResourcePtr() const
-      //{
-      //  DX12UploadPage* page{ GetUploadPage() };
-      //  return page->mResource.Get();
-      //}
-
-      auto GetResource() const -> DX12Resource&
-      {
-        DX12UploadPage* page{ GetUploadPage() };
-        return page->mResource;
-      }
-
-      //D3D12_RESOURCE_STATES GetResourceStates() const
-      //{
-      //  DX12UploadPage* page{ GetUploadPage() };
-      //  return page->mResource.GetState();
-      //}
-
-#endif
-
+      D3D12_GPU_VIRTUAL_ADDRESS mPageGPUAddr       {};
+      void*                     mPageCPUAddr       {};
     };
 
     DX12UploadAllocator() = default;

@@ -1,3 +1,4 @@
+#if 0 // todo: replace all this shit with steamworks
 #include "tac_net.h" // self-inc
 
 #include "tac-std-lib/tac_ints.h"
@@ -46,8 +47,10 @@ namespace Tac::Network
   {
     Send( ( void* )httpRequest.mBytes.data(), ( int )httpRequest.mBytes.size(), errors );
   }
-  void Socket::OnMessage( void* bytes, int byteCount )
+  void Socket::OnMessage()
   {
+    mRecvBuf.data();
+    mRecvBuf.size();
     for( const SocketCallbackDataMessage& socketCallback : mTCPOnMessage )
       socketCallback.mCallback( socketCallback.mUserData, this, bytes, byteCount );
   }
@@ -226,3 +229,4 @@ namespace Tac::Network
 
 } // namespace Tac::Network
 
+#endif
