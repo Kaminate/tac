@@ -257,7 +257,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static String DragFloatGetter( const void* from )
+  static auto DragFloatGetter( const void* from ) -> String
   {
     const float f { *( float* )from };
 
@@ -289,7 +289,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static String DragIntGetter(  const void* from ) { return ToString( *( int* )from ); };
+  static auto DragIntGetter(  const void* from ) -> String { return ToString( *( int* )from ); };
 
   static void DragIntSetter( const StringView from, void* to )
   {

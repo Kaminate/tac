@@ -13,7 +13,7 @@ namespace Tac
     bool operator ==( Handle ) const;
     bool operator !=( Handle ) const;
     bool              IsValid() const;
-    int               GetIndex() const;
+    auto GetIndex() const -> int;
 
   private:
     int               mIndex;

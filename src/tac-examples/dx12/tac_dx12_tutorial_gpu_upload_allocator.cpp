@@ -11,7 +11,7 @@ namespace Tac::Render
 
   // DX12ExampleGPUUploadAllocator
 
-  DX12ExampleGPUUploadAllocator::DynAlloc DX12ExampleGPUUploadAllocator::Allocate( int const byteCount, Errors& errors )
+  auto DX12ExampleGPUUploadAllocator::Allocate( int const byteCount, Errors& errors ) -> DX12ExampleGPUUploadAllocator::DynAlloc
   {
     // so the deal with large pages, is that they can't be reused as default pages.
     // so normally, when allocating a page, you first check if a retired page can be reused,
@@ -129,7 +129,7 @@ namespace Tac::Render
     mRetiredPages.resize( n );
   }
 
-  DX12ExampleGPUUploadPage DX12ExampleGPUUploadPageManager::RequestPage( int byteCount, Errors& errors )
+  auto DX12ExampleGPUUploadPageManager::RequestPage( int byteCount, Errors& errors ) -> DX12ExampleGPUUploadPage
   {
     UnretirePages();
 
@@ -148,7 +148,7 @@ namespace Tac::Render
 
   }
 
-  DX12ExampleGPUUploadPage DX12ExampleGPUUploadPageManager::AllocateNewPage( int byteCount, Errors& errors )
+  auto DX12ExampleGPUUploadPageManager::AllocateNewPage( int byteCount, Errors& errors ) -> DX12ExampleGPUUploadPage
   {
     //TAC_ASSERT( !mCurPage.IsValid() );
     TAC_ASSERT( byteCount == DX12ExampleGPUUploadPage::kDefaultByteCount );

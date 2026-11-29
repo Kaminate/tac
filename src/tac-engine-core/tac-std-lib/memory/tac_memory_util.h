@@ -15,7 +15,7 @@ namespace Tac
     int mMinDenomination { 1 };
   };
 
-  String FormatBytes( const FormatByteSpec& );
-  String FormatBytes( int );
+  auto FormatBytes( const FormatByteSpec& ) -> String;
+  auto FormatBytes( int ) -> String;
 }
 

@@ -27,7 +27,7 @@ public:
   struct ConstIterator
   {
     operator    bool()        { return mNode; }
-    const T&    operator *()  { return mNode->mT; }
+    auto operator *() -> const T&  { return mNode->mT; }
     void        operator ++() { mNode = mNode->mNext; }
 
     const Node* mNode {};
@@ -36,7 +36,7 @@ public:
   struct Iterator
   {
     operator    bool()        { return mNode; }
-    T&          operator *()  { return mNode->mT; }
+    auto operator *() -> T&  { return mNode->mT; }
     void        operator ++() { mNode = mNode->mNext; }
 
     Node*       mNode {};
@@ -47,12 +47,12 @@ public:
   ForwardList( const ForwardList& l ) { assign( l ); }
   void            PushFront(T);
   T               PopFront();
-  Iterator        begin()       { return { mHead }; }
-  Iterator        end()         { return {}; }
-  ConstIterator   begin() const { return { mHead }; }
-  ConstIterator   end() const   { return {}; }
+  auto begin() -> Iterator       { return { mHead }; }
+  auto end() -> Iterator         { return {}; }
+  auto begin() const -> ConstIterator { return { mHead }; }
+  auto end() const -> ConstIterator   { return {}; }
   bool            empty() const { return !mSize; }
-  int             size() const  { return mSize; }
+  auto size() const -> int  { return mSize; }
   void            Clear()       { TAC_DELETE mHead; mHead = nullptr; mSize = 0; }
   void            operator = ( const ForwardList& l ) { assign( l ); }
 

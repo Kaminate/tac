@@ -10,8 +10,8 @@ namespace Tac
 
   struct DenseSpectrum
   {
-    AbsoluteXYZ ToAbsoluteXYZ() const;
-    static float InnerProduct(const DenseSpectrum&, const DenseSpectrum& );
+    auto ToAbsoluteXYZ() const -> AbsoluteXYZ;
+    static auto InnerProduct(const DenseSpectrum&, const DenseSpectrum& ) -> float;
 
     // Inclusive range, wavelength measured in nanometers
     static constexpr int kLambdaMin{ 360 };
@@ -26,7 +26,7 @@ namespace Tac
     float x{};
     float y{}; // Represents an absolute luminance (cd/m^2)
     float z{};
-    const float* data() const { return &x; }
+    auto data() const -> const float* { return &x; }
 
     static const DenseSpectrum X;
     static const DenseSpectrum Y;
@@ -42,7 +42,7 @@ namespace Tac
     float x{};
     float y{}; // represents a luminance factor
     float z{};
-    const float* data() const { return &x; }
+    auto data() const -> const float* { return &x; }
   };
 
   using RelativeXYZ1 = RelativeXYZ< 1 >;
@@ -53,7 +53,7 @@ namespace Tac
     struct Wavelength{ float mNanometers; };
     struct Temperature{ float mKelvins; };
     Blackbody( Wavelength, Temperature );
-    static DenseSpectrum TemperatureToSpectrum( Temperature );
+    static auto TemperatureToSpectrum( Temperature ) -> DenseSpectrum;
     operator float() { return mRadiance; }
     float mRadiance{};
   };
@@ -113,8 +113,8 @@ namespace Tac
   struct sRGBHelpers
   {
     // transfer "gamma" functions
-    static float EncodedToLinear( float );
-    static float LinearToEncoded( float );
+    static auto EncodedToLinear( float ) -> float;
+    static auto LinearToEncoded( float ) -> float;
   };
 
 

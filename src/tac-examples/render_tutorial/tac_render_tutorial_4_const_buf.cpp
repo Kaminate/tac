@@ -24,7 +24,7 @@ namespace Tac
     LinearColor3       mCol;
   };
 
-  static Vector< Vertex > GetVerts()
+  static auto GetVerts() -> Vector< Vertex >
   {
     // Pos: NDC space, UV: DirectX (Y-) space, Winding: CCW
     //  0

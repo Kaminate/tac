@@ -52,14 +52,14 @@ namespace Tac
 
     struct Iterate
     {
-      ComponentInfo* begin();
-      ComponentInfo* end();
+      auto begin() -> ComponentInfo*;
+      auto end() -> ComponentInfo*;
     };
 
-    static ComponentInfo*   Register();
-    static ComponentInfo*   Find( const char* );
+    static auto Register() -> ComponentInfo*;
+    static auto Find( const char* ) -> ComponentInfo*;
 
-    int                     GetIndex() const;
+    auto GetIndex() const -> int;
 
     //                      Used for debugging network bits and - prefab serialization
     const char*             mName               {};

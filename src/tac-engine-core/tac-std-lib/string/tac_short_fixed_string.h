@@ -19,7 +19,7 @@ namespace Tac
 #if 0
     // I would like to force Args to be of type StringView...
     template< typename ... Args>
-    static ShortFixedString Concat( Args ... args )
+    static auto Concat( Args ... args ) -> ShortFixedString
     {
       ShortFixedString result;
       ( result += ... += args ); // c++17 binary left fold expression
@@ -27,13 +27,13 @@ namespace Tac
     }
 #endif
 
-    static ShortFixedString Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg, Arg, Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg, Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg, Arg );
-    static ShortFixedString Concat( Arg, Arg );
+    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg, Arg ) -> ShortFixedString;
+    static auto Concat( Arg, Arg ) -> ShortFixedString;
 
     //operator const char* ( ) const;
 

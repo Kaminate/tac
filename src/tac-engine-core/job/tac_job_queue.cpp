@@ -14,21 +14,23 @@
 namespace Tac
 {
   static const int             kMinThreadCount        { 4 };
-  static bool                  sJobQueueRunning       {};
-  static Vector< std::thread > sJobQueueThreads       {};
-  static std::mutex            sJobQueueMutex         {};
-  static RingVector< Job* >    sJobQueueUnstarted     {}; // The jobs are unowned
   static float                 sJobQueueMinJobSeconds {};
+  static bool                  sJobQueueRunning       {};
 
-  //int JobQueueGetThreadCount()
-  //{
-  //  return sJobQueueThreads.size();
-  //}
+  struct JobQueueData
+  {
+    Vector< std::thread > mThreads       {};
+    std::mutex            mMutex         {};
+    RingVector< Job* >    mUnstarted     {}; // The jobs are unowned
+  };
+
+  // Never deallocated, so jobs can still reference during program exit
+  static JobQueueData* sJobQueueData;
 
   static auto GetJob() -> Job*
   {
-    TAC_SCOPE_GUARD( std::lock_guard, sJobQueueMutex );
-    return sJobQueueUnstarted.empty() ? nullptr : sJobQueueUnstarted.Pop();
+    TAC_SCOPE_GUARD( std::lock_guard, sJobQueueData->mMutex );
+    return sJobQueueData->mUnstarted.empty() ? nullptr : sJobQueueData->mUnstarted.Pop();
   }
 
   static void WorkerThread()
@@ -92,19 +94,21 @@ namespace Tac
   {
     job->SetState( JobState::ThreadQueued );
     job->mErrors.clear();
-    sJobQueueMutex.lock();
-    sJobQueueUnstarted.Push( job );
-    sJobQueueMutex.unlock();
+    sJobQueueData->mMutex.lock();
+    sJobQueueData->mUnstarted.Push( job );
+    sJobQueueData->mMutex.unlock();
   }
 
   void Job::JobQueueInit()
   {
     const int threadCount{ Max( ( int )std::thread::hardware_concurrency(), kMinThreadCount ) };
-    sJobQueueThreads.resize( threadCount );
+
+    sJobQueueData = TAC_NEW JobQueueData;
+    sJobQueueData->mThreads.resize( threadCount );
     sJobQueueRunning = true;
     for( int i{}; i < threadCount; ++i )
     {
-      std::thread& curThread{ sJobQueueThreads[ i ] };
+      std::thread& curThread{ sJobQueueData->mThreads[ i ] };
       curThread = std::thread( WorkerThread );
       curThread.detach();
     }

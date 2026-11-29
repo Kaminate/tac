@@ -239,7 +239,7 @@ namespace Tac
 
 #if TAC_IS_DEBUG_MODE()
 
-  static m4 OrthographicUIMatrix2( const float w, const float h ) {
+  static auto OrthographicUIMatrix2( const float w, const float h ) -> m4 {
     // mRenderView->mViewportRect.mViewportPixelWidthIncreasingRight?
     const float sx { 2.0f / w };
     const float sy { 2.0f / h };

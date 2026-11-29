@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------------------------------
 namespace Tac
 {
-  static v3 HexToRGBAux( u32 hexColor, int i0, int i1, int i2 )
+  static auto HexToRGBAux( u32 hexColor, int i0, int i1, int i2 ) -> v3
   {
     return v3(
       ( ( u8* )&hexColor )[ i0 ],

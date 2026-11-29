@@ -13,11 +13,11 @@ namespace Tac
     mComponents.clear();
   }
 
-  Components::ConstIter     Components::begin() const { return mComponents.begin(); }
+  auto Components::begin() const -> Components::ConstIter { return mComponents.begin(); }
 
-  Components::ConstIter     Components::end() const   { return mComponents.end(); }
+  auto Components::end() const -> Components::ConstIter   { return mComponents.end(); }
 
-  Component*                Components::Remove( const ComponentInfo* entry )
+  auto Components::Remove( const ComponentInfo* entry ) -> Component*
   {
     for( auto it { mComponents.begin() }; it != mComponents.end(); ++it )
     {

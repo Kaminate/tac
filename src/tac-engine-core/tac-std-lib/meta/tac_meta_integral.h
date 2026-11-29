@@ -14,11 +14,11 @@ namespace Tac
   {
     MetaIntegralType( const char* name )                                                            { SetName( name ); }
     MetaIntegralType() = default;
-    const char* GetName() const override                                                            { return mName; }
+    auto GetName() const -> const char* override                                                            { return mName; }
     void        SetName( const char* name )                                                         { mName = name; }
-    int         GetSizeOf() const override                                                          { return sizeof( T ); }
-    String      ToString( const void* v ) const override                                            { return Tac::ToString( (u64) As_T( v ) ); } // just u64 it here
-    float       ToNumber( const void* v ) const override                                            { return ( float )As_T( v ); }
+    auto GetSizeOf() const -> int override                                                          { return sizeof( T ); }
+    auto ToString( const void* v ) const -> String override                                            { return Tac::ToString( (u64) As_T( v ) ); } // just u64 it here
+    auto ToNumber( const void* v ) const -> float override                                            { return ( float )As_T( v ); }
     void        Cast( CastParams castParams ) const override                                        { As_T( castParams.mDst ) = ( T )castParams.mSrcType->ToNumber( castParams.mSrc ); }
 
     void        JsonSerialize( Json* json, const void* v ) const override                          
@@ -52,7 +52,7 @@ namespace Tac
   protected:
  
     const char* mName{};
-    const T&    As_T( const void* v ) const                                                         { return *(T*)v; }
+    auto As_T( const void* v ) const -> const T&                                                         { return *(T*)v; }
     dynmc T&    As_T( dynmc void* v ) const                                                         { return *(T*)v; }
   };
 

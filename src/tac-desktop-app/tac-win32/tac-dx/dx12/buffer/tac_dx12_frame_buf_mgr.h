@@ -15,18 +15,18 @@ namespace Tac::Render
 
   struct DX12SwapChainMgr
   {
-    SwapChainHandle CreateSwapChain( SwapChainParams, Errors& );
+    auto CreateSwapChain( SwapChainParams, Errors& ) -> SwapChainHandle;
     void            ResizeSwapChain( SwapChainHandle, v2i, Errors& );
     auto            GetSwapChainParams( SwapChainHandle ) -> const SwapChainParams&;
     void            DestroySwapChain( SwapChainHandle );
-    DX12SwapChain*  FindSwapChain( SwapChainHandle );
-    TextureHandle   GetSwapChainCurrentColor( SwapChainHandle );
-    TextureHandle   GetSwapChainDepth( SwapChainHandle );
+    auto FindSwapChain( SwapChainHandle ) -> DX12SwapChain*;
+    auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle;
+    auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle;
 
   private:
     using DX12SwapChains = Array< DX12SwapChain, 100 >;
-    TextureHandle       CreateDepthTexture( v2i, SwapChainParams , Errors& );
-    DX12SwapChainImages CreateColorTextures( DXGISwapChainWrapper, SwapChainParams, Errors& );
+    auto CreateDepthTexture( v2i, SwapChainParams , Errors& ) -> TextureHandle;
+    auto CreateColorTextures( DXGISwapChainWrapper, SwapChainParams, Errors& ) -> DX12SwapChainImages;
     void                NameRTTextures( SwapChainHandle, DX12SwapChainImages, TextureHandle );
 
     DX12SwapChains      mSwapChains {};

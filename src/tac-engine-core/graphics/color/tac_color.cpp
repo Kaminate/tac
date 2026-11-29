@@ -24,7 +24,7 @@ namespace Tac
     mRadiance = Le;
   };
 
-  DenseSpectrum Blackbody::TemperatureToSpectrum( Temperature temperature )
+  auto Blackbody::TemperatureToSpectrum( Temperature temperature ) -> DenseSpectrum
   {
     DenseSpectrum denseSpectrum;
     for( int i{}; i < DenseSpectrum::kSampleCount; ++i)
@@ -35,7 +35,7 @@ namespace Tac
     return denseSpectrum;
   }
 
-  float DenseSpectrum::InnerProduct(const DenseSpectrum& f, const DenseSpectrum& g)
+  auto DenseSpectrum::InnerProduct(const DenseSpectrum& f, const DenseSpectrum& g) -> float
   {
     float integral{};
     for( int i{}; i < kSampleCount; ++i)
@@ -198,7 +198,7 @@ namespace Tac
     0.00000f
   };
 
-  AbsoluteXYZ DenseSpectrum::ToAbsoluteXYZ() const
+  auto DenseSpectrum::ToAbsoluteXYZ() const -> AbsoluteXYZ
   {
     constexpr float scale{ 1 / AbsoluteXYZ::YIntegral };
     const float x{ scale * InnerProduct( AbsoluteXYZ::X, *this ) };
@@ -248,7 +248,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  float sRGBHelpers::EncodedToLinear( float r )
+  auto sRGBHelpers::EncodedToLinear( float r ) -> float
   {
     // Often approximated as r^2.2
     return r <= 0.04045f
@@ -256,7 +256,7 @@ namespace Tac
       : Pow( ( r + 0.055f ) / 1.055f, 2.4f );
   }
 
-  float sRGBHelpers::LinearToEncoded( float r )
+  auto sRGBHelpers::LinearToEncoded( float r ) -> float
   {
     // Often approximated as r^(1/2.2)
     return r <= 0.0031308f

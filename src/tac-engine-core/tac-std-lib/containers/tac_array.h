@@ -22,7 +22,7 @@ namespace Tac
     auto end() dynmc -> dynmc T*           { return mTs + N; }
     auto end() const -> const T*           { return mTs + N; }
     dynmc T& operator[]( int i ) dynmc     { TAC_ASSERT_INDEX( i, N ); return mTs[ i ]; }
-    const T& operator[]( int i ) const     { TAC_ASSERT_INDEX( i, N ); return mTs[ i ]; }
+    auto operator[]( int i ) const -> const T&     { TAC_ASSERT_INDEX( i, N ); return mTs[ i ]; }
     T mTs[ N ]{};
   };
 

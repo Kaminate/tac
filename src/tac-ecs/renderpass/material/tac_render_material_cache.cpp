@@ -11,7 +11,7 @@ namespace Tac::Render
     mRenderMaterials = {};
   }
 
-  RenderMaterial* RenderMaterialCache::Find( const Material* material )
+  auto RenderMaterialCache::Find( const Material* material ) -> RenderMaterial*
   {
     const AssetPathStringView shaderGraph{ material->mShaderGraph };
     const HashValue hashValue{ Hash( ( StringView )shaderGraph ) };

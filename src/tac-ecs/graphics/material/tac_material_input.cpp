@@ -8,7 +8,7 @@ namespace Tac
   static StringView kStrVertexBuffer { "vertex_buffer" };
   static StringView kStrInputLayout  { "input_layout" };
 
-  StringView          MaterialInput::Type_to_String( MaterialInput::Type mi )
+  auto MaterialInput::Type_to_String( MaterialInput::Type mi ) -> StringView
   {
     switch( mi )
     {
@@ -19,7 +19,7 @@ namespace Tac
     }
   }
 
-  MaterialInput::Type MaterialInput::String_to_Type( StringView s )
+  auto MaterialInput::String_to_Type( StringView s ) -> MaterialInput::Type
   {
     if( s == kStrWorldMatrix )  return MaterialInput::Type::kWorldMatrix;
     if( s == kStrVertexBuffer ) return MaterialInput::Type::kVertexBuffer;
@@ -29,12 +29,12 @@ namespace Tac
   }
 
   // -----------------------------------------------------------------------------------------------
-  MaterialInput::TypeIterator MaterialInput::TypeIterator::begin() const { return { kFirstType }; }
-  MaterialInput::TypeIterator MaterialInput::TypeIterator::end()   const
+  auto MaterialInput::TypeIterator::begin() const -> MaterialInput::TypeIterator { return { kFirstType }; }
+  auto MaterialInput::TypeIterator::end()   const -> MaterialInput::TypeIterator
   {
     return { ( Type )( ( UnderlyingType )kLastType << 1 ) };
   }
-  MaterialInput::Type         MaterialInput::TypeIterator::operator *() const { return mType; }
+  auto MaterialInput::TypeIterator::operator *() const -> MaterialInput::Type { return mType; }
   void                        MaterialInput::TypeIterator::operator ++()       
   {
     mType = ( Type )( ( UnderlyingType )mType << 1 );
@@ -42,7 +42,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  MaterialInput       MaterialInput::JsonLoad( const Json* materialInputsJson )
+  auto MaterialInput::JsonLoad( const Json* materialInputsJson ) -> MaterialInput
   {
     MaterialInput materialInputs{};
     if( materialInputsJson )

@@ -170,7 +170,7 @@ namespace Tac
   }
 
 
-  m4 m4::FromRows( const v4& r0, const v4& r1, const v4& r2, const v4& r3 )
+  auto m4::FromRows( const v4& r0, const v4& r1, const v4& r2, const v4& r3 ) -> m4
   {
     return { r0.x, r0.y, r0.z, r0.w,
              r1.x, r1.y, r1.z, r1.w,
@@ -178,7 +178,7 @@ namespace Tac
              r3.x, r3.y, r3.z, r3.w };
   }
 
-  m4 m4::FromColumns( const v4& c0, const v4& c1, const v4& c2, const v4& c3 )
+  auto m4::FromColumns( const v4& c0, const v4& c1, const v4& c2, const v4& c3 ) -> m4
   {
     return { c0.x, c1.x, c2.x, c3.x,
              c0.y, c1.y, c2.y, c3.y,
@@ -186,7 +186,7 @@ namespace Tac
              c0.w, c1.w, c2.w, c3.w };
   }
 
-  m4 m4::Identity()
+  auto m4::Identity() -> m4
   {
     return { 1, 0, 0, 0,
              0, 1, 0, 0,
@@ -194,18 +194,18 @@ namespace Tac
              0, 0, 0, 1 };
   }
 
-  m4 m4::Scale( const v3& v ) { return m3::Scale( v ); }
-  m4 m4::RotRadX( float v ) { return m3::RotRadX( v ); }
-  m4 m4::RotRadY( float v ) { return m3::RotRadY( v ); }
-  m4 m4::RotRadZ( float v ) { return m3::RotRadZ( v ); }
+  auto m4::Scale( const v3& v ) -> m4 { return m3::Scale( v ); }
+  auto m4::RotRadX( float v ) -> m4 { return m3::RotRadX( v ); }
+  auto m4::RotRadY( float v ) -> m4 { return m3::RotRadY( v ); }
+  auto m4::RotRadZ( float v ) -> m4 { return m3::RotRadZ( v ); }
 
-  m4 m4::Transpose( m4 m )
+  auto m4::Transpose( m4 m ) -> m4
   {
     m.Transpose();
     return m;
   }
 
-  m4 m4::Translate( const v3& translate )
+  auto m4::Translate( const v3& translate ) -> m4
   {
     return { 1, 0, 0, translate[ 0 ],
              0, 1, 0, translate[ 1 ],
@@ -213,7 +213,7 @@ namespace Tac
              0, 0, 0, 1 };
   }
 
-  m4 m4::Transform( const v3& scale, const m3& rot, const v3& translate )
+  auto m4::Transform( const v3& scale, const m3& rot, const v3& translate ) -> m4
   {
     float m00{ scale[ 0 ] * rot( 0, 0 ) };
     float m01{ scale[ 1 ] * rot( 0, 1 ) };
@@ -233,13 +233,13 @@ namespace Tac
                0, 0, 0, 1 };
   }
 
-  m4 m4::Transform( const v3& scale, const v3& eulerRads, const v3& translate )
+  auto m4::Transform( const v3& scale, const v3& eulerRads, const v3& translate ) -> m4
   {
     const m3 rot = m3::RotRadEuler( eulerRads );
     return m4::Transform( scale, rot, translate );
   }
 
-  m4 m4::Inverse( const m4& m, bool* resultExists )
+  auto m4::Inverse( const m4& m, bool* resultExists ) -> m4
   {
     // gluInvertMatrix
     m4 inv;
@@ -372,7 +372,7 @@ namespace Tac
     return inv;
   }
 
-  m4 m4::TransformInverse( const v3& scale, const v3& eulerRads, const v3& translate )
+  auto m4::TransformInverse( const v3& scale, const v3& eulerRads, const v3& translate ) -> m4
   {
     const v3 s( 1.0f / scale[ 0 ],
                 1.0f / scale[ 1 ],
@@ -401,7 +401,7 @@ namespace Tac
     return result;
   }
 
-  m4 m4::View( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU )
+  auto m4::View( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU ) -> m4
   {
     const v3 negZ{ -camViewDir };
     const m4 worldToCamRot( camR[ 0 ], camR[ 1 ], camR[ 2 ], 0,
@@ -416,7 +416,7 @@ namespace Tac
     return result;
   }
 
-  m4 m4::ViewInv( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU )
+  auto m4::ViewInv( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU ) -> m4
   {
     const v3 negZ{ -camViewDir };
     const m4 camToWorRot( camR[ 0 ], camU[ 0 ], negZ[ 0 ], 0,
@@ -431,7 +431,7 @@ namespace Tac
     return result;
   }
 
-  m4 m4::ProjPerspective( ProjectionMatrixParams params )
+  auto m4::ProjPerspective( ProjectionMatrixParams params ) -> m4
   {
     TAC_ASSERT( params.mViewSpaceNear > 0 );
     TAC_ASSERT( params.mViewSpaceFar > 0 );
@@ -447,7 +447,7 @@ namespace Tac
              0, 0, -1, 0 };
   }
 
-  m4 m4::ProjPerspective( float A, float B, float mFieldOfViewYRad, float mAspectRatio )
+  auto m4::ProjPerspective( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4
   {
     //                                                        [ x y z ] 
     //                              [x'y'z']             +-----+
@@ -482,7 +482,7 @@ namespace Tac
              0, 0, -1, 0 };
   }
 
-  m4 m4::ProjPerspectiveInv( ProjectionMatrixParams params )
+  auto m4::ProjPerspectiveInv( ProjectionMatrixParams params ) -> m4
   {
     // http://allenchou.net/2014/02/game-math-how-to-eyeball-the-inverse-of-a-matrix/
     const float theta{ params.mFOVYRadians / 2.0f };
@@ -498,7 +498,7 @@ namespace Tac
              0, 0, 1.0f / B, A / B };
   }
 
-  m4 m4::ProjPerspectiveInv( float A, float B, float mFieldOfViewYRad, float mAspectRatio )
+  auto m4::ProjPerspectiveInv( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4
   {
     // http://allenchou.net/2014/02/game-math-how-to-eyeball-the-inverse-of-a-matrix/
     const float theta{ mFieldOfViewYRad / 2.0f };
@@ -511,7 +511,7 @@ namespace Tac
              0, 0, 1.0f / B, A / B };
   }
 
-  m4 m4::ProjOrthographic( OrthographicMatrixParams params )
+  auto m4::ProjOrthographic( OrthographicMatrixParams params ) -> m4
   {
     TAC_ASSERT( params.mNDCMinZ == 0 );
     TAC_ASSERT( params.mNDCMaxZ == 1 );
@@ -525,7 +525,7 @@ namespace Tac
 		return result;
   }
 
-  m4 m4::ProjOrthographicInv( OrthographicMatrixParams params )
+  auto m4::ProjOrthographicInv( OrthographicMatrixParams params ) -> m4
   {
     bool projInvExists{};
     m4 proj{ ProjOrthographic( params ) };

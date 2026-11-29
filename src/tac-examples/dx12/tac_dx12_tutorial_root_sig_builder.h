@@ -32,7 +32,7 @@ namespace Tac::Render
     void AddRootDescriptorTable( D3D12_SHADER_VISIBILITY, Span< D3D12_DESCRIPTOR_RANGE1 > );
     
 
-    PCom< ID3D12RootSignature > Build( Errors& errors );
+    auto Build( Errors& errors ) -> PCom< ID3D12RootSignature >;
     
 
   private:

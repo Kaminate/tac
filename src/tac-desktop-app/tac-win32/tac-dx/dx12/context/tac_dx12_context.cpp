@@ -113,8 +113,8 @@ namespace Tac::Render
     mState.mExecuted = true;
   }
 
-  ID3D12GraphicsCommandList* DX12Context::GetCommandList() { return mCommandList.Get(); }
-  ID3D12CommandAllocator*    DX12Context::GetCommandAllocator() { return mCommandAllocator.Get(); }
+  auto DX12Context::GetCommandList() -> ID3D12GraphicsCommandList* { return mCommandList.Get(); }
+  auto DX12Context::GetCommandAllocator() -> ID3D12CommandAllocator* { return mCommandAllocator.Get(); }
 
   void DX12Context::Reset( Errors& errors )
   {

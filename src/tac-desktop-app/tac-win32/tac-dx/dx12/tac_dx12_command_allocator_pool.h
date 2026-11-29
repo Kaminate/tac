@@ -30,12 +30,12 @@ namespace Tac::Render
   {
     
     void                           Retire( PCom< ID3D12CommandAllocator >, FenceSignal  );
-    PCom< ID3D12CommandAllocator > GetAllocator( FenceSignal, Errors&  );
-    PCom< ID3D12CommandAllocator > GetAllocator( Errors&  );
+    auto GetAllocator( FenceSignal, Errors&  ) -> PCom< ID3D12CommandAllocator >;
+    auto GetAllocator( Errors&  ) -> PCom< ID3D12CommandAllocator >;
 
   private:
-    PCom< ID3D12CommandAllocator > TryReuseAllocator( FenceSignal );
-    PCom< ID3D12CommandAllocator > CreateNewCmdAllocator(Errors&);
+    auto TryReuseAllocator( FenceSignal ) -> PCom< ID3D12CommandAllocator >;
+    auto CreateNewCmdAllocator(Errors&) -> PCom< ID3D12CommandAllocator >;
 
     struct Element
     {

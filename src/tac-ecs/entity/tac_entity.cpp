@@ -154,10 +154,10 @@ namespace Tac
     Entity* entity { this };
 
     Json entityJson;
-    entityJson[ "mPosition" ].DeepCopy( Vector3ToJson( entity->mRelativeSpace.mPosition ) );
-    entityJson[ "mScale" ].DeepCopy( Vector3ToJson( entity->mRelativeSpace.mScale ) );
+    entityJson[ "mPosition" ] = Vector3ToJson( entity->mRelativeSpace.mPosition );
+    entityJson[ "mScale" ] = Vector3ToJson( entity->mRelativeSpace.mScale );
     entityJson[ "mName" ].SetString( entity->mName );
-    entityJson[ "mEulerRads" ].DeepCopy( Vector3ToJson( entity->mRelativeSpace.mEulerRads ) );
+    entityJson[ "mEulerRads" ] = Vector3ToJson( entity->mRelativeSpace.mEulerRads );
     entityJson[ "mActive" ].SetBool( entity->mActive );
     entityJson[ "mStatic" ].SetBool( entity->mStatic );
     // mEntityUUID is not saved, it is runtime only.
@@ -165,10 +165,11 @@ namespace Tac
     for( Component* component : entity->mComponents )
     {
       const ComponentInfo* entry { component->GetEntry() };
+
       Json componentJson;
       entry->mMetaType->JsonSerialize( &componentJson, component );
 
-      entityJson[ StringView( entry->mName ) ].DeepCopy( &componentJson );
+      entityJson[ StringView( entry->mName ) ] = move( componentJson );
     }
 
     if( !entity->mChildren.empty() )

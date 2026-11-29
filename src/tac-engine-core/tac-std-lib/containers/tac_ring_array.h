@@ -11,16 +11,16 @@ namespace Tac
   {
     RingArray()           { mTs = TAC_NEW T[ N ]; }
     ~RingArray()          { TAC_DELETE[] mTs; }
-    int  size() const     { return mSize; }
-    int  capacity() const { return N; }
-    T&   back()           { return mTs[ ( mIndex + mSize - 1 + N ) % N ]; }
-    T&   front()          { return mTs[ mIndex ]; }
+    auto size() const -> int     { return mSize; }
+    auto capacity() const -> int { return N; }
+    auto back() -> T&           { return mTs[ ( mIndex + mSize - 1 + N ) % N ]; }
+    auto front() -> T&          { return mTs[ mIndex ]; }
     void clear()          { mSize = 0; mIndex = 0; }
     void push_back( const T& );
     void push_front( const T& );
     T    pop_front();
     T    pop_back();
-    T&   operator[]( int );
+    auto operator[]( int ) -> T&;
 
   private:
 

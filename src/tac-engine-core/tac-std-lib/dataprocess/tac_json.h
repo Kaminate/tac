@@ -44,6 +44,7 @@ namespace Tac
 		Json();
     Json( Json&& ) noexcept;
     Json( const Json& );
+    Json( const Json* );
 		~Json();
 
     static Json Parse( StringView, Errors& );
@@ -51,8 +52,8 @@ namespace Tac
 
 		// Setters
 		void Clear();
-		void DeepCopy( const Json* );
-		void TakeOver( Json&& ) noexcept;
+		//void DeepCopy( const Json* );
+		void Swap( Json& ) noexcept;
 		void SetNull();
 		void SetNumber( JsonNumber );
 		void SetBool( bool );

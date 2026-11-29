@@ -11,7 +11,7 @@
 
 namespace Tac::Render
 {
-  static std::wstring ToWStr( StringView s )
+  static auto ToWStr( StringView s ) -> std::wstring
   {
     std::wstring result;
     for( char c : s )

@@ -20,12 +20,7 @@ namespace Tac
 
     Vector( Vector&& v ) noexcept
     {
-      mTs = v.mTs;
-      mTCount = v.mTCount;
-      mTCapacity = v.mTCapacity;
-      v.mTs = {};
-      v.mTCount = {};
-      v.mTCapacity = {};
+      swap( v );
     }
 
     Vector( const Vector& v )
@@ -66,13 +61,7 @@ namespace Tac
 
     void operator =( Vector< T >&& v ) noexcept
     {
-      const int n{ v.size() };
-      resize( n );
-      for( int i{}; i < n; ++i )
-      {
-        Swap( ( *this )[ i ], v[ i ] );
-      }
-      // 
+      swap( v );
     }
 
     void operator =( const Vector< T >& v )
@@ -103,26 +92,36 @@ namespace Tac
       mTCount = 0;
     }
 
-    void push_back( T&& t )
-    {
-      reserve();
-      T* dst{ &mTs[ mTCount++ ] };
-      TAC_PLACEMENT_NEW( dst )T( move( t ) );
-    }
-
-    void push_back( const T& t )
-    {
-      reserve();
-      T* dst{ &mTs[ mTCount++ ] };
-      TAC_PLACEMENT_NEW( dst )T( t );
-    }
+    void push_back( T&& t )      { emplace_back( Tac::move( t ) ); }
+    void push_back( const T& t ) { emplace_back( t ); }
 
     template< class ... Args >
     auto emplace_back( Args&& ... args ) -> T&
     {
-      reserve();
-      TAC_PLACEMENT_NEW( &mTs[ mTCount++ ] )T( forward< Args>( args )... );
-      return back();
+      if( mTCount < mTCapacity )
+      {
+        TAC_PLACEMENT_NEW( &mTs[ mTCount ] )T( Tac::forward< Args >( args )... );
+      }
+      else
+      {
+        const int newCapacity{ int( mTCount * 1.5f ) + 1 };
+        T* newTs{ ( T* )Allocate( sizeof( T ) * newCapacity ) };
+
+        // Construct before moving the old elements: args may refer into mTs
+        // (ie: v.push_back( v[ 0 ] )), which is still alive here
+        TAC_PLACEMENT_NEW( &newTs[ mTCount ] )T( Tac::forward< Args >( args )... );
+
+        for( int i{}; i < mTCount; ++i )
+        {
+          TAC_PLACEMENT_NEW( &newTs[ i ] )T( Tac::move( mTs[ i ] ) );
+          mTs[ i ].~T();
+        }
+        Deallocate( mTs );
+        mTs        = newTs;
+        mTCapacity = newCapacity;
+      }
+
+      return mTs[ mTCount++ ]; // count goes up only after the element exists, in case T() looks at size()
     }
 
     void pop_back()

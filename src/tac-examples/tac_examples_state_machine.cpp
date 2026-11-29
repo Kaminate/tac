@@ -10,7 +10,7 @@ namespace Tac
   static int                       sExampleIndexNext = -1;
   static Example* sCurrExample;
 
-  Example* GetCurrExample()
+  auto GetCurrExample() -> Example*
   {
     return sCurrExample;
   }
@@ -28,7 +28,7 @@ namespace Tac
     TAC_DELETE sCurrExample;
   }
 
-  int GetCurrExampleIndex()
+  auto GetCurrExampleIndex() -> int
   {
     return sExampleIndexCurr;
   }

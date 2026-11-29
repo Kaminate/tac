@@ -26,10 +26,10 @@ namespace Tac
     void      Push( StringView );
     void      Pop();
     void      Read( char* dst, int beginIndex, int bytes );
-    LogNumber ReadStringLength( int beginIndex );
+    auto ReadStringLength( int beginIndex ) -> LogNumber;
     void      Write( void*, int );
     void      DebugImgui();
-    String    VisualizeLog();
+    auto VisualizeLog() -> String;
 
     char*     mBytes          {};
     int       mBeginIndex     {};

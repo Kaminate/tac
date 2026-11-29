@@ -2,6 +2,13 @@
 
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/error/tac_error_handling.h"
+#include "tac-std-lib/preprocess/tac_preprocessor.h"
+
+#if TAC_SHOULD_IMPORT_STD()
+import std;
+#else
+#include <charconv> // std::from_chars
+#endif
 
 namespace Tac
 {
@@ -58,29 +65,33 @@ namespace Tac
     return result > 0;
   }
 
-  auto ParseData::EatFloat() -> Optional<float>
+  // Parses directly as T (rather than double then cast) so floats round once, correctly
+  template< typename T >
+  static auto EatNumber( ParseData* parseData ) -> Optional< T >
   {
-    EatWhitespace();
-    const char* strBegin { GetPos() };
-    while( const char* next{ PeekByte() } )
-    {
-      const bool valid { StringView( "0123456789.e-" ).find_first_of( *next ) != String::npos };
-      if( !valid )
-        break;
+    parseData->EatWhitespace();
+    const char* begin { parseData->GetPos() };
+    const char* end   { begin + parseData->GetRemainingByteCount() };
 
-      EatByte();
-    }
+    T t {};
+    const auto [ ptr, ec ] { std::from_chars( begin, end, t ) };
+    if( ec != std::errc{} )
+      return {}; // not a number, or out of range
 
-    const StringView sv( strBegin, GetPos() );
-    return Atof( sv );
+    parseData->EatBytes( ( int )( ptr - begin ) );
+    return t;
   }
 
-  auto ParseData::EatFloat(Errors& errors) -> float
-  {
-    Optional< float > f { EatFloat() };
-    TAC_RAISE_ERROR_IF_RETURN( !f.HasValue(), "Failed to eat float" );
-    return f;
-  }
+  auto ParseData::EatFloat() -> Optional< float >   { return EatNumber< float >( this ); }
+  auto ParseData::EatDouble() -> Optional< double > { return EatNumber< double >( this ); }
+  auto ParseData::EatInt() -> Optional< int > { return EatNumber< int >( this ); }
+
+  //auto ParseData::EatFloat(Errors& errors) -> float
+  //{
+  //  Optional< float > f { EatFloat() };
+  //  TAC_RAISE_ERROR_IF_RETURN( !f.HasValue(), "Failed to eat float" );
+  //  return f;
+  //}
 
   auto ParseData::EatWord() -> StringView
   {

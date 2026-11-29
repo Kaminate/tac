@@ -58,9 +58,9 @@ struct Tac::Map
   {
     bool        operator ==( const ConstIterator& ) const = default;
     void        operator ++();
-    const Pair& operator *() const            { return mCur->mPair; }
+    auto operator *() const -> const Pair&            { return mCur->mPair; }
     operator    bool() const                  { return mCur && mCur->mOccupied; }
-    const TVal& GetValue() const              { return mCur->mPair.mSecond; }
+    auto GetValue() const -> const TVal&              { return mCur->mPair.mSecond; }
 
     const Node* mCur       {};
     int         mRemaining {};
@@ -70,7 +70,7 @@ struct Tac::Map
   {
     bool        operator ==( const Iterator& ) const = default;
     void        operator ++();
-    Pair&       operator *() const            { return mCur->mPair; }
+    auto operator *() const -> Pair&            { return mCur->mPair; }
     operator    bool() const                  { return mCur && mCur->mOccupied; }
     dynmc TVal& GetValue() const              { return mCur->mPair.mSecond; }
 
@@ -85,29 +85,29 @@ struct Tac::Map
     TAC_DELETE[] mNodes;
   }
 
-  Iterator         begin();
-  Iterator         end()                      { return {}; }
-  ConstIterator    begin() const;
-  ConstIterator    end() const                { return {}; }
+  auto begin() -> Iterator;
+  auto end() -> Iterator                      { return {}; }
+  auto begin() const -> ConstIterator;
+  auto end() const -> ConstIterator                { return {}; }
 
   void             erase( TKey );
   bool             contains( TKey key ) const { return FindNode( key )->mOccupied; }
   void             Reserve( int );
   void             clear();
-  int              size() const               { return mSize; }
+  auto size() const -> int               { return mSize; }
   bool             empty() const              { return !mSize; }
-  Iterator         Find( TKey );
-  ConstIterator    Find( TKey ) const;
-  Optional< TVal > FindVal( TKey ) const;
+  auto Find( TKey ) -> Iterator;
+  auto Find( TKey ) const -> ConstIterator;
+  auto FindVal( TKey ) const -> Optional< TVal >;
   void             insert_or_assign( TKey, TVal );
-  TVal&            operator[]( TKey );
+  auto operator[]( TKey ) -> TVal&;
   void             operator = ( const Map& m ) { assign( m ); }
 
 private:
   dynmc Node*      OccupyNode( TKey key ) dynmc;
   dynmc Node*      FindNode( TKey key ) dynmc { return &mNodes[ FindNodeIndex( key ) ]; }
-  const Node*      FindNode( TKey key ) const { return &mNodes[ FindNodeIndex( key ) ]; }
-  int              FindNodeIndex( TKey ) const;
+  auto FindNode( TKey key ) const -> const Node* { return &mNodes[ FindNodeIndex( key ) ]; }
+  auto FindNodeIndex( TKey ) const -> int;
   void             assign( const Map& );
 
   int              mSize     {};

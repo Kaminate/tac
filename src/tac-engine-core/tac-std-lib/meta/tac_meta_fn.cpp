@@ -8,13 +8,13 @@
 namespace Tac
 {
 
-  static int DoubleMyGuy( int i )
+  static auto DoubleMyGuy( int i ) -> int
   {
     return i * 2;
   }
   static MetaFn doubleMeta( "DoubleMyGuy", DoubleMyGuy );
 
-  static int AddMyGuys( int i, float f )
+  static auto AddMyGuys( int i, float f ) -> int
   {
     return i + ( int )f;
   }

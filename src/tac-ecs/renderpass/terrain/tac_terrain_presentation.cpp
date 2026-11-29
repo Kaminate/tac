@@ -60,7 +60,7 @@ namespace Tac
   static bool                          mRenderEnabledTerrain{ true };
 
 
-  static m4 GetProjMtx( const Camera* camera, const v2i viewSize )
+  static auto GetProjMtx( const Camera* camera, const v2i viewSize ) -> m4
   {
     const float aspectRatio{ ( float )viewSize.x / ( float )viewSize.y };
     const Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
@@ -79,10 +79,10 @@ namespace Tac
   }
 
 
-  static TerrainVertex GetTerrainVertex( const Terrain* terrain,
+  static auto GetTerrainVertex( const Terrain* terrain,
                                          const int r,
                                          const int c,
-                                         const v2 uv )
+                                         const v2 uv ) -> TerrainVertex
   {
     return TerrainVertex
     {
@@ -206,7 +206,7 @@ namespace Tac
     mTerrainVtxDecls.push_back( uvDecl );
   }
 
-  static Render::DepthState GetDepthState()
+  static auto GetDepthState() -> Render::DepthState
   {
     return Render::DepthState
     {
@@ -216,7 +216,7 @@ namespace Tac
     };
   }
 
-  static Render::BlendState GetBlendState()
+  static auto GetBlendState() -> Render::BlendState
   {
     const Render::BlendState state
     {
@@ -230,7 +230,7 @@ namespace Tac
     return state;
   }
 
-  static Render::RasterizerState GetRasterizerState()
+  static auto GetRasterizerState() -> Render::RasterizerState
   {
     return Render::RasterizerState
     {

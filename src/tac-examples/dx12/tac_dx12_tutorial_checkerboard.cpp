@@ -3,7 +3,7 @@
 
 namespace Tac
 {
-  Vector<u8> Checkerboard::GenerateCheckerboardTextureData()
+  auto Checkerboard::GenerateCheckerboardTextureData() -> Vector<u8>
   {
     const int rowPitch { TextureWidth * TexturePixelSize };
     const int cellPitch { rowPitch >> 3 };        // The width of a cell in the checkboard texture.

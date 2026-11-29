@@ -178,7 +178,7 @@ namespace Tac
       }
     }
 
-    int GetDebugPx(int mWidth, int mHeight)
+    auto GetDebugPx(int mWidth, int mHeight) -> int
     {
       if( !mEnabled )
         return -1;
@@ -549,7 +549,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
 
   struct JPPTCPURaytrace
   {
-    v3 GetRadiance( v3 cameraPos_worldspace, v3 pointOnFilm_worldspace )
+    auto GetRadiance( v3 cameraPos_worldspace, v3 pointOnFilm_worldspace ) -> v3
     {
       v3 prevColor{};
 
@@ -708,7 +708,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
 
     struct PixelRGBA8Unorm
     {
-      static PixelRGBA8Unorm SetColor4( v4 rgba )
+      static auto SetColor4( v4 rgba ) -> PixelRGBA8Unorm
       {
         return PixelRGBA8Unorm
         {
@@ -719,7 +719,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
         };
       }
 
-      static PixelRGBA8Unorm SetColor3( v3 rgb )
+      static auto SetColor3( v3 rgb ) -> PixelRGBA8Unorm
       {
         return PixelRGBA8Unorm
         {

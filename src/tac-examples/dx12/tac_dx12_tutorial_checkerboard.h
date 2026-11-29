@@ -13,7 +13,7 @@ namespace Tac
     // The number of bytes used to represent a pixel in the texture.
     static const int TexturePixelSize = 4;
 
-    static Vector<u8> GenerateCheckerboardTextureData();
+    static auto GenerateCheckerboardTextureData() -> Vector<u8>;
   };
 
 }

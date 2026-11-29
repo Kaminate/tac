@@ -7,7 +7,7 @@ namespace Tac::Render
 {
   struct RenderMaterialCache
   {
-    RenderMaterial* Find( const Material* );
+    auto Find( const Material* ) -> RenderMaterial*;
     void            Clear();
 
     Vector< RenderMaterial > mRenderMaterials;

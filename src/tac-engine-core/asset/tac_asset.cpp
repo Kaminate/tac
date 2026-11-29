@@ -31,7 +31,7 @@ namespace Tac
 
   private:
     dynmc AssetPathString& ToRef( dynmc void* v ) const                                      { return *( AssetPathString* )v; }
-    const AssetPathString& ToRef( const void* v ) const                                      { return *( AssetPathString* )v; }
+    auto ToRef( const void* v ) const -> const AssetPathString&                                      { return *( AssetPathString* )v; }
   };
 
   static const UTF8Path      sInitialWorkingDir       { UTF8Path::GetCurrentWorkingDirectory() };
@@ -176,7 +176,7 @@ namespace Tac
     return FrameMemoryCopy( UTF8Path.c_str() );
   }
 
-  static AssetPathStrings ConvertAssetPaths( const UTF8Paths& paths )
+  static auto ConvertAssetPaths( const UTF8Paths& paths ) -> AssetPathStrings
   {
     AssetPathStrings result;
     for( const UTF8Path& path : paths )

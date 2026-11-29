@@ -12,36 +12,36 @@ namespace Tac
   using HashValue = u32;
 
 
-  HashValue Hashu32( u32 );
-  HashValue Hashu64( u64 );
-  HashValue Hash( int );
-  HashValue Hash( u64 );
-  HashValue Hash( const char* );
-  HashValue Hash( const char*, int );
-  HashValue Hash( StringView );
-  HashValue Hash( const String& );
+  auto Hashu32( u32 ) -> HashValue;
+  auto Hashu64( u64 ) -> HashValue;
+  auto Hash( int ) -> HashValue;
+  auto Hash( u64 ) -> HashValue;
+  auto Hash( const char* ) -> HashValue;
+  auto Hash( const char*, int ) -> HashValue;
+  auto Hash( StringView ) -> HashValue;
+  auto Hash( const String& ) -> HashValue;
   //HashValue Hash( const AssetPathString& ); // gross?
 
   template< typename T >
-  HashValue Hash( T* t )
+  auto Hash( T* t ) -> HashValue
   {
     return Hash( ( UPtr )t );
   }
 
   template< typename T >
-  HashValue Hash( T t )
+  auto Hash( T t ) -> HashValue
   {
      //Cast if possible, ie from `int` or `enum`
     return Hashu32( ( HashValue )t );
     //return Hashu64( ( u64 )t );
   }
 
-  HashValue Hash( HashValue*, int );
-  HashValue Hash( HashValue );
-  HashValue Hash( HashValue, HashValue );
-  HashValue Hash( HashValue, HashValue, HashValue );
-  HashValue Hash( HashValue, HashValue, HashValue, HashValue );
-  HashValue Hash( HashValue, HashValue, HashValue, HashValue, HashValue );
+  auto Hash( HashValue*, int ) -> HashValue;
+  auto Hash( HashValue ) -> HashValue;
+  auto Hash( HashValue, HashValue ) -> HashValue;
+  auto Hash( HashValue, HashValue, HashValue ) -> HashValue;
+  auto Hash( HashValue, HashValue, HashValue, HashValue ) -> HashValue;
+  auto Hash( HashValue, HashValue, HashValue, HashValue, HashValue ) -> HashValue;
 
 
   struct Hasher

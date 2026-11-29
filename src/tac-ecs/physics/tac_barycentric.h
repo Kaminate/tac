@@ -21,7 +21,7 @@ namespace Tac
     float mBary2;
   };
 
-  Optional< BarycentricTriOutput > BarycentricTriangle( BarycentricTriInput );
+  auto BarycentricTriangle( BarycentricTriInput ) -> Optional< BarycentricTriOutput >;
 
   // ----------------------------------------------------------------------------------------------
 
@@ -42,7 +42,7 @@ namespace Tac
     float mBary3;
   };
 
-  Optional< BarycentricTetOutput > BarycentricTetrahedron( BarycentricTetInput );
+  auto BarycentricTetrahedron( BarycentricTetInput ) -> Optional< BarycentricTetOutput >;
 
 } // namespace Tac
 

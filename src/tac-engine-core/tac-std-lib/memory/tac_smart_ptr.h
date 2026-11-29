@@ -37,7 +37,7 @@ namespace Tac
       mT = nullptr;
       mRefCounter = nullptr;
     }
-    T*       Get()                       { return mT; }
+    auto Get() -> T*                       { return mT; }
     operator T* ()                       { return mT; }
     void     operator = ( T* t )         { mT = t; }
     void     operator = ( SmartPtr&& s ) noexcept { SwapWith( ( SmartPtr&& )s ); }
@@ -51,8 +51,8 @@ namespace Tac
       mRefCounter = s.mRefCounter;
       mT = s.mT;
     }
-    T*       operator ->()               { return mT; }
-    const T* operator ->() const         { return mT; }
+    auto operator ->() -> T*               { return mT; }
+    auto operator ->() const -> const T*         { return mT; }
     operator bool() const                { return mT; }
 
   private:

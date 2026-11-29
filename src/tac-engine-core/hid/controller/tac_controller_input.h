@@ -22,9 +22,9 @@ namespace Tac
 
   struct ControllerApi
   {
-    static const char* ButtonToString( ControllerButton );
+    static auto ButtonToString( ControllerButton ) -> const char*;
     static void        UpdateJoysticks();
-    static Controller* GetController( ControllerIndex );
+    static auto GetController( ControllerIndex ) -> Controller*;
     static bool        IsButtonJustPressed( ControllerButton, Controller* );
   };
 } // namespace Tac

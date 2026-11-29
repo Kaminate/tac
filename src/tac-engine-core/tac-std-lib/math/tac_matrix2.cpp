@@ -5,12 +5,12 @@
 
 namespace Tac
 {
-  float* m2::data()
+  auto m2::data() -> float*
   {
     return &m00;
   }
 
-  const float* m2::data() const
+  auto m2::data() const -> const float*
   {
     return &m00;
   }
@@ -20,32 +20,32 @@ namespace Tac
     : m00( mm00 ), m01( mm01 )
     , m10( mm10 ), m11( mm11 ) {}
 
-  float m2::Determinant() const
+  auto m2::Determinant() const -> float
   {
     return m00 * m11 - m01 * m10;
   }
 
-  float& m2::operator()( int iRow, int iCol )
+  auto m2::operator()( int iRow, int iCol ) -> float&
   {
     return data()[ 2 * iRow + iCol ];
   }
 
-  float m2::operator()( int iRow, int iCol ) const
+  auto m2::operator()( int iRow, int iCol ) const -> float
   {
     return data()[ 2 * iRow + iCol ];
   }
 
-  float& m2::operator[]( int i )
+  auto m2::operator[]( int i ) -> float&
   {
     return data()[ i ];
   }
 
-  float m2::operator[]( int i ) const
+  auto m2::operator[]( int i ) const -> float
   {
     return data()[ i ];
   }
 
-  m2&          m2::operator*= (float f)
+  auto m2::operator*= (float f) -> m2&
   {
     for( int i{}; i < 4; ++i )
       data()[i] *= f;
@@ -58,7 +58,7 @@ namespace Tac
     Swap( m01, m10 );
   }
 
-  m2 m2::Identity()
+  auto m2::Identity() -> m2
   {
     return {
       1, 0,
@@ -76,19 +76,19 @@ namespace Tac
     ) * ( 1.0f / d );
   }
 
-  m2 operator* (float f, const m2& m)
+  auto operator* (float f, const m2& m) -> m2
   {
     m2 r { m };
     return r *= f;
   }
 
-  m2 operator* (const m2& m, float f)
+  auto operator* (const m2& m, float f) -> m2
   {
     m2 r { m };
     return r *= f;
   }
 
-  v2 operator* ( const m2& m, const v2& v )
+  auto operator* ( const m2& m, const v2& v ) -> v2
   {
     return { m.m00 * v.x + m.m01 * v.y,
              m.m10 * v.x + m.m11 * v.y, };

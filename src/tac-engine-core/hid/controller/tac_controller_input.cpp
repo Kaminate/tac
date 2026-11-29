@@ -11,7 +11,7 @@ namespace Tac
       input->Update();
   }
 
-  const char*      ControllerApi::ButtonToString( ControllerButton controllerButton )
+  auto ControllerApi::ButtonToString( ControllerButton controllerButton ) -> const char*
   {
     switch( controllerButton )
     {
@@ -33,7 +33,7 @@ namespace Tac
     }
   }
 
-  Controller*      ControllerApi::GetController( ControllerIndex ci )
+  auto ControllerApi::GetController( ControllerIndex ci ) -> Controller*
   {
     ControllerInput* input { ControllerInput::Instance };
     return input->GetController( ci );

@@ -18,7 +18,7 @@ namespace Tac
       String          mSemantic     {};
     };
 
-    static MaterialVSOut FromJson( const Json* );
+    static auto FromJson( const Json* ) -> MaterialVSOut;
     static Json          ToJson( const MaterialVSOut& );
 
     Vector< Variable > mVariables;

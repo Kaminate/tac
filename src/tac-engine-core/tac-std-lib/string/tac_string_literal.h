@@ -16,11 +16,11 @@ namespace Tac
   struct StringLiteral
   {
     StringLiteral( const char* str = "" );
-    int size() const;
-    const char* begin() const;
-    const char* end() const;
-    const char* data() const;
-    const char* c_str() const;
+    auto size() const -> int;
+    auto begin() const -> const char*;
+    auto end() const -> const char*;
+    auto data() const -> const char*;
+    auto c_str() const -> const char*;
   private:
     const char* mStr;
   };

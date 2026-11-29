@@ -23,11 +23,11 @@ namespace Tac
       for( int i{}; i < Light::Type::kCount; ++i )
         TAC_ASSERT( mNames[ i ] );
     }
-    const char* GetName( const Light::Type type ) { return mNames[ type ]; }
+    auto GetName( const Light::Type type ) -> const char* { return mNames[ type ]; }
     const char* mNames[ Light::Type::kCount ]     {};
   } sLightTypeNames;
 
-  static const char* LightTypeToName( const Light::Type type ) { return sLightTypeNames.GetName( type ); }
+  static auto LightTypeToName( const Light::Type type ) -> const char* { return sLightTypeNames.GetName( type ); }
   //static Light::Type LightTypeFromName( const char* name )     { return sLightTypeNames.GetType( name ); }
 
 

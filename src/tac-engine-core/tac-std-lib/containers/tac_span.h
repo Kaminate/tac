@@ -19,16 +19,16 @@ namespace Tac
     Span() = default;
     Span( T&& t ) = delete;
 
-    int      size() const              { return mTCount; }
+    auto size() const -> int              { return mTCount; }
     bool     empty() const             { return !mTCount; }
-    T&       operator[]( int i )       { return mTs[ i ]; }
-    const T& operator[]( int i ) const { return mTs[ i ]; }
-    const T* data() const              { return mTs; }
-    T*       data()                    { return mTs; }
-    T*       begin()                   { return mTs; }
-    const T* begin() const             { return mTs; }
-    T*       end()                     { return mTs + mTCount; }
-    const T* end() const               { return mTs + mTCount; }
+    auto operator[]( int i ) -> T&       { return mTs[ i ]; }
+    auto operator[]( int i ) const -> const T& { return mTs[ i ]; }
+    auto data() const -> const T*              { return mTs; }
+    auto data() -> T*                    { return mTs; }
+    auto begin() -> T*                   { return mTs; }
+    auto begin() const -> const T*             { return mTs; }
+    auto end() -> T*                     { return mTs + mTCount; }
+    auto end() const -> const T*               { return mTs + mTCount; }
 
     // v why would this function exist?
     //void operator = ( const Span< T > other )

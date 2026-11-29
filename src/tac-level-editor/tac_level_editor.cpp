@@ -147,7 +147,7 @@ namespace Tac
   {
   public:
 
-    static ShowWindowHelper& GetInstance()
+    static auto GetInstance() -> ShowWindowHelper&
     {
       static ShowWindowHelper sInstance;
       return sInstance;
@@ -283,6 +283,10 @@ namespace Tac
 
   void Creation::Update( Errors& errors )
   {
+
+
+
+
     TAC_PROFILE_BLOCK;
     CheckSavePrefab();
 

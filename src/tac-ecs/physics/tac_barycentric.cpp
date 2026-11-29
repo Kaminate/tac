@@ -6,7 +6,7 @@
 namespace Tac
 {
 
-  Optional< BarycentricTriOutput > BarycentricTriangle( BarycentricTriInput input )
+  auto BarycentricTriangle( BarycentricTriInput input ) -> Optional< BarycentricTriOutput >
   {
     const v3 v0 { input.mTri1 - input.mTri0 };
     const v3 v1 { input.mTri2 - input.mTri0 };
@@ -28,7 +28,7 @@ namespace Tac
     return BarycentricTriOutput{ u, v, w };
   }
 
-  Optional< BarycentricTetOutput > BarycentricTetrahedron( BarycentricTetInput input )
+  auto BarycentricTetrahedron( BarycentricTetInput input ) -> Optional< BarycentricTetOutput >
   {
     const v3 p    { input.mP };
     const v3 tet0 { input.mTet0 };

@@ -44,7 +44,7 @@ namespace Tac::Render
       if( iOpen == line.npos || iClose == line.npos )
         return 1;
       return ( int )ParseData( line.data() + iOpen + 1,
-                               line.data() + iClose ).EatFloat().GetValue();
+                               line.data() + iClose ).EatFloat().GetValueOr( 0 );
   }
 
   static char GetResourceLetter( StringView line )

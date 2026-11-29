@@ -10,9 +10,9 @@ namespace Tac
 
     void        Add( Component* );
     void        Clear();
-    Component*  Remove( const ComponentInfo* );
-    ConstIter   begin() const;
-    ConstIter   end() const;
+    auto Remove( const ComponentInfo* ) -> Component*;
+    auto begin() const -> ConstIter;
+    auto end() const -> ConstIter;
 
   private:
     Container   mComponents;

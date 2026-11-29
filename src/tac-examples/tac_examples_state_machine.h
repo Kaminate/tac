@@ -5,9 +5,9 @@
 
 namespace Tac
 {
-  Example* GetCurrExample();
+  auto GetCurrExample() -> Example*;
   void     SetNextExample( int );
   void     ExampleStateMachineUnint();
-  int      GetCurrExampleIndex();
+  auto GetCurrExampleIndex() -> int;
   void     ExampleStateMachineUpdate( Errors& );
 } // namespace Tac

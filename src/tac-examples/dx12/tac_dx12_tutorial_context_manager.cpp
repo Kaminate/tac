@@ -37,7 +37,7 @@ namespace Tac::Render
     mContextManager->RetireContext( mContext );
   }
 
-  ID3D12GraphicsCommandList* DX12ExampleContextScope::GetCommandList()
+  auto DX12ExampleContextScope::GetCommandList() -> ID3D12GraphicsCommandList*
   {
     return mContext.GetCommandList();
   }
@@ -56,7 +56,7 @@ namespace Tac::Render
   }
 
 
-  PCom<ID3D12GraphicsCommandList > DX12ExampleContextManager::CreateCommandList( Errors& errors )
+  auto DX12ExampleContextManager::CreateCommandList( Errors& errors ) -> PCom<ID3D12GraphicsCommandList >
   {
 
     // Create the command list
@@ -92,7 +92,7 @@ namespace Tac::Render
     mDevice = device.QueryInterface<ID3D12Device5>();
   }
 
-  DX12ExampleContextScope DX12ExampleContextManager::GetContext( Errors& errors )
+  auto DX12ExampleContextManager::GetContext( Errors& errors ) -> DX12ExampleContextScope
   {
     DX12ExampleContext context;
 

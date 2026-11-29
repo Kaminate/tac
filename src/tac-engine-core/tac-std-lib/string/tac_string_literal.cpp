@@ -3,10 +3,10 @@
 namespace Tac
 {
   StringLiteral::StringLiteral( const char* str  ) : mStr( str ) {}
-  const char* StringLiteral::begin() const { return mStr; }
-  const char* StringLiteral::end() const   { return mStr + size(); }
-  int         StringLiteral::size() const  { return StrLen( mStr ); }
-  const char* StringLiteral::data() const  { return mStr; }
-  const char* StringLiteral::c_str() const { return mStr; }
+  auto StringLiteral::begin() const -> const char* { return mStr; }
+  auto StringLiteral::end() const -> const char*   { return mStr + size(); }
+  auto StringLiteral::size() const -> int  { return StrLen( mStr ); }
+  auto StringLiteral::data() const -> const char*  { return mStr; }
+  auto StringLiteral::c_str() const -> const char* { return mStr; }
 } // namespace Tac
 

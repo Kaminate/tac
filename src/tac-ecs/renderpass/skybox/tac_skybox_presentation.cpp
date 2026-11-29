@@ -57,7 +57,7 @@ namespace Tac
   }
 #endif
 
-  static Skybox* GetSkybox( const World* world )
+  static auto GetSkybox( const World* world ) -> Skybox*
   {
     const Graphics* graphics{ Graphics::From( world ) };
     struct : public SkyboxVisitor

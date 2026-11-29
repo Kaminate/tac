@@ -17,10 +17,10 @@ namespace Tac
     Vector< T >      mValNums;
 
     dynmc T& AsEnum( dynmc void* v ) const { return ( dynmc T& )MetaIntegralType < std::underlying_type_t< T > >::As_T( v ); }
-    const T& AsEnum( const void* v ) const { return ( const T& )MetaIntegralType < std::underlying_type_t< T > >::As_T( v ); }
+    auto AsEnum( const void* v ) const -> const T& { return ( const T& )MetaIntegralType < std::underlying_type_t< T > >::As_T( v ); }
 
-    int    GetSizeOf() const override  { return (int)sizeof( T ); }
-    String ToString( const void* v ) const override
+    auto GetSizeOf() const -> int override  { return (int)sizeof( T ); }
+    auto ToString( const void* v ) const -> String override
     {
       const T t{ AsEnum( v ) };
       const int n{ Count() };
@@ -60,7 +60,7 @@ namespace Tac
       t = n ? mValNums[ 0 ] : ( T )0;
     }
 
-    int Count() const
+    auto Count() const -> int
     {
       return mValNums.size(); // same as mValStrs.size
     }

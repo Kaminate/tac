@@ -56,11 +56,11 @@ namespace Tac
   }
 }
 
-Tac::Render::TextureHandle Tac::DepthBufferLinearVisualizationRender(
+auto Tac::DepthBufferLinearVisualizationRender(
   Render::TextureHandle depthTexture,
   int w,
   int h,
-  Errors& errors )
+  Errors& errors ) -> Tac::Render::TextureHandle
 {
 
   DepthBufferVisuzliationInit( errors );

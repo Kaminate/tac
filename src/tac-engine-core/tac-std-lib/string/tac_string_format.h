@@ -20,7 +20,7 @@ namespace Tac
 {
 
   template < typename ... Args >
-  StringView FrameMemoryFormat( std::format_string< Args ... > fmt_str, Args&& ... args )
+  auto FrameMemoryFormat( std::format_string< Args ... > fmt_str, Args&& ... args ) -> StringView
   {
     const std::size_t n { std::formatted_size( fmt_str, std::forward<Args>( args )... ) };
     char* bytes{ ( char* )FrameMemoryAllocate( ( int )n + 1 ) };
@@ -30,7 +30,7 @@ namespace Tac
   }
 
   template < typename ... Args >
-  String FormatString( std::format_string< Args ... > fmt_str, Args&& ... args )
+  auto FormatString( std::format_string< Args ... > fmt_str, Args&& ... args ) -> String
   {
     const std::size_t n { std::formatted_size( fmt_str, std::forward<Args>( args )... ) };
     String s;

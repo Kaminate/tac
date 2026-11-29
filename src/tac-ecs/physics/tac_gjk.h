@@ -11,7 +11,7 @@ namespace Tac
 {
   struct Support
   {
-    virtual v3 GetFurthestPoint( const v3& dir ) const = 0;
+    virtual auto GetFurthestPoint( const v3& dir ) const -> v3 = 0;
   };
 
   struct SphereSupport : public Support
@@ -19,7 +19,7 @@ namespace Tac
     SphereSupport() = default;
     SphereSupport( v3 origin,
                    float radius );
-    v3 GetFurthestPoint( const v3& dir ) const override;
+    auto GetFurthestPoint( const v3& dir ) const -> v3 override;
     v3 mOrigin  {};
     float mRadius { };
   };
@@ -77,7 +77,7 @@ namespace Tac
 
   struct EPAHalfEdge
   {
-    EPAHalfEdge Reverse() const;
+    auto Reverse() const -> EPAHalfEdge;
     bool operator == ( const EPAHalfEdge& other ) const;
 
     CompoundSupport mFrom;

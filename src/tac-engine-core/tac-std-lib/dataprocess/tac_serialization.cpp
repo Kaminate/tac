@@ -20,7 +20,7 @@ namespace Tac
 
 }
 
-Tac::Endianness Tac::GetEndianness()
+auto Tac::GetEndianness() -> Tac::Endianness
   {
     union U16B
     {
@@ -102,7 +102,7 @@ namespace Tac
     }
   }
 
-  NetVarDiff NetVarRegistration::Diff( DiffParams diffParams ) const
+  auto NetVarRegistration::Diff( DiffParams diffParams ) const -> NetVarDiff
   {
     NetVarDiff result;
 
@@ -141,7 +141,7 @@ namespace Tac
     MemCpy( dst, src, n );
   }
 
-  void* WriteStream::Advance( int n )
+  auto WriteStream::Advance( int n ) -> void*
   {
     const int oldSize{ mBytes.size() };
     const int newSize{ oldSize + n };
@@ -153,7 +153,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  const void* ReadStream::Advance( int n )
+  auto ReadStream::Advance( int n ) -> const void*
   {
     if( mIndex + n > mBytes.size() )
       return nullptr;
@@ -162,7 +162,7 @@ namespace Tac
     mIndex += n;
     return result;
   }
-  int         ReadStream::Remaining() const { return mBytes.size() - mIndex; }
+  auto ReadStream::Remaining() const -> int { return mBytes.size() - mIndex; }
 
   void        ReadStream::ReadBytes( void* dst, int n, Errors& errors )
   {
@@ -188,11 +188,11 @@ namespace Tac
     if( mFlip )
       Reverse( ( char* )v, ( char* )v + n );
   }
-  u8    NetEndianConverter::Convert( u8 v )    { Convert( &v, sizeof( u8 ) ); return v; }
-  u16   NetEndianConverter::Convert( u16 v )   { Convert( &v, sizeof( u16 ) ); return v; }
-  u32   NetEndianConverter::Convert( u32 v )   { Convert( &v, sizeof( u32 ) ); return v; }
-  u64   NetEndianConverter::Convert( u64 v )   { Convert( &v, sizeof( u64 ) ); return v; }
-  float NetEndianConverter::Convert( float v ) { Convert( &v, sizeof( float ) ); return v; }
+  auto NetEndianConverter::Convert( u8 v ) -> u8    { Convert( &v, sizeof( u8 ) ); return v; }
+  auto NetEndianConverter::Convert( u16 v ) -> u16   { Convert( &v, sizeof( u16 ) ); return v; }
+  auto NetEndianConverter::Convert( u32 v ) -> u32   { Convert( &v, sizeof( u32 ) ); return v; }
+  auto NetEndianConverter::Convert( u64 v ) -> u64   { Convert( &v, sizeof( u64 ) ); return v; }
+  auto NetEndianConverter::Convert( float v ) -> float { Convert( &v, sizeof( float ) ); return v; }
 
   // -----------------------------------------------------------------------------------------------
 

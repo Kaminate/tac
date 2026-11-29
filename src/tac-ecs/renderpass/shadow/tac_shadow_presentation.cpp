@@ -64,7 +64,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static Render::TextureHandle CreateShadowMapDepth( const Light* light, Errors& errors )
+  static auto CreateShadowMapDepth( const Light* light, Errors& errors ) -> Render::TextureHandle
   {
     const Render::Image image
     {
@@ -107,13 +107,13 @@ namespace Tac
     }
   }
 
-  static m4 GetLightView( const Light* light )
+  static auto GetLightView( const Light* light ) -> m4
   {
     const Camera camera{ light->GetCamera() };
     return camera.View();
   }
 
-  static m4 GetLightProj( const Light* light )
+  static auto GetLightProj( const Light* light ) -> m4
   {
     const Camera camera{ light->GetCamera() };
     const Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
@@ -131,7 +131,7 @@ namespace Tac
     return m4::ProjPerspective( projParams );
   }
 
-  static ShadowPerFrame GetPerFrame( const Light* light )
+  static auto GetPerFrame( const Light* light ) -> ShadowPerFrame
   {
     const m4 view{ GetLightView( light ) };
     const m4 proj{ GetLightProj( light ) };
@@ -176,7 +176,7 @@ namespace Tac
     TAC_CALL( renderContext->UpdateBuffer( sCBufPerObj, updatePerObj, errors ) );
   }
 
-  static Render::DepthState         ShadowGetDepthState()
+  static auto ShadowGetDepthState() -> Render::DepthState
   {
     return Render::DepthState
     {
@@ -186,7 +186,7 @@ namespace Tac
     };
   }
 
-  static Render::BlendState         ShadowGetBlendState()
+  static auto ShadowGetBlendState() -> Render::BlendState
   {
     return Render::BlendState
     {
@@ -199,7 +199,7 @@ namespace Tac
     };
   }
 
-  static Render::VertexDeclarations ShadowGetVtxDecls()
+  static auto ShadowGetVtxDecls() -> Render::VertexDeclarations
   {
     struct GameModelVtx
     {
@@ -227,7 +227,7 @@ namespace Tac
     return decls;
   }
 
-  static Render::RasterizerState    ShadowGetRasterizer()
+  static auto ShadowGetRasterizer() -> Render::RasterizerState
   {
     return Render::RasterizerState
     {

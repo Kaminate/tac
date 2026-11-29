@@ -9,7 +9,7 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  static Render::DepthState      GetDepthState()
+  static auto GetDepthState() -> Render::DepthState
   {
     return Render::DepthState
     {
@@ -19,7 +19,7 @@ namespace Tac::Render
     };
   }
 
-  static Render::BlendState      GetBlendState()
+  static auto GetBlendState() -> Render::BlendState
   {
     const Render::BlendState state
     {
@@ -33,7 +33,7 @@ namespace Tac::Render
     return state;
   }
 
-  static Render::RasterizerState GetRasterizerState()
+  static auto GetRasterizerState() -> Render::RasterizerState
   {
     return Render::RasterizerState
     {
@@ -44,7 +44,7 @@ namespace Tac::Render
     };
   }
 
-  static Render::ProgramHandle   Create3DShader( const ShaderGraph& shaderGraph, Errors& errors )
+  static auto Create3DShader( const ShaderGraph& shaderGraph, Errors& errors ) -> Render::ProgramHandle
   {
     // subpath within Tac::Render::ProgramAttribs::mDir (no ext)
     const Vector< String > inputs
@@ -73,7 +73,7 @@ namespace Tac::Render
     return renderDevice->CreateProgram( programParams, errors );
   }
 
-  static Render::PipelineHandle  CreatePipeline( Render::ProgramHandle program, Errors& errors )
+  static auto CreatePipeline( Render::ProgramHandle program, Errors& errors ) -> Render::PipelineHandle
   {
     const Render::BlendState blendState{ GetBlendState() };
     const Render::DepthState depthState{ GetDepthState() };
@@ -108,7 +108,7 @@ namespace Tac::Render
   // -----------------------------------------------------------------------------------------------
 
 
-  void            RenderMaterial::Uninit()
+  void RenderMaterial::Uninit()
   {
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
     renderDevice->DestroyProgram( m3DShader );
@@ -117,8 +117,8 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  RenderMaterial* RenderMaterialApi::GetRenderMaterial( const Material* material,
-                                                        Errors& errors )
+  auto RenderMaterialApi::GetRenderMaterial( const Material* material,
+                                                        Errors& errors ) -> RenderMaterial*
   {
     if( RenderMaterial * renderMaterial{ sRenderMaterialCache.Find( material ) } )
       return renderMaterial;
@@ -178,12 +178,12 @@ namespace Tac::Render
     return &( sRenderMaterialCache.mRenderMaterials.emplace_back() = renderMaterial );
   }
 
-  void            RenderMaterialApi::Init()
+  void RenderMaterialApi::Init()
   {
     sInitialized = true;
   }
 
-  void            RenderMaterialApi::Uninit()
+  void RenderMaterialApi::Uninit()
   {
     sRenderMaterialCache.Clear();
 

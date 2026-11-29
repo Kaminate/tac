@@ -658,7 +658,7 @@ namespace Tac
   }
 
 
-  static VertexDeclarations GetVertexDeclarations()
+  static auto GetVertexDeclarations() -> VertexDeclarations
   {
     const VertexDeclaration posDecl
     {

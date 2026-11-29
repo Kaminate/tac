@@ -32,8 +32,10 @@ namespace Tac
 
     // Does not eat prepended whitespace
     bool EatStringExpected( StringView );
-    auto EatFloat( Errors& ) -> float;
+    //auto EatFloat( Errors& ) -> float;
     auto EatFloat() -> Optional< float >;
+    auto EatDouble() -> Optional< double >;
+    auto EatInt() -> Optional< int >;
     auto EatWord() -> StringView;
 
     // Peek functions return 0/false/nullptr if there is no space remaining

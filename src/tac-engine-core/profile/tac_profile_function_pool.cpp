@@ -5,7 +5,7 @@ namespace Tac
 {
   thread_local ProfileFunctionPool ProfileFunctionPool::sFunctionPool;
 
-  ProfileFunction*  ProfileFunctionPool::Alloc()
+  auto ProfileFunctionPool::Alloc() -> ProfileFunction*
   {
     if( mFunctionsUnused.empty() )
       return TAC_NEW ProfileFunction;
@@ -14,7 +14,7 @@ namespace Tac
     return result;
   }
 
-  ProfileFunction* ProfileFunctionPool::AllocCopy( const ProfileFunction* orig )
+  auto ProfileFunctionPool::AllocCopy( const ProfileFunction* orig ) -> ProfileFunction*
   {
     ProfileFunction* copy { ProfileFunctionPool::sFunctionPool.Alloc() };
     copy->DeepCopy( orig );

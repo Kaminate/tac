@@ -158,7 +158,7 @@ namespace Tac
   struct Converter
   {
     Converter( StringView stringView );
-    Codepoint   Extract();
+    auto Extract() -> Codepoint;
   private:
     char        GetNextByte();
 
@@ -331,7 +331,7 @@ auto Tac::CodepointsToUTF8( CodepointView codepointView ) -> StringView
       str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 6 ) );
       str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 0 ) );
     }
-    else if( codepoint > 0x80 )
+    else if( codepoint >= 0x80 )
     {
       str[ len++ ] = 0b11000000 | ( 0b00011111 & ( codepoint >> 6 ) );
       str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 0 ) );

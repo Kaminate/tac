@@ -5,9 +5,9 @@
 
 namespace Tac
 {
-  int  RingBuffer::size() const { return mSize; }
+  auto RingBuffer::size() const -> int { return mSize; }
 
-  int  RingBuffer::capacity() const { return mCapacity; }
+  auto RingBuffer::capacity() const -> int { return mCapacity; }
 
   bool RingBuffer::Push( const void* bytes, int byteCount )
   {

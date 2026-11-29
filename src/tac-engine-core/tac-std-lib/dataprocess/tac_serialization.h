@@ -29,7 +29,7 @@ namespace Tac
     Big, // Also called host byte order
   };
 
-  Endianness GetEndianness();            
+  auto GetEndianness() -> Endianness;            
 
   template< typename T >
   struct Bitfield
@@ -73,8 +73,8 @@ namespace Tac
 
 
   private:
-    const void* Advance( int );
-    int Remaining() const;
+    auto Advance( int ) -> const void*;
+    auto Remaining() const -> int;
 
   };
 
@@ -91,11 +91,11 @@ namespace Tac
 
     void WriteBytes( const void*, int );
     auto Data() -> void*                                                                           { return mBytes.data(); } 
-    int  Size() const                                                                              { return mBytes.size(); }
+    auto Size() const -> int                                                                              { return mBytes.size(); }
 
   private:
 
-    void* Advance( int );
+    auto Advance( int ) -> void*;
     Vector< char > mBytes;
   };
 

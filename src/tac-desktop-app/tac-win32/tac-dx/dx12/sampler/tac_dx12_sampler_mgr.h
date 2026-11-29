@@ -9,9 +9,9 @@ namespace Tac::Render
 {
   struct DX12SamplerMgr
   {
-    SamplerHandle CreateSampler( CreateSamplerParams );
+    auto CreateSampler( CreateSamplerParams ) -> SamplerHandle;
     void          DestroySampler( SamplerHandle );
-    DX12Sampler*  FindSampler( SamplerHandle );
+    auto FindSampler( SamplerHandle ) -> DX12Sampler*;
 
   private:
     using DX12Samplers = Array< DX12Sampler, 100 >;

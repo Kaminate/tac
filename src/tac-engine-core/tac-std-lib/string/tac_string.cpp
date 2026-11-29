@@ -5,6 +5,7 @@
 #include "tac-std-lib/tac_ints.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/dataprocess/tac_text_parser.h"
 
 
 // -------------------------------------------------------------------------------------------------
@@ -17,7 +18,7 @@ namespace Tac
     if( !val )
       return "0";
 
-    TAC_ASSERT( base >= 2 || base <= 16);
+    TAC_ASSERT( base >= 2 && base <= 16);
 
     String s;
     while( val )
@@ -131,7 +132,7 @@ namespace Tac
   {
     if( substr.mLen > mLen )
       return npos;
-    for( int i{}; i < mLen - substr.mLen; ++i )
+    for( int i{}; i <= mLen - substr.mLen; ++i )
       if( MemCmp( mStr + i, substr.mStr, substr.mLen ) == 0 )
         return i;
     return npos;
@@ -290,16 +291,18 @@ auto Tac::Itoa( int val, int base ) -> Tac::String
 
 auto Tac::Atof( const StringView s ) -> float
 {
-  return ( float )std::atof( s.data() );
+  ParseData data( s );
+  data.EatWhitespace();
+  data.EatStringExpected( "+" );
+  return data.EatFloat().GetValueOr( 0 );
 }
 
 auto Tac::Atoi( const StringView s ) -> int
 {
-  int res {};
-  int pow { 1 };
-  for( int i {}; i < s.size(); ++i, pow *= 10 )
-    res += ( s[ s.size() - i - 1 ] - '0' ) * pow;
-  return res;
+  ParseData data( s );
+  data.EatWhitespace();
+  data.EatStringExpected( "+" );
+  return data.EatInt().GetValueOr( 0 );
 }
 
 auto Tac::ToString( unsigned int val ) -> Tac::String       { return ItoaU64( ( u64 )val ); }

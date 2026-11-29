@@ -9,7 +9,7 @@ namespace Tac
 {
   // -----------------------------------------------------------------------------------------------
 
-  static HashValue HashCombine( HashValue a, HashValue b )
+  static auto HashCombine( HashValue a, HashValue b ) -> HashValue
   {
     return 37 * a + b;
   }
@@ -18,29 +18,29 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  Tac::HashValue Tac::Hashu32( u32 val )
+  auto Tac::Hashu32( u32 val ) -> Tac::HashValue
   {
     return 37 * val;
   }
 
-  Tac::HashValue Tac::Hashu64( u64 val )
+  auto Tac::Hashu64( u64 val ) -> Tac::HashValue
   {
     const HashValue h0{ ( HashValue )( val >> 4 ) };
     const HashValue h1{ ( HashValue )( val & 0xff ) };
     return Hash( h0, h1 );
   }
 
-  Tac::HashValue Tac::Hash( int val )
+  auto Tac::Hash( int val ) -> Tac::HashValue
   {
     return ( HashValue )( 37 * val );
   }
 
-  Tac::HashValue Tac::Hash( u64 val )
+  auto Tac::Hash( u64 val ) -> Tac::HashValue
   {
     return Hashu64( val );
   }
 
-  Tac::HashValue Tac::Hash( const char* s )
+  auto Tac::Hash( const char* s ) -> Tac::HashValue
   {
     Hasher h;
     while( char c = *s++ )
@@ -48,7 +48,7 @@ namespace Tac
     return h;
   }
 
-  Tac::HashValue Tac::Hash( const char* s, int n)
+  auto Tac::Hash( const char* s, int n) -> Tac::HashValue
   {
     Hasher h;
     for( int i{}; i < n; ++i )
@@ -61,10 +61,10 @@ namespace Tac
   //  return Hash( ( HashValue )i );
   //}
 
-  Tac::HashValue Tac::Hash( const StringView s) { return Hash( s.data(), s.size() ); }
-  Tac::HashValue Tac::Hash( const String& s)     { return Hash( s.data(), s.size() ); }
+  auto Tac::Hash( const StringView s) -> Tac::HashValue { return Hash( s.data(), s.size() ); }
+  auto Tac::Hash( const String& s) -> Tac::HashValue     { return Hash( s.data(), s.size() ); }
 
-  Tac::HashValue Tac::Hash( HashValue* v, int n)
+  auto Tac::Hash( HashValue* v, int n) -> Tac::HashValue
   {
     Hasher h;
     for( int i{}; i < n; ++i )
@@ -72,7 +72,7 @@ namespace Tac
     return h;
   }
 
-  Tac::HashValue Tac::Hash( HashValue a )
+  auto Tac::Hash( HashValue a ) -> Tac::HashValue
   {
     // you know, if our input is already hashed, there's no point in hashing it further.
     // but if our input is just a normal u32, then we should hash it, right?
@@ -82,12 +82,12 @@ namespace Tac
     return a;
   }
 
-  Tac::HashValue Tac::Hash( HashValue a, HashValue b)
+  auto Tac::Hash( HashValue a, HashValue b) -> Tac::HashValue
   {
     return HashCombine( a, b );
   }
 
-  Tac::HashValue Tac::Hash( HashValue a, HashValue b, HashValue c )
+  auto Tac::Hash( HashValue a, HashValue b, HashValue c ) -> Tac::HashValue
   {
     Hasher h;
     h.Eat( a );
@@ -96,7 +96,7 @@ namespace Tac
     return h;
   }
 
-  Tac::HashValue Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d )
+  auto Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d ) -> Tac::HashValue
   {
     Hasher h;
     h.Eat( a );
@@ -106,7 +106,7 @@ namespace Tac
     return h;
   }
 
-  Tac::HashValue Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d, HashValue e)
+  auto Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d, HashValue e) -> Tac::HashValue
   {
     Hasher h;
     h.Eat( a );

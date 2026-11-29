@@ -6,7 +6,7 @@
 namespace Tac
 {
 
-  static const MetaType* FindMetaType( StringView str )
+  static auto FindMetaType( StringView str ) -> const MetaType*
   {
     const Array allMetaTypes
     {
@@ -26,7 +26,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  MaterialVSOut MaterialVSOut::FromJson( const Json* json )
+  auto MaterialVSOut::FromJson( const Json* json ) -> MaterialVSOut
   {
     Vector< Variable > vars;
     if( json )

@@ -47,13 +47,13 @@ namespace Tac
   float deltaY { ( y1 - y0 ) / jmax }; // cell x-dimension
 
   // initial values
-  float RhoT0( float x, float y );
+  auto RhoT0( float x, float y ) -> float;
 
   // dirichlet boundary conditions
-  float RhoX0( float y, float t ); // phi0
-  float RhoX1( float y, float t ); // phi1
-  float RhoY0( float y, float t ); // psi0
-  float RhoY1( float y, float t ); // psi1
+  auto RhoX0( float y, float t ) -> float; // phi0
+  auto RhoX1( float y, float t ) -> float; // phi1
+  auto RhoY0( float y, float t ) -> float; // psi0
+  auto RhoY1( float y, float t ) -> float; // psi1
 
   // locals
   float kappa; // density viscosity constant ( positive )
@@ -186,9 +186,9 @@ namespace Tac
   //static float( *sGraphEqGx )( float );
 
   using Fn2D = float( * )( float );
-  float Ex1FxEqualsXMinusCosX( float x ) { return x - Cos( x ); }
-  float Ex1GxEqualsCosX( float x )       { return Cos( x ); }
-  float Ex1YEqualsX( float x )           { return x; }
+  auto Ex1FxEqualsXMinusCosX( float x ) -> float { return x - Cos( x ); }
+  auto Ex1GxEqualsCosX( float x ) -> float       { return Cos( x ); }
+  auto Ex1YEqualsX( float x ) -> float           { return x; }
 
 
   struct EquationGrapher
@@ -312,7 +312,7 @@ namespace Tac
 
     }
 
-    v2   GraphToWindow( v2 p )
+    auto GraphToWindow( v2 p ) -> v2
     {
       return canvas_pos + v2( ( p.x - viewMini.x ) * px_per_unit_x,
                               ( -p.y + viewMaxi.y ) * px_per_unit_y );

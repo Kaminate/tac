@@ -7,7 +7,7 @@
 
 namespace Tac::Render
 {
-  static const char* D3D12_MESSAGE_SEVERITY_ToString( D3D12_MESSAGE_SEVERITY Severity )
+  static auto D3D12_MESSAGE_SEVERITY_ToString( D3D12_MESSAGE_SEVERITY Severity ) -> const char*
   {
     switch( Severity )
     {

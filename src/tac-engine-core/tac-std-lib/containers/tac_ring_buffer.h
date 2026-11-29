@@ -11,8 +11,8 @@ namespace Tac
     bool Push( const void* dataBytes, int dataByteCount );
     bool Pop( void* dataBytes, int dataByteCount );
     bool Empty();
-    int  size() const;
-    int  capacity() const;
+    auto size() const -> int;
+    auto capacity() const -> int;
 
   private:
     int   mCapacity {};

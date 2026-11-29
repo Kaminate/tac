@@ -19,10 +19,10 @@ namespace Tac
 
   struct AABB32
   {
-    float Area() const;
+    auto Area() const -> float;
     void  Grow( const AABB32& );
     void  Grow( v3 );
-    v3    Center() const { return ( mMin + mMax ) / 2; }
+    auto Center() const -> v3 { return ( mMin + mMax ) / 2; }
 
     v3    mMin         { inf };
     TAC_PAD_BYTES( 4 ) {};
@@ -78,7 +78,7 @@ namespace Tac
   struct BVHTriangles : public Vector< BVHTriangle >
   {
     dynmc BVHTriangle& GetTriangle( BVHTriangle::Index32 i ) dynmc { return (*this)[ i.mIndex ]; }
-    const BVHTriangle& GetTriangle( BVHTriangle::Index32 i ) const { return (*this)[ i.mIndex ]; }
+    auto GetTriangle( BVHTriangle::Index32 i ) const -> const BVHTriangle& { return (*this)[ i.mIndex ]; }
   };
 
   struct VertexExtraData
@@ -99,7 +99,7 @@ namespace Tac
   struct BVHTriangleExtraDatas : Vector< BVHTriangleExtraData >
   {
     dynmc BVHTriangleExtraData& GetTriangleExtraData( BVHTriangle::Index32 i ) dynmc { return (*this)[ i.mIndex ]; }
-    const BVHTriangleExtraData& GetTriangleExtraData( BVHTriangle::Index32 i ) const { return (*this)[ i.mIndex ]; }
+    auto GetTriangleExtraData( BVHTriangle::Index32 i ) const -> const BVHTriangleExtraData& { return (*this)[ i.mIndex ]; }
   };
 
   static_assert_gpu_padded( BVHTriangleExtraData );
@@ -107,8 +107,8 @@ namespace Tac
   struct BVHNode
   {
     bool IsLeaf() const;
-    u32 GetLChild() const;
-    u32 GetRChild() const;
+    auto GetLChild() const -> u32;
+    auto GetRChild() const -> u32;
 
     AABB32 mAABB; // modelspace?
     union
@@ -134,9 +134,9 @@ namespace Tac
     void  Refit();
     void  Subdivide( u32 );
     void  UpdateNodeBounds( u32 );
-    float FindBestSplitPlane( const BVHNode&, int&, float& );
-    float EvaluateSAH( const BVHNode&, int, float );
-    float CalculateNodeCost( const BVHNode& );
+    auto FindBestSplitPlane( const BVHNode&, int&, float& ) -> float;
+    auto EvaluateSAH( const BVHNode&, int, float ) -> float;
+    auto CalculateNodeCost( const BVHNode& ) -> float;
 
     BVHMesh*          mMesh            {};
     Vector< u32 >     mTriangleIndices {}; // Indexes into BVHMesh::mTriangles
@@ -159,14 +159,14 @@ namespace Tac
     struct Index32 { u32 mIndex{}; };
 
     dynmc BVHMesh& GetMesh( Index32 i ) dynmc { return ( *this )[ i.mIndex ]; }
-    const BVHMesh& GetMesh( Index32 i ) const { return ( *this )[ i.mIndex ]; }
+    auto GetMesh( Index32 i ) const -> const BVHMesh& { return ( *this )[ i.mIndex ]; }
   };
 
   struct TLASNode
   {
     bool IsLeaf() const;
-    u32 GetLChild() const;
-    u32 GetRChild() const;
+    auto GetLChild() const -> u32;
+    auto GetRChild() const -> u32;
     AABB32 GetAABB() const;
 
     v3  mAABBMin; // worldspace?
@@ -211,7 +211,7 @@ namespace Tac
   {
     struct Index32{ u32 mIndex{}; };
 
-    const BVHInstance& GetInstance( Index32 i ) const { return ( *this )[ i.mIndex ]; }
+    auto GetInstance( Index32 i ) const -> const BVHInstance& { return ( *this )[ i.mIndex ]; }
     dynmc BVHInstance& GetInstance( Index32 i ) dynmc { return ( *this )[ i.mIndex ]; }
   };
 
@@ -219,11 +219,11 @@ namespace Tac
   struct TLAS
   {
     void Build();
-    const TLASNode& Root() const;
+    auto Root() const -> const TLASNode&;
     dynmc TLASNode& Root() dynmc;
 
   private:
-    int FindBestMatch( int* List, int N, int A );
+    auto FindBestMatch( int* List, int N, int A ) -> int;
 
   public:
 
@@ -261,13 +261,13 @@ namespace Tac
 
   struct SceneBVH
   {
-    SceneIntersection           IntersectTLAS( BVHRay ray_worldspace ) const;
+    auto IntersectTLAS( BVHRay ray_worldspace ) const -> SceneIntersection;
     void                        IntersectBLAS( BVHRay ray_worldspace,
                                                u32 iInstance,
                                                SceneIntersection* ) const;
 
-    static SceneBVH*            CreateBVH( const World*, Errors& );
-    static Render::BufferHandle CreateBuffer( int, const void*, int, const char*, Errors& );
+    static auto CreateBVH( const World*, Errors& ) -> SceneBVH*;
+    static auto CreateBuffer( int, const void*, int, const char*, Errors& ) -> Render::BufferHandle;
 
 
 
@@ -300,8 +300,8 @@ namespace Tac
     void DebugVisualizeSceneBVH( Debug3DDrawData*, SceneBVH* );
 
   private:
-    const BVHMesh* FindSelectedMesh( SceneBVH* ) const;
-    const BVHNode* FindSelectedNode( const BVHMesh* );
+    auto FindSelectedMesh( SceneBVH* ) const -> const BVHMesh*;
+    auto FindSelectedNode( const BVHMesh* ) -> const BVHNode*;
 
     void DebugImguiSceneBVHMeshes( SceneBVH* );
     void DebugImguiSceneBVHMesh( const BVHMesh* );

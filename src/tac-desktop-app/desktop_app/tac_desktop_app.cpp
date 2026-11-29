@@ -45,7 +45,6 @@ namespace Tac
   static DesktopApp      sDesktopApp;
   static SettingsRoot    sSettingsRoot;
   static const bool      sVerbose;
-  static ThreadAllocator sAppThreadAllocator;
   static GameTime        sRenderDelay;
   static int             sNumRenderFramesSincePrevSimFrame;
   
@@ -198,8 +197,7 @@ namespace Tac
   static void DesktopAppInit( Errors& errors )
   {
     sApp = App::Create();
-    sAppThreadAllocator.Init( 1024 * 1024 * 10 ); // 10MB
-    FrameMemorySetThreadAllocator( &sAppThreadAllocator );
+    FrameMemoryInitThreadAllocator( 1024 * 1024 * 10 );
     Shell::sShellAppName = sApp->GetAppName();
     Shell::sShellStudioName = sApp->GetStudioName();
     Shell::sShellPrefPath = TAC_CALL( OS::OSGetApplicationDataPath( errors ) );
@@ -207,8 +205,8 @@ namespace Tac
     TAC_ASSERT( !Shell::sShellStudioName.empty() );
     TAC_ASSERT( !Shell::sShellPrefPath.empty() );
 
-    // macos appDataPath = /Users/Nate/Library/Application Support/Studio/Project
-    // win32 appDataPath = C:/Users/Nate/AppData/Roaming/Studio/Project
+    // macos: /Users/Nate/Library/Application Support/Studio/Project
+    // win32: C:/Users/Nate/AppData/Roaming/Studio/Project
     TAC_RAISE_ERROR_IF( !Shell::sShellPrefPath.Exists(),
                         String() + "app data path " + Shell::sShellPrefPath + " doesnt exist" );
     LogApi::LogSetPath( Shell::sShellPrefPath / ( Shell::sShellAppName + ".tac.log" ) );

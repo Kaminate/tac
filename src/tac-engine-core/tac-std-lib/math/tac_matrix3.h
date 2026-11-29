@@ -17,8 +17,8 @@ namespace Tac
     void Normalize();
     void Zero();
 
-    float& operator[]( int );
-    float operator[]( int ) const;
+    auto operator[]( int ) -> float&;
+    auto operator[]( int ) const -> float;
   };
 #endif
 

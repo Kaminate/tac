@@ -89,7 +89,7 @@ namespace Tac
   }
 
   template< typename TIter, typename T >
-  TIter Find( TIter first, TIter last, const T& t )
+  auto Find( TIter first, TIter last, const T& t ) -> TIter
   {
     for( TIter iter { first }; iter != last; ++iter )
       if( *iter == t )
@@ -98,7 +98,7 @@ namespace Tac
   }
 
   template< typename TIter, typename TPred >
-  TIter FindIf( TIter first, TIter last, TPred pred )
+  auto FindIf( TIter first, TIter last, TPred pred ) -> TIter
   {
     for( TIter iter { first }; iter != last; ++iter )
       if( pred( *iter ) )

@@ -49,7 +49,7 @@ struct Tac::Set
   {
     bool        operator ==( const ConstIterator& ) const = default;
     void        operator ++();
-    const T&    operator *()            { return mCur->mT; }
+    auto operator *() -> const T&            { return mCur->mT; }
 
     const Node* mCur       {};
     int         mRemaining {};
@@ -59,7 +59,7 @@ struct Tac::Set
   {
     bool     operator ==( const Iterator& ) const = default;
     void     operator ++();
-    T&       operator *()               { return mCur->mT; }
+    auto operator *() -> T&               { return mCur->mT; }
 
     Node*    mCur       {};
     int      mRemaining {};
@@ -88,24 +88,24 @@ struct Tac::Set
     TAC_ASSERT( false );
   }
 
-  Iterator      begin();
-  Iterator      end()                   { return {}; }
-  ConstIterator begin() const;
-  ConstIterator end() const             { return {}; }
+  auto begin() -> Iterator;
+  auto end() -> Iterator                   { return {}; }
+  auto begin() const -> ConstIterator;
+  auto end() const -> ConstIterator             { return {}; }
   void          Remove( T );
   void          erase( T t )            { Remove( t ); }
   bool          Contains( T t ) const   { return FindNode( t )->mOccupied; }
   void          clear();
-  int           size() const            { return mSize; }
+  auto size() const -> int            { return mSize; }
   bool          empty() const           { return !mSize; }
   bool          insert( T );
   void          Reserve( int );
 
 private:
-  Node*         FindNode( T t )         { return &mNodes[ FindNodeIndex(t) ]; }
-  const Node*   FindNode( T t ) const   { return &mNodes[ FindNodeIndex(t) ]; }
-  int           FindNodeIndex( T ) const;
-  int           BaseNodeIndex( HashValue n ) const { return int( unsigned( n ) % mCapacity ); }
+  auto FindNode( T t ) -> Node*         { return &mNodes[ FindNodeIndex(t) ]; }
+  auto FindNode( T t ) const -> const Node*   { return &mNodes[ FindNodeIndex(t) ]; }
+  auto FindNodeIndex( T ) const -> int;
+  auto BaseNodeIndex( HashValue n ) const -> int { return int( unsigned( n ) % mCapacity ); }
 
 
 

@@ -35,17 +35,17 @@ namespace Tac
   static const Happy kHappyBoi( 1 );
   static const Happy kHappyGrl( 2 );
 
-  void* Allocate( std::size_t, StackFrame );
-  void* Allocate( std::size_t );
+  auto Allocate( std::size_t, StackFrame ) -> void*;
+  auto Allocate( std::size_t ) -> void*;
   void Deallocate( void* );
 }
 
 
 // Example use: mBytes = TAC_NEW char[ byteCount ];
-void* operator new ( std::size_t );
+auto operator new ( std::size_t ) -> void*;
 
 // Example use: args.mElements.push_back( TAC_NEW( kHappyGril ) Json( s ) );
-void* operator new ( std::size_t, Tac::Happy );
+auto operator new ( std::size_t, Tac::Happy ) -> void*;
 
 // Each new must be paired with a delete
 void operator delete( void* ) noexcept;

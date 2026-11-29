@@ -65,7 +65,7 @@ namespace Tac
       point = ( transform * v4( point, 1.0f ) ).xyz();
   }
 
-  v3 SphereSupport::GetFurthestPoint( const v3& dir ) const
+  auto SphereSupport::GetFurthestPoint( const v3& dir ) const -> v3
   {
     TAC_ASSERT( Abs( dir.Length() - 1 ) < 0.001f );
     const v3 result { mOrigin + mRadius * dir };
@@ -82,7 +82,7 @@ namespace Tac
     mRadius = radius;
   }
 
-  v3 CapsuleSupport::GetFurthestPoint( const v3& dir ) const
+  auto CapsuleSupport::GetFurthestPoint( const v3& dir ) const -> v3
   {
     TAC_ASSERT( Abs( dir.Length() - 1 ) < 0.001f );
     const float botDot { Dot( dir, mBotSpherePos ) };
@@ -92,7 +92,7 @@ namespace Tac
       : mTopSpherePos + dir * mRadius;
   }
 
-  v3 ConvexPolygonSupport::GetFurthestPoint( const v3& dir ) const
+  auto ConvexPolygonSupport::GetFurthestPoint( const v3& dir ) const -> v3
   {
     int iLargestDot {};
     float largestDot { -1 };
@@ -559,7 +559,7 @@ namespace Tac
   }
 
 
-  CompoundSupport GJK::GetCompountSupport( const v3& dir )
+  auto GJK::GetCompountSupport( const v3& dir ) -> CompoundSupport
   {
     const v3 leftSupport { mLeft->GetFurthestPoint( dir ) };
     const v3 rightSupport { mRight->GetFurthestPoint( -dir ) };
@@ -598,7 +598,7 @@ namespace Tac
     ComputeDist();
   }
 
-  v3 EPATriangle::GetArbitraryPointOnTriangle()
+  auto EPATriangle::GetArbitraryPointOnTriangle() -> v3
   {
     // could be any of mv0, mv1, mv2
     return mV0.mDiffPt;
@@ -611,7 +611,7 @@ namespace Tac
   }
 
 
-  EPAHalfEdge EPAHalfEdge::Reverse() const
+  auto EPAHalfEdge::Reverse() const -> EPAHalfEdge
   {
     return EPAHalfEdge
     {

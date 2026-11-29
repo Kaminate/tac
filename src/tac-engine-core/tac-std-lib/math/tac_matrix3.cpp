@@ -122,8 +122,8 @@ namespace Tac
 
     }
 
-    float& TmpQuat::operator[]( int i )         { return ( &x )[ i ]; }
-    float TmpQuat::operator[]( int i ) const    { return ( &x )[ i ]; }
+    auto TmpQuat::operator[]( int i ) -> float&         { return ( &x )[ i ]; }
+    auto TmpQuat::operator[]( int i ) const -> float    { return ( &x )[ i ]; }
 
     m3::m3(TmpQuat rotate )
     {

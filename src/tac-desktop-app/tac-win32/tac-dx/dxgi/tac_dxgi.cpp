@@ -391,7 +391,7 @@ namespace Tac
 
 
 #if 0
-  Render::Format Render::GetFormat( const DXGI_FORMAT format )
+  auto Render::GetFormat( const DXGI_FORMAT format ) -> Render::Format
   {
     for( const Render::FormatPair& formatPair : gFormatPairs )
       if( formatPair.mFormatDXGI == format )

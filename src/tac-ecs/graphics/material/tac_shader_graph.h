@@ -15,10 +15,10 @@ namespace Tac
   struct ShaderGraph
   {
     static Json          JsonSave( const ShaderGraph& );
-    static ShaderGraph   JsonLoad( const Json& );
+    static auto JsonLoad( const Json& ) -> ShaderGraph;
 
     static void          FileSave( const ShaderGraph&, AssetPathStringView, Errors& );
-    static ShaderGraph   FileLoad( AssetPathStringView, Errors& );
+    static auto FileLoad( AssetPathStringView, Errors& ) -> ShaderGraph;
 
     MaterialVSOut        mMaterialVSOut       {};
     MaterialInput        mMaterialInputs      {};

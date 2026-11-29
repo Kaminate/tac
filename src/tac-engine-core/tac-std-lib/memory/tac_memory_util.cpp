@@ -8,9 +8,9 @@
 namespace Tac
 {
 
-  String FormatBytes( const int byteCount ) { return FormatBytes( { .mByteCount = byteCount } ); }
+  auto FormatBytes( const int byteCount ) -> String { return FormatBytes( { .mByteCount = byteCount } ); }
 
-  String FormatBytes(const FormatByteSpec& spec )
+  auto FormatBytes(const FormatByteSpec& spec ) -> String
   {
     int byteCount { spec.mByteCount };
     TAC_ASSERT( byteCount != -1 );

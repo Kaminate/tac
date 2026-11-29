@@ -14,7 +14,7 @@ namespace Tac
 {
   struct WavefrontObjVtxDeclCreator
   {
-    static Render::VertexDeclarations Create( const WavefrontObj& wavefrontObj  )
+    static auto Create( const WavefrontObj& wavefrontObj  ) -> Render::VertexDeclarations
     {
       return WavefrontObjVtxDeclCreator( wavefrontObj ).mVertexDeclarations;
     }

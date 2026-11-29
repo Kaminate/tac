@@ -67,7 +67,7 @@ namespace Tac
     mScrollToBottom = true;
   }
 
-  String    LogWindow::VisualizeLog()
+  auto LogWindow::VisualizeLog() -> String
   {
     int maxVisBytes { 1000 };
     if( mByteCount > maxVisBytes )
@@ -154,7 +154,7 @@ namespace Tac
     //}
   }
 
-  LogNumber LogWindow::ReadStringLength( int beginIndex )
+  auto LogWindow::ReadStringLength( int beginIndex ) -> LogNumber
   {
     LogNumber stringByteCount;
     Read( ( char* )&stringByteCount, beginIndex, sizeof( LogNumber ) );

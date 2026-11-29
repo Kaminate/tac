@@ -37,7 +37,7 @@ namespace Tac::Render
     kRGBA8_unorm_srgb,
   };
 
-  int GetTexFmtSize( TexFmt );
+  auto GetTexFmtSize( TexFmt ) -> int;
 
   // -----------------------------------------------------------------------------------------------
 
@@ -264,8 +264,8 @@ namespace Tac::Render
     Binding mBinding{};
   };
 
-  constexpr BindingMask operator | ( Binding lhs, Binding rhs ) { return { ( Binding )( ( unsigned )lhs | ( unsigned )rhs ) }; }
-  constexpr BindingMask operator & ( Binding lhs, Binding rhs ) { return { ( Binding )( ( unsigned )lhs & ( unsigned )rhs ) }; }
+  constexpr auto operator | ( Binding lhs, Binding rhs ) -> BindingMask { return { ( Binding )( ( unsigned )lhs | ( unsigned )rhs ) }; }
+  constexpr auto operator & ( Binding lhs, Binding rhs ) -> BindingMask { return { ( Binding )( ( unsigned )lhs & ( unsigned )rhs ) }; }
 
 
   struct CreateTextureParams

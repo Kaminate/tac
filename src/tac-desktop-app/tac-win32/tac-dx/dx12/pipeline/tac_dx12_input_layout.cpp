@@ -8,7 +8,7 @@
 namespace Tac::Render
 {
 
-  static const char* GetSemanticName( Attribute attribType )
+  static auto GetSemanticName( Attribute attribType ) -> const char*
   {
     switch( attribType )
     {
@@ -23,8 +23,8 @@ namespace Tac::Render
     }
   }
 
-  const VertexDeclaration* FindVtxDecl( const VertexDeclarations& vtxDecls,
-                                        StringView semanticName )
+  auto FindVtxDecl( const VertexDeclarations& vtxDecls,
+                                        StringView semanticName ) -> const VertexDeclaration*
   {
     for( const VertexDeclaration& vtxDecl : vtxDecls )
       if( ( StringView )GetSemanticName( vtxDecl.mAttribute ) == semanticName )

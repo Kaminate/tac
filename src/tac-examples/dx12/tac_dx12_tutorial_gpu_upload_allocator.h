@@ -28,12 +28,12 @@ namespace Tac::Render
       mCommandQueue = commandQueue;
     };
 
-    DX12ExampleGPUUploadPage RequestPage( int byteCount, Errors& );
+    auto RequestPage( int byteCount, Errors& ) -> DX12ExampleGPUUploadPage;
     void          UnretirePages();
     void          RetirePage( DX12ExampleGPUUploadPage, FenceSignal );
 
   private:
-    DX12ExampleGPUUploadPage AllocateNewPage( int byteCount, Errors& );
+    auto AllocateNewPage( int byteCount, Errors& ) -> DX12ExampleGPUUploadPage;
 
     struct RetiredPage
     {
@@ -67,7 +67,7 @@ namespace Tac::Render
     };
 
 
-    DynAlloc Allocate( int const byteCount, Errors& );
+    auto Allocate( int const byteCount, Errors& ) -> DynAlloc;
     void     FreeAll( FenceSignal FenceID );
 
   private:

@@ -18,7 +18,7 @@ namespace Tac
 }
 
 // Generally speaking, there should be no dynmaic allocations per frame
-void* Tac::Allocate( const std::size_t sz )
+auto Tac::Allocate( const std::size_t sz ) -> void*
 {
   void* result{ std::malloc( sz ) };
   
@@ -37,7 +37,7 @@ void* Tac::Allocate( const std::size_t sz )
   return result;
 }
 
-void* Tac::Allocate( const std::size_t sz, const StackFrame stackFrame )
+auto Tac::Allocate( const std::size_t sz, const StackFrame stackFrame ) -> void*
 {
   TAC_UNUSED_PARAMETER( stackFrame );
   return Tac::Allocate( sz );
@@ -73,12 +73,12 @@ void  operator delete( void* ptr, const Tac::Happy ) noexcept
   Tac::Deallocate( ptr );
 }
 
-void* operator new( const std::size_t sz )
+auto operator new( const std::size_t sz ) -> void*
 {
   return Tac::Allocate( sz, Tac::sNewStackFrame );
 }
 
-void* operator new( const std::size_t sz, Tac::Happy )
+auto operator new( const std::size_t sz, Tac::Happy ) -> void*
 {
   return Tac::Allocate( sz, Tac::sNewStackFrame );
 }

@@ -10,21 +10,21 @@ namespace Tac
 
   static FixedVector< ComponentInfo, 10 > sSystemInfos;
 
-  ComponentInfo* ComponentInfo::Iterate::begin() { return sSystemInfos.begin(); }
-  ComponentInfo* ComponentInfo::Iterate::end()   { return sSystemInfos.end(); }
+  auto ComponentInfo::Iterate::begin() -> ComponentInfo* { return sSystemInfos.begin(); }
+  auto ComponentInfo::Iterate::end() -> ComponentInfo*   { return sSystemInfos.end(); }
 
-  int                    ComponentInfo::GetIndex() const
+  auto ComponentInfo::GetIndex() const -> int
   {
     return ( int )( this - sSystemInfos.data() );
   }
 
-  ComponentInfo* ComponentInfo::Register()
+  auto ComponentInfo::Register() -> ComponentInfo*
   {
     sSystemInfos.push_back( ComponentInfo() );
     return &sSystemInfos.back();
   }
 
-  ComponentInfo* ComponentInfo::Find( const char* name )
+  auto ComponentInfo::Find( const char* name ) -> ComponentInfo*
   {
     for( ComponentInfo& entry : sSystemInfos )
       if( !StrCmp( entry.mName, name ) )

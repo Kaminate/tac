@@ -10,15 +10,15 @@ namespace Tac
   {
     ~IdCollection();
 
-    int    Alloc();
+    auto Alloc() -> int;
     void   Free( int );
-    int    size() const          { return mSize; }
+    auto size() const -> int          { return mSize; }
 
     // Iterate through allocated ids
     int*       begin()           { return mDense; }
-    const int* begin() const     { return mDense; }
+    auto begin() const -> const int*     { return mDense; }
     int*       end()             { return mDense + mSize; }
-    const int* end() const       { return mDense + mSize; }
+    auto end() const -> const int*       { return mDense + mSize; }
 
   private:
     void   reserve( int );

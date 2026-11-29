@@ -83,19 +83,19 @@ namespace Tac
       }
 
       void     clear()                    { mTs = nullptr; mTCount = 0; mTCapacity = 0; }
-      int      size() const               { return mTCount; }
+      auto size() const -> int               { return mTCount; }
       void     pop_back()                 { TAC_ASSERT( mTCount ); mTCount--; }
       bool     empty() const              { return !mTCount; }
-      T*       begin()                    { return mTs; };
-      const T* begin() const              { return mTs; };
-      T*       end()                      { return mTs + mTCount; };
-      const T* end() const                { return mTs + mTCount; };
-      T&       front()                    { return *begin(); }
-      T&       back()                     { return mTs[ mTCount - 1 ]; }
-      T*       data()                     { return mTs; }
-      const T* data() const               { return mTs; }
-      T&       operator []( int i )       { return mTs[ i ]; }
-      const T& operator []( int i ) const { return mTs[ i ]; }
+      auto begin() -> T*                    { return mTs; };
+      auto begin() const -> const T*              { return mTs; };
+      auto end() -> T*                      { return mTs + mTCount; };
+      auto end() const -> const T*                { return mTs + mTCount; };
+      auto front() -> T&                    { return *begin(); }
+      auto back() -> T&                     { return mTs[ mTCount - 1 ]; }
+      auto data() -> T*                     { return mTs; }
+      auto data() const -> const T*               { return mTs; }
+      auto operator []( int i ) -> T&       { return mTs[ i ]; }
+      auto operator []( int i ) const -> const T& { return mTs[ i ]; }
 
       T*       mTs        {};
       int      mTCount    {};

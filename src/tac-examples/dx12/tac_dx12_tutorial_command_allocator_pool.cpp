@@ -25,7 +25,7 @@ namespace Tac::Render
     mElements.Push( element );
   }
 
-  PCom< ID3D12CommandAllocator > DX12ExampleCommandAllocatorPool::CreateNewCmdAllocator( Errors& errors )
+  auto DX12ExampleCommandAllocatorPool::CreateNewCmdAllocator( Errors& errors ) -> PCom< ID3D12CommandAllocator >
   {
     PCom< ID3D12CommandAllocator > allocator;
 
@@ -39,14 +39,14 @@ namespace Tac::Render
     return allocator;
   }
 
-  PCom< ID3D12CommandAllocator > DX12ExampleCommandAllocatorPool::GetAllocator( Errors& errors )
+  auto DX12ExampleCommandAllocatorPool::GetAllocator( Errors& errors ) -> PCom< ID3D12CommandAllocator >
   {
     FenceSignal fenceSignal = mCommandQueue->GetLastCompletedFenceValue();
     return GetAllocator( fenceSignal, errors );
   }
 
-  PCom< ID3D12CommandAllocator > DX12ExampleCommandAllocatorPool::GetAllocator(
-    FenceSignal signalVal, Errors& errors )
+  auto DX12ExampleCommandAllocatorPool::GetAllocator(
+    FenceSignal signalVal, Errors& errors ) -> PCom< ID3D12CommandAllocator >
   {
     if( PCom< ID3D12CommandAllocator > allocator{ TryReuseAllocator( signalVal ) }  )
       return allocator;
@@ -54,8 +54,8 @@ namespace Tac::Render
     return CreateNewCmdAllocator(errors);
   }
 
-  PCom< ID3D12CommandAllocator > DX12ExampleCommandAllocatorPool::TryReuseAllocator(
-    FenceSignal signalVal )
+  auto DX12ExampleCommandAllocatorPool::TryReuseAllocator(
+    FenceSignal signalVal ) -> PCom< ID3D12CommandAllocator >
   {
     if( mElements.empty() )
       return {};

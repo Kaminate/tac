@@ -22,13 +22,13 @@ namespace Tac::Render
     void        Create( ID3D12Device*, Errors& );
 
     bool        IsFenceComplete( FenceSignal );
-    FenceSignal ExecuteCommandList( ID3D12CommandList*, Errors& );
+    auto ExecuteCommandList( ID3D12CommandList*, Errors& ) -> FenceSignal;
     void        WaitForFence( FenceSignal, Errors& );
     void        WaitForIdle( Errors& );
-    FenceSignal IncrementFence( Errors& );
-    FenceSignal GetLastCompletedFenceValue();
+    auto IncrementFence( Errors& ) -> FenceSignal;
+    auto GetLastCompletedFenceValue() -> FenceSignal;
 
-    ID3D12CommandQueue* GetCommandQueue() { return mCommandQueue.Get(); }
+    auto GetCommandQueue() -> ID3D12CommandQueue* { return mCommandQueue.Get(); }
     
   private:
     //void   UpdateLastCompletedFenceValue(u64);

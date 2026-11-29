@@ -72,7 +72,7 @@ namespace Tac
     void            Update( Errors& );
     void            DebugImgui( Errors& );
     void            ImguiCreatePlayerPopup( Errors& );
-    User*           AddPlayer( StringView name, Errors& );
+    auto AddPlayer( StringView name, Errors& ) -> User*;
     void            PopulateWorldInitial();
     void            Draw( Errors& );
     void            AddMorePlayers( Errors& );

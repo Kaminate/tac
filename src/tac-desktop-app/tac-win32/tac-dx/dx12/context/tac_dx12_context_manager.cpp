@@ -21,7 +21,7 @@ namespace Tac::Render
     TAC_ASSERT( mDevice );
   }
 
-  DX12Context* DX12ContextManager::GetContext( Errors& errors )
+  auto DX12ContextManager::GetContext( Errors& errors ) -> DX12Context*
   {
     DX12Context* dx12Context{};
 
@@ -50,7 +50,7 @@ namespace Tac::Render
     return dx12Context;
   }
 
-  PCom< ID3D12GraphicsCommandList > DX12ContextManager::CreateCommandList( Errors& errors )
+  auto DX12ContextManager::CreateCommandList( Errors& errors ) -> PCom< ID3D12GraphicsCommandList >
   {
     // Create the command list
     //

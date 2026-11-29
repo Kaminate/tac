@@ -58,7 +58,7 @@ namespace Tac
       T* mEnd;
     };
 
-    Iterator begin()
+    auto begin() -> Iterator
     {
       return
       {
@@ -67,7 +67,7 @@ namespace Tac
       };
     }
 
-    Iterator end()
+    auto end() -> Iterator
     {
       return
       {

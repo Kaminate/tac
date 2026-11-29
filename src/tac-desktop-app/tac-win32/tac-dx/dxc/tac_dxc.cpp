@@ -78,7 +78,7 @@ namespace Tac::Render
        const DXCCompileParams& mCompileParams;
     };
 
-    String             GetTarget( D3D_SHADER_MODEL model ) const
+    auto GetTarget( D3D_SHADER_MODEL model ) const -> String
     {
       // example return value: "vs_6_1"
       return String() + String( 1, Tac::ToLower( mLetter ) ) + "s"
@@ -86,7 +86,7 @@ namespace Tac::Render
         + "_" + ( '0' + ( char )( ( int )model % 16 ) );
     }
 
-    Optional< String > FindEntryPoint( StringView shader ) const
+    auto FindEntryPoint( StringView shader ) const -> Optional< String >
     {
       String entryPoint0 { String( 1, Tac::ToUpper( mLetter ) ) + "S" };
       String entryPoint1 { entryPoint0 + "Main" };
@@ -104,7 +104,7 @@ namespace Tac::Render
       return {};
     }
 
-    PCom< IDxcBlob >   DXCCompileBlob( DXCCompileBlobInputs, Errors& ) const;
+    auto DXCCompileBlob( DXCCompileBlobInputs, Errors& ) const -> PCom< IDxcBlob >;
 
     char mLetter;
     bool mReflectShaderInputs;
@@ -127,7 +127,7 @@ namespace Tac::Render
     TAC_CALL( path.SaveToFile( bytes, byteCount, errors ) );
   }
 
-  static String GetBlob16AsUTF8( IDxcBlobUtf16* blob16, IDxcUtils* pUtils )
+  static auto GetBlob16AsUTF8( IDxcBlobUtf16* blob16, IDxcUtils* pUtils ) -> String
   {
     if( !blob16 )
       return {};
@@ -381,8 +381,8 @@ namespace Tac::Render
   }
 
 
-  PCom< IDxcBlob > ShaderCompiler::DXCCompileBlob( DXCCompileBlobInputs inputs,
-                                                   Errors& errors ) const
+  auto ShaderCompiler::DXCCompileBlob( DXCCompileBlobInputs inputs,
+                                                   Errors& errors ) const -> PCom< IDxcBlob >
   {
     const Optional< String > optEntryPoint{
       FindEntryPoint( inputs.mCompileParams.mPreprocessedShader ) };
@@ -503,7 +503,7 @@ namespace Tac::Render
 
 namespace Tac
 {
-  Render::DXCCompileOutput Render::DXCCompile( const DXCCompileParams& input, Errors& errors )
+  auto Render::DXCCompile( const DXCCompileParams& input, Errors& errors ) -> Render::DXCCompileOutput
   {
     DXCReflInfo reflInfo;
 

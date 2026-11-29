@@ -19,7 +19,7 @@ namespace Tac
     TextureCoordinate2 mUV;
   };
 
-  static Vector< Vertex > GetVerts()
+  static auto GetVerts() -> Vector< Vertex >
   {
 
     // Pos in NDC space, UV in DirectX (Y-) space, ccw winding

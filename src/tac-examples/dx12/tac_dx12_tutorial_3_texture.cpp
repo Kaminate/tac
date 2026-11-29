@@ -32,7 +32,7 @@ namespace Tac
     TextureCoordinate2 mUVs;
   };
 
-  static VertexDeclarations GetVertexDecls()
+  static auto GetVertexDecls() -> VertexDeclarations
   {
     const VertexDeclaration posDecl
     {

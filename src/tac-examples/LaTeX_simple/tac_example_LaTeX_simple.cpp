@@ -31,13 +31,13 @@ namespace Tac
   static float                 sWorldspaceEqSize            { 2 };
   static const char*           sWorldspaceEqStr             { "y=mx+b" };
 
-  static v2 WorldToCamera( v2 p_world )
+  static auto WorldToCamera( v2 p_world ) -> v2
   {
     m3 worldToCameraTranslation{ m3::Translate( -sWorldspaceCamPos ) };
     return ( worldToCameraTranslation * v3( p_world, 1.0f ) ).xy();
   }
 
-  static v2 CameraToWindow( v2 p_view )
+  static auto CameraToWindow( v2 p_view ) -> v2
   {
     const ImGuiRect contentRect{ ImGuiGetContentRect() };
     float px_per_world_unit = contentRect.GetHeight() / sWorldspaceCamHeight;
@@ -48,7 +48,7 @@ namespace Tac
     return p_window;
   }
 
-  static v2 WorldToWindow( v2 p_world )
+  static auto WorldToWindow( v2 p_world ) -> v2
   {
     v2 p_view = WorldToCamera( p_world );
     v2 p_window = CameraToWindow( p_view );

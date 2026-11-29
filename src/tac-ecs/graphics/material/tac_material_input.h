@@ -25,8 +25,8 @@ namespace Tac
 
     struct TypeIterator
     {
-      TypeIterator begin() const;
-      TypeIterator end() const;
+      auto begin() const -> TypeIterator;
+      auto end() const -> TypeIterator;
       Type         operator *() const;
       void         operator ++();
       bool         operator == ( const TypeIterator& ) const = default;
@@ -34,10 +34,10 @@ namespace Tac
     };
 
 
-    static StringView    Type_to_String( Type );
+    static auto Type_to_String( Type ) -> StringView;
     static Type          String_to_Type( StringView );
 
-    static MaterialInput JsonLoad( const Json* );
+    static auto JsonLoad( const Json* ) -> MaterialInput;
     static Json          JsonSave( const MaterialInput& );
 
     void Set( Type );

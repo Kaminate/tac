@@ -4,7 +4,7 @@
 
 namespace Tac::Network
 {
-  String ToString( AddressFamily addressFamily )
+  auto ToString( AddressFamily addressFamily ) -> String
   {
     switch( addressFamily )
     {
@@ -13,7 +13,7 @@ namespace Tac::Network
       default: TAC_ASSERT_INVALID_CASE( addressFamily ); return "";
     }
   }
-  String ToString( SocketType socketType )
+  auto ToString( SocketType socketType ) -> String
   {
     switch( socketType )
     {
@@ -90,7 +90,7 @@ namespace Tac::Network
     AddString( messageBody );
   }
 
-  String Base64Encode( const Vector< u8 >& input )
+  auto Base64Encode( const Vector< u8 >& input ) -> String
   {
     // See also:
     //   - https://tools.ietf.org/html/rfc4648#section-4
@@ -149,7 +149,7 @@ namespace Tac::Network
     return result;
   }
 
-  String Base64Encode( StringView input )
+  auto Base64Encode( StringView input ) -> String
   {
     return Base64Encode( Vector< u8 >( ( u8* )input.begin(), ( u8* )input.end() ) );
   }
@@ -179,7 +179,7 @@ namespace Tac::Network
   }
 
   const int websocketKeyByteCount { 16 };
-  Vector< u8 > GenerateSecWebsocketKey()
+  auto GenerateSecWebsocketKey() -> Vector< u8 >
   {
     Vector< u8 > result;
     for( int i{}; i < websocketKeyByteCount; ++i )

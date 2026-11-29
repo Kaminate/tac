@@ -222,7 +222,7 @@ namespace Tac
   }
 
 #if 0
-  CollideResult Collide( const Heightmap* heightmap, const Collider* collider )
+  auto Collide( const Heightmap* heightmap, const Collider* collider ) -> CollideResult
   {
     TAC_UNUSED_PARAMETER( heightmap );
     TAC_UNUSED_PARAMETER( collider );

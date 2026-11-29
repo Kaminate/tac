@@ -35,8 +35,8 @@ namespace Tac::Render
       DX12ContextManager*               mContextManager {};
     };
 
-    ID3D12GraphicsCommandList* GetCommandList();
-    ID3D12CommandAllocator*    GetCommandAllocator();
+    auto GetCommandList() -> ID3D12GraphicsCommandList*;
+    auto GetCommandAllocator() -> ID3D12CommandAllocator*;
 
     DX12Context() = default;
     void Init( Params );

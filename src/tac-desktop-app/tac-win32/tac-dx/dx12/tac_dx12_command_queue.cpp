@@ -7,7 +7,7 @@ namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------
 
-  FenceSignal DX12CommandQueue::ExecuteCommandList( ID3D12CommandList* cmdlist, Errors& errors )
+  auto DX12CommandQueue::ExecuteCommandList( ID3D12CommandList* cmdlist, Errors& errors ) -> FenceSignal
   {
     const Array cmdLists{ cmdlist };
 
@@ -17,16 +17,16 @@ namespace Tac::Render
     return IncrementFence( errors );
   }
 
-  FenceSignal DX12CommandQueue::GetLastCompletedFenceValue()
+  auto DX12CommandQueue::GetLastCompletedFenceValue() -> FenceSignal
   {
     const u64 val { m_fence->GetCompletedValue() };
     mLastCompletedFenceValue = val;
     return val;
   }
 
-  ID3D12CommandQueue* DX12CommandQueue::GetCommandQueue() { return m_commandQueue.Get(); }
+  auto DX12CommandQueue::GetCommandQueue() -> ID3D12CommandQueue* { return m_commandQueue.Get(); }
 
-  FenceSignal DX12CommandQueue::IncrementFence( Errors& errors )
+  auto DX12CommandQueue::IncrementFence( Errors& errors ) -> FenceSignal
   {
     const UINT64 signalValue { mNextFenceValue };
 

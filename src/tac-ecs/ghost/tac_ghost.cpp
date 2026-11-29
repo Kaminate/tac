@@ -125,13 +125,15 @@ namespace Tac
     const String serverType {
       Shell::sShellSettings.GetChild( "server type" ).GetValueWithFallback( serverTypeGameClient ) };
 
+#if TAC_TEMPORARILY_DISABLED()
     ScriptThread* child {};
     if( serverType == serverTypeGameClient )
       child = TAC_NEW ScriptGameClient();
     else
       TAC_ASSERT_INVALID_CODE_PATH;
 
-    //mScriptRoot->AddChild( child );
+    mScriptRoot->AddChild( child );
+#endif
 
     if( mShouldPopulateWorldInitial )
       PopulateWorldInitial();
@@ -150,7 +152,7 @@ namespace Tac
     //mUIRoot->mGhost = this;
   }
 
-  User* Ghost::AddPlayer( StringView name, Errors& errors )
+  auto Ghost::AddPlayer( StringView name, Errors& errors ) -> User*
   {
     auto user{ TAC_NEW User( name, this, errors ) };
     mUsers.push_back( user );

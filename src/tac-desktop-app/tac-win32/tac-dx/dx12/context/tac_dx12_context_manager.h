@@ -19,9 +19,9 @@ namespace Tac::Render
   {
     void Init( Errors& );
 
-    DX12Context*                      GetContext( Errors& );
+    auto GetContext( Errors& ) -> DX12Context*;
     void                              RetireContext( DX12Context* );
-    PCom< ID3D12GraphicsCommandList > CreateCommandList( Errors& );
+    auto CreateCommandList( Errors& ) -> PCom< ID3D12GraphicsCommandList >;
 
   private:
     PCom< ID3D12Device4 >      mDevice            {};

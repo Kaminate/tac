@@ -54,7 +54,7 @@ namespace Tac
     void     Uninit( Errors& ) override;
     void     Render( RenderParams, Errors& ) override;
 
-    App::State GameState_Create() override;
+    auto GameState_Create() -> App::State override;
     void       GameState_Update( IState* ) override;
 
   private:

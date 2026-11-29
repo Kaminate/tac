@@ -4,7 +4,7 @@
 
 namespace Tac::Render
 {
-  static const char* GetSemanticName( Attribute attribType )
+  static auto GetSemanticName( Attribute attribType ) -> const char*
   {
     switch( attribType )
     {

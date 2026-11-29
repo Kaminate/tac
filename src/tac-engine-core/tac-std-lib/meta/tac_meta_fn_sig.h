@@ -36,9 +36,9 @@ namespace Tac
       mArgCount = sArgs.size();
     }
 
-    const MetaType* RetType() const        { return mRet; }
-    const MetaType* ArgType( int i ) const { return mArgs[ i ]; }
-    int             ArgCount() const       { return mArgCount; }
+    auto RetType() const -> const MetaType*        { return mRet; }
+    auto ArgType( int i ) const -> const MetaType* { return mArgs[ i ]; }
+    auto ArgCount() const -> int       { return mArgCount; }
   private:
     const MetaType*  mRet      {};
     const MetaType** mArgs     {};

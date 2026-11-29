@@ -18,7 +18,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static Render::VertexDeclarations GetVertexDeclarations()
+  static auto GetVertexDeclarations() -> Render::VertexDeclarations
   {
     const Render::VertexDeclaration vtxDeclPos
     {

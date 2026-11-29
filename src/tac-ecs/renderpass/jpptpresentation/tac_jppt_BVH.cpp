@@ -12,7 +12,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  float AABB32::Area() const
+  auto AABB32::Area() const -> float
   {
     const v3 e{ mMax - mMin };
     return Square( e.x ) * Square( e.y ) * Square( e.z );
@@ -34,13 +34,13 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
   bool TLASNode::IsLeaf() const { return !mLeftRight; }
-  u32 TLASNode::GetLChild() const
+  auto TLASNode::GetLChild() const -> u32
   {
     TAC_ASSERT( !IsLeaf() );
     return 0x1111 & ( mLeftRight >> 16 );
   }
 
-  u32 TLASNode::GetRChild() const
+  auto TLASNode::GetRChild() const -> u32
   {
     TAC_ASSERT( !IsLeaf() );
     return 0x1111 & mLeftRight;
@@ -48,7 +48,7 @@ namespace Tac
 
   AABB32 TLASNode::GetAABB() const { return AABB32{ .mMin{ mAABBMin }, .mMax{ mAABBMax }, }; }
 
-  static float RayAABBIntersection( const BVHRay Ray, const AABB32 aabb )
+  static auto RayAABBIntersection( const BVHRay Ray, const AABB32 aabb ) -> float
   {
     TAC_ASSERT(Ray.mDirectionInv != v3{} );
     v3 AABBMin{ aabb.mMin };
@@ -74,13 +74,13 @@ namespace Tac
     return mTriangleCount;
   }
 
-  u32 BVHNode::GetLChild() const
+  auto BVHNode::GetLChild() const -> u32
   {
     TAC_ASSERT( !IsLeaf() );
     return mLeftChild;
   }
 
-  u32 BVHNode::GetRChild() const
+  auto BVHNode::GetRChild() const -> u32
   {
     TAC_ASSERT( !IsLeaf() );
     return mLeftChild + 1;
@@ -188,7 +188,7 @@ namespace Tac
     }
   }
 
-  float BVH::FindBestSplitPlane( const BVHNode& Node, int& bestAxis, float& bestSplitPosition )
+  auto BVH::FindBestSplitPlane( const BVHNode& Node, int& bestAxis, float& bestSplitPosition ) -> float
   {
     const int BINS { 8 };
     dynmc float BestCost { 1e30f };
@@ -264,7 +264,7 @@ namespace Tac
   // position, and returns the combined values of BVH::CalculateNodeCost() on those children.
   //
   // note: SAH stands for Surface Area Hueristic
-  float BVH::EvaluateSAH( const BVHNode& Node, int Axis, float Position )
+  auto BVH::EvaluateSAH( const BVHNode& Node, int Axis, float Position ) -> float
   {
     AABB32 leftBox, rightBox;
     int leftCount = 0, rightCount = 0;
@@ -294,7 +294,7 @@ namespace Tac
     return cost > 0 ? cost : 1e30f;
   }
 
-  float BVH::CalculateNodeCost( const BVHNode& node )
+  auto BVH::CalculateNodeCost( const BVHNode& node ) -> float
   {
     float area{ node.mAABB.Area() };
     float cost{ area * node.mTriangleCount };
@@ -480,12 +480,12 @@ namespace Tac
     mNodes[ 0 ] = mNodes[ NodeIndex[ A ] ];
   }
 
-  const TLASNode& TLAS::Root() const { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
+  auto TLAS::Root() const -> const TLASNode& { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
   dynmc TLASNode& TLAS::Root() dynmc { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
 
   // Given iiNode A, finds iiNode B which has the smallest combined bounding box with A.
   // Note that FindBestMatch( A ) does not necessarily equal FindBestMatch( B )
-  int  TLAS::FindBestMatch(int* List, int N, int A)
+  auto TLAS::FindBestMatch(int* List, int N, int A) -> int
   {
       float Smallest { inf };
       int BestB { -1 };
@@ -512,7 +512,7 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
   // ???
-  SceneBVH*            SceneBVH::CreateBVH( const World* world, Errors& errors )
+  auto SceneBVH::CreateBVH( const World* world, Errors& errors ) -> SceneBVH*
   {
     TAC_UNUSED_PARAMETER( errors );
     SceneBVH* sceneBVH{ TAC_NEW SceneBVH };
@@ -779,7 +779,7 @@ namespace Tac
     bvhMesh.mBVH;
   }
 
-  SceneIntersection    SceneBVH::IntersectTLAS( BVHRay ray_worldspace ) const
+  auto SceneBVH::IntersectTLAS( BVHRay ray_worldspace ) const -> SceneIntersection
   {
     if( !mTLAS.mNodesUsed )
       return {};
@@ -825,11 +825,11 @@ namespace Tac
     return result;
   }
 
-  Render::BufferHandle SceneBVH::CreateBuffer( int numElements,
+  auto SceneBVH::CreateBuffer( int numElements,
                                                const void* bytes,
                                                int stride,
                                                const char* name,
-                                               Errors& errors )
+                                               Errors& errors ) -> Render::BufferHandle
   {
     const Render::CreateBufferParams bufParams
     {
@@ -917,7 +917,7 @@ namespace Tac
   }
 
 
-  const BVHNode* SceneBVHDebug::FindSelectedNode( const BVHMesh* bvhMesh )
+  auto SceneBVHDebug::FindSelectedNode( const BVHMesh* bvhMesh ) -> const BVHNode*
   {
     if( !bvhMesh )
       return nullptr;
@@ -933,7 +933,7 @@ namespace Tac
     return bvhNode;
   }
 
-  const BVHMesh* SceneBVHDebug::FindSelectedMesh( SceneBVH* sceneBVH ) const
+  auto SceneBVHDebug::FindSelectedMesh( SceneBVH* sceneBVH ) const -> const BVHMesh*
   {
     const Vector< BVHMesh >& meshes{ sceneBVH->mMeshes };
     const int nMeshes{ meshes.size() };

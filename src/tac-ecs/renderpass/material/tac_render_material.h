@@ -41,8 +41,8 @@ namespace Tac::Render
 
   struct RenderMaterialApi
   {
-    static void            Init();
-    static void            Uninit();
-    static RenderMaterial* GetRenderMaterial( const Material*, Errors& );
+    static void Init();
+    static void Uninit();
+    static auto GetRenderMaterial( const Material*, Errors& ) -> RenderMaterial*;
   };
 }

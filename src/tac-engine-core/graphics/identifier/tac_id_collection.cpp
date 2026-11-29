@@ -47,7 +47,7 @@ namespace Tac
     mSparse = newSparse;
   }
 
-  int IdCollection::Alloc()
+  auto IdCollection::Alloc() -> int
   {
     if( mSize == mCapacity )
       reserve( mCapacity ? int( mCapacity * 1.5f ) : 5 );

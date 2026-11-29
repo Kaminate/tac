@@ -19,7 +19,7 @@ namespace Tac
   static m3 sTransform;
   static float sLastGlyphFontSize;
 
-  static v2 Transform( float x, float y )
+  static auto Transform( float x, float y ) -> v2
   {
     const v3 xyz{ x, y, 1 };
     const v3 xyzprime{ sTransform * xyz };
@@ -144,7 +144,7 @@ namespace Tac
 
 
 
-  size_t to_utf8( char32_t codepoint, char* buf )
+  auto to_utf8( char32_t codepoint, char* buf ) -> size_t
   {
     const char* loc { std::setlocale( LC_ALL, "en_US.utf8" ) };
     std::mbstate_t state{};
@@ -156,7 +156,7 @@ namespace Tac
   float MicroTeXImGuiGraphics::sMagicTextScale{ .9f };
   float MicroTeXImGuiGraphics::sMagicLineWidth{ 0.05f };
 
-  static v4 ToImGuiCol32( microtex::color _color )
+  static auto ToImGuiCol32( microtex::color _color ) -> v4
   {
     float r{ microtex::color_r( _color ) / 255.0f };
     float g{ microtex::color_g( _color ) / 255.0f };

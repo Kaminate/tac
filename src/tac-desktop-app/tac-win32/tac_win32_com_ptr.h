@@ -38,7 +38,7 @@ namespace Tac
     void** ppv()          { return ( void** )&mT; }
 
     // Member functions
-    T**      CreateAddress() { return &mT; } // used during creation by a typed api
+    auto CreateAddress() -> T** { return &mT; } // used during creation by a typed api
     dynmc T* Get() dynmc     { return mT; }
     // Even though this member fn is const, it returns a non-const T* because id3d12 objects are
     // not necessarily const-correct...
@@ -54,7 +54,7 @@ namespace Tac
     // Query Interface
 
     template< typename U >
-    PCom< U > QueryInterface()
+    auto QueryInterface() -> PCom< U >
     {
       PCom< U > u;
       QueryInterface( u );

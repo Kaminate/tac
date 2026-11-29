@@ -5,12 +5,12 @@
 
 namespace Tac
 {
-  static int Foo( float f )
+  static auto Foo( float f ) -> int
   {
     return ( int )( f + 3.63f );
   }
 
-  static int Qux( float f, int i )
+  static auto Qux( float f, int i ) -> int
   {
     return ( int )( f + 3.63f + i );
   }

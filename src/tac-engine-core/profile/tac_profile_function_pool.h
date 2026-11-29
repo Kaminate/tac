@@ -7,8 +7,8 @@ namespace Tac
 {
   struct ProfileFunctionPool
   {
-    ProfileFunction*           Alloc();
-    ProfileFunction*           AllocCopy( const ProfileFunction* );
+    auto Alloc() -> ProfileFunction*;
+    auto AllocCopy( const ProfileFunction* ) -> ProfileFunction*;
     void                       Dealloc( ProfileFunction* );
 
     Vector< ProfileFunction* > mFunctionsUnused;

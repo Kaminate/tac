@@ -64,7 +64,7 @@ namespace Tac::Render
       mRootParams.push_back( rootParam );
     }
 
-    PCom< ID3D12RootSignature > DX12ExampleRootSignatureBuilder::Build( Errors& errors )
+    auto DX12ExampleRootSignatureBuilder::Build( Errors& errors ) -> PCom< ID3D12RootSignature >
     {
       TAC_ASSERT( !mRootParams.empty() );
 

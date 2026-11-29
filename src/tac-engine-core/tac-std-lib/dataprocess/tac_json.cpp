@@ -32,8 +32,7 @@ namespace Tac
     json->Clear();
     parseData->EatWhitespace();
     const char* b { parseData->PeekByte() };
-    if( !b )
-      return;
+    TAC_RAISE_ERROR_IF( !b, "Nothing to parse!" );
 
     const char c { *b };
     if( c == '{' )
@@ -52,9 +51,9 @@ namespace Tac
     }
     else if( ( c >= '0' && c <= '9' ) || c == '-' || c == '.' )
     {
-      auto f = parseData->EatFloat();
-      TAC_RAISE_ERROR_IF( !f.HasValue(), "Failed to parse number" );
-      json->SetNumber( ( JsonNumber )f.GetValue() );
+      const Optional< double > d{ parseData->EatDouble() };
+      TAC_RAISE_ERROR_IF( !d.HasValue(), "Failed to parse number" );
+      json->SetNumber( d.GetValue() );
     }
     else if( c == 'n' )
     {
@@ -128,6 +127,9 @@ namespace Tac
     for( ;; )
     {
       parseData->EatWhitespace();
+
+      TAC_RAISE_ERROR_IF( !parseData->GetRemainingByteCount(), "Expected ]" );
+      
       if( parseData->EatStringExpected( "]" ) )
         break;
 
@@ -156,14 +158,29 @@ namespace Tac
     return result;
   }
 
-  Json::Json( const Json& json )              { DeepCopy( &json ); }
+  Json::Json( const Json* json ) : Json( *json ) { }
+
+  Json::Json( const Json& json )
+  {
+    mType = json.mType;
+    mString = json.mString;
+    mNumber = json.mNumber;
+    mBoolean = json.mBoolean;
+
+    for( const auto& [childKey, childJson] : json.mObjectChildrenMap )
+      GetChild( childKey ) = Json( childJson );
+
+    for( const Json* child : json.mArrayElements )
+      *AddChild() = Json( *child );
+  }
+    
   Json::Json( String v )                      { SetString( v ); }
   Json::Json( const char* v )                 { SetString( v ); }
   Json::Json( StringView v )                  { SetString( v ); }
   Json::Json( JsonNumber v )                  { SetNumber( v ); }
   Json::Json( bool v )                        { SetBool( v ); }
   Json::Json()                                { SetNull(); }
-  Json::Json( Json&& json ) noexcept          { TakeOver( move( json ) ); };
+  Json::Json( Json&& json ) noexcept          { Swap( json ); };
   Json::~Json()                               { Clear(); }
   Json::operator String()                     { return mString; }
   Json::operator JsonNumber()                 { return mNumber; }
@@ -248,18 +265,14 @@ namespace Tac
     }
     return result;
   }
-  void Json::TakeOver( Json&& json ) noexcept
+  void Json::Swap( Json& json ) noexcept
   {
-    mObjectChildrenMap = json.mObjectChildrenMap;
-		mString = json.mString;
-		mNumber = json.mNumber;
-    mArrayElements = json.mArrayElements;
-		mBoolean = json.mBoolean;
-    mType = json.mType;
-
-    json.mObjectChildrenMap.clear();
-    json.mArrayElements.clear();
-    json.mType = JsonType::Null;
+    Tac::Swap( mObjectChildrenMap, json.mObjectChildrenMap );
+    Tac::Swap( mArrayElements, json.mArrayElements );
+    Tac::Swap( mString, json.mString );
+    Tac::Swap( mNumber, json.mNumber );
+    Tac::Swap( mBoolean, json.mBoolean );
+    Tac::Swap( mType, json.mType );
   };
 
   Json Json::Parse( const char* bytes, int byteCount, Errors& errors )
@@ -311,9 +324,9 @@ namespace Tac
 
     return *mArrayElements[ i ];
   }
-  auto Json::operator = ( const Json& json ) -> Json&     { DeepCopy( &json ); return *this; }
-  auto Json::operator = ( const Json* json ) -> Json&     { DeepCopy( json );return *this;  }
-  auto Json::operator = ( Json&& json ) noexcept -> Json& { TakeOver( move( json ) ); return *this; }
+  auto Json::operator = ( const Json& json ) -> Json&     { Json copy( json ); Swap( copy ); return *this; }
+  auto Json::operator = ( const Json* json ) -> Json&     { Json copy( json ); Swap( copy ); return *this; }
+  auto Json::operator = ( Json&& json ) noexcept -> Json& { Json copy( move( json ) ); Swap( copy ); return *this; }
   auto Json::operator = ( StringView v ) -> Json&         { SetString( v ); return *this; }
   auto Json::operator = ( JsonNumber v ) -> Json&         { SetNumber( v ); return *this; }
   auto Json::operator = ( int v ) -> Json&                { SetNumber( ( JsonNumber )v );return *this;  }
@@ -346,20 +359,5 @@ namespace Tac
     return child;
   }
 
-  void Json::DeepCopy( const Json* json )
-  {
-    mType = json->mType;
-    mString = json->mString;
-    mNumber = json->mNumber;
-    mBoolean = json->mBoolean;
-    mObjectChildrenMap.clear();
-    mArrayElements.clear();
-
-    for( const auto& [childKey, childJson] : json->mObjectChildrenMap )
-      GetChild( childKey ).DeepCopy( childJson );
-
-    for( const Json* child : json->mArrayElements )
-      AddChild()->DeepCopy( child );
-  }
 
 } // namespace Tac

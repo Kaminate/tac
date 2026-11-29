@@ -27,7 +27,7 @@ namespace Tac::Render
     // note(n473): i dont like how with dx12context::Begin and dx12context::Finish,
     // there is no protection (afaict) to prevent someone from forgetting to call Finish.
 
-    ID3D12GraphicsCommandList* GetCommandList() { return mCommandList.Get(); }
+    auto GetCommandList() -> ID3D12GraphicsCommandList* { return mCommandList.Get(); }
 
     PCom<ID3D12GraphicsCommandList> mCommandList;
     PCom<ID3D12CommandAllocator> mCommandAllocator;
@@ -42,7 +42,7 @@ namespace Tac::Render
     DX12ExampleContextScope( DX12ExampleContextScope&& ) noexcept;
     ~DX12ExampleContextScope();
 
-    ID3D12GraphicsCommandList* GetCommandList();
+    auto GetCommandList() -> ID3D12GraphicsCommandList*;
     void                       ExecuteSynchronously();
 
     DX12ExampleContext                mContext;
@@ -64,10 +64,10 @@ namespace Tac::Render
                DX12ExampleGPUUploadPageManager*,
                PCom<ID3D12Device> );
     
-    DX12ExampleContextScope           GetContext( Errors& );
+    auto GetContext( Errors& ) -> DX12ExampleContextScope;
     void                              RetireContext( DX12ExampleContext );
     
-    PCom< ID3D12GraphicsCommandList > CreateCommandList(Errors&);
+    auto CreateCommandList(Errors&) -> PCom< ID3D12GraphicsCommandList >;
 
   private:
     Vector< DX12ExampleContext >      mAvailableContexts;

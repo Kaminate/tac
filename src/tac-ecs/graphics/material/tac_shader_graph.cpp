@@ -20,7 +20,7 @@ namespace Tac
     return json;
   }
 
-  ShaderGraph ShaderGraph::JsonLoad( const Json& json )
+  auto ShaderGraph::JsonLoad( const Json& json ) -> ShaderGraph
   {
     const Json* materialShaderJson{ json.FindChild( sJsonKeyMaterialShader ) };
     const Json* inputLayoutJson   { json.FindChild( sJsonKeyMaterialVSOut ) };
@@ -48,7 +48,7 @@ namespace Tac
     TAC_CALL( SaveToFile( path, string.data(), string.size(), errors ) );
   }
 
-  ShaderGraph ShaderGraph::FileLoad( AssetPathStringView path, Errors& errors )
+  auto ShaderGraph::FileLoad( AssetPathStringView path, Errors& errors ) -> ShaderGraph
   {
     TAC_ASSERT( !path.empty() );
     TAC_ASSERT( path.starts_with( "assets/shader-graphs/" ) );

@@ -10,7 +10,7 @@ namespace Tac::Render
     {
       bool operator <( const FenceSignal& rhs ) const { return mValue < rhs.mValue; }
       FenceSignal( u64 value = 0 ) : mValue( value )  {};
-      u64 GetValue() const                            { return mValue; }
+      auto GetValue() const -> u64                            { return mValue; }
 
     private:
       u64 mValue {};

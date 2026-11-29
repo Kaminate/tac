@@ -86,7 +86,7 @@ namespace Tac
     }
   }
 
-  static const char* CursorDirToString( CursorDir cursorType )
+  static auto CursorDirToString( CursorDir cursorType ) -> const char*
   {
     if( !cursorType )
       return "Default";
