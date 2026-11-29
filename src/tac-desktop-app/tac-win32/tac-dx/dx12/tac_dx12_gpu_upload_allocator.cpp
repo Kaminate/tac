@@ -114,6 +114,7 @@ namespace Tac::Render
     }
 
     mActivePages.clear();
+    mLargePages.clear();
     mCurPageUsedByteCount = 0;
     // ...
   }

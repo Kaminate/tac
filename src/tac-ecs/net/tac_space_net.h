@@ -48,6 +48,7 @@ namespace Tac
     ~SnapshotBuffer();
     void AddSnapshot( const World* );
     auto FindSnapshot( GameTime ) -> World*;
+    auto GetLatestSnapshot() -> World*; // Most recently added
 
     List< World* >      mSnapshots   {};
     const int           maxSnapshots { 32 };

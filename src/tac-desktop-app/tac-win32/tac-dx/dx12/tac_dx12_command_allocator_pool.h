@@ -29,7 +29,7 @@ namespace Tac::Render
   struct DX12CommandAllocatorPool
   {
     
-    void                           Retire( PCom< ID3D12CommandAllocator >, FenceSignal  );
+    void Retire( PCom< ID3D12CommandAllocator >, FenceSignal  );
     auto GetAllocator( FenceSignal, Errors&  ) -> PCom< ID3D12CommandAllocator >;
     auto GetAllocator( Errors&  ) -> PCom< ID3D12CommandAllocator >;
 

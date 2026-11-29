@@ -56,7 +56,7 @@ namespace Tac
           mTs[ i++ ] = t;
       }
 
-      void     push_back( const T& t )
+      void push_back( const T& t )
       {
         const int newSize { mTCount + 1 };
         if( newSize > mTCapacity )
@@ -64,14 +64,14 @@ namespace Tac
         mTs[ mTCount++ ] = t;
       }
 
-      void     resize( int newSize )
+      void resize( int newSize )
       {
         if( newSize > mTCount )
           reserve( newSize );
         mTCount = newSize;
       }
 
-      void     reserve( int capacity )
+      void reserve( int capacity )
       {
         if( capacity < mTCapacity )
           return;
@@ -82,19 +82,19 @@ namespace Tac
         mTCapacity = capacity;
       }
 
-      void     clear()                    { mTs = nullptr; mTCount = 0; mTCapacity = 0; }
-      auto size() const -> int               { return mTCount; }
-      void     pop_back()                 { TAC_ASSERT( mTCount ); mTCount--; }
-      bool     empty() const              { return !mTCount; }
-      auto begin() -> T*                    { return mTs; };
+      void clear()                                { mTs = nullptr; mTCount = 0; mTCapacity = 0; }
+      auto size() const -> int                    { return mTCount; }
+      void pop_back()                             { TAC_ASSERT( mTCount ); mTCount--; }
+      bool empty() const                          { return !mTCount; }
+      auto begin() dynmc -> dynmc T*              { return mTs; };
       auto begin() const -> const T*              { return mTs; };
-      auto end() -> T*                      { return mTs + mTCount; };
+      auto end() dynmc -> dynmc T*                { return mTs + mTCount; };
       auto end() const -> const T*                { return mTs + mTCount; };
-      auto front() -> T&                    { return *begin(); }
-      auto back() -> T&                     { return mTs[ mTCount - 1 ]; }
-      auto data() -> T*                     { return mTs; }
+      auto front() -> T&                          { return *begin(); }
+      auto back() -> T&                           { return mTs[ mTCount - 1 ]; }
+      auto data() -> T*                           { return mTs; }
       auto data() const -> const T*               { return mTs; }
-      auto operator []( int i ) -> T&       { return mTs[ i ]; }
+      auto operator []( int i ) dynmc -> dynmc T& { return mTs[ i ]; }
       auto operator []( int i ) const -> const T& { return mTs[ i ]; }
 
       T*       mTs        {};

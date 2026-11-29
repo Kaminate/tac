@@ -18,9 +18,8 @@ namespace Tac::Render
   struct DX12ContextManager
   {
     void Init( Errors& );
-
     auto GetContext( Errors& ) -> DX12Context*;
-    void                              RetireContext( DX12Context* );
+    void RetireContext( DX12Context* );
     auto CreateCommandList( Errors& ) -> PCom< ID3D12GraphicsCommandList >;
 
   private:

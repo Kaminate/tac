@@ -45,7 +45,7 @@ namespace Tac
     auto FindPlayer( PlayerUUID ) -> Player*;
     auto FindPlayer( EntityUUID ) -> Player*;
 
-    GameTime            mElapsedSecs;
+    GameTime             mElapsedSecs;
     bool                 mDebugDrawEntityOrigins { true };
     List< Player* >      mPlayers;
     List< Entity* >      mEntities;

@@ -116,18 +116,16 @@ auto Tac::glTF_PrimitiveFromTac( const Render::PrimitiveTopology topology ) -> c
   }
 }
 
-auto Tac::glTF_CallHelper( const cgltf_result fnResult, const char* fnName, const char* fnArgs ) -> const char*
+auto Tac::glTF_CallHelper( const cgltf_result fnResult, const char* fnName, const char* fnArgs ) -> String
 {
-
-  const char* gltfErrorStr { glTF_ResultToString( fnResult ) };
   String msg;
   msg += fnName;
   msg += "( ";
   msg += fnArgs;
   msg += " )";
   msg += " returned ";
-  msg += gltfErrorStr;
-  return FrameMemoryCopy( msg );
+  msg += glTF_ResultToString( fnResult ) ;
+  return msg;
 }
 
 auto Tac::glTF_AccessorToTac( const cgltf_accessor* accessor ) -> Tac::Render::VertexAttributeFormat

@@ -55,7 +55,7 @@ auto Tac::FrameMemoryAllocate( int byteCount ) -> void*
 
 void Tac::FrameMemoryInitThreadAllocator( int byteCount )
 {
-  TAC_ASSERT( byteCount && sFrameAllocator.mBytes );
+  TAC_ASSERT( byteCount && !sFrameAllocator.mBytes );
   sFrameAllocator.Init( byteCount );
 }
 

@@ -15,8 +15,9 @@ namespace Tac
 
   void ClientData::WriteInputBody( WriteStream* writer )
   {
+    World* latestSnapshot{ mSnapshots.GetLatestSnapshot() };
     writer->Write( mSavedInputs.back().mInputDirection );
-    writer->Write( mMostRecentSnapshotTime );
+    writer->Write( latestSnapshot->mElapsedSecs );
   }
 
   void ClientData::OnClientDisconnect()
@@ -57,10 +58,9 @@ namespace Tac
   void ClientData::ReadSnapshotBody( ReadStream* reader, Errors& errors )
   {
     TAC_CALL( const GameTime newGameTime{ reader->Read< GameTime >( errors ) } );
-    if( newGameTime < mMostRecentSnapshotTime )
+    if( World* latestSnapshot{ mSnapshots.GetLatestSnapshot() };
+      newGameTime < latestSnapshot->mElapsedSecs )
       return;
-
-    mMostRecentSnapshotTime = newGameTime;
 
     TAC_CALL( const GameTime oldGameTime{ reader->Read<GameTime >( errors ) } );
 

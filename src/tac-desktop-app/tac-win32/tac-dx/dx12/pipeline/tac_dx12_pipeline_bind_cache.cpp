@@ -60,10 +60,6 @@ namespace Tac::Render
       bindlessArray->SetFenceSignal( fenceSignal );
       return;
     }
-
-    {
-      // ???
-    }
   }
 
   void RootParameterBinding::CommitAsDescriptorTable( CommitParams commitParams)

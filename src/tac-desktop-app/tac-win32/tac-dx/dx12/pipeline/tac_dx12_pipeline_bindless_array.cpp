@@ -72,7 +72,9 @@ namespace Tac::Render
 
   void BindlessArray::SetFenceSignal( const FenceSignal fenceSignal )
   {
-    mFenceSignal = fenceSignal;
+    for( DX12DescriptorRegion& region : mPendingFrees )
+      region.Free( fenceSignal );
+    mPendingFrees.clear();
   }
 
   void BindlessArray::Resize( const int newSize, Errors& errors )
@@ -94,8 +96,9 @@ namespace Tac::Render
     DX12DescriptorAllocator* regionMgr        { heap.GetGPURegionMgr() };
 
     if( mDescriptorRegion.IsValid() )
-      mDescriptorRegion.Free( mFenceSignal );
+      mPendingFrees.push_back( move( mDescriptorRegion ) );
 
+    TAC_ASSERT( !mDescriptorRegion.IsValid() );
     mDescriptorRegion = regionMgr->Alloc( newSize );
     for( int i{}; i < mHandles.size(); ++i )
     {

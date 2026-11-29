@@ -125,8 +125,17 @@ namespace Tac
       if( potentialParent == entity )
         continue;
 
-      if( entity->mParent == potentialParent )
+      if( entity->mParent == potentialParent ) // already parented
         continue;
+
+      if( const bool isAncestor{ [ & ] // true if entity is an ancestor of potentialParent
+      {
+        for( Entity* ancester{ potentialParent }; ancester; ancester = ancester->mParent )
+          if( ancester == entity )
+            return true;
+        return false;
+      }( ) } )
+        break;
 
       if( !filter.empty() && !potentialParent->mName.contains( filter ) )
         continue;

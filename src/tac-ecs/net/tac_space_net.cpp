@@ -90,5 +90,10 @@ namespace Tac
     return nullptr;
   }
 
+  auto SnapshotBuffer::GetLatestSnapshot() -> World*
+  {
+    return mSnapshots.empty() ? nullptr : mSnapshots.back();
+  }
+
 } // namespace Tac
 

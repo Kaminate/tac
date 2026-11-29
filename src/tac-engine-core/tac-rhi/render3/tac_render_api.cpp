@@ -45,9 +45,6 @@ namespace Tac::Render
   IContext::Scope::Scope( IContext* context )           { mContext = context; }
   IContext::Scope::~Scope()                             { if( mContext ) mContext->Retire(); }
   auto IContext::Scope::GetContext() -> IContext*       { return mContext; }
-#if 0
-  /*oper*/      IContext::Scope::operator IContext* ()      { return mContext; }
-#endif
   auto IContext::Scope::operator ->() -> IContext*      { return mContext; }
 
   // -----------------------------------------------------------------------------------------------

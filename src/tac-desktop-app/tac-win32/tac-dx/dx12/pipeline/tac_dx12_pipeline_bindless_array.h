@@ -19,7 +19,7 @@ namespace Tac::Render
   struct BindlessArray : public IBindlessArray
   {
     BindlessArray( IBindlessArray::Params );
-    auto Bind( ResourceHandle, Errors& ) -> Binding override ;
+    auto Bind( ResourceHandle, Errors& ) -> Binding override;
     void Unbind( Binding ) override;
     void Resize( int, Errors& );
     void SetFenceSignal( FenceSignal );
@@ -30,12 +30,11 @@ namespace Tac::Render
     void CheckType( ResourceHandle );
     void CopyDescriptor( IHandle, Binding, Errors& );
 
-    Vector< IHandle >      mHandles          {};
-    Vector< Binding >      mUnusedBindings   {};
-    DX12DescriptorRegion   mDescriptorRegion {};
-    FenceSignal            mFenceSignal      {};
-    //D3D12ProgramBindDesc mProgramBindDesc  {};
-    D3D12ProgramBindType   mProgramBindType  {};
+    Vector< IHandle >              mHandles          {};
+    Vector< Binding >              mUnusedBindings   {};
+    DX12DescriptorRegion           mDescriptorRegion {};
+    Vector< DX12DescriptorRegion > mPendingFrees     {};
+    D3D12ProgramBindType           mProgramBindType  {};
   };
 
 } // namespace Tac::Render

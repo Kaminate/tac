@@ -28,9 +28,8 @@ namespace Tac::Render
   // commandlistallocators
   struct DX12ExampleCommandAllocatorPool
   {
-    void                           Init( PCom<ID3D12Device >, DX12ExampleCommandQueue* );
-    
-    void                           Retire( PCom< ID3D12CommandAllocator >, FenceSignal  );
+    void Init( PCom<ID3D12Device >, DX12ExampleCommandQueue* );
+    void Retire( PCom< ID3D12CommandAllocator >, FenceSignal  );
     auto GetAllocator( FenceSignal, Errors&  ) -> PCom< ID3D12CommandAllocator >;
     auto GetAllocator( Errors&  ) -> PCom< ID3D12CommandAllocator >;
 

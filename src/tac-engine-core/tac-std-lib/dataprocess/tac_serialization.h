@@ -15,10 +15,6 @@
 
 namespace Tac
 {
-
-  //struct Reader;
-  //struct Writer;
-
   struct WriteStream;
   struct ReadStream;
 
@@ -81,17 +77,14 @@ namespace Tac
   struct WriteStream
   {
     template< typename T >
-    void Write( Span< const T > ts )                                                                { WriteBytes( ts.data(), ts.size() * sizeof( T ) ); }
+    void Write( Span< const T > ts )           { WriteBytes( ts.data(), ts.size() * sizeof( T ) ); }
 
     template< typename T >
-    void Write( const T& t )                                                                       { WriteBytes( &t, sizeof( T ) ); }
-
-    //template< typename T >
-    //void  Write( const T* ts, int n )                                                             { WriteBytes( &ts, sizeof( T ) ); }
+    void Write( const T& t )                   { WriteBytes( &t, sizeof( T ) ); }
 
     void WriteBytes( const void*, int );
-    auto Data() -> void*                                                                           { return mBytes.data(); } 
-    auto Size() const -> int                                                                              { return mBytes.size(); }
+    auto Data() -> void*                       { return mBytes.data(); } 
+    auto Size() const -> int                   { return mBytes.size(); }
 
   private:
 
@@ -121,6 +114,4 @@ namespace Tac
     bool mFlip;
   };
 
-
-
-}
+} // namespace Tac

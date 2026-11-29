@@ -75,6 +75,7 @@ namespace Tac::Render
       BufferHandle          mVertexBuffer         {};
       BufferHandle          mIndexBuffer          {};
       PipelineHandle        mPipeline             {};
+      Vector< PipelineHandle > mPipelinesTouched{};
       bool                  mIsCompute            {};
       bool                  mSynchronous          {};
       bool                  mExecuted             {};

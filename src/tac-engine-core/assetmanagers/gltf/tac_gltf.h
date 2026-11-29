@@ -31,7 +31,7 @@ namespace Tac
   auto glTF_FindAttribute( const cgltf_primitive*, cgltf_attribute_type ) -> const cgltf_attribute*;
   auto glTF_GetComponentMetaType( cgltf_component_type ) -> const MetaType*;
   auto glTF_TypeToTac( cgltf_type ) -> Render::VertexAttributeFormat;
-  auto glTF_CallHelper( cgltf_result, const char*, const char* ) -> const char*;
+  auto glTF_CallHelper( cgltf_result, const char*, const char* ) -> String;
 
 } // namespace Tac
 
@@ -39,7 +39,7 @@ namespace Tac
   const cgltf_result fnResult{ fn( __VA_ARGS__ ) };            \
   if( fnResult != cgltf_result_success )                       \
   {                                                            \
-      const char* msg{ Tac::glTF_CallHelper( fnResult,         \
+      String msg{ Tac::glTF_CallHelper( fnResult,         \
                                             #fn,               \
                                             #__VA_ARGS__ ) };  \
       TAC_RAISE_ERROR( msg );                                  \

@@ -139,7 +139,7 @@ namespace Tac::Render
       const DX12Descriptor allocation{ heap.GetCPURegionMgr()->Allocate( params.mOptionalName + "uav" ) };
       const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ allocation.GetCPUHandle() };
       mDevice->CreateUnorderedAccessView( resource, nullptr, nullptr, DestDescriptor );
-      srv = allocation;
+      uav = allocation;
     }
 
     return DescriptorBindings

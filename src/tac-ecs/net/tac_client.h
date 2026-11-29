@@ -43,7 +43,6 @@ namespace Tac
     List< SavedInput >      mSavedInputs            {};
     bool                    mIsPredicting           { true };
 
-    GameTime                mMostRecentSnapshotTime {};
     SnapshotBuffer          mSnapshots              {};
   };
 
