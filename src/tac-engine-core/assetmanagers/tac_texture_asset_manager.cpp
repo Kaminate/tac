@@ -6,6 +6,7 @@
 #include "tac-engine-core/thirdparty/stb/stb_image.h"
 #include "tac-rhi/render3/tac_render_api.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h"
+#include "tac-std-lib/containers/tac_set.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
 #include "tac-std-lib/math/tac_math.h"
 #include "tac-std-lib/memory/tac_memory.h"
@@ -130,6 +131,9 @@ namespace Tac
   static LoadingTextureMap       mLoadingTextures;
   static Render::IBindlessArray* sBindlessArray;
   static LoadedTextureMap        mLoadedTextures;
+
+  // Textures whose load failed. Their error is raised once, and they aren't loaded again
+  static Set< StringID >         sFailedTextures;
 
   // -----------------------------------------------------------------------------------------------
 
@@ -277,6 +281,9 @@ namespace Tac
                                              &y,
                                              &previousChannelCount,
                                              requiredChannelCount ) };
+    TAC_RAISE_ERROR_IF( !loaded,
+                        String() + "Failed to decode image " + mFilepath
+                        + " ( stb_image: " + stbi_failure_reason() + " )" );
     TAC_ON_DESTRUCT( stbi_image_free( loaded ) );
 
     bool shouldConvertToPremultipliedAlpha{ true };
@@ -521,6 +528,9 @@ namespace Tac
                                                &y,
                                                &previousChannelCount,
                                                requiredChannelCount ) };
+      TAC_RAISE_ERROR_IF( !loaded,
+                          String() + "Failed to decode cubemap face " + filepath
+                          + " ( stb_image: " + stbi_failure_reason() + " )" );
       TAC_ON_DESTRUCT
       (
         stbi_image_free( loaded );
@@ -569,26 +579,27 @@ namespace Tac
 
   static void UpdateTextureLoadJob( const AssetPathStringView& key, TextureLoadJob* asyncTexture, Errors& errors )
   {
-    const JobState status{ asyncTexture->GetStatus() };
-    const StringID id( key );
-    if( status == JobState::ThreadFinished )
-    {
-      TAC_RAISE_ERROR_IF( asyncTexture->mErrors, asyncTexture->mErrors.ToString() );
-      TAC_CALL( const Render::TextureHandle texture{ asyncTexture->CreateTexture( errors ) } );
-      mLoadingTextures.erase( id );
-      TAC_ON_DESTRUCT( TAC_DELETE asyncTexture );
-      TAC_ASSERT( sBindlessArray );
-      TAC_CALL( const Render::IBindlessArray::Binding binding{
-        sBindlessArray->Bind( texture, errors ) } );
+    if( const JobState status{ asyncTexture->GetStatus() };
+        status != JobState::ThreadFinished )
+      return;
 
-      const LoadedTexture loadedTexture
-      {
-        .mTextureHandle { texture },
-        .mBinding       { binding },
-        .mSize          { asyncTexture->GetTextureSize() },
-      };
-      mLoadedTextures[ id ] = loadedTexture;
-    }
+    const StringID id( key );
+    mLoadingTextures.erase( id );
+    TAC_ON_DESTRUCT( TAC_DELETE asyncTexture );
+    TAC_ON_DESTRUCT( if( errors ) sFailedTextures.insert( id ) );
+    TAC_RAISE_ERROR_IF( asyncTexture->mErrors, asyncTexture->mErrors.ToString() );
+    TAC_CALL( const Render::TextureHandle texture{ asyncTexture->CreateTexture( errors ) } );
+    TAC_ASSERT( sBindlessArray );
+    TAC_CALL( const Render::IBindlessArray::Binding binding{
+      sBindlessArray->Bind( texture, errors ) } );
+
+    const LoadedTexture loadedTexture
+    {
+      .mTextureHandle { texture },
+      .mBinding       { binding },
+      .mSize          { asyncTexture->GetTextureSize() },
+    };
+    mLoadedTextures[ id ] = loadedTexture;
   }
 
   static void LoadTextureAux( TextureLoadJob::Params params, Errors& errors )
@@ -597,6 +608,9 @@ namespace Tac
       return;
 
     const StringID id( params.mFilepath );
+    if( sFailedTextures.Contains( id ) )
+      return;
+
     if( TextureLoadJob* asyncTexture { FindLoadingTexture( id ) } )
     {
       UpdateTextureLoadJob( params.mFilepath, asyncTexture, errors );
