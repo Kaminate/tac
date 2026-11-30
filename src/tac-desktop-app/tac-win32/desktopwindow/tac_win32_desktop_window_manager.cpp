@@ -19,7 +19,7 @@ namespace Tac
   static HWND           sParentHWND              {};
   static WindowHandle   sWindowUnderConstruction {};
   static WindowHandle   sMouseHoveredWindow      {};
-  static bool           sMouseInWindow           {};
+  static HCURSOR        sCursor                  { ::LoadCursor( nullptr, IDC_ARROW ) };
 
   // -----------------------------------------------------------------------------------------------
 
@@ -242,8 +242,14 @@ namespace Tac
           } );
       } break;
 
-      //case WM_SETCURSOR:
-      //  return TRUE;
+      case WM_SETCURSOR:
+      {
+        if( LOWORD( lParam ) == HTCLIENT )
+        {
+          ::SetCursor( sCursor );
+          return TRUE;
+        }
+      } break;
 
       case WM_SETFOCUS:
       {
@@ -333,18 +339,8 @@ namespace Tac
 
       } break;
 
-      case WM_MOUSELEAVE:
-      {
-        sMouseInWindow = false;
-      } break;
-
       case WM_MOUSEMOVE:
       {
-        if( !sMouseInWindow )
-        {
-          sMouseInWindow = true;
-          ::SetCursor( ::LoadCursor( nullptr, IDC_ARROW ) );
-        }
         const int xPos{ GET_X_LPARAM( lParam ) };
         const int yPos{ GET_Y_LPARAM( lParam ) };
         DesktopEventApi::QueueEvent(
@@ -625,14 +621,14 @@ namespace Tac
     static HCURSOR cursorArrowNSEW { LoadCursor( nullptr, IDC_SIZEALL ) };
     switch( cursor )
     {
-    case PlatformMouseCursor::kNone:        ::SetCursor( nullptr );          break;
-    case PlatformMouseCursor::kArrow:       ::SetCursor( cursorArrow );      break;
-    case PlatformMouseCursor::kResizeNS:    ::SetCursor( cursorArrowNS );    break;
-    case PlatformMouseCursor::kResizeEW:    ::SetCursor( cursorArrowEW );    break;
-    case PlatformMouseCursor::kResizeNE_SW: ::SetCursor( cursorArrowNE_SW ); break;
-    case PlatformMouseCursor::kResizeNW_SE: ::SetCursor( cursorArrowNW_SE ); break;
-    case PlatformMouseCursor::kResizeNSEW:  ::SetCursor( cursorArrowNSEW );  break;
-    default: TAC_ASSERT_INVALID_CASE( cursor );                              break;
+    case PlatformMouseCursor::kNone:        ::SetCursor( sCursor = nullptr );          break;
+    case PlatformMouseCursor::kArrow:       ::SetCursor( sCursor = cursorArrow );      break;
+    case PlatformMouseCursor::kResizeNS:    ::SetCursor( sCursor = cursorArrowNS );    break;
+    case PlatformMouseCursor::kResizeEW:    ::SetCursor( sCursor = cursorArrowEW );    break;
+    case PlatformMouseCursor::kResizeNE_SW: ::SetCursor( sCursor = cursorArrowNE_SW ); break;
+    case PlatformMouseCursor::kResizeNW_SE: ::SetCursor( sCursor = cursorArrowNW_SE ); break;
+    case PlatformMouseCursor::kResizeNSEW:  ::SetCursor( sCursor = cursorArrowNSEW );  break;
+    default: TAC_ASSERT_INVALID_CASE( cursor );                                        break;
     }
   }
 
