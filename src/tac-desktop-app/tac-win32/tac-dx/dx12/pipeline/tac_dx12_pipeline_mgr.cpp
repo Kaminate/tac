@@ -254,20 +254,27 @@ namespace Tac::Render
       if( !programChanged )
         continue;
 
-      const IShaderVar* pVarsPrev{ pipeline.mShaderVariables.data() };
-      const int nVarsPrev{ pipeline.mShaderVariables.size() };
+      // Game code holds IShaderVar*, so remove it, CreatePipelineAtIndex, and replace it.
+      DX12Pipeline::Variables prevVars{ Tac::move( pipeline.mShaderVariables ) };
+      const int nVarsPrev{ prevVars.size() };
+      const IShaderVar* pVarsPrev{ prevVars.data() };
 
       PipelineHandle h{ i };
       PipelineBindCache prevBindCache{ pipeline.mPipelineBindCache };
       TAC_CALL( CreatePipelineAtIndex( h, pipeline.mPipelineParams, errors ) );
       pipeline.mPipelineBindCache = prevBindCache;
 
-      const IShaderVar* pVarsCurr{ pipeline.mShaderVariables.data() };
       const int nVarsCurr{ pipeline.mShaderVariables.size() };
+      TAC_ASSERT( nVarsCurr == nVarsPrev );
+
+      for( int iVar{}; iVar < nVarsCurr; ++iVar )
+        prevVars[ iVar ] = pipeline.mShaderVariables[ iVar ];
+
+      pipeline.mShaderVariables = Tac::move( prevVars );
+      const IShaderVar* pVarsCurr{ pipeline.mShaderVariables.data() };
 
       // check that IShaderVar* out in the wild are still valid
       TAC_ASSERT( pVarsCurr == pVarsPrev );
-      TAC_ASSERT( nVarsCurr == nVarsPrev );
     }
   }
 
