@@ -41,7 +41,6 @@ namespace Tac
     struct WindowCreatedParams
     {
       NativeWindowHandle mNWH  {};
-      StringView         mName {};
       v2i                mPos  {};
       v2i                mSize {};
     };

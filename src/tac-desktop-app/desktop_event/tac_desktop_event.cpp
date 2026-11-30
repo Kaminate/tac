@@ -158,7 +158,6 @@ namespace Tac
     const AppWindowApiBackend::WindowCreatedParams params
     {
       .mNWH  { data.mNativeWindowHandle },
-      .mName { data.mName },
       .mPos  { data.mX, data.mY  },
       .mSize { data.mW, data.mH  },
     };

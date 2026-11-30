@@ -15,11 +15,11 @@
 
 namespace Tac
 {
-  static const char*  sClassName               { "tac" };
-  static HWND         sParentHWND              {};
-  static WindowHandle sWindowUnderConstruction {};
-  static WindowHandle sMouseHoveredWindow      {};
-  static bool         sMouseInWindow           {};
+  static const wchar_t* sClassName               { L"tac" };
+  static HWND           sParentHWND              {};
+  static WindowHandle   sWindowUnderConstruction {};
+  static WindowHandle   sMouseHoveredWindow      {};
+  static bool           sMouseInWindow           {};
 
   // -----------------------------------------------------------------------------------------------
 
@@ -151,14 +151,12 @@ namespace Tac
         //const int i{ windowHandle.GetIndex() };
         //sHWNDs[ i ] = hwnd;
         sWindowUnderConstruction = {};
-        auto windowInfo{ ( const CREATESTRUCT* )lParam };
+        auto windowInfo{ ( const CREATESTRUCTW* )lParam };
         TAC_ASSERT( windowInfo->cx && windowInfo->cy );
-        TAC_ASSERT( windowInfo->lpszName );
         DesktopEventApi::QueueEvent(
           DesktopEventApi::WindowCreateEvent
           {
               .mWindowHandle       { nativeWindowHandle },
-              .mName               { windowInfo->lpszName },
               .mNativeWindowHandle { hwnd },
               .mX                  { windowInfo->x },
               .mY                  { windowInfo->y },
@@ -196,13 +194,32 @@ namespace Tac
             .mY            { ( int )( short )HIWORD( lParam ) },
           } );
       } break;
+
       case WM_CHAR:
       {
-        DesktopEventApi::QueueEvent(
-          DesktopEventApi::KeyInputEvent
+        static wchar_t sHighSurrogate{};
+        wchar_t unit{ ( wchar_t )wParam };
+        if( IS_HIGH_SURROGATE( unit ) )
+        {
+          sHighSurrogate = unit;
+        }
+        else if( IS_LOW_SURROGATE( unit ) )
+        {
+          wchar_t lowSurrogate{ unit };
+          if( IS_SURROGATE_PAIR( sHighSurrogate, lowSurrogate ) )
           {
-            ( Codepoint )wParam
-          } );
+            Codepoint codepoint{ 0x10000
+              + ( ( ( Codepoint )sHighSurrogate - HIGH_SURROGATE_START ) << 10 )
+              + ( ( ( Codepoint )lowSurrogate - LOW_SURROGATE_START ) << 0 ) };
+            sHighSurrogate = {};
+            DesktopEventApi::QueueEvent( DesktopEventApi::KeyInputEvent{ codepoint } );
+          }
+        }
+        else
+        {
+            sHighSurrogate = {}; // clear malformed input
+            DesktopEventApi::QueueEvent( DesktopEventApi::KeyInputEvent{ ( Codepoint )unit } );
+        }
       } break;
       case WM_SYSKEYDOWN: // fallthrough
       case WM_SYSKEYUP: // fallthrough
@@ -359,7 +376,7 @@ namespace Tac
       }
     }
 
-    return ::DefWindowProc( hwnd, uMsg, wParam, lParam );
+    return ::DefWindowProcW( hwnd, uMsg, wParam, lParam );
   }
 
   static void RegisterWindowClass( Errors& errors )
@@ -392,9 +409,9 @@ namespace Tac
     //   the mouse moves into the application's window.
     const HCURSOR hCursor{};
 
-    const WNDCLASSEX wc
+    const WNDCLASSEXW wc
     {
-      .cbSize        { sizeof( WNDCLASSEX ) },
+      .cbSize        { sizeof( WNDCLASSEXW ) },
       .style         { CS_HREDRAW | CS_VREDRAW }, // redraw window on movement or size adjustment
       .lpfnWndProc   { WindowProc },
       .hInstance     { Win32GetStartupInstance() },
@@ -405,8 +422,7 @@ namespace Tac
       .hIconSm       {}, // If null, the system searches for a small icon from the hIcon member
     };
 
-    TAC_RAISE_ERROR_IF( !RegisterClassEx( &wc ),
-                        "Failed to register window class " + String( sClassName ) );
+    TAC_RAISE_ERROR_IF( !RegisterClassExW( &wc ), "Failed to register window class" );
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -462,10 +478,10 @@ namespace Tac
   void Platform::PlatformFrameBegin( Errors& ) 
   {
     MSG msg{};
-    while( PeekMessage( &msg, nullptr, 0, 0, PM_REMOVE ) )
+    while( PeekMessageW( &msg, nullptr, 0, 0, PM_REMOVE ) )
     {
       TranslateMessage( &msg );
-      DispatchMessage( &msg );
+      DispatchMessageW( &msg );
     }
 
     sMouseHoveredWindow = FindMouseHoveredWindow();
@@ -484,8 +500,6 @@ namespace Tac
   {
     const WindowHandle& windowHandle{ params.mHandle };
 
-    // Name of the window, displayed in the window's title bar or alt-tab menu
-    const char* name{ params.mName };
     int x{ params.mPos.x };
     int y{ params.mPos.y };
     int w{ params.mSize.x };
@@ -517,14 +531,28 @@ namespace Tac
     TAC_ASSERT( w && h );
     sWindowUnderConstruction = windowHandle;
     const HINSTANCE hinst{ Win32GetStartupInstance() };
-    const HWND hwnd{ CreateWindowA( sClassName,
-                                    name,
-                                    windowStyle,
-                                    x, y, w, h,
-                                    sParentHWND,
-                                    nullptr,
-                                    hinst,
-                                    nullptr ) };
+
+    // Name of the window, displayed in the window's title bar or alt-tab menu,
+    // converted from utf8 to utf16
+    Array<wchar_t, 256> nameW{};
+    const int nameWLen{ MultiByteToWideChar(
+      CP_UTF8,
+      0,
+      params.mName.data(),
+      params.mName.size(),
+      nameW.data(),
+      nameW.size() - 1 ) };
+    nameW[ nameWLen ] = L'\0';
+
+    const HWND hwnd{ CreateWindowExW( 0,
+                                      sClassName,
+                                      nameW.data(),
+                                      windowStyle,
+                                      x, y, w, h,
+                                      sParentHWND,
+                                      nullptr,
+                                      hinst,
+                                      nullptr ) };
     if( !hwnd )
     {
       const String lastErrorString{ Win32GetLastErrorString() };

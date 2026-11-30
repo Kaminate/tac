@@ -27,7 +27,6 @@ namespace Tac
     struct WindowCreateEvent
     {
       NativeWindowHandle mWindowHandle{};
-      ShortFixedString   mName{};
       const void*        mNativeWindowHandle{};
       int                mX{};
       int                mY{};

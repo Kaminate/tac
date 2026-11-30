@@ -113,12 +113,11 @@ namespace Tac
         .mSize     { wcparams.mSize },
         .mColorFmt { sSwapChainColorFormat },
         .mDepthFmt { sSwapChainDepthFormat },
-        .mName     { wcparams.mName },
+        .mName     { windowState->mName }, // set when the window was spawned
       };
       swapChainHandle = renderDevice->CreateSwapChain( scparams, errors );
     }
 
-    windowState->mName = wcparams.mName;
     windowState->mPos = wcparams.mPos;
     windowState->mSize = wcparams.mSize;
     windowState->mShown = false;
