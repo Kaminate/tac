@@ -492,8 +492,8 @@ namespace Tac
     CameraUpdateControls();
     GizmoMgr::sInstance.ComputeArrowLen();
     TAC_CALL( CreationMousePicking::Update( errors ) );
-    const Ray mousePickingRay{ CreationMousePicking::GetWorldspaceMouseRay() };
-    TAC_CALL( GizmoMgr::sInstance.Update( mousePickingRay, errors ) );
+    const Ray unitMousePickingRay{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
+    TAC_CALL( GizmoMgr::sInstance.Update( unitMousePickingRay, errors ) );
 
     if( sDrawGrid )
       Creation::GetWorld()->mDebug3DDrawData->DebugDraw3DGrid();

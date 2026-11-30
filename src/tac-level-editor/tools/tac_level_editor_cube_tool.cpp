@@ -39,7 +39,7 @@ namespace Tac
   static auto GetEntityPreviewPos( const Entity* pickedEntity ) -> PickingPreview
   {
     TAC_ASSERT( pickedEntity );
-    const Ray mouseRay_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     const Model* model{ Model::GetModel( pickedEntity ) };
     if( !model )
     {
@@ -86,7 +86,7 @@ namespace Tac
 
   static auto GetGroundPreviewPos() -> PickingPreview
   {
-    Ray mouseRay_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     Plane ground{ Plane::FromPosUnitNormal( {}, v3( 0, 1, 0 ) ) };
     RayPlane rayPlane{ mouseRay_worldspace, ground };
     if( !rayPlane )
@@ -172,7 +172,7 @@ namespace Tac
     if( !AppWindowApi::IsHovered( CreationGameWindow::GetWindowHandle() ) )
       return;
 
-    const Ray mouseRay_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
 
     const World* world{ Creation::GetWorld() };
     dynmc Debug3DDrawData* drawData{ world->mDebug3DDrawData };

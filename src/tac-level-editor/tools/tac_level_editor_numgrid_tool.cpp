@@ -117,7 +117,7 @@ namespace Tac
     if( !AppKeyboardApi::IsPressed( Key::MouseLeft ) )
       return;
 
-    Ray ray_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     NumGrid::WorldspaceCorners corners{ sNumGrid->GetWorldspaceCorners() };
     Triangle triBL{ corners.mBL, corners.mBR, corners.mTL };
     Triangle triTR{ corners.mTR, corners.mTL, corners.mBR };

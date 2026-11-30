@@ -35,7 +35,7 @@ namespace Tac
     mArrowLen = arrowLen;
   }
 
-  void GizmoMgr::Update( Ray worldspaceMouseRay, Errors& )
+  void GizmoMgr::Update( Ray unitWorldspaceMouseRay, Errors& )
   {
     if( !SelectedEntities::empty() )
     {
@@ -53,15 +53,24 @@ namespace Tac
       return;
     }
 
-    const ClosestPointTwoRays output(
+    const float axisAlignment{
+      Abs( Dot( unitWorldspaceMouseRay.mDirection, mTranslationGizmoDir ) ) };
+    if( axisAlignment > 0.99f )
+      return;
+
+    if( const ClosestPointTwoRays output(
       {
-        .mRay0 { worldspaceMouseRay },
+        .mRay0 { unitWorldspaceMouseRay },
         .mRay1 {.mOrigin { mGizmoOrigin }, .mDirection{mTranslationGizmoDir} },
       } );
-    const float secondDist{ output.mRay1T };
-    const v3 translate { mTranslationGizmoDir * ( secondDist - mTranslationGizmoOffset ) };
-    for( Entity* entity : SelectedEntities() )
-      entity->mRelativeSpace.mPosition += translate;
+      output.mValid && output.mRay0T > 0 )
+    {
+
+      const float secondDist{ output.mRay1T };
+      const v3 translate{ mTranslationGizmoDir * ( secondDist - mTranslationGizmoOffset ) };
+      for( Entity* entity : SelectedEntities() )
+        entity->mRelativeSpace.mPosition += translate;
+    }
   }
 
   auto GizmoMgr::WidgetRendererGetAxisWorld( const int i ) -> m4

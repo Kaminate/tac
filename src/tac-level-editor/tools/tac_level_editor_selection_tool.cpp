@@ -107,7 +107,7 @@ namespace Tac
       {
         Camera* camera{ Creation::GetCamera() };
         World* world{ Creation::GetWorld() };
-        Ray ray{ CreationMousePicking::GetWorldspaceMouseRay() };
+        Ray ray{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
         Errors errors;
         TAC_CALL( MousePickingEntityDebug( ray, world, camera, errors ) );
         TAC_ASSERT( !errors );

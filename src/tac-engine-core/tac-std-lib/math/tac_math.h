@@ -128,7 +128,6 @@ namespace Tac
   struct Sphere3D { v3 mOrigin; float mRadius; };
 
   using Ray = Ray3D;
-  //using UnitRay = UnitRay3D;
   using Triangle = Triangle3D;
   using LineSegment = LineSegment3D;
   using Sphere = Sphere3D;
@@ -172,8 +171,9 @@ namespace Tac
   {
     struct Input { Ray mRay0; Ray mRay1; };
     ClosestPointTwoRays( Input );
-    float mRay0T;
-    float mRay1T;
+    float mRay0T  {};
+    float mRay1T  {};
+    bool  mValid  {}; // false if the rays are nearly parallel
   };
 
   // ------------

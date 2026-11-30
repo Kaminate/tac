@@ -16,7 +16,7 @@ namespace Tac
     static void Init( Errors& );
     static void Update( Errors& );
     static bool IsTranslationWidgetPicked( int );
-    static auto GetWorldspaceMouseRay() -> Ray;
+    static auto GetUnitWorldspaceMouseRay() -> Ray;
     static auto GetPickedEntity() -> Entity*;
     static auto GetPickedPos() -> v3;
     static bool sDrawRaycast;

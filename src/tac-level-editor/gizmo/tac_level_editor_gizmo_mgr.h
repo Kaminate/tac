@@ -10,7 +10,7 @@ namespace Tac
 {
   struct GizmoMgr
   {
-    void Update( Ray, Errors& );
+    void Update( Ray unitWorldspaceMouseRay, Errors& );
     bool IsTranslationWidgetActive( int ) const;
     void ComputeArrowLen();
 

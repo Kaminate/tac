@@ -44,7 +44,7 @@ namespace Tac
   };
 
   static PickData pickData;
-  static Ray      sMouseRay_worldspace      {};
+  static Ray      sUnitMouseRay_worldspace      {};
   static Mesh*    mArrow                    {};
   static bool     mWindowHovered            {};
   bool            CreationMousePicking::sDrawRaycast { true };
@@ -66,7 +66,7 @@ namespace Tac
 
   static auto MousePickingEntityLight( const Light* light ) -> RaycastResult
   {
-    const Ray ray_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     const Sphere sphere{ .mOrigin{light->mEntity->mWorldPosition}, .mRadius{LightWidget::sSize} };
     const float t{ RaySphere( ray_worldspace, sphere ) };
     return
@@ -79,7 +79,7 @@ namespace Tac
 
   static auto MousePickingEntityModel( const Model* model, Errors& errors ) -> RaycastResult
   {
-    const Ray ray_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+    const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     TAC_CALL_RET( const Mesh * mesh{ MeshPresentation::GetModelMesh( model, errors ) } );
     if( mesh )
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
@@ -110,7 +110,7 @@ namespace Tac
     if( const NumGrid * numGrid{ NumGrid::GetComponent( entity ) } )
     {
       NumGrid::WorldspaceCorners worldspaceCorners{ numGrid->GetWorldspaceCorners() };
-      const Ray ray_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+      const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
       const Triangle tri0_worldspace{ worldspaceCorners.mBL, worldspaceCorners.mBR, worldspaceCorners.mTL };
       const Triangle tri1_worldspace{ worldspaceCorners.mBR, worldspaceCorners.mTR, worldspaceCorners.mTL };
       if( RayTriangle rayTri0( ray_worldspace, tri0_worldspace ); rayTri0 )
@@ -138,7 +138,7 @@ namespace Tac
                              m4::RotRadX( -3.14f / 2.0f ), };
     for( int i{}; i < 3; ++i )
     {
-      const Ray mouseRay_worldspace{ CreationMousePicking::GetWorldspaceMouseRay() };
+      const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
       const m4 gizmoWorldMatrix{ GizmoMgr::WidgetRendererGetAxisWorld( i ) };
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
         mArrow->mMeshRaycast.Raycast_worldspace( mouseRay_worldspace, gizmoWorldMatrix ) };
@@ -182,7 +182,7 @@ namespace Tac
     {
       case PickedObject::WidgetTranslationArrow:
       {
-        const v3 worldSpaceHitPoint{ sMouseRay_worldspace.mOrigin + pickData.closestDist * sMouseRay_worldspace.mDirection };
+        const v3 worldSpaceHitPoint{ sUnitMouseRay_worldspace.mOrigin + pickData.closestDist * sUnitMouseRay_worldspace.mDirection };
         const v3 gizmoOrigin{ SelectedEntities::ComputeAveragePosition() };
         const v3 arrowDirs[]{ v3( 1,0,0 ), v3( 0,1,0 ), v3( 0,0,1 ) };
         const v3 arrowDir{ arrowDirs[pickData.arrowAxis] };
@@ -214,7 +214,7 @@ namespace Tac
 
   auto CreationMousePicking::GetPickedPos() -> v3
   {
-    Ray ray{ GetWorldspaceMouseRay() };
+    Ray ray{ GetUnitWorldspaceMouseRay() };
     return ray.mOrigin + ray.mDirection * pickData.closestDist;
   }
 
@@ -246,13 +246,13 @@ namespace Tac
     {
       dynmc World* world{ Creation::GetWorld() };
       //const Camera* camera{ Creation::GetCamera() };
-      const Ray ray_worldspace{ GetWorldspaceMouseRay() };
+      const Ray ray_worldspace{ GetUnitWorldspaceMouseRay() };
       const v3 worldSpaceHitPoint{ ray_worldspace.mOrigin + pickData.closestDist * ray_worldspace.mDirection };
       world->mDebug3DDrawData->DebugDraw3DSphere( worldSpaceHitPoint, 0.2f, v3( 1, 1, 0 ) );
     }
   }
 
-  static auto ComputeMouseRay_worldspace( WindowHandle mWindowHandle ) -> Ray
+  static auto ComputeUnitMouseRay_worldspace( WindowHandle mWindowHandle ) -> Ray
   {
     const Camera* camera{ Creation::GetCamera() };
     const v2i windowSize{ AppWindowApi::GetSize( mWindowHandle ) };
@@ -267,7 +267,7 @@ namespace Tac
     {
       case Camera::kOrthographic:
       {
-        const float aspect{ (float)windowSize.x / ( float )windowSize.y };
+        const float aspect{ ( float )windowSize.x / ( float )windowSize.y };
         const v3 origin{ camera->mPos
           + camera->mRight * mousePos_ndc.x *  camera->mOrthoHeight * aspect  / 2
           + camera->mUp * mousePos_ndc.y * camera->mOrthoHeight / 2 };
@@ -299,10 +299,10 @@ namespace Tac
   void CreationMousePicking::BeginFrame( WindowHandle windowHandle )
   {
     mWindowHovered = AppWindowApi::IsHovered( windowHandle );
-    sMouseRay_worldspace = ComputeMouseRay_worldspace( windowHandle );
+    sUnitMouseRay_worldspace = ComputeUnitMouseRay_worldspace( windowHandle );
   }
 
-  auto CreationMousePicking::GetWorldspaceMouseRay() -> Ray { return sMouseRay_worldspace; }
+  auto CreationMousePicking::GetUnitWorldspaceMouseRay() -> Ray { return sUnitMouseRay_worldspace; }
 
 
 } // namespace Tac

@@ -128,10 +128,23 @@ namespace Tac
     const float aa{ Dot( a, a ) };
     const float bb{ Dot( b, b ) };
     const float denom{ aa * bb - ab * ab };
+
+    // denom = |a|^2 |b|^2 - Dot(a,b)^2
+    //       = |a|^2 |b|^2 - (|a||b|cos(theta))^2
+    //       = |a|^2 |b|^2 - |a|^2 |b|^2 cos^2(theta)
+    //       = |a|^2 |b|^2 (1 - cos^2(theta))
+    //       = |a|^2 |b|^2 (sin^2(theta))
+    //
+    // So by comparing against 1e-6f * aa * bb, we're effectively
+    // comparing 1e-6f with sin^2(theta) to check for parallel lines
+    if( denom <= 1e-6f * aa * bb )
+      return;
+
     const float d{ ( -ab * bc + ac * bb ) / denom };
     const float e{ ( ab * ac - bc * aa ) / denom };
     mRay0T = d;
     mRay1T = e;
+    mValid = true;
   }
 
   auto RayTriangle::GetIntersectionPoint( const Triangle& tri ) const -> v3
