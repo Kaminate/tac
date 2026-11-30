@@ -87,7 +87,7 @@ float3 ApplyLight( int iLight,
                    VS_OUTPUT input )
 {
   Texture2D shadowMap = shadowMaps[ iLight ];
-  Light light = lights[ iLight ];
+  Light light = sCBufferLights.lights[ iLight ];
   float4 color = sPerObj.mColor;
 
   const bool lightCastsShadows = LightGetCastsShadows( light.mFlags );
@@ -151,9 +151,9 @@ PS_OUTPUT PS( VS_OUTPUT input )
 
   float4 color = sPerObj.mColor;
 
-  if( useLights )
+  if( sCBufferLights.useLights )
   {
-    for( int iLight = 0; iLight < lightCount; ++iLight )
+    for( int iLight = 0; iLight < sCBufferLights.lightCount; ++iLight )
     {
       colorDiffuse += ApplyLight( iLight, input );
     }

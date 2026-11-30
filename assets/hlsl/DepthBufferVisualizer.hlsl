@@ -1,12 +1,15 @@
 Texture2D    depthbuf    : TAC_AUTO_REGISTER;
 SamplerState pointSamp   : TAC_AUTO_REGISTER;
-cbuffer      CBufferVizf : TAC_AUTO_REGISTER
+struct CBufferVizf
 {
   float projA;
   float projB;
   float f;
   float n;
 };
+
+typedef ConstantBuffer< CBufferVizf > CBufferVizfBuf;
+CBufferVizfBuf sCBufferVizf : TAC_AUTO_REGISTER( b );
 
 float UnprojectNDCToView( float zNDC, float a, float b )
 {
@@ -69,8 +72,8 @@ struct PS_OUTPUT
 PS_OUTPUT PS( VS_OUTPUT input )
 {
   float ndc = depthbuf.Sample( pointSamp, input.mUV ).x;
-  float view = UnprojectNDCToView( ndc, projA, projB );
-  float linearizedNormalized = ( -view - n ) / ( f - n );
+  float view = UnprojectNDCToView( ndc, sCBufferVizf.projA, sCBufferVizf.projB );
+  float linearizedNormalized = ( -view - sCBufferVizf.n ) / ( sCBufferVizf.f - sCBufferVizf.n );
 
   PS_OUTPUT output = ( PS_OUTPUT )0;
   output.mColor = float4( float3( 1, 1, 1 ) * linearizedNormalized, 1 );

@@ -49,7 +49,7 @@ namespace Tac::Render
       .mByteCount    { sizeof( DefaultCBufferPerFrame ) },
       .mUsage        { Render::Usage::Dynamic },
       .mBinding      { Render::Binding::ConstantBuffer },
-      .mOptionalName { "CBufferPerFrame" },
+      .mOptionalName { "sCBufferPerFrame" },
     };
     sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
   }
@@ -62,7 +62,7 @@ namespace Tac::Render
       .mByteCount    { sizeof( DefaultCBufferPerObject ) },
       .mUsage        { Render::Usage::Dynamic },
       .mBinding      { Render::Binding::ConstantBuffer },
-      .mOptionalName {  "CBufferPerObject" },
+      .mOptionalName { "sCBufferPerObject" },
     };
     sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
   }
@@ -128,7 +128,7 @@ namespace Tac::Render
       .mByteCount    { sizeof( CBufferLights ) },
       .mUsage        { Render::Usage::Dynamic },
       .mBinding      { Render::Binding::ConstantBuffer },
-      .mOptionalName { "CBufferLights" },
+      .mOptionalName { "sCBufferLights" },
     };
     sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
   }

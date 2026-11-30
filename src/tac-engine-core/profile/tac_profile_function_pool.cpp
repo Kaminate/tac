@@ -21,7 +21,7 @@ namespace Tac
     return copy;
   }
 
-  void              ProfileFunctionPool::Dealloc( ProfileFunction* profileFunction )
+  void ProfileFunctionPool::Dealloc( ProfileFunction* profileFunction )
   {
     if( !profileFunction )
       return;

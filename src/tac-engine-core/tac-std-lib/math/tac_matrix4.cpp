@@ -138,7 +138,7 @@ namespace Tac
     const float det03{ m3( m10, m11, m12,
                            m20, m21, m22,
                            m30, m31, m32 ).Determinant() };
-    return det00 - det01 + det02 - det03;
+    return m00 * det00 - m01 * det01 + m02 * det02 - m03 * det03;
   }
 
   auto m4::operator()( int iRow, int iCol ) dynmc -> dynmc float& { return data()[ 4 * iRow + iCol ]; }

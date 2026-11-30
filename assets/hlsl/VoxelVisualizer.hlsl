@@ -30,10 +30,10 @@ VS_OUT_GS_IN VS( const uint iVertex : SV_VERTEXID )
 
   float4 color = voxels.Load( int4( iVoxel.x, iVoxel.y, iVoxel.z, 0 ) );
 
-  float3 worldSpaceVoxelMinCorner = gVoxelGridCenter - gVoxelGridHalfWidth;
+  float3 worldSpaceVoxelMinCorner = sCBufferVoxelizer.gVoxelGridCenter - sCBufferVoxelizer.gVoxelGridHalfWidth;
   float3 worldSpaceVoxelCenter
     = worldSpaceVoxelMinCorner
-    + gVoxelWidth * ( float3( iVoxel.x, iVoxel.y, iVoxel.z ) + 0.5 );
+    + sCBufferVoxelizer.gVoxelWidth * ( float3( iVoxel.x, iVoxel.y, iVoxel.z ) + 0.5 );
 
 #if DEBUG_ENABLE_RANDOM_VOXEL_COLORS
   float colorspeed = 1.345;
@@ -68,9 +68,9 @@ void GS( point VS_OUT_GS_IN inputs[ 1 ],
   for( int iVtx = 0; iVtx < CUBE_STRIP_VTX_COUNT; ++iVtx )
   {
     float3 modelSpacePosition = GenerateCubeVertex( iVtx ) * 2.0f - 1.0f;
-    float3 worldSpacePosition = input.mWorldSpaceVoxelCenter + modelSpacePosition * ( gVoxelWidth / 2 );
-    float4 viewSpacePosition = mul( View, float4( worldSpacePosition, 1 ) );
-    float4 clipSpacePosition = mul( Projection, viewSpacePosition );
+    float3 worldSpacePosition = input.mWorldSpaceVoxelCenter + modelSpacePosition * ( sCBufferVoxelizer.gVoxelWidth / 2 );
+    float4 viewSpacePosition = mul( sCBufferPerFrame.View, float4( worldSpacePosition, 1 ) );
+    float4 clipSpacePosition = mul( sCBufferPerFrame.Projection, viewSpacePosition );
 
     GS_OUT_PS_IN output;
     output.mClipSpacePosition = clipSpacePosition;

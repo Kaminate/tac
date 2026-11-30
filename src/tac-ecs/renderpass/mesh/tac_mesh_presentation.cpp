@@ -572,7 +572,7 @@ namespace Tac
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
     TAC_CALL( mMeshPipeline = renderDevice->CreatePipeline( meshPipelineParams, errors ) );
 
-    mShaderMeshLights = renderDevice->GetShaderVariable( mMeshPipeline, "CBufferLights" );
+    mShaderMeshLights = renderDevice->GetShaderVariable( mMeshPipeline, "sCBufferLights" );
 
     mShaderMeshShadowMaps = renderDevice->GetShaderVariable( mMeshPipeline, "shadowMaps" );
     mShaderMeshShadowSampler = renderDevice->GetShaderVariable( mMeshPipeline, "shadowMapSampler" );

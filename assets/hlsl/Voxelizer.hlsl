@@ -59,8 +59,8 @@ struct VS_OUT_GS_IN
 VS_OUT_GS_IN VS( VS_INPUT input )
 {
   VS_OUT_GS_IN result;
-  result.mWorldSpacePosition = mul( World, float4( input.mPosition, 1.0 ) ).xyz;
-  result.mWorldSpaceUnitNormal = normalize( mul( ( float3x3 )World, input.mNormal ) );
+  result.mWorldSpacePosition = mul( sCBufferPerObject.World, float4( input.mPosition, 1.0 ) ).xyz;
+  result.mWorldSpaceUnitNormal = normalize( mul( ( float3x3 )sCBufferPerObject.World, input.mNormal ) );
   result.mTexCoord = input.mTexCoord;
   return result;
 }
@@ -100,8 +100,8 @@ void GS( triangle VS_OUT_GS_IN input[ 3 ],
 
     float4 clipSpacePosition;
     {
-      float3 ndc = ( curInput.mWorldSpacePosition - gVoxelGridCenter )
-                 / gVoxelGridHalfWidth;
+      float3 ndc = ( curInput.mWorldSpacePosition - sCBufferVoxelizer.gVoxelGridCenter )
+                 / sCBufferVoxelizer.gVoxelGridHalfWidth;
       if( dominantAxisValue == worldSpaceAbsFaceNormal.x )
         clipSpacePosition = float4( ndc.zy, 0, 1 );
       else if( dominantAxisValue == worldSpaceAbsFaceNormal.y )
@@ -118,9 +118,9 @@ void GS( triangle VS_OUT_GS_IN input[ 3 ],
 
 #if DEBUG_INPUT_VARIABLES
     output.debug_worldspaceabsfacenormal = worldSpaceAbsFaceNormal;
-    output.debug_gvoxelgridcenter = gVoxelGridCenter;
-    output.debug_gvoxelwidth = gVoxelWidth;
-    output.debug_gvoxelgridhalfwidth = gVoxelGridHalfWidth;
+    output.debug_gvoxelgridcenter = sCBufferVoxelizer.gVoxelGridCenter;
+    output.debug_gvoxelwidth = sCBufferVoxelizer.gVoxelWidth;
+    output.debug_gvoxelgridhalfwidth = sCBufferVoxelizer.gVoxelGridHalfWidth;
 #endif
 
     outputStream.Append( output );
@@ -135,7 +135,7 @@ void GS( triangle VS_OUT_GS_IN input[ 3 ],
 // return value: diffuse radiance
 float3 ApplyLight( int iLight, GS_OUT_PS_IN input )
 {
-  Light light = lights[ iLight ];
+  Light light = sCBufferLights.lights[ iLight ];
 
   const bool lightCastsShadows = LightGetCastsShadows( light.mFlags );
   if( lightCastsShadows )
@@ -183,7 +183,7 @@ float3 ApplyLight( int iLight, GS_OUT_PS_IN input )
 
   float3 colorMaterialDiffuse
     = diffuseMaterialTexture.Sample( linearSampler, input.mTexCoord ).xyz
-    * Color.xyz;
+    * sCBufferPerObject.Color.xyz;
   float ndotl = dot( n, l );
   float3 color
     = ndotl * colorMaterialDiffuse * light.mColorRadiance;
@@ -205,8 +205,8 @@ PS_OUTPUT PS( GS_OUT_PS_IN input )
   float3 colorMaterialEmissive = float3( 0, 0, 0 );
   float3 l                     = float3( 0, 1, 0 );
   float3 n                     = input.mWorldSpaceUnitNormal;
-  float3 voxelNDC              = ( input.mWorldSpacePosition - gVoxelGridCenter )
-                               / gVoxelGridHalfWidth;
+  float3 voxelNDC              = ( input.mWorldSpacePosition - sCBufferVoxelizer.gVoxelGridCenter )
+                               / sCBufferVoxelizer.gVoxelGridHalfWidth;
 
   // Using <= >= instead of < > to prevent iVoxel3 from having invalid values
   if( voxelNDC.x <= -1 || voxelNDC.x >= 1 ||
@@ -217,7 +217,7 @@ PS_OUTPUT PS( GS_OUT_PS_IN input )
   float3 voxelUVW = voxelNDC * 0.5f + 0.5f;
   float3 colorMaterialDiffuse
     = diffuseMaterialTexture.Sample( linearSampler, input.mTexCoord ).xyz
-    * Color.xyz;
+    * sCBufferPerObject.Color.xyz;
   float3 colorLightDiffuse = dot( n, l );
   float4 color
     //= colorMaterialDiffuse * colorLightDiffuse
@@ -225,11 +225,11 @@ PS_OUTPUT PS( GS_OUT_PS_IN input )
     //+ colorMaterialEmissive;
     = float4( colorMaterialDiffuse, 1 );
 
-if( useLights )
+if( sCBufferLights.useLights )
 {
   color = float4( 0, 0, 0, 1 );
 #if 1
-  for( int i = 0; i < lightCount; ++i )
+  for( int i = 0; i < sCBufferLights.lightCount; ++i )
     color.xyz += ApplyLight( i, input );
 #else
   ApplyLight( 0 );
@@ -243,14 +243,14 @@ else
   // ???
 }
 
-  uint3 iVoxel3 = floor( voxelUVW * gVoxelGridSize );
+  uint3 iVoxel3 = floor( voxelUVW * sCBufferVoxelizer.gVoxelGridSize );
   uint  iVoxel
     = iVoxel3.x
-    + iVoxel3.y * gVoxelGridSize
-    + iVoxel3.z * gVoxelGridSize * gVoxelGridSize;
+    + iVoxel3.y * sCBufferVoxelizer.gVoxelGridSize
+    + iVoxel3.z * sCBufferVoxelizer.gVoxelGridSize * sCBufferVoxelizer.gVoxelGridSize;
 
 #if DEBUG_MAKE_EVERY_VOXEL_YELLOW
-  for( int i = 0; i < gVoxelGridSize * gVoxelGridSize * gVoxelGridSize; ++i )
+  for( int i = 0; i < sCBufferVoxelizer.gVoxelGridSize * sCBufferVoxelizer.gVoxelGridSize * sCBufferVoxelizer.gVoxelGridSize; ++i )
     InterlockedMax( mySB[ i ].mColor,
                     VoxelEncodeHDRColor( float4( 1, 1, 0, 1 ) ) );
   return output;

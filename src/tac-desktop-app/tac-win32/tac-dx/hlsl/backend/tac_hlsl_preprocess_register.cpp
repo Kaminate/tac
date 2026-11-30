@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/string/tac_string.h" // String
 #include "tac-std-lib/dataprocess/tac_text_parser.h" // ParseData
+#include "tac-std-lib/error/tac_error_handling.h"
 
 namespace Tac::Render
 {
@@ -27,7 +28,7 @@ namespace Tac::Render
     },
     VirtualRegisterBindingSpace // Constant Buffer Views
     {
-      .mType{ "cbuffer", "ConstantBuffer" },
+      .mType{ "ConstantBuffer" }, // cbuffer is disallowed, see Preprocess()
       .mLetter{ 'b' },
     },
     VirtualRegisterBindingSpace // Samplers
@@ -87,7 +88,7 @@ namespace Tac::Render
   // ex 1: Texture2D shadowMaps[ 4 ] : TAC_AUTO_REGISTER;
   //       This results in Add( 't', 4 )
   //
-  // ex 2: cbuffer CBufferLights : TAC_AUTO_REGISTER;
+  // ex 2: CBufferLightsBuf sCBufferLights : TAC_AUTO_REGISTER( b );
   //       This results in Add( 'b', 1 )
   // 
   // The return value is the register assigned to each resource.
@@ -98,13 +99,21 @@ namespace Tac::Render
     return iResource;
   }
 
-  auto HLSLLinePreprocessorRegister::Preprocess( Input input, Errors& ) -> Optional< String >
+  auto HLSLLinePreprocessorRegister::Preprocess( Input input, Errors& errors ) -> Optional< String >
   {
     const StringView line{input.mLine};
     const StringView autoRegister { "TAC_AUTO_REGISTER" };
     const int iReplaceBegin { line.find( autoRegister ) };
     if( iReplaceBegin == line.npos )
       return {};
+
+    TAC_RAISE_ERROR_IF_RETURN(
+      line.contains( "cbuffer" ),
+      String() + input.mFile + ":" + ToString( input.mLineNumber ) + ": " + input.mLine + "\n"
+      "Don't use cbuffer. Instead use:\n"
+      "  struct Foo { ... };\n"
+      "  typedef ConstantBuffer< Foo > FooBuf;\n"
+      "  FooBuf sFoo : TAC_AUTO_REGISTER( b );" );
 
     int iReplaceEnd{ iReplaceBegin + autoRegister.size() };
     const int iSemicolin{ line.find_first_of( ';' ) };

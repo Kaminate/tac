@@ -20,9 +20,9 @@ struct VS_OUTPUT
 
 VS_OUTPUT VS( VS_INPUT input )
 {
-  float4 worldSpacePosition = mul( World, float4( input.Position, 1 ) );
-  float4 viewSpacePosition = mul( View, worldSpacePosition );
-  float4 clipSpacePosition = mul( Projection, viewSpacePosition);
+  float4 worldSpacePosition = mul( sCBufferPerObject.World, float4( input.Position, 1 ) );
+  float4 viewSpacePosition = mul( sCBufferPerFrame.View, worldSpacePosition );
+  float4 clipSpacePosition = mul( sCBufferPerFrame.Projection, viewSpacePosition);
 
   VS_OUTPUT output = ( VS_OUTPUT )0;
   output.mClipSpacePosition = clipSpacePosition;
@@ -51,7 +51,7 @@ PS_OUTPUT PS( VS_OUTPUT input )
   // +-------+
 
   // convert from sRGB, because our backbuffer is linear
-  v4 linearColor = v4(pow( Color.rgb, 2.2 ), Color.a);
+  v4 linearColor = v4(pow( sCBufferPerObject.Color.rgb, 2.2 ), sCBufferPerObject.Color.a);
   v4 linearSampled = v4(pow( sampled.rgb, 2.2), sampled.a);
 
   //output.mColor.rgb = linearColor * sampled.rgb;

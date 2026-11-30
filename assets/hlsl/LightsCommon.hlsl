@@ -7,7 +7,7 @@ struct Light
   row_major matrix mWorldToClip;
 
   float3           mWorldSpacePosition;
-  TAC_PAD_BYTES( 4 );
+  TAC_PAD_BYTES( 4 ); // test 4 5 6
 
   float3           mWorldSpaceUnitDirection;
   TAC_PAD_BYTES( 4 );
@@ -26,10 +26,14 @@ TAC_DEFINE_BITFIELD_ELEMENT( LightGetType, 4 );
 TAC_DEFINE_BITFIELD_ELEMENT( LightGetCastsShadows, 1 );
 TAC_DEFINE_BITFIELD_END;
 
-cbuffer CBufferLights : TAC_AUTO_REGISTER
+struct CBufferLights
 {
   Light            lights[ 4 ];
   uint             lightCount;
   bool             useLights;
   uint             MagicNumber;
-}
+};
+
+typedef ConstantBuffer<CBufferLights> CBufferLightsBuf;
+CBufferLightsBuf sCBufferLights : TAC_AUTO_REGISTER( b );
+

@@ -295,10 +295,8 @@ namespace Tac
     }
 
     for( Entity* fromEntity : world.mEntities )
-    {
-      Entity* toEntity { SpawnEntity( fromEntity->mEntityUUID ) };
-      toEntity->DeepCopy( *fromEntity );
-    }
+      if( !fromEntity->mParent )
+        SpawnEntity( fromEntity->mEntityUUID )->DeepCopy( *fromEntity );
 
     mDebug3DDrawData->CopyFrom( *world.mDebug3DDrawData );
   }

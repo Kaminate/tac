@@ -6,8 +6,20 @@
 
 namespace Tac::Render
 {
-  static auto GetPadByteCount( const StringView line ) -> int
+  static auto GetPadByteCount( dynmc StringView line ) -> int
   {
+    const String searchBeginStr{"TAC_PAD_BYTES("};
+    const String searchEndStr{");"};
+    const int subBegin{ line.find( searchBeginStr ) };
+    const int subEnd{ line.find( searchEndStr ) };
+    TAC_ASSERT( subBegin != String::npos );
+    TAC_ASSERT( subEnd != String::npos );
+    TAC_ASSERT( subEnd > subBegin );
+
+    const int pos{ subBegin + searchBeginStr.size() };
+    const int len{ subEnd - pos };
+    line = line.substr( pos, len );
+
     String numberStr;
 
     // Compiler literally decides to skip the string if we leave out these curly brackets

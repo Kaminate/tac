@@ -38,7 +38,7 @@ namespace Tac
     {
       .mByteCount    { sizeof( CBufferDepthViz ) },
       .mAccess       { Render::Usage::Dynamic },
-      .mOptionalName {  "CBufferVizf" },
+      .mOptionalName { "sCBufferVizf" },
       .mStackFrame   { TAC_STACK_FRAME },
     };
     sConstantBuffer = TAC_CALL( renderDevice->CreateBuffer( createBufferParams, errors ) );

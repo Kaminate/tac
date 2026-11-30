@@ -95,7 +95,6 @@ namespace Tac
 
     mEntityUUID = entity.mEntityUUID;
     mName = entity.mName;
-    mInheritParentScale = entity.mInheritParentScale;
     mRelativeSpace = entity.mRelativeSpace;
     mWorldPosition = entity.mWorldPosition;
     mWorldTransform = entity.mWorldTransform;
@@ -105,10 +104,8 @@ namespace Tac
 
     RemoveAllComponents();
 
-    for( Entity* child : mChildren )
-      mWorld->KillEntity( child );
-
-    mChildren.clear();
+    while( !mChildren.empty() )
+      mWorld->KillEntity( mChildren.back() );
 
     for( const Component* oldComponent : entity.mComponents )
     {
@@ -117,7 +114,12 @@ namespace Tac
       newComponent->CopyFrom( oldComponent );
     }
 
-    // shouldn't this fn be recursive?
+    for( const Entity* fromChild : entity.mChildren )
+    {
+      Entity* toChild{ mWorld->SpawnEntity( fromChild->mEntityUUID ) };
+      toChild->DeepCopy( *fromChild );
+      AddChild( toChild );
+    }
   }
 
   void Entity::AddChild( Entity* child )
@@ -186,6 +188,8 @@ namespace Tac
   {
     TAC_ASSERT_MSG( mEntityUUID != NullEntityUUID,
                     "This entity has not been spawned, and is therefore missing an ID" );
+
+    // If any of these are null, should that be an error?
     Json* jsonPos { prefabJson.FindChild( "mPosition" ) };
     Json* jsonScale { prefabJson.FindChild( "mScale" ) };
     Json* jsonEuler { prefabJson.FindChild( "mEulerRads" ) };
@@ -194,10 +198,10 @@ namespace Tac
     Json* jsonStatic { prefabJson.FindChild( "mStatic" ) };
 
     Entity* entity { this };
-    entity->mRelativeSpace.mPosition = Vector3FromJson( *jsonPos );
-    entity->mRelativeSpace.mScale = Vector3FromJson( *jsonScale );
-    entity->mRelativeSpace.mEulerRads = Vector3FromJson( *jsonEuler );
-    entity->mName = jsonName->mString;
+    entity->mRelativeSpace.mPosition = jsonPos ? Vector3FromJson( *jsonPos ) : entity->mRelativeSpace.mPosition;
+    entity->mRelativeSpace.mScale = jsonScale ? Vector3FromJson( *jsonScale ) : entity->mRelativeSpace.mScale;
+    entity->mRelativeSpace.mEulerRads = jsonEuler ? Vector3FromJson( *jsonEuler ) : entity->mRelativeSpace.mEulerRads;
+    entity->mName = jsonName ? jsonName->mString : entity->mName;
     entity->mActive = jsonActive ? jsonActive->mBoolean : entity->mActive;
     entity->mStatic = jsonStatic ? jsonStatic->mBoolean : entity->mStatic;
 

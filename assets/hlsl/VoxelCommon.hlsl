@@ -4,7 +4,7 @@ struct Voxel
   uint mNormal;
 };
 
-cbuffer CBufferVoxelizer         : TAC_AUTO_REGISTER
+struct CBufferVoxelizer
 {
   //     Position of the voxel grid in worldspace.
   //     It's not rotated, aligned to world axis.
@@ -18,7 +18,10 @@ cbuffer CBufferVoxelizer         : TAC_AUTO_REGISTER
 
   //     Number of voxels x per side, where the total voxel count is x * x * x
   uint   gVoxelGridSize;
-}
+};
+
+typedef ConstantBuffer< CBufferVoxelizer > CBufferVoxelizerBuf;
+CBufferVoxelizerBuf sCBufferVoxelizer : TAC_AUTO_REGISTER( b );
 
 uint VoxelEncodeHDRColor( float4 color )
 {
@@ -69,10 +72,10 @@ float3 VoxelDecodeUnitNormal( uint unitNormal )
 
 uint3 ExtractVoxelIndex( uint iVertex )
 {
-  uint i = iVertex % gVoxelGridSize;
-  iVertex /= gVoxelGridSize;
-  uint j = iVertex % gVoxelGridSize;
-  iVertex /= gVoxelGridSize;
-  uint k = iVertex % gVoxelGridSize;
+  uint i = iVertex % sCBufferVoxelizer.gVoxelGridSize;
+  iVertex /= sCBufferVoxelizer.gVoxelGridSize;
+  uint j = iVertex % sCBufferVoxelizer.gVoxelGridSize;
+  iVertex /= sCBufferVoxelizer.gVoxelGridSize;
+  uint k = iVertex % sCBufferVoxelizer.gVoxelGridSize;
   return uint3( i, j, k );
 }

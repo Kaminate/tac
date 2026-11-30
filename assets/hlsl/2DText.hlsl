@@ -21,9 +21,9 @@ struct VS_OUTPUT
 
 VS_OUTPUT VS( VS_INPUT input )
 {
-  float4 worldSpacePosition = mul( World, float4( input.Position, 1 ) );
-  float4 viewSpacePosition = mul( View, worldSpacePosition );
-  float4 clipSpacePosition = mul( Projection, viewSpacePosition);
+  float4 worldSpacePosition = mul( sCBufferPerObject.World, float4( input.Position, 1 ) );
+  float4 viewSpacePosition = mul( sCBufferPerFrame.View, worldSpacePosition );
+  float4 clipSpacePosition = mul( sCBufferPerFrame.Projection, viewSpacePosition);
 
   VS_OUTPUT output = ( VS_OUTPUT )0;
   output.mClipSpacePosition = clipSpacePosition;
@@ -53,7 +53,7 @@ PS_OUTPUT PS( VS_OUTPUT input )
   // | READ! |
   // +-------+
 
-  float4 color = Color;
+  float4 color = sCBufferPerObject.Color;
 
   float idk = 30 / 255.0f;
 
@@ -67,7 +67,7 @@ PS_OUTPUT PS( VS_OUTPUT input )
   //   if x is less than min returns 0;
   //   if x is greater than max returns 1;
   //   otherwise, a value between 0 and 1 if x is in the range [min, max].
-  float ss = smoothstep( sdfOnEdge - idk, sdfOnEdge + idk, sampled * 255.0 );
+  float ss = smoothstep( sCBufferPerFrame.sdfOnEdge - idk, sCBufferPerFrame.sdfOnEdge + idk, sampled * 255.0 );
 
   color *= ss; // rgb and a cuz premultiplied alpha (?)
 
@@ -90,7 +90,7 @@ PS_OUTPUT PS( VS_OUTPUT input )
 
   // The quick brown fox jumps over the lazy dog
 
-  float pxDist = -( sampled - sdfOnEdge ) / sdfPixelDistScale;
+  float pxDist = -( sampled - sCBufferPerFrame.sdfOnEdge ) / sCBufferPerFrame.sdfPixelDistScale;
   color = float4( 1, 1, 1, 1 ) * saturate( 0.5 - pxDist );
 
   PS_OUTPUT result;
