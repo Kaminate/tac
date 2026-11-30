@@ -29,6 +29,7 @@ namespace Tac
     PCom< IFileOpenDialog > mOpenDialog {};
     PCom< IFileSaveDialog > mSaveDialog {};
     bool                    mCancelled  {};
+    bool                    mComInitialized {};
   };
 
   FileDialogHelper::~FileDialogHelper()
@@ -36,7 +37,9 @@ namespace Tac
     // CoUninitialize does bad things if we dont first release our iunknowns
     mOpenDialog = {};
     mSaveDialog = {};
-    CoUninitialize();
+
+    if( mComInitialized )
+      CoUninitialize();
   }
 
   auto Win32FileDialogSave( const SaveParams& params, Errors& errors ) -> UTF8Path
@@ -83,7 +86,33 @@ namespace Tac
 
   void FileDialogHelper::InitDialog( REFCLSID sid, REFIID iid, void** ppv, Errors& errors )
   {
-    TAC_HR_CALL( CoInitializeEx( nullptr, COINIT_MULTITHREADED ) );
+    switch( const HRESULT initResult{
+      CoInitializeEx( nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE ) } )
+    {
+      case S_OK:
+      {
+        // The COM library was initialized successfully on this thread.
+        mComInitialized = true;
+      } break;
+      case S_FALSE:
+      {
+        // The COM library is already initialized on this thread.
+        mComInitialized = true; // S_OK and S_FALSE both add a reference
+        TAC_NO_OP;
+      } break;
+      case RPC_E_CHANGED_MODE:
+      {
+        TAC_RAISE_ERROR(
+          "A previous call to CoInitializeEx specified an incompatible concurrency "
+          "model for this thread. This could also indicate that a change from neutral "
+          "- threaded apartment to single - threaded apartment has occurred." );
+      } break;
+      case E_INVALIDARG: { TAC_RAISE_ERROR( "Failed to initialize dialog, E_INVALIDARG" ); } break;
+      case E_OUTOFMEMORY: { TAC_RAISE_ERROR( "Failed to initialize dialog, E_OUTOFMEMORY" ); } break;
+      case E_UNEXPECTED: { TAC_RAISE_ERROR( "Failed to initialize dialog, E_UNEXPECTED" ); } break;
+      default: { TAC_ASSERT_INVALID_CASE( initResult ); } break;
+    }
+
     TAC_HR_CALL( CoCreateInstance( sid, nullptr, CLSCTX_INPROC_SERVER, iid, ppv ) );
   }
 
