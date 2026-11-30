@@ -21,7 +21,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static const int sBPP{ 4 };
+  static const int sBPP{ 4 }; // Bytes per pixel
 
   struct Texel
   {
@@ -437,7 +437,7 @@ namespace Tac
 
         for( int iChannel{}; iChannel < sBPP; ++iChannel )
         {
-          if( mIs_sRGB )
+          if( const bool isAlpha{ iChannel == 3 }; mIs_sRGB && !isAlpha )
           {
             const float prevFilteredLinear
             {
@@ -447,16 +447,15 @@ namespace Tac
               0.25f * Pow( prevBR.mRgba[ iChannel ] / 255.0f, 2.2f )
             };
 
-            currTexel->mRgba[ iChannel ] = u8( Pow( prevFilteredLinear, 1 / 2.2f ) * 255 );
+            currTexel->mRgba[ iChannel ] = u8( Pow( prevFilteredLinear, 1 / 2.2f ) * 255 + 0.5f );
           }
           else
           {
-            currTexel->mRgba[ iChannel ] = (
+            currTexel->mRgba[ iChannel ] = u8( (
                prevTL.mRgba[ iChannel ] +
                prevTR.mRgba[ iChannel ] +
                prevBL.mRgba[ iChannel ] +
-               prevBR.mRgba[ iChannel ] ) / sBPP;
-
+               prevBR.mRgba[ iChannel ] + 2 ) / 4 );
           }
         }
       }
