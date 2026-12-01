@@ -68,17 +68,7 @@ void  operator delete( void* ptr, const std::size_t ) noexcept
   Tac::Deallocate( ptr );
 }
 
-void  operator delete( void* ptr, const Tac::Happy ) noexcept
-{
-  Tac::Deallocate( ptr );
-}
-
 auto operator new( const std::size_t sz ) -> void*
-{
-  return Tac::Allocate( sz, Tac::sNewStackFrame );
-}
-
-auto operator new( const std::size_t sz, Tac::Happy ) -> void*
 {
   return Tac::Allocate( sz, Tac::sNewStackFrame );
 }

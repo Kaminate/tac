@@ -24,17 +24,6 @@ namespace Tac
   // Inform the memory manager which line of code is about to allocate memory
   void SetNewStackFrame( const StackFrame& );
 
-  // Proof of concept for overloading operator new/delete
-  // This can be replaced with stuff like kAllocationContext, kAlignment
-  struct Happy
-  {
-    Happy( int ii ) : i( ii ) {}
-    int i;
-  };
-
-  static const Happy kHappyBoi( 1 );
-  static const Happy kHappyGrl( 2 );
-
   auto Allocate( std::size_t, StackFrame ) -> void*;
   auto Allocate( std::size_t ) -> void*;
   void Deallocate( void* );
@@ -44,13 +33,9 @@ namespace Tac
 // Example use: mBytes = TAC_NEW char[ byteCount ];
 auto operator new ( std::size_t ) -> void*;
 
-// Example use: args.mElements.push_back( TAC_NEW( kHappyGril ) Json( s ) );
-auto operator new ( std::size_t, Tac::Happy ) -> void*;
-
 // Each new must be paired with a delete
 void operator delete( void* ) noexcept;
 void operator delete( void*, std::size_t ) noexcept; // and a sized delete?
-void operator delete( void*, Tac::Happy ) noexcept;
 
 
 
