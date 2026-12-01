@@ -89,7 +89,10 @@ namespace Tac
 
   template< typename T > consteval auto OffsetOfAux() -> bool
   {
-    static_assert( __is_standard_layout( T ), "Use TAC_META_MEMBER instead" );
+    static_assert( __is_standard_layout( T ),
+                   "TAC_OFFSET_OF needs a standard-layout type. "
+                   "Either make it standard-layout, or maybe "
+                   "TAC_META_MEMBER is better for your use case?" );
     return true;
   }
 

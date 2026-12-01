@@ -10,8 +10,6 @@
 
 namespace Tac
 {
-
-
   template< typename T, auto M >
   auto MemberAccessor( void* obj ) -> void*
   {
@@ -35,7 +33,7 @@ namespace Tac
   MetaMember                                                                                       \
   {                                                                                                \
     .mName     { #M },                                                                             \
-    .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                                    \
+    .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                               \
     .mMetaType { &GetMetaType< decltype( T::M ) >() },                                             \
   }
 
