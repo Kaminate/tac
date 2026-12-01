@@ -6,11 +6,17 @@
 
 namespace Tac
 {
-  Vector< AssertFns::Callback > sCallbacks;
+  Vector< AssertFns::Callback > sCallbacks    {};
+  static bool                   sExitOnAssert { !kIsDebugMode };
 
   void AssertFns::AddAssertCallback( Callback cb )
   {
     sCallbacks.push_back( cb );
+  }
+
+  void AssertFns::SetExitOnAssert( bool exitOnAssert )
+  {
+    sExitOnAssert = exitOnAssert;
   }
 
   void AssertFns::HandleAssert( StringView message, StackFrame sf )
@@ -23,11 +29,10 @@ namespace Tac
     for( Callback cb : sCallbacks )
       cb( str );
 
-    if constexpr( !kIsDebugMode )
-    {
+    if( sExitOnAssert )
       std::exit( -1 );
-    }
-    // TODO: c++26 <debugging> std::is_debugger_present
+
+    // TODO: c++26 <debugging> std::is_debugger_present (still unavailable in vs2026)
   }
 
   void AssertFns::HandleAssertCase( const char* name, int val, StackFrame sf )

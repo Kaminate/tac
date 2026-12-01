@@ -51,6 +51,7 @@ namespace Tac
   int RunTests()
   {
     AssertFns::AddAssertCallback( OnAssert );
+    AssertFns::SetExitOnAssert( false );
 
     int failedTestCount {};
     for( const TestCase& test : sTests )
