@@ -179,14 +179,21 @@ namespace Tac
   void String::assign( const char* str, int len )
   {
     reserve( len );
-    MemCpy( mStr, str, len );
+    MemMove( mStr, str, len );
     mStr[ mLen = len ] = '\0';
   }
 
   void String::append( const char* str, int len )
   {
     const int newLen { mLen + len };
-    reserve( newLen );
+    if( newLen + 1 > mCapacity )
+    {
+      const UPtr offset { ( UPtr )str - ( UPtr )mStr };
+      const bool aliased { offset < ( UPtr )mLen };
+      reserve( Max( newLen, mCapacity * 2 - 1 ) );
+      str = aliased ? mStr + offset : str;
+    }
+
     MemCpy( mStr + mLen, str, len );
     mStr[ mLen = newLen ] = '\0';
   }
@@ -226,62 +233,6 @@ bool Tac::IsAlpha( const char c )
   return
     ( c >= 'A' && c <= 'Z' ) ||
     ( c >= 'a' && c <= 'z' );
-}
-
-auto Tac::MemCmp( const void* lhs, const void* rhs, int len ) -> int
-{
-  for( int i {}; i < len; ++i )
-  {
-    int diff = ( ( const char* )lhs )[ i ] - ( ( const char* )rhs )[ i ];
-    if( diff )
-      return diff;
-  }
-  return 0;
-}
-
-void Tac::MemCpy( void* dst, const void* src, int len )
-{
-  auto* dstChar = ( char* )dst;
-  auto* srcChar = ( char* )src;
-  while( len-- )
-    *dstChar++ = *srcChar++;
-}
-
-void Tac::MemSet( void* dst, unsigned char c, int n )
-{
-  for( int i {}; i < n; ++i )
-    ( ( char* )dst )[ i ] = c;
-}
-
-auto Tac::StrCmp( const char* lhs, const char* rhs ) -> int
-{
-  while( *lhs && ( *lhs == *rhs ) )
-  {
-    ++lhs;
-    ++rhs;
-  }
-  return *lhs - *rhs;
-}
-
-auto Tac::StrLen( const char* str ) -> int
-{
-  // do not handle null string
-  int result {};
-  while( *str++ )
-    ++result;
-  return result;
-}
-
-void Tac::StrCpy( char* dst, const char* src )
-{
-  for( ;; )
-  {
-    *dst = *src;
-    if( *src == '\0' )
-      break;
-    dst++;
-    src++;
-  }
 }
 
 auto Tac::Itoa( int val, int base ) -> Tac::String

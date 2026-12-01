@@ -13,11 +13,10 @@ namespace Tac
   using u64 = unsigned long long;
 
   using UPtr = u64;
-  using IPtr = i64;
-  using size_t = UPtr;
-  using SizeT = UPtr;
-  using ptrdiff_t = IPtr;
-  using PtrDiffT = IPtr;
+  using size_t = decltype( sizeof 0 );
+  using SizeT = decltype( sizeof 0 );
+  using ptrdiff_t = decltype( ( char* )0 - ( char* )0 );
+  using PtrDiffT = decltype( ( char* )0 - ( char* )0 );
 
   static_assert( sizeof( u8 ) == 1 );
   static_assert( sizeof( u16 ) == 2 );
@@ -30,7 +29,6 @@ namespace Tac
   static_assert( sizeof( i64 ) == 8 );
 
   static_assert( sizeof( UPtr ) == sizeof( void* ) );
-  static_assert( sizeof( IPtr ) == sizeof( void* ) );
 
   using r32 = float;
   using r64 = double;

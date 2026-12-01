@@ -56,63 +56,49 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
 
+  // On-rotation-deformation-zones-for-finite-strain-Cosserat-plasticity.pdf
   static auto DecomposeGLTFTransform( const cgltf_node* node ) -> RelativeSpace
   {
-    cgltf_float local[ 16 ]{};
+    cgltf_float local[ 16 ]{}; // column major
     cgltf_node_transform_local( node, local );
 
-    m4 mLocal {};
-    for( int i {}; i < 16; ++i )
-      mLocal[ i ] = local[ i ];
-    mLocal.Transpose();
-
-    v3 c0 { mLocal.m00, mLocal.m10, mLocal.m20 };
-    v3 c1 { mLocal.m01, mLocal.m11, mLocal.m21 };
-    v3 c2 { mLocal.m02, mLocal.m12, mLocal.m22 };
-    v3 c3 { mLocal.m03, mLocal.m13, mLocal.m23 };
+    const v3 c0 { local[ 0 ],  local[ 1 ],  local[ 2 ] };
+    const v3 c1 { local[ 4 ],  local[ 5 ],  local[ 6 ] };
+    const v3 c2 { local[ 8 ],  local[ 9 ],  local[ 10 ] };
+    const v3 c3 { local[ 12 ], local[ 13 ], local[ 14 ] };
     const v3 scale { Length( c0 ), Length( c1 ), Length( c2 ) };
-    c0 /= scale.x;
-    c1 /= scale.y;
-    c2 /= scale.z;
+    const m3 r { m3::FromColumns( c0 / scale.x, c1 / scale.y, c2 / scale.z ) };
 
-    float
-      r11 = c0[ 0 ], r12 = c1[ 0 ], r13 = c2[ 0 ],
-      r21 = c0[ 1 ], r22 = c1[ 1 ], r23 = c2[ 1 ],
-      r31 = c0[ 2 ], r32 = c1[ 2 ], r33 = c2[ 2 ];
-
-    // On-rotation-deformation-zones-for-finite-strain-Cosserat-plasticity.pdf
-    // Rot( x, y, z ) = rotZ(phi) * rotY(theta) * rotX(psi)
+    // Rot( x, y, z ) = rotZ( phi ) * rotY( theta ) * rotX( psi )
     float zPhi{};
     float yTheta{};
     float xPsi{};
 
-
-    if( r31 != 1.0f && r31 != -1.0f )
+    if( r.m20 != 1.0f && r.m20 != -1.0f )
     {
-      yTheta = -Asin( r31 );
-      xPsi = Atan2( r32 / Cos( yTheta ), r33 / Cos( yTheta ) );
-      zPhi = Atan2( r21 / Cos( yTheta ), r11 / Cos( yTheta ) );
+      yTheta = -Asin( Clamp( r.m20, -1.0f, 1.0f ) );
+      xPsi = Atan2( r.m21, r.m22 );
+      zPhi = Atan2( r.m10, r.m00 );
     }
     else
     {
       zPhi = 0;
-      if( r31 == -1.0f )
+      if( r.m20 == -1.0f )
       {
         yTheta = 3.14f / 2.0f;
-        xPsi = Atan2( r12, r13 );
+        xPsi = Atan2( r.m01, r.m02 );
       }
       else
       {
         yTheta = -3.14f / 2.0f;
-        xPsi = Atan2( -r12, -r13 );
+        xPsi = Atan2( -r.m01, -r.m02 );
       }
     }
 
-    const v3 eulerRads { xPsi, yTheta, zPhi };
     return RelativeSpace
     {
       .mPosition  { c3 },
-      .mEulerRads { eulerRads },
+      .mEulerRads { xPsi, yTheta, zPhi },
       .mScale     { scale },
     };
   }

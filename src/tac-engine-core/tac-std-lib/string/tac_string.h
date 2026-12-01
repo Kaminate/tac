@@ -1,6 +1,13 @@
 #pragma once
 
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/preprocess/tac_preprocessor.h"
+
+#if TAC_SHOULD_IMPORT_STD()
+  import std;
+#else
+  #include <cstring> // memcpy, memmove, memset, memcmp, strlen, strcmp, strcpy
+#endif
 
 namespace Tac { struct String; }
 
@@ -9,12 +16,13 @@ namespace Tac
   bool IsSpace( char );
   bool IsAlpha( char );
   bool IsDigit( char );
-  auto StrCmp( const char*, const char* ) -> int; // return <0, =0, or >0
-  void StrCpy( char*, const char* );
-  auto StrLen( const char* ) -> int;
-  auto MemCmp( const void*, const void*, int ) -> int; // Returns 0 if they match
-  void MemCpy( void*, const void*, int );
-  void MemSet( void*, unsigned char, int );
+  inline auto StrCmp( const char* a, const char* b ) -> int        { return std::strcmp( a, b ); }
+  inline auto StrLen( const char* s ) -> int                       { return ( int )std::strlen( s ); }
+  inline void StrCpy( char* dst, const char* src ) = delete;
+  inline auto MemCmp( const void* a, const void* b, int n ) -> int { return std::memcmp( a, b, ( std::size_t )n ); }
+  inline void MemCpy( void* dst, const void* src, int n )          { std::memcpy( dst, src, ( std::size_t )n ); }
+  inline void MemMove( void* dst, const void* src, int n )         { std::memmove( dst, src, ( std::size_t )n ); }
+  inline void MemSet( void* dst, unsigned char c, int n )          { std::memset( dst, c, ( std::size_t )n ); }
   auto ToString( int ) -> String;
   auto ToString( char ) -> String;
   auto ToString( unsigned int ) -> String;
