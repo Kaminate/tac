@@ -50,7 +50,7 @@ namespace Tac
     for( int i {}; i < n; ++i )
     {
       const MetaMember& member { GetMember( i ) };
-      void* settingBytes { member.mOffset + ( char* )v };
+      const void* settingBytes { member.Get( v ) };
       Json& child { json->GetChild( member.mName ) };
       member.mMetaType->JsonSerialize( &child, settingBytes );
     }
@@ -64,7 +64,7 @@ namespace Tac
       const MetaMember& member { GetMember( i ) };
       if( Json * child{ json->FindChild( member.mName ) } )
       {
-        member.mMetaType->JsonDeserialize( child, member.mOffset + ( char* )v );
+        member.mMetaType->JsonDeserialize( child, member.Get( v ) );
       }
     }
   }
@@ -73,8 +73,8 @@ namespace Tac
   {
     for( const MetaMember& metaMember : mMetaVars )
     {
-      const void* aMember{ ( const char* )a + metaMember.mOffset };
-      const void* bMember{ ( const char* )b + metaMember.mOffset };
+      const void* aMember{ metaMember.Get( a ) };
+      const void* bMember{ metaMember.Get( b ) };
       if( !metaMember.mMetaType->Equals( aMember, bMember ) )
         return false;
     }
@@ -88,8 +88,8 @@ namespace Tac
     {
       const CopyParams memberCopyParams
       {
-        .mDst { ( dynmc char* )copyParams.mDst + metaMember.mOffset  },
-        .mSrc { ( const char* )copyParams.mSrc + metaMember.mOffset  },
+        .mDst { metaMember.Get( copyParams.mDst ) },
+        .mSrc { metaMember.Get( copyParams.mSrc ) },
       };
       metaMember.mMetaType->Copy( memberCopyParams );
     }
@@ -103,10 +103,10 @@ namespace Tac
     float bar;
   };
 
-  TAC_META_REGISTER_STRUCT_BEGIN( MetaCompositeTestStruct );
-  TAC_META_REGISTER_STRUCT_MEMBER( foo );
-  TAC_META_REGISTER_STRUCT_MEMBER( bar );
-  TAC_META_REGISTER_STRUCT_END( MetaCompositeTestStruct );
+  TAC_META_REGISTER_COMPOSITE_BEGIN( MetaCompositeTestStruct );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( foo );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( bar );
+  TAC_META_REGISTER_COMPOSITE_END( MetaCompositeTestStruct );
 
   void MetaCompositeUnitTest()
   {

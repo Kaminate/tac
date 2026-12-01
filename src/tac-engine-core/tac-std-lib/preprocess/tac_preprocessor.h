@@ -41,9 +41,9 @@ namespace Tac
 #define TAC_ARRAY_SIZE( a )                                ( sizeof( a ) / sizeof( a[ 0 ] ) )
 #define TAC_CONCAT_AUX( a, b )                             a##b
 #define TAC_CONCAT( a, b )                                 TAC_CONCAT_AUX( a, b )
-#define TAC_OFFSET_OF( T, m )                              ((int)(size_t)&reinterpret_cast<char const volatile&>((((T*)0)->m)))
+#define TAC_OFFSET_OF( T, m )                              ( ( void )Tac::OffsetOfAux< T >(), ( int )__builtin_offsetof( T, m ) )
 #define TAC_TYPESAFE_STRINGIFY_TYPE( T )                   ( (T*)nullptr, #T )
-#define TAC_TYPESAFE_STRINGIFY_MEMBER( T, m )              ( ( const char* )TAC_OFFSET_OF( T, m ), #m )
+#define TAC_TYPESAFE_STRINGIFY_MEMBER( T, m )              ( ( void )&T::m, #m )
 #define TAC_PAD_BYTES( n )                                 char TAC_CONCAT( mPadding, __COUNTER__ )[ n ]
 #define TAC_UNUSED_PARAMETER( param )                      ( void ) param // replace with c++17 [[maybe_unused]]?
 #define TAC_TMP_VAR_NAME                                   TAC_CONCAT( tmp , __COUNTER__)
@@ -86,6 +86,13 @@ namespace Tac
   struct false_type { static const bool value { false }; };
   template< typename T, typename U > struct is_same : public false_type {};
   template< typename T >             struct is_same< T, T > : public true_type {};
+
+  template< typename T > consteval auto OffsetOfAux() -> bool
+  {
+    static_assert( __is_standard_layout( T ), "Use TAC_META_MEMBER instead" );
+    return true;
+  }
+
 }
 
 // -------------------------------------------------------------------------------------------------

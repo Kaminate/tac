@@ -4,22 +4,6 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h"
 
-namespace Tac
-{
-  // -----------------------------------------------------------------------------------------------
-
-
-  // -----------------------------------------------------------------------------------------------
-
-
-  // -----------------------------------------------------------------------------------------------
-
-
-
-  // -----------------------------------------------------------------------------------------------
-
-}
-
 auto Tac::GetEndianness() -> Tac::Endianness
   {
     union U16B
@@ -38,12 +22,6 @@ auto Tac::GetEndianness() -> Tac::Endianness
 
 namespace Tac
 {
-
-
-
-
-  // -----------------------------------------------------------------------------------------------
-
   // -----------------------------------------------------------------------------------------------
 
   void NetVarRegistration::Add( const char* name )
@@ -78,7 +56,7 @@ namespace Tac
       if( mNetMembers.IsSet( i ) && diff.IsSet(i) )
       {
         const MetaMember& metaMember{ mMetaType->GetMember( i ) };
-        metaMember.mMetaType->Read( stream, ( char* )basePtr + metaMember.mOffset );
+        metaMember.mMetaType->Read( stream, metaMember.Get( basePtr ) );
       }
     }
   }
@@ -97,7 +75,7 @@ namespace Tac
       if( mNetMembers.IsSet( i ) && diff.IsSet( i ) )
       {
         const MetaMember& metaMember{ mMetaType->GetMember( i ) };
-        metaMember.mMetaType->Write( stream, ( char* )basePtr + metaMember.mOffset );
+        metaMember.mMetaType->Write( stream, metaMember.Get( basePtr ) );
       }
     }
   }
@@ -122,8 +100,8 @@ namespace Tac
       if( mNetMembers.IsSet( i ) )
       {
         const MetaMember& metaMember{ mMetaType->GetMember( i ) };
-        const void* oldMember{ ( const char* )oldObj + metaMember.mOffset };
-        const void* newMember{ ( const char* )newObj + metaMember.mOffset };
+        const void* oldMember{ metaMember.Get( oldObj ) };
+        const void* newMember{ metaMember.Get( newObj ) };
         const bool isEqual{ metaMember.mMetaType->Equals( oldMember, newMember ) };
         if( !isEqual )
           result.Set( i );
@@ -135,7 +113,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void  WriteStream::WriteBytes( const void* src, int n )
+  void WriteStream::WriteBytes( const void* src, int n )
   {
     dynmc void* dst{ Advance( n ) };
     MemCpy( dst, src, n );
@@ -149,8 +127,6 @@ namespace Tac
     return &mBytes[ oldSize ];
   }
 
-
-
   // -----------------------------------------------------------------------------------------------
 
   auto ReadStream::Advance( int n ) -> const void*
@@ -162,9 +138,10 @@ namespace Tac
     mIndex += n;
     return result;
   }
+
   auto ReadStream::Remaining() const -> int { return mBytes.size() - mIndex; }
 
-  void        ReadStream::ReadBytes( void* dst, int n, Errors& errors )
+  void ReadStream::ReadBytes( void* dst, int n, Errors& errors )
   {
     TAC_UNUSED_PARAMETER( dst );
     TAC_UNUSED_PARAMETER( n );
@@ -183,15 +160,15 @@ namespace Tac
     mFlip = params.mFrom != params.mTo;
   }
 
-  void  NetEndianConverter::Convert( void* v, int n )
+  void NetEndianConverter::Convert( void* v, int n )
   {
     if( mFlip )
       Reverse( ( char* )v, ( char* )v + n );
   }
-  auto NetEndianConverter::Convert( u8 v ) -> u8    { Convert( &v, sizeof( u8 ) ); return v; }
-  auto NetEndianConverter::Convert( u16 v ) -> u16   { Convert( &v, sizeof( u16 ) ); return v; }
-  auto NetEndianConverter::Convert( u32 v ) -> u32   { Convert( &v, sizeof( u32 ) ); return v; }
-  auto NetEndianConverter::Convert( u64 v ) -> u64   { Convert( &v, sizeof( u64 ) ); return v; }
+  auto NetEndianConverter::Convert( u8 v ) -> u8       { Convert( &v, sizeof( u8 ) ); return v; }
+  auto NetEndianConverter::Convert( u16 v ) -> u16     { Convert( &v, sizeof( u16 ) ); return v; }
+  auto NetEndianConverter::Convert( u32 v ) -> u32     { Convert( &v, sizeof( u32 ) ); return v; }
+  auto NetEndianConverter::Convert( u64 v ) -> u64     { Convert( &v, sizeof( u64 ) ); return v; }
   auto NetEndianConverter::Convert( float v ) -> float { Convert( &v, sizeof( float ) ); return v; }
 
   // -----------------------------------------------------------------------------------------------

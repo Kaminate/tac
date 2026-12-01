@@ -13,9 +13,9 @@ namespace Tac
 {
   static ComponentInfo* sEntry;
 
-  TAC_META_REGISTER_STRUCT_BEGIN( Sprite3D );
-  TAC_META_REGISTER_STRUCT_MEMBER( mTexturePath );
-  TAC_META_REGISTER_STRUCT_END( Sprite3D );
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Sprite3D );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mTexturePath );
+  TAC_META_REGISTER_COMPOSITE_END( Sprite3D );
 
   // -----------------------------------------------------------------------------------------------
 

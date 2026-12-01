@@ -10,10 +10,24 @@
 
 namespace Tac
 {
+
+
+  template< typename T, auto M >
+  auto MemberAccessor( void* obj ) -> void*
+  {
+    return &( static_cast< T* >( obj )->*M );
+  }
+
   struct MetaMember
   {
+    // Address of this member inside obj, which must point to the composite type
+    auto Get( dynmc void* obj ) const -> dynmc void*  { return mAccessor( obj ); }
+    auto Get( const void* obj ) const -> const void*  { return mAccessor( const_cast< void* >( obj ) ); }
+
+    using MemberAccessorFn = void* ( * )( void* );
+
     StringView            mName     {};
-    int                   mOffset   {};
+    MemberAccessorFn      mAccessor {};
     const MetaType*       mMetaType {};
   };
 
@@ -21,7 +35,7 @@ namespace Tac
   MetaMember                                                                                       \
   {                                                                                                \
     .mName     { #M },                                                                             \
-    .mOffset   { TAC_OFFSET_OF( T, M ) },                                                          \
+    .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                                    \
     .mMetaType { &GetMetaType< decltype( T::M ) >() },                                             \
   }
 
@@ -80,15 +94,6 @@ namespace Tac
   };                                                                                               \
   TAC_META_IMPL( T ); /* Define the GetMetaType() fn */                                            \
   TAC_REQUIRE_SEMICOLON
-
-
-#define TAC_META_REGISTER_STRUCT_BEGIN( T )  TAC_META_REGISTER_COMPOSITE_BEGIN( T )
-#define TAC_META_REGISTER_STRUCT_MEMBER( M ) TAC_META_REGISTER_COMPOSITE_MEMBER( M )
-#define TAC_META_REGISTER_STRUCT_END( T )    TAC_META_REGISTER_COMPOSITE_END( T )
-
-#define TAC_META_REGISTER_CLASS_BEGIN( T )   TAC_META_REGISTER_COMPOSITE_BEGIN( T )
-#define TAC_META_REGISTER_CLASS_MEMBER( M )  TAC_META_REGISTER_COMPOSITE_MEMBER( M )
-#define TAC_META_REGISTER_CLASS_END( T )     TAC_META_REGISTER_COMPOSITE_END( T )
 
   void MetaCompositeUnitTest();
 

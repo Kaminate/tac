@@ -9,13 +9,13 @@ namespace Tac
 {
   static ComponentInfo* sEntry;
 
-  TAC_META_REGISTER_STRUCT_BEGIN( Collider );
-  TAC_META_REGISTER_STRUCT_MEMBER( mVelocity );
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mVelocity );
 #if 0
-  TAC_META_REGISTER_STRUCT_MEMBER( mRadius );
-  TAC_META_REGISTER_STRUCT_MEMBER( mTotalHeight );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mRadius );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mTotalHeight );
 #endif
-  TAC_META_REGISTER_STRUCT_END( Collider );
+  TAC_META_REGISTER_COMPOSITE_END( Collider );
 
   auto Collider::GetCollider( Entity* entity ) -> Collider*
   {

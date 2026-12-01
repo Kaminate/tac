@@ -50,7 +50,6 @@ namespace Tac
     struct DiffParams{ const void* mOld; const void* mNew; };
 
     void Add( const char* );
-
     void Read( ReadStream*, dynmc void*, Errors& ) const;
     void Write( WriteStream*, const void*, NetVarDiff ) const;
     auto Diff( DiffParams ) const -> NetVarDiff;
@@ -71,7 +70,6 @@ namespace Tac
   private:
     auto Advance( int ) -> const void*;
     auto Remaining() const -> int;
-
   };
 
   struct WriteStream

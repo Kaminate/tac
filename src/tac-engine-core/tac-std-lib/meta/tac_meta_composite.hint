@@ -16,8 +16,8 @@
 #define TAC_META_MEMBER( T, M )                                                                    \
   MetaMember                                                                                       \
   {                                                                                                \
-    .mName    {  #M },                                                                             \
-    .mOffset  { TAC_OFFSET_OF( T, M ) },                                                           \
+    .mName     { #M },                                                                             \
+    .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                                    \
     .mMetaType { &GetMetaType< decltype( T::M ) >() },                                             \
   }
 
@@ -27,14 +27,15 @@
 #define TAC_META_REGISTER_COMPOSITE_BEGIN( T )                                                     \
   struct TAC_META_TYPE_NAME( T ) : public MetaCompositeType                                        \
   {                                                                                                \
+    using BaseType = T;                                                                            \
     TAC_META_TYPE_NAME( T )()                                                                      \
     {                                                                                              \
       MetaCompositeType::SetName( #T );                                                            \
       MetaCompositeType::SetSize( sizeof( T ) );                                                   \
       TAC_REQUIRE_SEMICOLON
 
-#define TAC_META_REGISTER_COMPOSITE_MEMBER( T, M )                                                 \
-      MetaCompositeType::AddMetaMember( TAC_META_MEMBER( T, M ) );                                 \
+#define TAC_META_REGISTER_COMPOSITE_MEMBER( M )                                                    \
+      MetaCompositeType::AddMetaMember( TAC_META_MEMBER( BaseType, M ) );                          \
       TAC_REQUIRE_SEMICOLON
 
 
@@ -43,12 +44,4 @@
   };                                                                                               \
   TAC_META_IMPL( T ); /* Define the GetMetaType() fn */                                            \
   TAC_REQUIRE_SEMICOLON
-
-#define TAC_META_REGISTER_STRUCT_BEGIN( T )  TAC_META_REGISTER_COMPOSITE_BEGIN( T )
-#define TAC_META_REGISTER_STRUCT_MEMBER( M ) TAC_META_REGISTER_COMPOSITE_MEMBER( M )
-#define TAC_META_REGISTER_STRUCT_END( T )    TAC_META_REGISTER_COMPOSITE_END( T )
-
-#define TAC_META_REGISTER_CLASS_BEGIN( T )   TAC_META_REGISTER_COMPOSITE_BEGIN( T )
-#define TAC_META_REGISTER_CLASS_MEMBER( M )  TAC_META_REGISTER_COMPOSITE_MEMBER( M )
-#define TAC_META_REGISTER_CLASS_END( T )     TAC_META_REGISTER_COMPOSITE_END( T )
 
