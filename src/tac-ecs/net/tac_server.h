@@ -5,6 +5,7 @@
 #include "tac-ecs/tac_space.h"
 #include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/containers/tac_list.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-engine-core/shell/tac_shell_time.h"
 
 namespace Tac
@@ -44,8 +45,8 @@ namespace Tac
 
     SnapshotBuffer            mSnapshots                   {};
     GameTimeDelta             mSnapshotUntilNextSecondsCur {};
-    World*                    mWorld                       {};
-    World*                    mEmptyWorld                  {};
+    UniquePtr< World >        mWorld                       {};
+    UniquePtr< World >        mEmptyWorld                  {};
     List< OtherPlayer* >      mOtherPlayers                {};
     //PlayerUUID                mPlayerUUIDCounter { NullPlayerUUID };
     //EntityUUID                mEntityUUIDCounter { NullEntityUUID };

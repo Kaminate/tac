@@ -24,8 +24,6 @@ namespace Tac
   {
     for( OtherPlayer* otherPlayer : mOtherPlayers )
       TAC_DELETE otherPlayer;
-    TAC_DELETE mWorld;
-    TAC_DELETE mEmptyWorld;
   }
 
   void ServerData::DebugImgui()

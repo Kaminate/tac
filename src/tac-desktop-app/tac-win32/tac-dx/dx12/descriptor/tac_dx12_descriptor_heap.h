@@ -6,6 +6,7 @@
 #include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/string/tac_string.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac_dx12_descriptor_heap_allocation.h"
 
 #include <d3d12.h> // D3D12_DESCRIPTOR_HEAP_TYPE..., ID3D12Device*
@@ -51,16 +52,14 @@ namespace Tac::Render
 
   private:
 
-    String                       mName           {};
-
-    DX12CPUDescriptorAllocator   mCPURegionMgr   {};
-    DX12DescriptorAllocator*     mGPURegionMgr   {}; // owned, for temporary gpu allocations
-
-    PCom< ID3D12DescriptorHeap > mHeap           {};
-    D3D12_CPU_DESCRIPTOR_HANDLE  mHeapStartCPU   {};
-    D3D12_GPU_DESCRIPTOR_HANDLE  mHeapStartGPU   {};
-    D3D12_DESCRIPTOR_HEAP_DESC   mDesc           {};
-    UINT                         mDescriptorSize {};
+    String                               mName           {};
+    DX12CPUDescriptorAllocator           mCPURegionMgr   {};
+    UniquePtr< DX12DescriptorAllocator > mGPURegionMgr   {}; // for temporary gpu allocations
+    PCom< ID3D12DescriptorHeap >         mHeap           {};
+    D3D12_CPU_DESCRIPTOR_HANDLE          mHeapStartCPU   {};
+    D3D12_GPU_DESCRIPTOR_HANDLE          mHeapStartGPU   {};
+    D3D12_DESCRIPTOR_HEAP_DESC           mDesc           {};
+    UINT                                 mDescriptorSize {};
   };
 
   struct DX12DescriptorHeapMgr

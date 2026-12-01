@@ -20,7 +20,7 @@ namespace Tac
   static bool                 sInitialized;
   static bool                 sEnabled{ true };
   static Render::BufferHandle sCameraGPUBuffer;
-  static SceneBVH*            sSceneBvh;
+  static UniquePtr< SceneBVH > sSceneBvh;
   static SceneBVHDebug        sSceneBvhDebug;
   static bool                 sShouldCreateSceneBVH;
   static bool                 sShouldRenderSceneBVHCPU;
@@ -819,6 +819,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
   {
     if( sInitialized )
     {
+      sSceneBvh.clear();
       sInitialized = false;
     }
   }
@@ -840,7 +841,6 @@ FN_DECL ray GetRay(vec2 ImageUV)
 
     if( sShouldCreateSceneBVH )
     {
-      TAC_DELETE sSceneBvh;
       sSceneBvh = SceneBVH::CreateBVH( world, createBVHErrors );
       sShouldCreateSceneBVH = false;
     }
@@ -889,8 +889,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     {
       if( ImGuiButton( "Destroy Scene BVH" ) )
       {
-        TAC_DELETE sSceneBvh;
-        sSceneBvh = nullptr;
+        sSceneBvh.clear();
       }
 
       sShouldRenderSceneBVHCPU |= ImGuiButton( "Render Scene (CPU)" );

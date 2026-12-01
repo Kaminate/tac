@@ -100,6 +100,9 @@ namespace Tac
       Entity* entity { mTerrain->mEntity };
       World* world { entity->mWorld };
       Debug3DDrawData* debug3DDrawData { world->mDebug3DDrawData };
+      if( !debug3DDrawData )
+        return;
+
       v3 gridColor  { 0, 0, 0 };
       v3 offset  { 0, 0.1f, 0 }; // for zfighting against the tri mesh
 

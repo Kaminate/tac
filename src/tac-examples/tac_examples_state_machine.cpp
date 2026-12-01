@@ -8,7 +8,7 @@ namespace Tac
 {
   static int                       sExampleIndexCurr = -1;
   static int                       sExampleIndexNext = -1;
-  static Example* sCurrExample;
+  static UniquePtr< Example >      sCurrExample;
 
   auto GetCurrExample() -> Example*
   {
@@ -25,7 +25,7 @@ namespace Tac
 
   void ExampleStateMachineUnint()
   {
-    TAC_DELETE sCurrExample;
+    sCurrExample.clear();
   }
 
   auto GetCurrExampleIndex() -> int
@@ -37,8 +37,7 @@ namespace Tac
   {
     if( ExampleIndexValid( sExampleIndexNext ) && sExampleIndexNext != sExampleIndexCurr )
     {
-      if( sCurrExample )
-        TAC_DELETE sCurrExample;
+      sCurrExample.clear();
 
       sExampleIndexCurr = sExampleIndexNext;
 

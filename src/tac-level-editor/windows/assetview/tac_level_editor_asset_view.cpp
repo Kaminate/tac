@@ -25,6 +25,7 @@ namespace Tac
 
   struct AssetViewImportedModel
   {
+    Debug3DDrawData           mDebug3DDrawData       {};
     World                     mWorld                 {};
     Camera                    mCamera                {};
     EntityUUIDCounter         mEntityUUIDCounter     {};
@@ -339,6 +340,7 @@ namespace Tac
        .mTextureHandleDepth { textureHandleDepth },
        .mAssetPath          { assetPath },
     } };
+    result->mWorld.mDebug3DDrawData = &result->mDebug3DDrawData;
 
     sAssetViewLoadedModels.push_back( result );
     return result;

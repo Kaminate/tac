@@ -16,10 +16,7 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  DX12DescriptorHeap::~DX12DescriptorHeap()
-  {
-    TAC_DELETE mGPURegionMgr;
-  }
+  DX12DescriptorHeap::~DX12DescriptorHeap() = default;
 
   void DX12DescriptorHeap::Init( Params params, Errors& errors )
   {
@@ -51,7 +48,8 @@ namespace Tac::Render
     mDesc = desc;
     mName = params.mName;
 
-    ( mGPURegionMgr = TAC_NEW DX12DescriptorAllocator )->Init(
+    mGPURegionMgr = TAC_NEW DX12DescriptorAllocator;
+    mGPURegionMgr->Init(
       DX12DescriptorAllocator::Params
       {
         .mDescriptorHeap { this },

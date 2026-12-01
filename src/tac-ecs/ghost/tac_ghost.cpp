@@ -85,9 +85,6 @@ namespace Tac
     //delete mFBODepthBuffer;
     for( User* user : mUsers )
       TAC_DELETE user;
-    TAC_DELETE mServerData;
-    TAC_DELETE mClientData;
-    TAC_DELETE mScriptRoot;
   }
 
   void Ghost::Init( Errors& errors )

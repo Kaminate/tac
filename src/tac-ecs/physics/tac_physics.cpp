@@ -122,18 +122,20 @@ namespace Tac
   }
   void Physics::DebugDrawTerrains()
   {
-    //Graphics* graphics = Graphics::Get( mWorld );
-
-    // Load heightmap mesh from heighap image
+    // Load heightmap mesh from heightmap image
     for( Terrain* terrain : mTerrains )
     {
-      for( const TerrainOBB& obb : terrain->mTerrainOBBs )
+      if( Debug3DDrawData* drawData{ mWorld->mDebug3DDrawData } )
       {
-        mWorld->mDebug3DDrawData->DebugDraw3DOBB( obb.mPos,
-                                                  obb.mHalfExtents,
-                                                  obb.mEulerRads,
-                                                  mDebugDrawTerrainColor );
+        for( const TerrainOBB& obb : terrain->mTerrainOBBs )
+        {
+          drawData->DebugDraw3DOBB( obb.mPos,
+                                    obb.mHalfExtents,
+                                    obb.mEulerRads,
+                                    mDebugDrawTerrainColor );
+        }
       }
+
       // loads the heightmap from file into bitmap
       terrain->LoadTestHeightmap();
 

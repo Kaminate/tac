@@ -50,10 +50,7 @@ namespace Tac
     List< Player* >      mPlayers;
     List< Entity* >      mEntities;
     Vector< System* >    mSystems;
-
-    //                   The world owns a debug draw data so that
-    //                   each system can access it
-    Debug3DDrawData*     mDebug3DDrawData {};
+    Debug3DDrawData*     mDebug3DDrawData {}; // Not owned
   };
 
   struct WorldsToDiff{ World* mOldWorld; World* mNewWorld; };

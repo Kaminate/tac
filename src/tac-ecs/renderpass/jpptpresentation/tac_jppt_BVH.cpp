@@ -18,13 +18,13 @@ namespace Tac
     return Square( e.x ) * Square( e.y ) * Square( e.z );
   }
 
-  void  AABB32::Grow( const AABB32& other )
+  void AABB32::Grow( const AABB32& other )
   {
     mMin = Min( mMin, other.mMin );
     mMax = Max( mMax, other.mMax );
   }
 
-  void  AABB32::Grow( v3 p )
+  void AABB32::Grow( v3 p )
   {
     mMin = Min( mMin, p );
     mMax = Max( mMax, p );
@@ -46,7 +46,7 @@ namespace Tac
     return 0x1111 & mLeftRight;
   }
 
-  AABB32 TLASNode::GetAABB() const { return AABB32{ .mMin{ mAABBMin }, .mMax{ mAABBMax }, }; }
+  auto TLASNode::GetAABB() const -> AABB32{ return AABB32{ .mMin{ mAABBMin }, .mMax{ mAABBMax }, }; }
 
   static auto RayAABBIntersection( const BVHRay Ray, const AABB32 aabb ) -> float
   {
@@ -88,7 +88,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void  BVH::Build()
+  void BVH::Build()
   {
     const int nTris{ mMesh->mTriangles.size() };
     if( !nTris )
@@ -111,11 +111,11 @@ namespace Tac
     Subdivide( 0 );
   }
 
-  void  BVH::Refit()
+  void BVH::Refit()
   {
   }
 
-  void  BVH::Subdivide( u32 iNode )
+  void BVH::Subdivide( u32 iNode )
   {
     dynmc BVHNode& node{ mBVHNodes[ iNode ] };
     dynmc int iAxis { -1 };
@@ -171,7 +171,7 @@ namespace Tac
     mMaxDepth = Max( mMaxDepth, childDepth );
   }
 
-  void  BVH::UpdateNodeBounds( u32 iNode )
+  void BVH::UpdateNodeBounds( u32 iNode )
   {
     BVHNode& node{ mBVHNodes[ iNode ] };
     TAC_ASSERT( node.mAABB.mMin == v3( inf ) );
@@ -481,7 +481,7 @@ namespace Tac
   }
 
   auto TLAS::Root() const -> const TLASNode& { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
-  dynmc TLASNode& TLAS::Root() dynmc { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
+  auto TLAS::Root() dynmc -> dynmc TLASNode& { TAC_ASSERT( mNodesUsed ); return mNodes[0]; }
 
   // Given iiNode A, finds iiNode B which has the smallest combined bounding box with A.
   // Note that FindBestMatch( A ) does not necessarily equal FindBestMatch( B )
@@ -511,8 +511,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  // ???
-  auto SceneBVH::CreateBVH( const World* world, Errors& errors ) -> SceneBVH*
+  auto SceneBVH::CreateBVH( const World* world, Errors& errors ) -> UniquePtr< SceneBVH >
   {
     TAC_UNUSED_PARAMETER( errors );
     SceneBVH* sceneBVH{ TAC_NEW SceneBVH };
@@ -619,7 +618,7 @@ namespace Tac
 
 #if 0
 
-  void                 SceneBVH::CreateAllTrianglesBuffer( Errors& errors )
+  void SceneBVH::CreateAllTrianglesBuffer( Errors& errors )
   {
     TAC_CALL( mAllTrianglesBuffer = CreateBuffer( mAllTriangles.size(),
                                                   mAllTriangles.data(),
@@ -628,7 +627,7 @@ namespace Tac
                                                   errors ) );
   }
 
-  void                 SceneBVH::CreateAllTrianglesExBuffer( Errors& errors )
+  void SceneBVH::CreateAllTrianglesExBuffer( Errors& errors )
   {
     TAC_CALL( mAllTrianglesExBuffer = CreateBuffer( mAllTrianglesEx.size(),
                                                     mAllTrianglesEx.data(),
@@ -637,7 +636,7 @@ namespace Tac
                                                     errors ) );
   }
 
-  void                 SceneBVH::CreateAllBVHNodesBuffer( Errors& errors )
+  void SceneBVH::CreateAllBVHNodesBuffer( Errors& errors )
   {
     TAC_CALL( mAllBVHNodesBuffer = CreateBuffer( mAllBVHNodes.size(),
                                                  mAllBVHNodes.data(),
@@ -646,7 +645,7 @@ namespace Tac
                                                  errors ) );
   }
 
-  void                 SceneBVH::CreateAllTriangleIndicesBuffer( Errors& errors )
+  void SceneBVH::CreateAllTriangleIndicesBuffer( Errors& errors )
   {
 
 
@@ -657,7 +656,7 @@ namespace Tac
                                                         errors ) );
   }
 
-  void                 SceneBVH::CreateIndexDataBuffer( Errors& errors )
+  void SceneBVH::CreateIndexDataBuffer( Errors& errors )
   {
     TAC_CALL( mIndexDataBuffer = CreateBuffer( mIndexData.size(),
                                                mIndexData.data(),
@@ -667,7 +666,7 @@ namespace Tac
 
   }
 
-  void                 SceneBVH::CreateTLASInstancesBuffer( Errors& errors )
+  void SceneBVH::CreateTLASInstancesBuffer( Errors& errors )
   {
     TAC_CALL( mTLASInstancesBuffer = CreateBuffer( mTLAS.mBLAS.size(),
                                                    mTLAS.mBLAS.data(),
@@ -676,7 +675,7 @@ namespace Tac
                                                    errors ) );
   }
 
-  void                 SceneBVH::CreateTLASNodeBuffer( Errors& errors )
+  void SceneBVH::CreateTLASNodeBuffer( Errors& errors )
   {
     TAC_CALL( mTLASNodeBuffer = CreateBuffer( mTLAS.mNodes.size(),
                                               mTLAS.mNodes.data(),
@@ -686,7 +685,7 @@ namespace Tac
   }
 
 
-  void                 SceneBVH::CreateBuffers( Errors& errors )
+  void SceneBVH::CreateBuffers( Errors& errors )
   {
     // BLAS
     TAC_CALL( CreateAllTrianglesBuffer( errors ) );
@@ -702,7 +701,7 @@ namespace Tac
 
 #endif
 
-  void                 SceneBVH::IntersectBLAS( BVHRay ray_worldspace,
+  void SceneBVH::IntersectBLAS( BVHRay ray_worldspace,
                                                 u32 iInstance,
                                                 SceneIntersection* result ) const
   {
@@ -826,10 +825,10 @@ namespace Tac
   }
 
   auto SceneBVH::CreateBuffer( int numElements,
-                                               const void* bytes,
-                                               int stride,
-                                               const char* name,
-                                               Errors& errors ) -> Render::BufferHandle
+                               const void* bytes,
+                               int stride,
+                               const char* name,
+                               Errors& errors ) -> Render::BufferHandle
   {
     const Render::CreateBufferParams bufParams
     {
@@ -847,8 +846,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void           SceneBVHDebug::DebugVisualizeSceneBVHMesh( Debug3DDrawData* drawData,
-                                                            const BVHMesh* bvhMesh )
+  void SceneBVHDebug::DebugVisualizeSceneBVHMesh( Debug3DDrawData* drawData, const BVHMesh* bvhMesh )
   {
     if( !bvhMesh )
       return;
@@ -894,8 +892,7 @@ namespace Tac
     }
   }
 
-  void           SceneBVHDebug::DebugVisualizeSceneBVH( Debug3DDrawData* drawData,
-                                                        SceneBVH* sceneBVH )
+  void SceneBVHDebug::DebugVisualizeSceneBVH( Debug3DDrawData* drawData, SceneBVH* sceneBVH )
   {
     if( !sceneBVH )
       return;
@@ -904,7 +901,7 @@ namespace Tac
     DebugVisualizeSceneBVHMesh(  drawData, mesh );
   }
 
-  void           SceneBVHDebug::DebugImguiSceneBVH( SceneBVH* sceneBVH )
+  void SceneBVHDebug::DebugImguiSceneBVH( SceneBVH* sceneBVH )
   {
     if( !sceneBVH )
       return;
@@ -945,7 +942,7 @@ namespace Tac
     return &mesh;
   }
 
-  void           SceneBVHDebug::DebugImguiSceneBVHMeshes( SceneBVH* sceneBVH)
+  void SceneBVHDebug::DebugImguiSceneBVHMeshes( SceneBVH* sceneBVH)
   {
     if( !ImGuiCollapsingHeader( "Vector<BVHMesh>" ) )
       return;
@@ -974,7 +971,7 @@ namespace Tac
     DebugImguiSceneBVHMesh( mesh );
   }
 
-  void           SceneBVHDebug::DebugImguiSceneBVHMesh( const BVHMesh* bvhMesh )
+  void SceneBVHDebug::DebugImguiSceneBVHMesh( const BVHMesh* bvhMesh )
   {
     if( !bvhMesh )
       return;
@@ -1003,7 +1000,7 @@ namespace Tac
   }
 
 
-  void           SceneBVHDebug::DebugImguiSceneBVHNode( const BVHNode* pbvhNode )
+  void SceneBVHDebug::DebugImguiSceneBVHNode( const BVHNode* pbvhNode )
   {
     if(!pbvhNode)
       return;

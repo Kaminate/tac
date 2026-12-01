@@ -22,13 +22,17 @@ namespace Tac
 {
   struct ExampleState : public App::IState
   {
-    World  mWorld  {};
-    Camera mCamera {};
+    ExampleState() { mWorld.mDebug3DDrawData = &mDebug3DDrawData; }
+
+    Debug3DDrawData mDebug3DDrawData {};
+    World           mWorld           {};
+    Camera          mCamera          {};
   };
 
   Example::Example()
   {
     mWorld = TAC_NEW World;
+    mWorld->mDebug3DDrawData = &mDebug3DDrawData;
     mCamera = TAC_NEW Camera
     {
       .mPos      { 0, 0, 5 },
@@ -38,11 +42,7 @@ namespace Tac
     };
   }
 
-  Example::~Example()
-  {
-    TAC_DELETE mWorld;
-    TAC_DELETE mCamera;
-  }
+  Example::~Example() = default;
 
   static WindowHandle       sNavWindow;
   static WindowHandle       sDemoWindow;

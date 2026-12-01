@@ -121,6 +121,9 @@ namespace Tac
     Entity* entity { light->mEntity };
     World* world { entity->mWorld };
     Debug3DDrawData* drawData { world->mDebug3DDrawData };
+    if( !drawData )
+      return;
+
     const Camera camera { light->GetCamera() };
     const v3 p { entity->mWorldPosition };
     drawData->DebugDraw3DArrow( p, p + camera.mForwards * 10.0f );

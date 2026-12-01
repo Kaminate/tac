@@ -7,6 +7,7 @@
 #include "tac-ecs/graphics/material/tac_material.h"
 #include "tac-ecs/graphics/model/tac_model.h"
 #include "tac-rhi/render3/tac_render_api.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 
 //#include "tac_jppt_Scene.h"
 
@@ -20,8 +21,8 @@ namespace Tac
   struct AABB32
   {
     auto Area() const -> float;
-    void  Grow( const AABB32& );
-    void  Grow( v3 );
+    void Grow( const AABB32& );
+    void Grow( v3 );
     auto Center() const -> v3 { return ( mMin + mMax ) / 2; }
 
     v3    mMin         { inf };
@@ -77,7 +78,7 @@ namespace Tac
 
   struct BVHTriangles : public Vector< BVHTriangle >
   {
-    dynmc BVHTriangle& GetTriangle( BVHTriangle::Index32 i ) dynmc { return (*this)[ i.mIndex ]; }
+    auto GetTriangle( BVHTriangle::Index32 i ) dynmc -> dynmc BVHTriangle& { return (*this)[ i.mIndex ]; }
     auto GetTriangle( BVHTriangle::Index32 i ) const -> const BVHTriangle& { return (*this)[ i.mIndex ]; }
   };
 
@@ -98,7 +99,7 @@ namespace Tac
 
   struct BVHTriangleExtraDatas : Vector< BVHTriangleExtraData >
   {
-    dynmc BVHTriangleExtraData& GetTriangleExtraData( BVHTriangle::Index32 i ) dynmc { return (*this)[ i.mIndex ]; }
+    auto GetTriangleExtraData( BVHTriangle::Index32 i ) dynmc -> dynmc BVHTriangleExtraData& { return (*this)[ i.mIndex ]; }
     auto GetTriangleExtraData( BVHTriangle::Index32 i ) const -> const BVHTriangleExtraData& { return (*this)[ i.mIndex ]; }
   };
 
@@ -167,7 +168,7 @@ namespace Tac
     bool IsLeaf() const;
     auto GetLChild() const -> u32;
     auto GetRChild() const -> u32;
-    AABB32 GetAABB() const;
+    auto GetAABB() const -> AABB32;
 
     v3  mAABBMin; // worldspace?
 
@@ -212,7 +213,7 @@ namespace Tac
     struct Index32{ u32 mIndex{}; };
 
     auto GetInstance( Index32 i ) const -> const BVHInstance& { return ( *this )[ i.mIndex ]; }
-    dynmc BVHInstance& GetInstance( Index32 i ) dynmc { return ( *this )[ i.mIndex ]; }
+    auto GetInstance( Index32 i ) dynmc -> dynmc BVHInstance& { return ( *this )[ i.mIndex ]; }
   };
 
 
@@ -220,7 +221,7 @@ namespace Tac
   {
     void Build();
     auto Root() const -> const TLASNode&;
-    dynmc TLASNode& Root() dynmc;
+    auto Root() dynmc -> dynmc TLASNode&;
 
   private:
     auto FindBestMatch( int* List, int N, int A ) -> int;
@@ -232,7 +233,6 @@ namespace Tac
     u32                    mNodesUsed{};
   };
 
-  // ???
   struct BVHIndexData
   {
     u32 mTriangleTriangleDataStartInx;
@@ -243,7 +243,7 @@ namespace Tac
 
   struct SceneIntersection
   {
-    bool  IsValid() const { return mDistance < inf; }
+    bool IsValid() const { return mDistance < inf; }
 
     float                 mDistance       { inf };
     BVHInstances::Index32 mInstanceIndex  {};
@@ -262,11 +262,11 @@ namespace Tac
   struct SceneBVH
   {
     auto IntersectTLAS( BVHRay ray_worldspace ) const -> SceneIntersection;
-    void                        IntersectBLAS( BVHRay ray_worldspace,
-                                               u32 iInstance,
-                                               SceneIntersection* ) const;
+    void IntersectBLAS( BVHRay ray_worldspace,
+                        u32 iInstance,
+                        SceneIntersection* ) const;
 
-    static auto CreateBVH( const World*, Errors& ) -> SceneBVH*;
+    static auto CreateBVH( const World*, Errors& ) -> UniquePtr< SceneBVH >;
     static auto CreateBuffer( int, const void*, int, const char*, Errors& ) -> Render::BufferHandle;
 
 

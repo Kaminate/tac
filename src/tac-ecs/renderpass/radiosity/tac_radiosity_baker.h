@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/containers/tac_vector.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/mutex/tac_mutex.h"
 #include "tac-ecs/tac_space_types.h"
@@ -70,14 +71,14 @@ namespace Tac
 
     using Instances = Vector< Instance >;
 
-    v3            mDebugSrcPos   {};
-    PatchPower*   mDebugSrcPatch {};
-    v3            mDebugDstPos   {};
-    PatchPower*   mDebugDstPatch {};
-    bool          mDebugLine     {};
-    Instances     mInstances     {};
-    World*        mWorld         {};
-    RealTimeDelta mElapsed       {};
+    v3                 mDebugSrcPos   {};
+    PatchPower*        mDebugSrcPatch {};
+    v3                 mDebugDstPos   {};
+    PatchPower*        mDebugDstPatch {};
+    bool               mDebugLine     {};
+    Instances          mInstances     {};
+    UniquePtr< World > mWorld         {};
+    RealTimeDelta      mElapsed       {};
   };
 } // namespace Tac
 

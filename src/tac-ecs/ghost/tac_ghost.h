@@ -3,6 +3,7 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/containers/tac_vector.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-engine-core/shell/tac_shell.h"
 #include "tac-engine-core/i18n/tac_localization.h"
 #include "tac-engine-core/settings/tac_settings_node.h"
@@ -80,9 +81,9 @@ namespace Tac
     bool            IsPartyFull();
 
     Vector< User* > mUsers                      {};
-    ServerData*     mServerData                 {};
-    ClientData*     mClientData                 {};
-    ScriptRoot*     mScriptRoot                 {};
+    UniquePtr< ScriptRoot > mScriptRoot         {};
+    UniquePtr< ClientData > mClientData         {};
+    UniquePtr< ServerData > mServerData         {};
     Errors          mLevelLoadErrors            {};
     v4              mClearColor                 { v3( 27, 33, 40 ) / 255.0f, 1 };
     bool            mDrawText                   { true };

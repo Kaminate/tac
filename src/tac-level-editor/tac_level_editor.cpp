@@ -237,8 +237,10 @@ namespace Tac
 
   static bool                 sIsGameRunning           {};
   static Camera               sEditorCamera            {};
+  static Debug3DDrawData      sEditorDebug3DDrawData   {};
   static World                sEditorWorld             {};
   static EntityUUIDCounter    sEditorEntityUUIDCounter {};
+  static Debug3DDrawData      sGameDebug3DDrawData     {};
   static World                sGameWorld               {};
   static EntityUUIDCounter    sGameEntityUUIDCounter   {};
   static StringView           sShowOnlyWindowName      {};
@@ -251,7 +253,9 @@ namespace Tac
     TAC_CALL(WidgetRenderer::Init( errors ));
     Toolbox::Init();
     sGameWorld.Init();
+    sGameWorld.mDebug3DDrawData = &sGameDebug3DDrawData;
     sEditorWorld.Init();
+    sEditorWorld.mDebug3DDrawData = &sEditorDebug3DDrawData;
     sEditorCamera = Camera
     {
       .mPos       { 0, 1, 5 },

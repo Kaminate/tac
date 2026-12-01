@@ -25,7 +25,7 @@ namespace Tac
     ExampleFactory mExampleFactory;
   };
 
-  static Vector< ExampleEntry >    sExamples;
+  static Vector< ExampleEntry > sExamples;
 
   template< typename T >
   static void ExampleRegistryAdd( const char* exampleName )
@@ -45,13 +45,10 @@ namespace Tac
 
 } // namespace Tac
 
-bool Tac::ExampleIndexValid( int i )
-{
-  return i >= 0 && i < sExamples.size();
-}
-auto Tac::GetExampleCount() -> int { return sExamples.size(); }
-auto Tac::GetExampleName( int i ) -> const char* { return sExamples[ i ].GetName(); }
-auto Tac::CreateExample( int i ) -> Tac::Example* { return sExamples[ i ].mExampleFactory(); }
+bool Tac::ExampleIndexValid( int i )                     { return i >= 0 && i < sExamples.size(); }
+auto Tac::GetExampleCount() -> int                       { return sExamples.size(); }
+auto Tac::GetExampleName( int i ) -> const char*         { return sExamples[ i ].GetName(); }
+auto Tac::CreateExample( int i ) -> UniquePtr< Example > { return sExamples[ i ].mExampleFactory(); }
 void Tac::ExampleRegistryPopulate()
 {
   ExampleRegistryAdd< ExampleFluid >( "Fluid" );

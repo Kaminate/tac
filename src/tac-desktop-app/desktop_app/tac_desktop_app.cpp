@@ -39,7 +39,7 @@
 namespace Tac
 {
   static Errors          gMainFunctionErrors( Errors::kDebugBreaks );
-  static App*            sApp;
+  static UniquePtr< App > sApp;
   static App::State      sPrevState;
   static App::State      sCurrState;
   static DesktopApp      sDesktopApp;
@@ -249,8 +249,7 @@ namespace Tac
   static void DesktopAppUninit( Errors& errors )
   {
     sApp->Uninit( errors );
-    TAC_DELETE sApp;
-    sApp = nullptr;
+    sApp.clear();
 
     UI2DCommonDataUninit();
     Debug3DCommonDataUninit();
