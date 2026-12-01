@@ -1,7 +1,6 @@
 #include "tac_text_parser.h" // self-inc
 
 #include "tac-std-lib/string/tac_string.h"
-#include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 #if TAC_SHOULD_IMPORT_STD()
@@ -84,14 +83,7 @@ namespace Tac
 
   auto ParseData::EatFloat() -> Optional< float >   { return EatNumber< float >( this ); }
   auto ParseData::EatDouble() -> Optional< double > { return EatNumber< double >( this ); }
-  auto ParseData::EatInt() -> Optional< int > { return EatNumber< int >( this ); }
-
-  //auto ParseData::EatFloat(Errors& errors) -> float
-  //{
-  //  Optional< float > f { EatFloat() };
-  //  TAC_RAISE_ERROR_IF_RETURN( !f.HasValue(), "Failed to eat float" );
-  //  return f;
-  //}
+  auto ParseData::EatInt() -> Optional< int >       { return EatNumber< int >( this ); }
 
   auto ParseData::EatWord() -> StringView
   {

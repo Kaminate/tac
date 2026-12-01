@@ -1,7 +1,6 @@
 #include "tac-examples/tac_examples.h"
 #include "tac-examples/tac_examples_state_machine.h"
 #include "tac-examples/tac_examples_registry.h"
-#include "tac-std-lib/memory/tac_memory.h"
 #include "tac-engine-core/graphics/debug/tac_debug_3d.h"
 
 namespace Tac
