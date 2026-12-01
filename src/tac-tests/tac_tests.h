@@ -1,0 +1,28 @@
+#pragma once
+
+namespace Tac
+{
+  // tac_test_string.cpp
+  void StringUnitTest();
+
+  // tac_test_containers.cpp
+  void ListUnitTest();
+  void ForwardListUnitTest();
+  void MapUnitTest();
+  void SetUnitTest();
+  void FifoQueueUnitTest();
+
+  // tac_test_math.cpp
+  void m2UnitTest();
+  void m3UnitTest();
+  void v3UnitTest();
+
+  // tac_test_meta.cpp
+  void MetaVarUnitTest();
+  void MetaCompositeUnitTest();
+  void MetaFnSigUnitTest();
+  void MetaFnUnitTest();
+
+  // tac_test_rhi.cpp
+  void IdCollectionUnitTest();
+}

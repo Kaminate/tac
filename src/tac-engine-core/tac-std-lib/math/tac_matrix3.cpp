@@ -1,7 +1,6 @@
 #include "tac_matrix3.h" // self-inc
 
 #include "tac-std-lib/math/tac_matrix2.h"
-#include "tac-std-lib/math/tac_math_unit_test_helper.h"
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/math/tac_math.h" // Abs
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
@@ -29,39 +28,6 @@ namespace Tac
     m = m3::FromColumns( x, y, z );
   }
 
-  static void m3UnitTestInverse(m3 m, m3 mInvExpected)
-  {
-    m3 mInv;
-    bool invExists { m.Invert(&mInv) };
-    TAC_ASSERT( invExists );
-    AssertAboutEqual( mInv, mInvExpected );
-  }
-
-  static void m3UnitTestInverse()
-  {
-    m3 m{ 0, 2, 2,
-          1, 1, 2,
-          2, 1, 2 };
-    m3 minvExpected{ 0, -1, 1,
-                     1, -2, 1,
-                     -0.5f, 2, -1 };
-    m3UnitTestInverse( m, minvExpected );
-  }
-
-  static void m3UnitTestMultiply()
-  {
-    m3 a{ 1, 2, 3,
-          4, 5, 6,
-          7, 8, 9 };
-    m3 b{ 11, 22, 33,
-          44, 55, 66,
-          77, 88, 99 };
-    m3 c = a * b;
-    m3 cExpected{ 330, 396, 462,
-                  726, 891, 1056,
-                  1122, 1386, 1650 };
-    AssertAboutEqual( c, cExpected );
-  }
 
 
 
@@ -432,12 +398,6 @@ namespace Tac
   }
 }
 
-void Tac::m3UnitTest()
-{
-  m3UnitTestInverse();
-
-  m3UnitTestMultiply();
-}
 
 auto Tac::operator* (float f, const m3& m) -> m3
 {

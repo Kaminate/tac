@@ -1,6 +1,5 @@
 #pragma once
 
-#include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 namespace Tac
@@ -28,8 +27,6 @@ namespace Tac
     int*   mDense    {};
     int*   mSparse   {};
   };
-
-  void UnitTestIdCollection();
 
 } // namespace Tac
 

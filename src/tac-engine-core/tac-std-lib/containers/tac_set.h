@@ -21,7 +21,6 @@ namespace Tac
   {
     bool Contains( const T& t ) const { return this->contains( t ); }
   };
-  void SetUnitTest();
 }
 #else
 
@@ -32,7 +31,6 @@ namespace Tac
   template< typename T >
   struct Set;
 
-  void SetUnitTest();
 }
 
 template< typename T >

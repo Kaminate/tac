@@ -93,7 +93,6 @@ namespace Tac
   TAC_META_IMPL( T ); /* Define the GetMetaType() fn */                                            \
   TAC_REQUIRE_SEMICOLON
 
-  void MetaCompositeUnitTest();
 
 } // namespace Tac
 

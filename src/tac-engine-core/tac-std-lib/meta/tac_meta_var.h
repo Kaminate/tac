@@ -24,10 +24,5 @@ namespace Tac
 
 #define TAC_META_REGISTER_VAR( v ) \
   static MetaVar gMetaVar##v(#v, &v);
-
-  void MetaPrintVariables();
-  void MetaVarUnitTest();
-
-
 }
 

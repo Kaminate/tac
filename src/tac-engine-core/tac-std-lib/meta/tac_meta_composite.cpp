@@ -95,32 +95,5 @@ namespace Tac
     }
   }
 
-  //===------------ Unit Test ------------===//
-
-  struct MetaCompositeTestStruct
-  {
-    int   foo;
-    float bar;
-  };
-
-  TAC_META_REGISTER_COMPOSITE_BEGIN( MetaCompositeTestStruct );
-  TAC_META_REGISTER_COMPOSITE_MEMBER( foo );
-  TAC_META_REGISTER_COMPOSITE_MEMBER( bar );
-  TAC_META_REGISTER_COMPOSITE_END( MetaCompositeTestStruct );
-
-  void MetaCompositeUnitTest()
-  {
-    const MetaCompositeType& metaStruct = ( MetaCompositeType& )GetMetaType< MetaCompositeTestStruct >();
-    for( int i{}; i < metaStruct.GetMemberCount(); ++i )
-    {
-      const MetaMember& member { metaStruct.GetMember( i ) };
-      const char* strType { member.mMetaType->GetName() };
-      const char* strStruct { metaStruct.GetName() };
-      const char* strMember { member.mName };
-      LogApi::LogMessagePrintLine( String() + strType + " " + strStruct + ":: " + strMember );
-    }
-  }
-
-
 } // namespace Tac
 

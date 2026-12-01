@@ -5,8 +5,6 @@
 namespace Tac
 {
   template< typename T > struct ForwardList;
-
-  void ForwardListUnitTest();
 }
 
 

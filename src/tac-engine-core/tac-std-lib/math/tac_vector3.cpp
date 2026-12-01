@@ -1,7 +1,6 @@
 #include "tac_vector3.h"
 
 #include "tac-std-lib/math/tac_math.h"
-#include "tac-std-lib/math/tac_math_unit_test_helper.h"
 
 namespace Tac
 {
@@ -79,12 +78,4 @@ void Tac::GetFrameRH( const v3& unitDir, v3& unitTan1, v3& unitTan2 )
   unitTan2 = Cross( unitDir, unitTan1 );
 }
 
-void Tac::v3UnitTest()
-{
-  v3 a{ 3,-3,1 };
-  v3 b{ 4,9,2 };
-  v3 acrossb = { -15, -2,39 };
-  v3 c = Cross( a, b );
-  AssertAboutEqual( c, acrossb );
-}
 

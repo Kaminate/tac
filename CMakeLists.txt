@@ -84,6 +84,8 @@ endif()
 
 # --------------------------------------------------------------------------------------------------
 
+enable_testing() # lets ctest find the add_test() in src/tac-tests
+
 add_subdirectory( src )
 add_subdirectory( assets )
 

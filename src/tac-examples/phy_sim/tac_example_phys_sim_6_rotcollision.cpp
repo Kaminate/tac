@@ -400,7 +400,6 @@ namespace Tac
 
   void ExamplePhysSim6RotCollision::Update( Errors& )
   {
-    m2UnitTest();
     mPlayer.BeginFrame();
     mObstacle.BeginFrame();
     ImGuiText( "Controls: WASD" );

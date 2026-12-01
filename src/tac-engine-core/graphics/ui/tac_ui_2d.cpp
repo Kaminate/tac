@@ -7,7 +7,6 @@
 #include "tac-rhi/render3/tac_render_api.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/math/tac_math.h"
-#include "tac-std-lib/math/tac_math_unit_test_helper.h"
 #include "tac-std-lib/math/tac_vector2.h"
 #include "tac-std-lib/math/tac_vector4.h"
 
@@ -236,78 +235,6 @@ namespace Tac
 
     TAC_CALL( context->UpdateBuffer( mPerObject, &updatePerObj, errors ) );
   }
-
-#if TAC_IS_DEBUG_MODE()
-
-  static auto OrthographicUIMatrix2( const float w, const float h ) -> m4 {
-    // mRenderView->mViewportRect.mViewportPixelWidthIncreasingRight?
-    const float sx { 2.0f / w };
-    const float sy { 2.0f / h };
-    const m4 projectionPieces[]
-    {
-      // orient to bottom left
-      m4( 1, 0, 0, 0,
-          0, -1, 0, ( float )h,
-          0, 0, 1, 0,
-          0, 0, 0, 1 ),
-      // convert to ndc
-      m4( sx, 0, 0, -1,
-          0, sy, 0, -1,
-          0, 0, 1, 0,
-          0, 0, 0, 1 )
-    };
-    m4 projection { m4::Identity() };
-    for( const m4& projectionPiece : projectionPieces )
-      projection = projectionPiece * projection;
-    return projection;
-  }
-
-  static void UnitTest( const m4 m, const v2 in, const v2 out )
-  {
-    const v4 in4( in, 0, 1 );
-    const v4 out4( out, 0, 1 );
-    const v4 actual { m * in4 };
-    const float dist { Distance( actual, out4 ) };
-    TAC_ASSERT( dist < 0.01f );
-  }
-
-  static void TestOrthoFn( m4( *mtxFn )( float, float ) )
-  {
-    const float w { 400 };
-    const float h { 300 };
-    const m4 m { mtxFn( w, h ) };
-    UnitTest( m, { 0, 0 }, { -1, 1 } );
-    UnitTest( m, { w, 0 }, { 1, 1 } );
-    UnitTest( m, { 0, h }, { -1, -1 } );
-    UnitTest( m, { w, h }, { 1, -1 } );
-    UnitTest( m, { w / 2, h / 2 }, { 0, 0 } );
-  }
-
-  static void UnitTest()
-  {
-    TestOrthoFn( OrthographicUIMatrix );
-    TestOrthoFn( OrthographicUIMatrix2 );
-    const float w { 400 };
-    const float h { 300 };
-    const m4 m0 { OrthographicUIMatrix( w, h ) };
-    const m4 m1 { OrthographicUIMatrix2( w, h ) };
-    AssertAboutEqual( m0, m1 );
-
-    {
-      v4 test1( 0, 0, 0, 1 );
-      v4 test1prime { m0 * test1 };
-      v4 test1primeexpected( -1, 1, 0, 1 );
-      AssertAboutEqual( test1prime, test1primeexpected );
-
-      v4 test2( (float)w, (float)h, 0, 1 );
-      v4 test2prime { m0 * test2 };
-      v4 test2primeexpected( 1, -1, 0, 1 );
-      AssertAboutEqual( test2prime, test2primeexpected );
-    }
-  }
-#endif
-
-
 
 #if 0
 
@@ -901,8 +828,6 @@ auto Tac::OrthographicUIMatrix( const float w, const float h ) -> m4
   //   0 < 2 ( x - L ) / ( R - L ) < 2
   //   -1 < ( 2 ( x - L ) / ( R - L ) ) - 1 < -1
   //   -1 < 2x/(R-L) + (R+L)/(L-R) < -1
-  //
-  // this function has the same output as OrthographicUIMatrix2(w,h)
 
   const float L {};
   const float R { w };

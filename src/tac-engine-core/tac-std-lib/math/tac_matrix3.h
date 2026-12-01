@@ -79,7 +79,6 @@ namespace Tac
   auto operator*( const m3&, const v3& ) -> v3;
   auto operator*( const m3&, const m3& ) -> m3;
 
-  void m3UnitTest();
 
 } // namespace Tac
 

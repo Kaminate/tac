@@ -31,6 +31,5 @@ namespace Tac
   auto operator* (const m2&, float ) -> m2;
   auto operator* (const m2&, const v2& ) -> v2;
 
-  void m2UnitTest();
 } // namespace Tac
 

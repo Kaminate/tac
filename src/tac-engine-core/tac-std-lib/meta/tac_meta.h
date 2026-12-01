@@ -74,7 +74,5 @@ namespace Tac
 
     T* mNext;
   };
-
-  void RunMetaUnitTestSuite();
 } // namespace Tac
 

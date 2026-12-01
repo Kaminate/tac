@@ -1,6 +1,5 @@
 #include "tac-std-lib/math/tac_matrix2.h"
 #include "tac-std-lib/math/tac_vector2.h"
-#include "tac-std-lib/math/tac_math_unit_test_helper.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 
 namespace Tac
@@ -94,26 +93,5 @@ namespace Tac
              m.m10 * v.x + m.m11 * v.y, };
   }
 
-  static void m2UnitTestInverse( m2 m, m2 minvexpected)
-  {
-    m2 minvfound{};
-    bool b{};
-    m.Invert(&b, &minvfound);
-    AssertAboutEqual(minvfound, minvexpected);
-  }
-
-  static void m2UnitTestInverse()
-  {
-    m2 m{ 3, 3.2f,
-          3.5f, 3.6f };
-    m2 minv{ -9, 8, 
-      8.75f, -7.5f };
-
-    m2UnitTestInverse(m, minv);
-  }
 }
 
-void Tac::m2UnitTest()
-{
-  m2UnitTestInverse();
-}

@@ -54,6 +54,5 @@ namespace Tac
 
   void GetFrameRH( const v3& normalizedDir, v3& unittan1, v3& unittan2 );
 
-  void v3UnitTest();
 
 } // namespace Tac

@@ -101,8 +101,5 @@ namespace Tac
     ApplyFn     mApplyWrapper;
   };
 
-  void MetaPrintFunctions();
-  void MetaFnUnitTest();
-
 } // namespace Tac
 

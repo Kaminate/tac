@@ -7,8 +7,6 @@
 namespace Tac
 {
   template< typename T > struct List;
-
-  void ListUnitTest();
 }
 
 

@@ -1,7 +1,7 @@
 #include "tac_id_collection.h" // self-inc
 
 #include "tac-std-lib/memory/tac_memory.h"
-#include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {
@@ -76,21 +76,3 @@ namespace Tac
   }
 
 } // namespace Tac
-  
-void Tac::UnitTestIdCollection()
-  {
-    IdCollection ids;
-
-    const int id0 = ids.Alloc();
-    TAC_ASSERT( id0 == 0 );
-
-    const int id1 = ids.Alloc();
-    TAC_ASSERT( id1 == 1 );
-
-    const int id2 = ids.Alloc();
-    TAC_ASSERT( id2 == 2 );
-
-    ids.Free( id0 );
-    ids.Free( id2 );
-    ids.Free( id1 );
-  }

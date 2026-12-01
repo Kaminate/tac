@@ -7,4 +7,4 @@ add_subdirectory( game )
 add_subdirectory( tac-examples )
 add_subdirectory( game-weekendtrace )
 add_subdirectory( game-pbrt )
-
+add_subdirectory( tac-tests )

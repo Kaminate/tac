@@ -65,8 +65,6 @@ namespace Tac
 
   ExamplePhysSim3Torque::ExamplePhysSim3Torque()
   {
-    m3UnitTest();
-    v3UnitTest();
     m3 inertiaTensor { InertiaTensorBox( mMass, v3( mWidth ) ) };
     bool inverted { inertiaTensor.Invert(&mInvMoment) };
     TAC_ASSERT(inverted);

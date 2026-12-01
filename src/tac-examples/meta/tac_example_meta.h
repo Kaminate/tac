@@ -8,6 +8,5 @@ namespace Tac
   struct ExampleMeta : public Example
   {
     void Update( Errors& ) override;
-    bool mShouldRunTests { true };
   };
 } // namespace Tac

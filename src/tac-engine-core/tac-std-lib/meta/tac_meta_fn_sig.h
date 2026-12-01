@@ -45,6 +45,5 @@ namespace Tac
     int              mArgCount {};
   };
 
-  void MetaFnSigUnitTest();
 }
 

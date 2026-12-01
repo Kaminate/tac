@@ -197,6 +197,4 @@ namespace Tac
     return !( a == b );
   }
 
-  void FifoQueueUnitTest();
-
 } // namespace Tac
