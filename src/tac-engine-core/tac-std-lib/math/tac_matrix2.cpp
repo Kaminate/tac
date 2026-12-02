@@ -52,7 +52,7 @@ namespace Tac
     return *this;
   }
 
-  void         m2::Transpose()
+  void m2::Transpose()
   {
     Swap( m01, m10 );
   }

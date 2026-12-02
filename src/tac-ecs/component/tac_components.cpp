@@ -2,13 +2,12 @@
 
 namespace Tac
 {
-
-  void                      Components::Add( Component* component )
+  void Components::Add( Component* component )
   {
     mComponents.push_back( component );
   }
 
-  void                      Components::Clear()
+  void Components::Clear()
   {
     mComponents.clear();
   }
@@ -31,5 +30,4 @@ namespace Tac
 
     return nullptr;
   }
-
-}
+} // namespace Tac

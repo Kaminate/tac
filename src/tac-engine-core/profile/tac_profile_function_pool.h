@@ -9,7 +9,7 @@ namespace Tac
   {
     auto Alloc() -> ProfileFunction*;
     auto AllocCopy( const ProfileFunction* ) -> ProfileFunction*;
-    void                       Dealloc( ProfileFunction* );
+    void Dealloc( ProfileFunction* );
 
     Vector< ProfileFunction* > mFunctionsUnused;
 

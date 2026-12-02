@@ -157,7 +157,6 @@ namespace Tac
           DesktopEventApi::WindowCreateEvent
           {
               .mWindowHandle       { nativeWindowHandle },
-              .mNativeWindowHandle { hwnd },
               .mX                  { windowInfo->x },
               .mY                  { windowInfo->y },
               .mW                  { windowInfo->cx },

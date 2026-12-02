@@ -30,7 +30,6 @@ namespace Tac
 {
   template< typename T >
   struct Set;
-
 }
 
 template< typename T >
@@ -47,7 +46,7 @@ struct Tac::Set
   {
     bool        operator ==( const ConstIterator& ) const = default;
     void        operator ++();
-    auto operator *() -> const T&            { return mCur->mT; }
+    auto operator *() -> const T& { return mCur->mT; }
 
     const Node* mCur       {};
     int         mRemaining {};
@@ -57,7 +56,7 @@ struct Tac::Set
   {
     bool     operator ==( const Iterator& ) const = default;
     void     operator ++();
-    auto operator *() -> T&               { return mCur->mT; }
+    auto operator *() -> T& { return mCur->mT; }
 
     Node*    mCur       {};
     int      mRemaining {};
@@ -87,21 +86,21 @@ struct Tac::Set
   }
 
   auto begin() -> Iterator;
-  auto end() -> Iterator                   { return {}; }
+  auto end() -> Iterator                { return {}; }
   auto begin() const -> ConstIterator;
-  auto end() const -> ConstIterator             { return {}; }
-  void          Remove( T );
-  void          erase( T t )            { Remove( t ); }
-  bool          Contains( T t ) const   { return FindNode( t )->mOccupied; }
-  void          clear();
-  auto size() const -> int            { return mSize; }
-  bool          empty() const           { return !mSize; }
-  bool          insert( T );
-  void          Reserve( int );
+  auto end() const -> ConstIterator     { return {}; }
+  void Remove( T );
+  void erase( T t )                     { Remove( t ); }
+  bool Contains( T t ) const            { return FindNode( t )->mOccupied; }
+  void clear();
+  auto size() const -> int              { return mSize; }
+  bool empty() const                    { return !mSize; }
+  bool insert( T );
+  void Reserve( int );
 
 private:
   auto FindNode( T t ) -> Node*         { return &mNodes[ FindNodeIndex(t) ]; }
-  auto FindNode( T t ) const -> const Node*   { return &mNodes[ FindNodeIndex(t) ]; }
+  auto FindNode( T t ) const -> const Node* { return &mNodes[ FindNodeIndex(t) ]; }
   auto FindNodeIndex( T ) const -> int;
   auto BaseNodeIndex( HashValue n ) const -> int { return int( unsigned( n ) % mCapacity ); }
 

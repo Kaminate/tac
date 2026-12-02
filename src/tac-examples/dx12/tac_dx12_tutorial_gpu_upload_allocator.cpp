@@ -9,90 +9,13 @@ namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------
 
-  // DX12ExampleGPUUploadAllocator
-
-  auto DX12ExampleGPUUploadAllocator::Allocate( int const byteCount, Errors& errors ) -> DX12ExampleGPUUploadAllocator::DynAlloc
-  {
-    // so the deal with large pages, is that they can't be reused as default pages.
-    // so normally, when allocating a page, you first check if a retired page can be reused,
-    // but large pages are just deleted when they are no longer used.
-
-    DX12ExampleGPUUploadPage* pageToAllocateFrom {};
-    if( byteCount > DX12ExampleGPUUploadPage::kDefaultByteCount )
-    {
-      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
-        mPageManager->RequestPage( byteCount, errors ) } );
-      mLargePages.push_back( requested );
-      pageToAllocateFrom = &mLargePages.back();
-    }
-
-    // see if the allocation will fit in the current page
-    if( !pageToAllocateFrom && !mActivePages.empty() )
-    {
-      DX12ExampleGPUUploadPage* curPage { &mActivePages.back() };
-
-      // if the allocation doesn't fit this page will be retired
-      mCurPageUsedByteCount = RoundUpToNearestMultiple( mCurPageUsedByteCount, byteCount );
-
-      if( byteCount <= curPage->mByteCount - mCurPageUsedByteCount )
-      {
-        pageToAllocateFrom = curPage;
-      }
-    }
-
-    if( !pageToAllocateFrom )
-    {
-      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
-        mPageManager->RequestPage( DX12ExampleGPUUploadPage::kDefaultByteCount, errors ) } );
-
-      mActivePages.push_back( requested );
-
-      TAC_ASSERT_MSG( mActivePages.size() < 100, "why do you have so many pages bro" );
-
-      mCurPageUsedByteCount = 0;
-      pageToAllocateFrom = &mActivePages.back();
-    }
-
-    TAC_ASSERT( pageToAllocateFrom );
-
-    const u64 offset { (u64)mCurPageUsedByteCount };
-    mCurPageUsedByteCount += byteCount;
-
-    D3D12_GPU_VIRTUAL_ADDRESS const gpuAddr { pageToAllocateFrom->mGPUAddr + offset };
-    void* const cpuAddr { ( u8* )pageToAllocateFrom->mCPUAddr + offset };
-
-
-    return DynAlloc
-    {
-      .mResource       { pageToAllocateFrom->mBuffer.Get() },
-      .mResourceOffest { offset },
-      .mGPUAddr        { gpuAddr },
-      .mCPUAddr        { cpuAddr },
-      .mByteCount      { byteCount },
-    };
-  }
-
-  // call at end of each context
-  void DX12ExampleGPUUploadAllocator::FreeAll( FenceSignal FenceID )
-  {
-    for( const DX12ExampleGPUUploadPage& page : mActivePages )
-    {
-      mPageManager->RetirePage( page, FenceID );
-    }
-
-    for( const DX12ExampleGPUUploadPage& page : mLargePages )
-    {
-      mPageManager->RetirePage( page, FenceID );
-    }
-
-    mActivePages.clear();
-    mCurPageUsedByteCount = 0;
-    // ...
-  }
-
-  // -----------------------------------------------------------------------------------------------
-
   // DX12ExampleGPUUploadPageManager
+
+  void DX12ExampleGPUUploadPageManager::Init( ID3D12Device* device, DX12ExampleCommandQueue* commandQueue )
+  {
+    m_device = device;
+    mCommandQueue = commandQueue;
+  }
 
   void DX12ExampleGPUUploadPageManager::UnretirePages()
   {
@@ -211,13 +134,99 @@ namespace Tac::Render
 
   }
 
-  void          DX12ExampleGPUUploadPageManager::RetirePage( DX12ExampleGPUUploadPage page, FenceSignal signal )
+  void DX12ExampleGPUUploadPageManager::RetirePage( DX12ExampleGPUUploadPage page, FenceSignal signal )
   {
     RetiredPage retired{ .mPage { page }, .mFence { signal } };
     mRetiredPages.push_back( retired );
   }
 
-
   // -----------------------------------------------------------------------------------------------
+
+  // DX12ExampleGPUUploadAllocator
+
+  void DX12ExampleGPUUploadAllocator::Init( DX12ExampleGPUUploadPageManager* pageManager )
+  {
+    mPageManager = pageManager;
+  }
+
+  auto DX12ExampleGPUUploadAllocator::Allocate( int const byteCount, Errors& errors ) -> DX12ExampleGPUUploadAllocator::DynAlloc
+  {
+    // so the deal with large pages, is that they can't be reused as default pages.
+    // so normally, when allocating a page, you first check if a retired page can be reused,
+    // but large pages are just deleted when they are no longer used.
+
+    DX12ExampleGPUUploadPage* pageToAllocateFrom {};
+    if( byteCount > DX12ExampleGPUUploadPage::kDefaultByteCount )
+    {
+      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
+        mPageManager->RequestPage( byteCount, errors ) } );
+      mLargePages.push_back( requested );
+      pageToAllocateFrom = &mLargePages.back();
+    }
+
+    // see if the allocation will fit in the current page
+    if( !pageToAllocateFrom && !mActivePages.empty() )
+    {
+      DX12ExampleGPUUploadPage* curPage { &mActivePages.back() };
+
+      // if the allocation doesn't fit this page will be retired
+      mCurPageUsedByteCount = RoundUpToNearestMultiple( mCurPageUsedByteCount, byteCount );
+
+      if( byteCount <= curPage->mByteCount - mCurPageUsedByteCount )
+      {
+        pageToAllocateFrom = curPage;
+      }
+    }
+
+    if( !pageToAllocateFrom )
+    {
+      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
+        mPageManager->RequestPage( DX12ExampleGPUUploadPage::kDefaultByteCount, errors ) } );
+
+      mActivePages.push_back( requested );
+
+      TAC_ASSERT_MSG( mActivePages.size() < 100, "why do you have so many pages bro" );
+
+      mCurPageUsedByteCount = 0;
+      pageToAllocateFrom = &mActivePages.back();
+    }
+
+    TAC_ASSERT( pageToAllocateFrom );
+
+    const u64 offset { (u64)mCurPageUsedByteCount };
+    mCurPageUsedByteCount += byteCount;
+
+    D3D12_GPU_VIRTUAL_ADDRESS const gpuAddr { pageToAllocateFrom->mGPUAddr + offset };
+    void* const cpuAddr { ( u8* )pageToAllocateFrom->mCPUAddr + offset };
+
+
+    return DynAlloc
+    {
+      .mResource       { pageToAllocateFrom->mBuffer.Get() },
+      .mResourceOffest { offset },
+      .mGPUAddr        { gpuAddr },
+      .mCPUAddr        { cpuAddr },
+      .mByteCount      { byteCount },
+    };
+  }
+
+  // call at end of each context
+  void DX12ExampleGPUUploadAllocator::FreeAll( FenceSignal FenceID )
+  {
+    for( const DX12ExampleGPUUploadPage& page : mActivePages )
+    {
+      mPageManager->RetirePage( page, FenceID );
+    }
+
+    for( const DX12ExampleGPUUploadPage& page : mLargePages )
+    {
+      mPageManager->RetirePage( page, FenceID );
+    }
+
+    mActivePages.clear();
+    mCurPageUsedByteCount = 0;
+    // ...
+  }
+
 
 } // namespace Tac::Render

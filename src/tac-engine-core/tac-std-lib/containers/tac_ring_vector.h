@@ -36,7 +36,11 @@ namespace Tac
     bool empty() const             { return mCountUsed == 0; }
 
   private:
-    auto BackIdx() const -> int   { TAC_ASSERT( mCountUsed ); return ( mStartIndex + mCountUsed - 1 ) % mCountAllocated; }
+    auto BackIdx() const -> int
+    {
+      TAC_ASSERT( mCountUsed );
+      return ( mStartIndex + mCountUsed - 1 ) % mCountAllocated;
+    }
     void Grow()
     {
         const int newCountAllocated { ( int )( mCountAllocated * 1.5f ) };

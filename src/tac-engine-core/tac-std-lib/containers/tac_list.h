@@ -10,8 +10,9 @@ namespace Tac
   template< typename T > struct List;
 }
 
-
-// Why are you using a list?
+// To whoever may be reading this:
+//
+//   Why are you using a list when you could be using a better data structure?
 template< typename T >
 struct Tac::List
 {
@@ -27,25 +28,25 @@ public:
 
   struct ConstIterator
   {
-    operator bool()        { return mNode; }
-    bool operator == ( const ConstIterator& ) const = default;
+    operator bool()                { return mNode; }
     auto operator *() -> const T&  { return mNode->mT; }
     auto operator ->() -> dynmc T* { return &mNode->mT; }
-    void operator ++() { mNode = mNode->mNext; }
-    void operator --() { mNode = mNode->mPrev; } // pre-dec
+    void operator ++()             { mNode = mNode->mNext; }
+    void operator --()             { mNode = mNode->mPrev; } // pre-dec
     auto operator --(int) -> ConstIterator // post-dec
     {
       ConstIterator it { *this };
       mNode = mNode->mPrev;
       return it;
     } 
+    bool operator == ( const ConstIterator& ) const = default;
 
-    const Node*   mNode {};
+    const Node* mNode {};
   };
 
   struct Iterator
   {
-    operator bool()        { return mNode; }
+    operator bool() { return mNode; }
     bool operator == ( const Iterator& ) const = default;
     auto operator *() -> dynmc T& { return mNode->mT; }
     auto operator ->() -> dynmc T* { return &mNode->mT; }
@@ -65,7 +66,6 @@ public:
   List(const List& other) : List()          { assign( other ); }
   List( List&& other ) noexcept : List()    { swap( other ); }
   ~List()                                   { clear(); }
-
 
   void push_front( T t )                    { InsertAfter( &mDummy, t ); }
   void push_back( T t )                     { InsertBefore( &mDummy, t ); }
@@ -89,7 +89,7 @@ public:
   void swap( List& );
   auto erase( Iterator it ) -> Iterator; // returns the next iterator after `it`
   void operator = ( const List& l ) { assign( l ); }
-  void operator = ( List&& l ) noexcept    { swap( l ); } // l's destructor frees our old nodes
+  void operator = ( List&& l ) noexcept     { swap( l ); } // l's destructor frees our old nodes
 
 private:
 
@@ -101,8 +101,8 @@ private:
   void InsertBefore( Node* n, T t ) { InsertBetween( n->mPrev, n, t ); }
   void InsertBetween( Node*, Node*, T );
 
-  Node          mDummy{ .mPrev = &mDummy, .mNext = &mDummy };
-  int           mSize {  };
+  Node mDummy{ .mPrev = &mDummy, .mNext = &mDummy };
+  int  mSize {};
 };
 
 

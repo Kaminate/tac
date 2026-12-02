@@ -9,7 +9,6 @@
 
 #pragma comment( lib, "d3d12.lib" ) // D3D12...
 
-
 namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------
@@ -277,6 +276,7 @@ namespace Tac::Render
   {
     return DX12Renderer::sRenderer.mSwapChainMgr.GetSwapChainParams( h ).mColorFmt;
   }
+
   auto DX12Device::GetSwapChainDepthFmt( SwapChainHandle h) -> TexFmt
   {
     return DX12Renderer::sRenderer.mSwapChainMgr.GetSwapChainParams( h ).mDepthFmt;

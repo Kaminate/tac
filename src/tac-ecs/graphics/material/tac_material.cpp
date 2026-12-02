@@ -40,177 +40,6 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRenderEnabled );
   TAC_META_REGISTER_COMPOSITE_END( Material );
 
-
-  static ComponentInfo* sComponentInfo;
-
-#if 0
-  static void       SaveMaterialComponent( Json& json, Component* component )
-  {
-    Material* material{ ( Material* )component };
-
-    json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_MetallicRoughness ) ].SetBool( material->mIsGlTF_PBR_MetallicRoughness );
-    json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_SpecularGlossiness ) ].SetBool( material->mIsGlTF_PBR_SpecularGlossiness );
-    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 0 ].SetNumber( material->mColor[0]);
-    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 1 ].SetNumber( material->mColor[1]);
-    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 2 ].SetNumber( material->mColor[2]);
-    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 3 ].SetNumber( material->mColor[3]);
-    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 0 ].SetNumber( material->mEmissive[0]);
-    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 1 ].SetNumber( material->mEmissive[1]);
-    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 2 ].SetNumber( material->mEmissive[2] );
-    json[ TAC_MEMBER_NAME( Material, mRenderEnabled ) ].SetBool( material->mRenderEnabled );
-    json[ TAC_MEMBER_NAME( Material, mMaterialShader ) ].SetString( material->mMaterialShader );
-
-    TAC_ASSERT_UNIMPLEMENTED;
-
-    //const MetaType& metaMaterial{ GetMetaType< Material >() };
-    //metaMaterial.JsonSerialize( &json, component );
-
-  }
-
-  static void       LoadMaterialComponent( Json& json, Component* component )
-  {
-    Material* material{ ( Material* )component };
-
-    material->mIsGlTF_PBR_MetallicRoughness = json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_MetallicRoughness ) ];
-    material->mIsGlTF_PBR_SpecularGlossiness = json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_SpecularGlossiness ) ];
-    material->mColor[ 0 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 0 ];
-    material->mColor[ 1 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 1 ];
-    material->mColor[ 2 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 2 ];
-    material->mColor[ 3 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 3 ];
-    material->mEmissive[ 0 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 0 ];
-    material->mEmissive[ 1 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 1 ];
-    material->mEmissive[ 2 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 2 ];
-    material->mRenderEnabled = json[ TAC_MEMBER_NAME( Material, mRenderEnabled ) ];
-    material->mMaterialShader = json[ TAC_MEMBER_NAME( Material, mMaterialShader ) ];
-  }
-#endif
-
-  struct AssetPathUIHelper
-  {
-    AssetPathUIHelper( StringView name ) : mName{ name } {}
-    void DebugImgui( AssetPathString& assetPathString )
-    {
-      Errors& errors{ mErrors };
-      const StringView name{ mName };
-      const StringView displayStr{ assetPathString.empty() ? ( StringView )"<none>"
-                                                           : ( StringView )assetPathString };
-      ImGuiText( ShortFixedString::Concat( name, ": ", displayStr ) );
-      ImGuiSameLine();
-      if( ImGuiButton( ShortFixedString::Concat( "Select ", name ) ) )
-      {
-        errors.clear();
-        if( const AssetPathString path{ AssetOpenDialog( errors ) }; !errors && !path.empty() )
-        {
-          assetPathString = path;
-        }
-      }
-
-      if( errors )
-        ImGuiText( errors.ToString() );
-    }
-
-    StringView mName;
-    Errors     mErrors;
-  };
-
-  struct BindingsUI
-  {
-    void RefreshBindings( Material* material, Errors& errors )
-    {
-#if 0 // commented out after introduction of shader graph
-      if( !material->mMaterialShader.empty() )
-      {
-        mBindings = {};
-        return;
-      }
-
-      Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-
-
-      const Render::ProgramParams programParams
-      {
-        .mInputs{ material->mMaterialShader },
-      };
-
-      const Render::ProgramHandle programHandle{
-        renderDevice->CreateProgram( programParams, errors ) };
-
-      if( !errors )
-      {
-        mBindings = renderDevice->GetProgramBindings_TEST( programHandle );
-        renderDevice->DestroyProgram( programHandle );
-      }
-
-#else
-      TAC_UNUSED_PARAMETER( material );
-      TAC_UNUSED_PARAMETER( errors );
-#endif
-    }
-
-    void UI( Material* material )
-    {
-      Errors& errors{ mErrors };
-
-      ImGuiText( "Bindings: " + ( mBindings.empty() ? "<none>" : mBindings ) );
-      ImGuiSameLine();
-      if( ImGuiButton( "Refresh bindings" ) )
-      {
-        errors.clear();
-        RefreshBindings( material, errors );
-      }
-      if( errors )
-        ImGuiText( errors.ToString() );
-    }
-
-    Errors mErrors;
-    String mBindings;
-  };
-
-
-  // -----------------------------------------------------------------------------------------------
-
-  auto Material::GetMaterial( dynmc Entity* entity ) -> dynmc Material*
-  {
-    return ( Material* )entity->GetComponent( sComponentInfo );
-  }
-
-  auto Material::GetMaterial( const Entity* entity ) -> const Material*
-  {
-    return ( Material* )entity->GetComponent( sComponentInfo );
-  }
-
-  auto Material::GetEntry() const -> const ComponentInfo* { return sComponentInfo; }
-
-  void Material::RegisterComponent()
-  {
-    const MetaCompositeType* metaType{ ( MetaCompositeType* )&GetMetaType< Material >() };
-    const NetVarRegistration netVarRegistration {
-      .mNetMembers{NetMembers::AllSet()},
-      .mMetaType{metaType},
-    };
-    const ComponentInfo::ComponentCreateFn createFn {
-      []( World* world ) -> Component*
-      {
-        return Graphics::From( world )->CreateMaterialComponent();
-      }
-    };
-    const ComponentInfo::ComponentDestroyFn destroyFn {
-      []( World* world, Component* component )
-      {
-        Graphics::From( world )->DestroyMaterialComponent( ( Material* )component );
-      }
-    };
-    *( sComponentInfo = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName               { "Material" },
-      .mCreateFn           { createFn },
-      .mDestroyFn          { destroyFn },
-      .mDebugImguiFn       { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
-      .mNetVarRegistration { netVarRegistration },
-      .mMetaType           { metaType },
-    };
-  }
-
   struct PhotometricEmissionEditor
   {
     static Material*    sMaterial;
@@ -439,15 +268,174 @@ namespace Tac
     }
   };
 
-  Material*    PhotometricEmissionEditor::sMaterial        {};
-  Material*    PhotometricEmissionEditor::sMaterialPrev    {};
-  LuminousFlux PhotometricEmissionEditor::sLuminousFlux    { 4000 };
-  Temperature  PhotometricEmissionEditor::sTemperature     { 2856 };
-  Errors       PhotometricEmissionEditor::sErrors          {};
-  v3           PhotometricEmissionEditor::sRadiance        {};
-  float        PhotometricEmissionEditor::sCalculatedArea  {};
-  float        PhotometricEmissionEditor::sOverrideArea    {0.07f};
-  bool         PhotometricEmissionEditor::sUseOverrideArea {};
+  static ComponentInfo* sComponentInfo;
+
+#if 0
+  static void SaveMaterialComponent( Json& json, Component* component )
+  {
+    Material* material{ ( Material* )component };
+
+    json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_MetallicRoughness ) ].SetBool( material->mIsGlTF_PBR_MetallicRoughness );
+    json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_SpecularGlossiness ) ].SetBool( material->mIsGlTF_PBR_SpecularGlossiness );
+    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 0 ].SetNumber( material->mColor[0]);
+    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 1 ].SetNumber( material->mColor[1]);
+    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 2 ].SetNumber( material->mColor[2]);
+    json[ TAC_MEMBER_NAME( Material, mColor ) ][ 3 ].SetNumber( material->mColor[3]);
+    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 0 ].SetNumber( material->mEmissive[0]);
+    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 1 ].SetNumber( material->mEmissive[1]);
+    json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 2 ].SetNumber( material->mEmissive[2] );
+    json[ TAC_MEMBER_NAME( Material, mRenderEnabled ) ].SetBool( material->mRenderEnabled );
+    json[ TAC_MEMBER_NAME( Material, mMaterialShader ) ].SetString( material->mMaterialShader );
+
+    TAC_ASSERT_UNIMPLEMENTED;
+
+    //const MetaType& metaMaterial{ GetMetaType< Material >() };
+    //metaMaterial.JsonSerialize( &json, component );
+
+  }
+
+  static void LoadMaterialComponent( Json& json, Component* component )
+  {
+    Material* material{ ( Material* )component };
+
+    material->mIsGlTF_PBR_MetallicRoughness = json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_MetallicRoughness ) ];
+    material->mIsGlTF_PBR_SpecularGlossiness = json[ TAC_MEMBER_NAME( Material, mIsGlTF_PBR_SpecularGlossiness ) ];
+    material->mColor[ 0 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 0 ];
+    material->mColor[ 1 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 1 ];
+    material->mColor[ 2 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 2 ];
+    material->mColor[ 3 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mColor ) ][ 3 ];
+    material->mEmissive[ 0 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 0 ];
+    material->mEmissive[ 1 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 1 ];
+    material->mEmissive[ 2 ] = ( float )( JsonNumber )json[ TAC_MEMBER_NAME( Material, mEmissive ) ][ 2 ];
+    material->mRenderEnabled = json[ TAC_MEMBER_NAME( Material, mRenderEnabled ) ];
+    material->mMaterialShader = json[ TAC_MEMBER_NAME( Material, mMaterialShader ) ];
+  }
+#endif
+
+  struct AssetPathUIHelper
+  {
+    AssetPathUIHelper( StringView name ) : mName{ name } {}
+    void DebugImgui( AssetPathString& assetPathString )
+    {
+      Errors& errors{ mErrors };
+      const StringView name{ mName };
+      const StringView displayStr{ assetPathString.empty() ? ( StringView )"<none>"
+                                                           : ( StringView )assetPathString };
+      ImGuiText( ShortFixedString::Concat( name, ": ", displayStr ) );
+      ImGuiSameLine();
+      if( ImGuiButton( ShortFixedString::Concat( "Select ", name ) ) )
+      {
+        errors.clear();
+        if( const AssetPathString path{ AssetOpenDialog( errors ) }; !errors && !path.empty() )
+        {
+          assetPathString = path;
+        }
+      }
+
+      if( errors )
+        ImGuiText( errors.ToString() );
+    }
+
+    StringView mName   {};
+    Errors     mErrors {};
+  };
+
+  struct BindingsUI
+  {
+    void RefreshBindings( Material* material, Errors& errors )
+    {
+#if 0 // commented out after introduction of shader graph
+      if( !material->mMaterialShader.empty() )
+      {
+        mBindings = {};
+        return;
+      }
+
+      Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+
+
+      const Render::ProgramParams programParams
+      {
+        .mInputs{ material->mMaterialShader },
+      };
+
+      const Render::ProgramHandle programHandle{
+        renderDevice->CreateProgram( programParams, errors ) };
+
+      if( !errors )
+      {
+        mBindings = renderDevice->GetProgramBindings_TEST( programHandle );
+        renderDevice->DestroyProgram( programHandle );
+      }
+
+#else
+      TAC_UNUSED_PARAMETER( material );
+      TAC_UNUSED_PARAMETER( errors );
+#endif
+    }
+
+    void UI( Material* material )
+    {
+      Errors& errors{ mErrors };
+
+      ImGuiText( "Bindings: " + ( mBindings.empty() ? "<none>" : mBindings ) );
+      ImGuiSameLine();
+      if( ImGuiButton( "Refresh bindings" ) )
+      {
+        errors.clear();
+        RefreshBindings( material, errors );
+      }
+      if( errors )
+        ImGuiText( errors.ToString() );
+    }
+
+    Errors mErrors   {};
+    String mBindings {};
+  };
+
+  // -----------------------------------------------------------------------------------------------
+
+  auto Material::GetEntry() const -> const ComponentInfo* { return sComponentInfo; }
+
+  auto Material::GetMaterial( dynmc Entity* entity ) -> dynmc Material*
+  {
+    return ( Material* )entity->GetComponent( sComponentInfo );
+  }
+
+  auto Material::GetMaterial( const Entity* entity ) -> const Material*
+  {
+    return ( Material* )entity->GetComponent( sComponentInfo );
+  }
+
+  void Material::RegisterComponent()
+  {
+    const MetaCompositeType* metaType{ ( MetaCompositeType* )&GetMetaType< Material >() };
+    const NetVarRegistration netVarRegistration {
+      .mNetMembers{NetMembers::AllSet()},
+      .mMetaType{metaType},
+    };
+    const ComponentInfo::ComponentCreateFn createFn {
+      []( World* world ) -> Component*
+      {
+        return Graphics::From( world )->CreateMaterialComponent();
+      }
+    };
+    const ComponentInfo::ComponentDestroyFn destroyFn {
+      []( World* world, Component* component )
+      {
+        Graphics::From( world )->DestroyMaterialComponent( ( Material* )component );
+      }
+    };
+    *( sComponentInfo = ComponentInfo::Register() ) = ComponentInfo
+    {
+      .mName               { "Material" },
+      .mCreateFn           { createFn },
+      .mDestroyFn          { destroyFn },
+      .mDebugImguiFn       { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
+      .mNetVarRegistration { netVarRegistration },
+      .mMetaType           { metaType },
+    };
+  }
 
   void Material::DebugImgui( Material* material )
   {
@@ -499,6 +487,14 @@ namespace Tac
     PhotometricEmissionEditor::DebugImgui();
   }
 
-
+  Material*    PhotometricEmissionEditor::sMaterial        {};
+  Material*    PhotometricEmissionEditor::sMaterialPrev    {};
+  LuminousFlux PhotometricEmissionEditor::sLuminousFlux    { 4000 };
+  Temperature  PhotometricEmissionEditor::sTemperature     { 2856 };
+  Errors       PhotometricEmissionEditor::sErrors          {};
+  v3           PhotometricEmissionEditor::sRadiance        {};
+  float        PhotometricEmissionEditor::sCalculatedArea  {};
+  float        PhotometricEmissionEditor::sOverrideArea    {0.07f};
+  bool         PhotometricEmissionEditor::sUseOverrideArea {};
 } // namespace Tac
 

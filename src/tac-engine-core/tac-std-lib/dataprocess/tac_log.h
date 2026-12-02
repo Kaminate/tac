@@ -20,15 +20,15 @@ namespace Tac
   {
     LogWindow();
     ~LogWindow();
-    void      ClearData();
-    void      Clear();
-    void      Resize( int );
-    void      Push( StringView );
-    void      Pop();
-    void      Read( char* dst, int beginIndex, int bytes );
+    void ClearData();
+    void Clear();
+    void Resize( int );
+    void Push( StringView );
+    void Pop();
+    void Read( char* dst, int beginIndex, int bytes );
     auto ReadStringLength( int beginIndex ) -> LogNumber;
-    void      Write( void*, int );
-    void      DebugImgui();
+    void Write( void*, int );
+    void DebugImgui();
     auto VisualizeLog() -> String;
 
     char*     mBytes          {};

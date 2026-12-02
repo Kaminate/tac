@@ -13,7 +13,7 @@
   #include <iostream>
 #endif
 
-  static bool hackhackahack_stoplogging = false;
+static bool hackhackahack_stoplogging{};
 
 namespace Tac
 {
@@ -35,7 +35,7 @@ namespace Tac
     Clear();
   }
 
-  void      LogWindow::Pop()
+  void LogWindow::Pop()
   {
     TAC_ASSERT( mStringCount );
     LogNumber stringByteCount { ReadStringLength( mBeginIndex ) };
@@ -45,7 +45,7 @@ namespace Tac
     mStringCount--;
   }
 
-  void      LogWindow::Push( const StringView& stringView )
+  void LogWindow::Push( const StringView& stringView )
   {
     const char* stringData { stringView.data() };
     if( mByteCount < ( int )sizeof( LogNumber ) )
@@ -84,7 +84,7 @@ namespace Tac
     return result;
   }
 
-  void      LogWindow::DebugImgui()
+  void LogWindow::DebugImgui()
   {
     //if( !mIsVisible )
     //  return;
@@ -161,7 +161,7 @@ namespace Tac
     return stringByteCount;
   }
 
-  void      LogWindow::ClearData()
+  void LogWindow::ClearData()
   {
     if( !mBytes )
       return;
@@ -171,7 +171,7 @@ namespace Tac
     mBeginIndex = 0;
   }
 
-  void      LogWindow::Clear()
+  void LogWindow::Clear()
   {
     ClearData();
     TAC_DELETE[] mBytes;
@@ -179,7 +179,7 @@ namespace Tac
     mByteCount = 0;
   }
 
-  void      LogWindow::Resize( int byteCount )
+  void LogWindow::Resize( int byteCount )
   {
     Clear();
     mByteCount = byteCount;
@@ -187,7 +187,7 @@ namespace Tac
     ClearData();
   }
 
-  void      LogWindow::Write( void* src, int bytes )
+  void LogWindow::Write( void* src, int bytes )
   {
     char* dst { ( char* )mBytes + ( mBeginIndex + mBytesUsed ) % mByteCount };
     mBytesUsed += bytes;
@@ -206,7 +206,7 @@ namespace Tac
     MemCpy( dst, src, bytes );
   }
 
-  void      LogWindow::Read( char* dst, int beginIndex, int bytes )
+  void LogWindow::Read( char* dst, int beginIndex, int bytes )
   {
     char* srcBegin { mBytes + beginIndex };
     char* srcEnd { srcBegin + bytes };
@@ -255,7 +255,6 @@ namespace Tac
     const std::filesystem::path stdPath{ ( char8_t* )mPath.c_str() };
     mOfs.open( stdPath, mode );
   }
-
 
   void Log::SetPath( UTF8Path path )
   {

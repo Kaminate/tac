@@ -148,7 +148,7 @@ namespace Tac
             .mOldState    { sPrevState }, // A
             .mNewState    { sCurrState }, // B
             .mT           { t }, // inbetween B and (future) C, but used to lerp A and B
-            .mGameTime   { Lerp( sPrevState->mGameTime.mSeconds, sCurrState->mGameTime.mSeconds, t ) },
+            .mGameTime    { Lerp( sPrevState->mGameTime.mSeconds, sCurrState->mGameTime.mSeconds, t ) },
           }, errors ) );
         TAC_CALL( ImGuiPlatformRender( errors ) );
       }

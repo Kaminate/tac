@@ -128,7 +128,7 @@ namespace Tac
 
     const SavedInput newInput
     {
-      .mGameTime      { mWorld->mElapsedSecs },
+      .mGameTime       { mWorld->mElapsedSecs },
       .mInputDirection { inputDir },
     };
 

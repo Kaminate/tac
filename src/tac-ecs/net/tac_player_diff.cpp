@@ -11,8 +11,8 @@ namespace Tac
 {
   struct ModifiedPlayer
   {
-    Player*    mPlayer;
-    NetVarDiff mDiff;
+    Player*    mPlayer {};
+    NetVarDiff mDiff   {};
   };
 
   struct ModifiedPlayers
@@ -43,7 +43,7 @@ namespace Tac
         playerVars.Write( writer, diff.mPlayer, diff.mDiff );
       }
     }
-    Vector< ModifiedPlayer >   mModifiedPlayers;
+    Vector< ModifiedPlayer > mModifiedPlayers;
   };
 
   struct DeletedPlayers
@@ -102,9 +102,8 @@ namespace Tac
       for( Player* player : mCreatedPlayers )
         playerVars.Write( writer, player, diff );
     }
-    Vector< Player* >          mCreatedPlayers;
+    Vector< Player* > mCreatedPlayers;
   };
-
 
   struct PlayerDiffsAux
   {
@@ -144,11 +143,10 @@ namespace Tac
       }
     }
 
-    ModifiedPlayers mModifiedPlayers;
-    DeletedPlayers mDeletedPlayers;
-    CreatedPlayers mCreatedPlayers;
+    ModifiedPlayers mModifiedPlayers {};
+    DeletedPlayers  mDeletedPlayers  {};
+    CreatedPlayers  mCreatedPlayers  {};
   };
-
 
   // ----------------------------------------------------------------------------------------------
 

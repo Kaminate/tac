@@ -22,7 +22,7 @@ namespace Tac::Render
   {
     void Init( DX12DescriptorHeap*, UINT );
     auto Allocate( StringView debugName ) -> DX12Descriptor;
-    auto Free( DX12Descriptor ) -> void;
+    void Free( DX12Descriptor );
   private:
     int                 mUsedIndexCount {};
     Vector< int >       mFreeIndexes    {};

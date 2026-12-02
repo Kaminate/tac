@@ -29,7 +29,7 @@ namespace Tac
   // For GetMetaType() to work, files that define new meta types must be included before this one
   // ^ is this even true?
   template< typename T >
-  auto GetMetaType() -> const MetaType&         { T t{}; return GetMetaType( t ); }
+  auto GetMetaType() -> const MetaType& { T t{}; return GetMetaType( t ); }
 
   template <> inline
   auto GetMetaType< void >() -> const MetaType& { return GetNullMetaType(); }

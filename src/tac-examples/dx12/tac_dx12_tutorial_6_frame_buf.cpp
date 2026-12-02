@@ -33,9 +33,9 @@ namespace Tac
 
   struct Vertex
   {
-    ClipSpacePosition3 mPos;
-    LinearColor3       mCol;
-    TextureCoordinate2 mUVs;
+    ClipSpacePosition3 mPos {};
+    LinearColor3       mCol {};
+    TextureCoordinate2 mUVs {};
   };
 
   // -----------------------------------------------------------------------------------------------
@@ -48,6 +48,7 @@ namespace Tac
 
   // Helper functions for App::Init
 
+  DX12AppHelloFrameBuf::DX12AppHelloFrameBuf( const Config& cfg ) : App( cfg ) {}
 
   void DX12AppHelloFrameBuf::InitDescriptorSizes()
   {
@@ -1002,10 +1003,6 @@ namespace Tac
     TAC_DX12_CALL( m_swapChain->Present1( SyncInterval, PresentFlags, &params ) );
   }
 
-  // -----------------------------------------------------------------------------------------------
-
-  DX12AppHelloFrameBuf::DX12AppHelloFrameBuf( const Config& cfg ) : App( cfg ) {}
-
   void DX12AppHelloFrameBuf::Init( Errors& errors )
   {
     AppWindowApi::SetSwapChainAutoCreate( false );
@@ -1183,7 +1180,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  App* App::Create()
+  auto App::Create() -> App*
   {
     const App::Config config
     {

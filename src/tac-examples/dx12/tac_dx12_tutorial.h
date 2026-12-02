@@ -25,7 +25,7 @@ namespace Tac::Render
 
   private:
     bool                mDebugLayerEnabled {};
-    PCom< ID3D12Debug > mDebug;
+    PCom< ID3D12Debug > mDebug             {};
   };
 
   struct DX12ExampleDevice
@@ -33,34 +33,37 @@ namespace Tac::Render
     // Responsible for creating the device
     void Init( const DX12ExampleDebugLayer&, Errors& );
 
-    PCom< ID3D12Device >              mDevice;
-    PCom< ID3D12DebugDevice >         mDebugDevice;
+    PCom< ID3D12Device >      mDevice      {};
+    PCom< ID3D12DebugDevice > mDebugDevice {};
   };
 
   struct DX12ExampleInfoQueue
   {
     void Init( const DX12ExampleDebugLayer&, ID3D12Device*, Errors& );
-    PCom< ID3D12InfoQueue >            mInfoQueue;
+    PCom< ID3D12InfoQueue > mInfoQueue {};
   };
 
   struct ClipSpacePosition3
   {
+    ClipSpacePosition3() = default;
     explicit ClipSpacePosition3( v3 v ) : mValue( v ) {}
     explicit ClipSpacePosition3(float x, float y, float z) : mValue{ x,y,z } {}
-    v3 mValue;
+    v3 mValue {};
   };
 
   struct LinearColor3
   {
+    LinearColor3() = default;
     explicit LinearColor3( v3 v ) : mValue( v ) {}
     explicit LinearColor3( float x, float y, float z ) : mValue{ x, y, z } {}
-    v3 mValue;
+    v3 mValue {};
   };
 
   struct TextureCoordinate2
   {
+    TextureCoordinate2() = default;
     explicit TextureCoordinate2( float u, float v ) : mValue{ u, v } {}
-    v2 mValue;
+    v2 mValue {};
   };
 
   bool DX12SupportsRayTracing( ID3D12Device*, Errors& );

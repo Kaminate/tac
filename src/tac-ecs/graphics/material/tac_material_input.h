@@ -27,18 +27,18 @@ namespace Tac
     {
       auto begin() const -> TypeIterator;
       auto end() const -> TypeIterator;
-      Type         operator *() const;
-      void         operator ++();
-      bool         operator == ( const TypeIterator& ) const = default;
-      Type         mType;
+      Type operator *() const;
+      void operator ++();
+      bool operator == ( const TypeIterator& ) const = default;
+      Type mType;
     };
 
 
     static auto Type_to_String( Type ) -> StringView;
-    static Type          String_to_Type( StringView );
+    static Type String_to_Type( StringView );
 
     static auto JsonLoad( const Json* ) -> MaterialInput;
-    static Json          JsonSave( const MaterialInput& );
+    static Json JsonSave( const MaterialInput& );
 
     void Set( Type );
     void Set( Type, bool );

@@ -8,14 +8,16 @@ namespace Tac
 }
 
 
-// Why are you using a list?
+// To whoever may be reading this:
+//
+//    Why are you using a list when you could be using a better data structure?
 template< typename T >
 struct Tac::ForwardList
 {
 private:
   struct Node
   {
-    ~Node()                { TAC_DELETE mNext; mNext = nullptr; }
+    ~Node() { TAC_DELETE mNext; mNext = nullptr; }
 
     T        mT    {};
     Node*    mNext {};
@@ -24,46 +26,46 @@ private:
 public:
   struct ConstIterator
   {
-    operator    bool()        { return mNode; }
+    operator bool()                { return mNode; }
     auto operator *() -> const T&  { return mNode->mT; }
-    void        operator ++() { mNode = mNode->mNext; }
+    void operator ++()             { mNode = mNode->mNext; }
 
     const Node* mNode {};
   };
 
   struct Iterator
   {
-    operator    bool()        { return mNode; }
+    operator bool()          { return mNode; }
     auto operator *() -> T&  { return mNode->mT; }
-    void        operator ++() { mNode = mNode->mNext; }
+    void operator ++()       { mNode = mNode->mNext; }
 
-    Node*       mNode {};
+    Node* mNode {};
   };
 
-  ~ForwardList()           { Clear(); }
+  ~ForwardList()                           { Clear(); }
   ForwardList() = default;
-  ForwardList( const ForwardList& l ) { assign( l ); }
-  void            PushFront(T);
-  T               PopFront();
-  auto begin() -> Iterator       { return { mHead }; }
-  auto end() -> Iterator         { return {}; }
-  auto begin() const -> ConstIterator { return { mHead }; }
-  auto end() const -> ConstIterator   { return {}; }
-  bool            empty() const { return !mSize; }
-  auto size() const -> int  { return mSize; }
-  void            Clear()       { TAC_DELETE mHead; mHead = nullptr; mSize = 0; }
-  void            operator = ( const ForwardList& l ) { assign( l ); }
+  ForwardList( const ForwardList& l )      { assign( l ); }
+  void PushFront( T );
+  auto PopFront() -> T;
+  auto begin() -> Iterator                 { return { mHead }; }
+  auto end() -> Iterator                   { return {}; }
+  auto begin() const -> ConstIterator      { return { mHead }; }
+  auto end() const -> ConstIterator        { return {}; }
+  bool empty() const                       { return !mSize; }
+  auto size() const -> int                 { return mSize; }
+  void Clear()                             { TAC_DELETE mHead; mHead = nullptr; mSize = 0; }
+  void operator = ( const ForwardList& l ) { assign( l ); }
 
 private:
 
-  void            assign( const ForwardList& );
+  void assign( const ForwardList& );
 
-  Node*           mHead {};
-  int             mSize {};
+  Node* mHead {};
+  int   mSize {};
 };
 
 template< typename T >
-void       Tac::ForwardList<T>::assign( const ForwardList& other )
+void Tac::ForwardList<T>::assign( const ForwardList& other )
 {
   Clear();
   ForwardList tmp;
@@ -81,7 +83,7 @@ void Tac::ForwardList<T>::PushFront( T t )
 }
 
 template< typename T >
-T Tac::ForwardList<T>::PopFront()
+auto Tac::ForwardList<T>::PopFront() -> T
 {
   T t { mHead->mT };
   mSize--;

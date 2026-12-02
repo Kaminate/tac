@@ -48,7 +48,7 @@ namespace Tac
   //   At 3 pixel away from boundary edge will have value 128 - ( 25.6 * 3 ) = 51
   //   At 4 pixel away from boundary edge will have value 128 - ( 25.6 * 4 ) = 25
   //   At 5 pixel away from boundary edge will have value 128 - ( 25.6 * 5 ) = 0
-  static const float         pixel_dist_scale{ onedge_value / ( float )FontCellInnerSDFPadding };
+  static const float pixel_dist_scale{ onedge_value / ( float )FontCellInnerSDFPadding };
 
   // For cells with no sdf ( ie: the ' ' caracter ), clear the cell to black.
   static const u8 black[ FontCellPxWidth * FontCellPxHeight ]  {};

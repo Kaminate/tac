@@ -31,7 +31,7 @@ namespace Tac
 
   private:
     dynmc AssetPathString& ToRef( dynmc void* v ) const                                      { return *( AssetPathString* )v; }
-    auto ToRef( const void* v ) const -> const AssetPathString&                                      { return *( AssetPathString* )v; }
+    auto ToRef( const void* v ) const -> const AssetPathString&                              { return *( AssetPathString* )v; }
   };
 
   static const UTF8Path      sInitialWorkingDir       { UTF8Path::GetCurrentWorkingDirectory() };
@@ -103,7 +103,7 @@ namespace Tac
   AssetPathStringView::AssetPathStringView( const char* s ) : StringView( s )                       { Validate( s ); }
   AssetPathStringView::AssetPathStringView( const String& s ) : StringView( s )                     { Validate( s ); }
   AssetPathStringView::AssetPathStringView( const AssetPathString& s ) : StringView( s )            {} // already validated
-  AssetPathStringView::AssetPathStringView( const StringView s ) : StringView( s )                 { Validate( s ); };
+  AssetPathStringView::AssetPathStringView( const StringView s ) : StringView( s )                  { Validate( s ); };
 
   auto AssetPathStringView::GetDirectory() const -> AssetPathStringView
   {
@@ -234,7 +234,7 @@ auto Tac::IterateAssetsInDir( const AssetPathStringView& dir,
   return ConvertAssetPaths( paths );
 }
 
-auto Tac::AssetOpenDialog( Errors& errors ) -> Tac::AssetPathStringView
+auto Tac::AssetOpenDialog( Errors& errors ) -> AssetPathStringView
 {
   const UTF8Path dir { sInitialWorkingDir / sAssetPathRootFolderName };
   TAC_CALL_RET( const UTF8Path fsPath{ OS::OSOpenDialog(
@@ -242,7 +242,7 @@ auto Tac::AssetOpenDialog( Errors& errors ) -> Tac::AssetPathStringView
   return ModifyPathRelative( fsPath, errors );
 }
 
-auto Tac::AssetSaveDialog( const AssetSaveDialogParams& params, Errors& errors ) -> Tac::AssetPathStringView
+auto Tac::AssetSaveDialog( const AssetSaveDialogParams& params, Errors& errors ) -> AssetPathStringView
 {
   const UTF8Path dir { sInitialWorkingDir / sAssetPathRootFolderName };
   const UTF8Path suggestedFilename { params.mSuggestedFilename };

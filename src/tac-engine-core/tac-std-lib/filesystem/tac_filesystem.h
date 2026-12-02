@@ -54,7 +54,6 @@ namespace Tac
 
   using UTF8Paths = Vector< UTF8Path >;
 
-
   auto operator / ( const UTF8Path&, const UTF8Path& ) -> UTF8Path;
   bool operator == ( const UTF8Path&, const UTF8Path& );
   bool operator == ( FileTime, FileTime );

@@ -63,7 +63,7 @@ namespace Tac
   static HWND         mHwnd;
   static bool         mMouseDownCurr;
   static bool         mMouseDownPrev;
-  static GameTime    keyboardMoveT;
+  static GameTime     keyboardMoveT;
 
   static HWND         sMouseHoveredHwnd;
   static WindowHandle sMouseHoveredDesktopWindow;

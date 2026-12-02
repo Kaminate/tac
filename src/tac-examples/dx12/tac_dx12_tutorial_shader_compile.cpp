@@ -5,7 +5,6 @@
 #include "tac-dx/dxc/tac_dxc.h"
 #include "tac-dx/hlsl/tac_hlsl_preprocess.h"
 
-
 namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------

@@ -16,21 +16,15 @@ namespace Tac::Render
     D3D12_GPU_VIRTUAL_ADDRESS mGPUAddr          {};
     void*                     mCPUAddr          {};
     int                       mByteCount        {};
-
     static const int          kDefaultByteCount { 2 * 1024 * 1024 };
   };
 
   struct DX12ExampleGPUUploadPageManager
   {
-    void Init( ID3D12Device* device, DX12ExampleCommandQueue* commandQueue )
-    {
-      m_device = device;
-      mCommandQueue = commandQueue;
-    };
-
+    void Init( ID3D12Device*, DX12ExampleCommandQueue* );
     auto RequestPage( int byteCount, Errors& ) -> DX12ExampleGPUUploadPage;
-    void          UnretirePages();
-    void          RetirePage( DX12ExampleGPUUploadPage, FenceSignal );
+    void UnretirePages();
+    void RetirePage( DX12ExampleGPUUploadPage, FenceSignal );
 
   private:
     auto AllocateNewPage( int byteCount, Errors& ) -> DX12ExampleGPUUploadPage;
@@ -51,12 +45,6 @@ namespace Tac::Render
 
   struct DX12ExampleGPUUploadAllocator
   {
-
-    void Init( DX12ExampleGPUUploadPageManager* pageManager )
-    {
-      mPageManager = pageManager;
-    }
-
     struct DynAlloc
     {
       ID3D12Resource*           mResource       {};
@@ -66,20 +54,20 @@ namespace Tac::Render
       int                       mByteCount      {};
     };
 
-
+    void Init( DX12ExampleGPUUploadPageManager* );
     auto Allocate( int const byteCount, Errors& ) -> DynAlloc;
-    void     FreeAll( FenceSignal FenceID );
+    void FreeAll( FenceSignal FenceID );
 
   private:
 
-    int            mCurPageUsedByteCount {};
+    int                                mCurPageUsedByteCount {};
 
     // Currently in use by command queues the current frame, memory cannot be freed.
     // The last page is the current page
-    Vector< DX12ExampleGPUUploadPage > mActivePages;
-    Vector< DX12ExampleGPUUploadPage > mLargePages;
+    Vector< DX12ExampleGPUUploadPage > mActivePages          {};
+    Vector< DX12ExampleGPUUploadPage > mLargePages           {};
 
     // singletons
-    DX12ExampleGPUUploadPageManager* mPageManager {};
+    DX12ExampleGPUUploadPageManager*   mPageManager          {};
   };
 }//namespace Tac::Render

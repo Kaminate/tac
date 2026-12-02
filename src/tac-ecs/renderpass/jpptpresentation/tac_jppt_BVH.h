@@ -273,7 +273,7 @@ namespace Tac
 
     // ----------------------------------------------------------------------------------------
 #if 0
-    void                        CreateBuffers( Errors& );
+    void CreateBuffers( Errors& );
     void CreateAllTrianglesBuffer( Errors& );
     void CreateAllTrianglesExBuffer( Errors& );
     void CreateAllBVHNodesBuffer( Errors& );

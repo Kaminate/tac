@@ -38,7 +38,7 @@ namespace Tac
     static ImGuiNextWindow gNextWindow;
   };
 
-  ImGuiNextWindow             ImGuiNextWindow::gNextWindow;
+  ImGuiNextWindow ImGuiNextWindow::gNextWindow;
 
   static auto ComputeLineCount( const StringView s ) -> int
   {
@@ -375,7 +375,7 @@ auto Tac::ImGuiGetContentRect() -> Tac::ImGuiRect
   return window->mViewportSpaceVisibleRegion;
 }
 
-void Tac::ImGuiSetNextWindowMoveResize()            { ImGuiNextWindow::gNextWindow.mMoveResize = true; }
+void Tac::ImGuiSetNextWindowMoveResize() { ImGuiNextWindow::gNextWindow.mMoveResize = true; }
 void Tac::ImGuiSetNextWindowPosition( v2 position, ImGuiCondition cond )
 {
   TAC_UNUSED_PARAMETER( cond );
@@ -1028,9 +1028,9 @@ void Tac::ImGuiSetColor( ImGuiCol colidx, v4 rgba )       { ImGuiGetStyle().colo
 void Tac::ImGuiDebugColors()
 {
   ImGuiDefaultColors();
-  ImGuiSetColor( ImGuiCol::Text, v4( 255, 255, 255, 255 ) / 255.0f );
-  ImGuiSetColor( ImGuiCol::WindowBackground, v4( 10, 20, 30, 255 ) / 255.0f );
-  ImGuiSetColor( ImGuiCol::ChildWindowBackground, v4( 5, 10, 15, 255 ) / 255.0f );
+  ImGuiSetColor( ImGuiCol::Text,                  v4( 255, 255, 255, 255 ) / 255.0f );
+  ImGuiSetColor( ImGuiCol::WindowBackground,      v4( 10, 20, 30, 255 )    / 255.0f );
+  ImGuiSetColor( ImGuiCol::ChildWindowBackground, v4( 5, 10, 15, 255 )     / 255.0f );
 }
 
 void Tac::ImGuiDefaultColors()

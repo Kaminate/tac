@@ -18,7 +18,7 @@ namespace Tac::Render
 
     // ie: "C:/Users/Nate/AppData/Roaming/Sleeping Studio/DX12 Hello Triangle"
     // Used to have shader source and pdb in a gpu debugger
-    UTF8Path    mOutputDir           {};
+    UTF8Path         mOutputDir           {};
 
     StringView       mPreprocessedShader  {};
     D3D_SHADER_MODEL mShaderModel         {};
@@ -53,10 +53,10 @@ namespace Tac::Render
     auto GetPSBytecode() const -> D3D12_SHADER_BYTECODE;
     auto GetCSBytecode() const -> D3D12_SHADER_BYTECODE;
 
-    PCom< IDxcBlob > mVSBlob;
-    PCom< IDxcBlob > mPSBlob;
-    PCom< IDxcBlob > mCSBlob;
-    DXCReflInfo      mReflInfo;
+    PCom< IDxcBlob > mVSBlob   {};
+    PCom< IDxcBlob > mPSBlob   {};
+    PCom< IDxcBlob > mCSBlob   {};
+    DXCReflInfo      mReflInfo {};
   };
 
   auto DXCCompile( const DXCCompileParams&, Errors& ) -> DXCCompileOutput;

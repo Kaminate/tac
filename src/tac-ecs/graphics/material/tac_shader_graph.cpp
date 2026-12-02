@@ -11,7 +11,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  Json        ShaderGraph::JsonSave( const ShaderGraph& sg )
+  Json ShaderGraph::JsonSave( const ShaderGraph& sg )
   {
     Json json;
     json[ sJsonKeyMaterialVSOut ] = MaterialVSOut::ToJson( sg.mMaterialVSOut );
@@ -23,7 +23,7 @@ namespace Tac
   auto ShaderGraph::JsonLoad( const Json& json ) -> ShaderGraph
   {
     const Json* materialShaderJson{ json.FindChild( sJsonKeyMaterialShader ) };
-    const Json* inputLayoutJson   { json.FindChild( sJsonKeyMaterialVSOut ) };
+    const Json* inputLayoutJson { json.FindChild( sJsonKeyMaterialVSOut ) };
     const Json* materialInputsJson{ json.FindChild( sJsonKeyMaterialInputs ) };
     const MaterialVSOut materialVSOut{ MaterialVSOut::FromJson( inputLayoutJson ) };
     const MaterialInput materialInputs{ MaterialInput::JsonLoad( materialInputsJson ) };
@@ -38,7 +38,7 @@ namespace Tac
     };
   }
 
-  void        ShaderGraph::FileSave( const ShaderGraph& sg,
+  void ShaderGraph::FileSave( const ShaderGraph& sg,
                                    AssetPathStringView path,
                                    Errors& errors )
   {

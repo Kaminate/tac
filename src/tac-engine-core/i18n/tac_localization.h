@@ -52,7 +52,7 @@ namespace Tac
 
   auto LanguageToStr( Language ) -> StringView;
   auto GetLanguage( StringView ) -> Language;
-  auto LanguageDebugImgui( StringView name, Language* ) -> void;
+  void LanguageDebugImgui( StringView name, Language* );
   auto IsAsciiCharacter( Codepoint ) -> bool;
 
   auto UTF8ToCodepointString( StringView ) -> CodepointString;
@@ -60,6 +60,6 @@ namespace Tac
   auto CodepointsToUTF8( CodepointView ) -> StringView;
 
   auto LocalizationGetString( Language, StringView ) -> CodepointView;
-  auto LocalizationLoad( const UTF8Path&, Errors& ) -> void;
-  auto LocalizationDebugImgui() -> void;
+  void LocalizationLoad( const UTF8Path&, Errors& );
+  void LocalizationDebugImgui();
 } // namespace Tac

@@ -5,7 +5,10 @@
 
 namespace Tac::Render
 {
-  // -----------------------------------------------------------------------------------------------
+  DX12CommandQueue::DX12CommandQueue( DX12CommandQueue&& other ) noexcept
+  {
+    MoveFrom( move( other ) );
+  }
 
   auto DX12CommandQueue::ExecuteCommandList( ID3D12CommandList* cmdlist, Errors& errors ) -> FenceSignal
   {
@@ -64,15 +67,6 @@ namespace Tac::Render
     mLastCompletedFenceValue = val;
   }
 
-  //void DX12CommandQueue::UpdateLastCompletedFenceValue(u64 val)
-  //{
-  //  if( val < mLastCompletedFenceValue )
-  //    return;
-
-  //  const u64 curFenceValue = m_fence->GetCompletedValue();
-  //  mLastCompletedFenceValue = Max( mLastCompletedFenceValue, curFenceValue );
-  //}
-
   bool DX12CommandQueue::IsFenceComplete( FenceSignal fenceValue )
   {
     const u64 val { fenceValue.GetValue() };
@@ -129,27 +123,19 @@ namespace Tac::Render
     DX12SetName( m_commandQueue.Get(), "Command Queue" );
   }
 
-
   void DX12CommandQueue::WaitForIdle( Errors& errors )
   {
     TAC_CALL( FenceSignal fenceValue { IncrementFence( errors )  });
     TAC_CALL( WaitForFence( fenceValue, errors ) );
   };
 
-
-  void   DX12CommandQueue::MoveFrom( DX12CommandQueue&& other ) noexcept
+  void DX12CommandQueue::MoveFrom( DX12CommandQueue&& other ) noexcept
   {
     m_fence = move( other.m_fence );
     m_fenceEvent = move( other.m_fenceEvent );
     mLastCompletedFenceValue = move( other.mLastCompletedFenceValue );
     mNextFenceValue = move( other.mNextFenceValue );
     m_commandQueue = move( other.m_commandQueue );
-  }
-
-
-  DX12CommandQueue::DX12CommandQueue( DX12CommandQueue&& other ) noexcept
-  {
-    MoveFrom( move( other ) );
   }
 
   void DX12CommandQueue::operator = ( DX12CommandQueue&& other ) noexcept

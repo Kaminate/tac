@@ -14,7 +14,7 @@
 namespace Tac
 {
   // Some functions registered with MetaFn so this example has something to list
-  static auto DoubleMyGuy( int i ) -> int       { return i * 2; }
+  static auto DoubleMyGuy( int i ) -> int { return i * 2; }
   static auto AddMyGuys( int i, float f ) -> int { return i + ( int )f; }
   static MetaFn sDoubleMeta( "DoubleMyGuy", DoubleMyGuy );
   static MetaFn sAddMeta( "AddMyGuys", AddMyGuys );

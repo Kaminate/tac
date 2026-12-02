@@ -166,7 +166,7 @@ namespace Tac::Render
     {
       .mShaderGraphPath            { material->mShaderGraph },
       .mShaderGraph                { shaderGraph },
-      .mMaterialShaderPathHash         { hashValue },
+      .mMaterialShaderPathHash     { hashValue },
       .m3DShader                   { program },
       .mMeshPipeline               { meshPipeline },
       .mShaderVar_cbuf_PerFrame    { svPerFrame },

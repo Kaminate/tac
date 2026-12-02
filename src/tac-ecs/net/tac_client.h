@@ -39,10 +39,8 @@ namespace Tac
     World*                  mWorld                  {};
     World*                  mEmptyWorld             {};
     PlayerUUID              mPlayerUUID             { NullPlayerUUID };
-
     List< SavedInput >      mSavedInputs            {};
     bool                    mIsPredicting           { true };
-
     SnapshotBuffer          mSnapshots              {};
   };
 

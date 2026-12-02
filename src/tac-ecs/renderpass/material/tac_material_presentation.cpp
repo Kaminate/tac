@@ -41,7 +41,7 @@ namespace Tac
   // shader graph. so its just always available data
   struct ConstBufData_PerFrame
   {
-    m4 mWorldToClip    {};
+    m4 mWorldToClip {};
   };
 
   struct ConstBufData_ShaderGraph

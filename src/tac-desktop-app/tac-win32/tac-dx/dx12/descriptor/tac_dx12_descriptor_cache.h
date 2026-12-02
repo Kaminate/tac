@@ -13,7 +13,7 @@ namespace Tac::Render
     void SetFence( FenceSignal );
     void AddDescriptorRegion( DX12DescriptorRegion&& );
   private:
-    Vector< DX12DescriptorRegion >  mGPUDescs     {};
+    Vector< DX12DescriptorRegion > mGPUDescs {};
   };
 
 } // namespace Tac::Render

@@ -31,10 +31,10 @@ namespace Tac::Network
     void Send( void* bytes, int byteCount, Errors& ) override;
     void TCPTryConnect( StringView hostname, u16 port, Errors& ) override;
 
-    SOCKET      mSocket               { INVALID_SOCKET };
-    int         mWinsockAddressFamily {};
-    int         mWinsockSocketType    {};
-    String      mHostname             {};
+    SOCKET mSocket               { INVALID_SOCKET };
+    int    mWinsockAddressFamily {};
+    int    mWinsockSocketType    {};
+    String mHostname             {};
   };
 
   struct NetWinsock : public Net
@@ -46,11 +46,11 @@ namespace Tac::Network
     auto CreateSocket( StringView name, AddressFamily, SocketType, Errors& ) -> Socket* override;
     auto GetSockets() -> Vector< Socket* > override;
 
-    Set< SocketWinsock* >      mSocketWinsocks           {};
-    //bool                       mPrintReceivedMessages    {};
+    Set< SocketWinsock* > mSocketWinsocks           {};
+    //bool                mPrintReceivedMessages    {};
     // TODO: Only send a keepalive if we haven't received a message within mKeepaliveIntervalSeconds
-    GameTime                  mKeepaliveNextSeconds     {};
-    GameTimeDelta        mKeepaliveIntervalSeconds { 30.0f };
+    GameTime              mKeepaliveNextSeconds     {};
+    GameTimeDelta         mKeepaliveIntervalSeconds { 30.0f };
   };
 
   // -----------------------------------------------------------------------------------------------
@@ -82,13 +82,13 @@ namespace Tac::Network
   static auto GetWSAErrorString( int wsaErrorCode ) -> String
   {
     // From Win32 API: FormatMessage can obtain the message string for the returned error
-    const DWORD dwMessageId = wsaErrorCode;
+    const DWORD dwMessageId{ wsaErrorCode };
     return Win32ErrorStringFromDWORD( dwMessageId );
   }
 
   static auto GetLastWSAErrorString() -> String
   {
-    const int errorCode = WSAGetLastError();
+    const int errorCode{ WSAGetLastError() };
     return GetWSAErrorString( errorCode );
   }
 

@@ -30,7 +30,7 @@ namespace Tac
 	}
 
 #if 0
-	static void       SaveModelComponent( Json& modelJson, Component* component )
+	static void SaveModelComponent( Json& modelJson, Component* component )
 	{
 		auto model { ( Model* )component };
 		//Json colorRGBJson;
@@ -43,7 +43,7 @@ namespace Tac
 		//modelJson[ "mColorRGB" ] = colorRGBJson;
 	}
 
-	static void       LoadModelComponent( Json& modelJson, Component* component )
+	static void LoadModelComponent( Json& modelJson, Component* component )
 	{
 		auto model { ( Model* )component };
 		//Json& colorRGBJson { modelJson[ "mColorRGB" ] };

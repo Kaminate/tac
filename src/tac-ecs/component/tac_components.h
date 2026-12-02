@@ -8,13 +8,13 @@ namespace Tac
     using Container = List< Component* >;
     using ConstIter = Container::ConstIterator;
 
-    void        Add( Component* );
-    void        Clear();
+    void Add( Component* );
+    void Clear();
     auto Remove( const ComponentInfo* ) -> Component*;
     auto begin() const -> ConstIter;
     auto end() const -> ConstIter;
 
   private:
-    Container   mComponents;
+    Container mComponents;
   };
 }

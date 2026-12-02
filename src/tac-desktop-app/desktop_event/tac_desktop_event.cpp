@@ -80,7 +80,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static DesktopEventQueueImpl     sEventQueue;
+  static DesktopEventQueueImpl sEventQueue;
 
   // -----------------------------------------------------------------------------------------------
 
@@ -90,17 +90,17 @@ namespace Tac
   }
 
   void DesktopEventApi::QueueEvent( const WindowActivationEvent& data ) { sEventQueue.QueuePush( DesktopEventType::WindowActivation, &data, sizeof( WindowActivationEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowCreateEvent& data )     { sEventQueue.QueuePush( DesktopEventType::WindowCreate,     &data, sizeof( WindowCreateEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowDestroyEvent& data )    { sEventQueue.QueuePush( DesktopEventType::WindowDestroy,    &data, sizeof( WindowDestroyEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowCreateEvent& data )     { sEventQueue.QueuePush( DesktopEventType::WindowCreate, &data, sizeof( WindowCreateEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowDestroyEvent& data )    { sEventQueue.QueuePush( DesktopEventType::WindowDestroy, &data, sizeof( WindowDestroyEvent ) ); }
   void DesktopEventApi::QueueEvent( const CursorUnobscuredEvent& data ) { sEventQueue.QueuePush( DesktopEventType::CursorUnobscured, &data, sizeof( CursorUnobscuredEvent ) ); }
-  void DesktopEventApi::QueueEvent( const KeyInputEvent& data )         { sEventQueue.QueuePush( DesktopEventType::KeyInput,         &data, sizeof( KeyInputEvent ) ); }
-  void DesktopEventApi::QueueEvent( const KeyStateEvent& data )         { sEventQueue.QueuePush( DesktopEventType::KeyState,         &data, sizeof( KeyStateEvent ) ); }
-  void DesktopEventApi::QueueEvent( const MouseMoveEvent& data )        { sEventQueue.QueuePush( DesktopEventType::MouseMove,        &data, sizeof( MouseMoveEvent ) ); }
-  void DesktopEventApi::QueueEvent( const MouseWheelEvent& data )       { sEventQueue.QueuePush( DesktopEventType::MouseWheel,       &data, sizeof( MouseWheelEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowMoveEvent& data )       { sEventQueue.QueuePush( DesktopEventType::WindowMove,       &data, sizeof( WindowMoveEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowResizeEvent& data )     { sEventQueue.QueuePush( DesktopEventType::WindowResize,     &data, sizeof( WindowResizeEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowVisibleEvent& data )    { sEventQueue.QueuePush( DesktopEventType::WindowVisible,    &data, sizeof( WindowVisibleEvent ) ); }
-  void DesktopEventApi::QueueEvent( const WindowDpiChangedEvent& data ) { sEventQueue.QueuePush( DesktopEventType::WindowVisible,    &data, sizeof( WindowDpiChangedEvent ) ); }
+  void DesktopEventApi::QueueEvent( const KeyInputEvent& data )         { sEventQueue.QueuePush( DesktopEventType::KeyInput, &data, sizeof( KeyInputEvent ) ); }
+  void DesktopEventApi::QueueEvent( const KeyStateEvent& data )         { sEventQueue.QueuePush( DesktopEventType::KeyState, &data, sizeof( KeyStateEvent ) ); }
+  void DesktopEventApi::QueueEvent( const MouseMoveEvent& data )        { sEventQueue.QueuePush( DesktopEventType::MouseMove, &data, sizeof( MouseMoveEvent ) ); }
+  void DesktopEventApi::QueueEvent( const MouseWheelEvent& data )       { sEventQueue.QueuePush( DesktopEventType::MouseWheel, &data, sizeof( MouseWheelEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowMoveEvent& data )       { sEventQueue.QueuePush( DesktopEventType::WindowMove, &data, sizeof( WindowMoveEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowResizeEvent& data )     { sEventQueue.QueuePush( DesktopEventType::WindowResize, &data, sizeof( WindowResizeEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowVisibleEvent& data )    { sEventQueue.QueuePush( DesktopEventType::WindowVisible, &data, sizeof( WindowVisibleEvent ) ); }
+  void DesktopEventApi::QueueEvent( const WindowDpiChangedEvent& data ) { sEventQueue.QueuePush( DesktopEventType::WindowVisible, &data, sizeof( WindowDpiChangedEvent ) ); }
 
   void DesktopEventApi::ApplyQueuedEvents( Errors& errors )
   {
@@ -156,7 +156,7 @@ namespace Tac
   {
     const AppWindowApiBackend::WindowCreatedParams params
     {
-      .mNWH  { data.mNativeWindowHandle },
+      .mNWH  { data.mWindowHandle },
       .mPos  { data.mX, data.mY  },
       .mSize { data.mW, data.mH  },
     };

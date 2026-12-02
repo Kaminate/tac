@@ -3,7 +3,7 @@
 namespace Tac::Render
 {
 
-  void            RenderMaterialCache::Clear()
+  void RenderMaterialCache::Clear()
   {
     for( RenderMaterial& renderMaterial : mRenderMaterials )
       renderMaterial.Uninit();

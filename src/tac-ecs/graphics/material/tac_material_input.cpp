@@ -35,7 +35,7 @@ namespace Tac
     return { ( Type )( ( UnderlyingType )kLastType << 1 ) };
   }
   auto MaterialInput::TypeIterator::operator *() const -> MaterialInput::Type { return mType; }
-  void                        MaterialInput::TypeIterator::operator ++()       
+  void MaterialInput::TypeIterator::operator ++()       
   {
     mType = ( Type )( ( UnderlyingType )mType << 1 );
   }
@@ -52,7 +52,7 @@ namespace Tac
     return materialInputs;
   }
 
-  Json                MaterialInput::JsonSave( const MaterialInput& materialInputs )
+  Json MaterialInput::JsonSave( const MaterialInput& materialInputs )
   {
     Json json;
     for( const MaterialInput::Type type : MaterialInput::TypeIterator() )

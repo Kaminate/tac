@@ -14,14 +14,14 @@ namespace Tac
 
   struct MyCBufType
   {
-    m4  mWorld            {};
-    u32 mVertexBufferIndex{};
+    m4  mWorld             {};
+    u32 mVertexBufferIndex {};
   };
 
   struct Vertex
   {
-    NDCSpacePosition3  mPos;
-    LinearColor3       mCol;
+    NDCSpacePosition3  mPos {};
+    LinearColor3       mCol {};
   };
 
   static auto GetVerts() -> Vector< Vertex >

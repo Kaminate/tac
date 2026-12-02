@@ -8,7 +8,7 @@
 
 namespace Tac
 {
-  static Vector< Entity* >   sSelectedEntities;
+  static Vector< Entity* > sSelectedEntities;
 
   auto SelectedEntities::begin() -> Iterator
   {

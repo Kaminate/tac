@@ -793,7 +793,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     TAC_CALL( sTexture = renderDevice->CreateTexture( createTextureParams, errors ) );
   }
 
-  void             JPPTPresentation::Init( Errors& errors )
+  void JPPTPresentation::Init( Errors& errors )
   {
     if( sInitialized )
       return;
@@ -815,7 +815,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     sInitialized = true;
   }
 
-  void             JPPTPresentation::Uninit()
+  void JPPTPresentation::Uninit()
   {
     if( sInitialized )
     {
@@ -824,7 +824,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     }
   }
 
-  void             JPPTPresentation::Render( Render::IContext* ,
+  void JPPTPresentation::Render( Render::IContext* ,
                                              const World* world,
                                              const Camera* camera,
                                              const v2i viewSize,
@@ -863,7 +863,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     sSceneBvhDebug.DebugVisualizeSceneBVH( world->mDebug3DDrawData, sSceneBvh );
   }
 
-  void             JPPTPresentation::DebugImGui()
+  void JPPTPresentation::DebugImGui()
   {
     ImGuiCheckbox( "JPPT Presentation Enabled", &sEnabled );
     if( !sEnabled )

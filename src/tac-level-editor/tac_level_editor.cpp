@@ -168,8 +168,8 @@ namespace Tac
     struct Data
     {
       String mWindowName_savefile {};
-      String mWindowName_wndmgr {};
-      bool* mShow       {};
+      String mWindowName_wndmgr   {};
+      bool*  mShow                {};
     };
 
     ShowWindowHelper()
@@ -374,6 +374,7 @@ namespace Tac
   {
     return sShowOnlyWindowName.empty() || sShowOnlyWindowName == s;
   }
+
   void Creation::SetShowOnlyWindowName( StringView s ) { sShowOnlyWindowName = s; }
 
 } // namespace Tac

@@ -354,7 +354,7 @@ namespace Tac
   void Render::DXGIUninit()               { sImpl = {}; }
 
 #if 0
-  DXGI_FORMAT      Render::DXGIGetSwapChainFormat()
+  auto Render::DXGIGetSwapChainFormat() -> DXGI_FORMAT
   {
       // Standard way of implementing hdr in games is to use 16 bit floating backbuffer, and
       // giving player brightness/gamma controls (?)
@@ -391,7 +391,7 @@ namespace Tac
 
 
 #if 0
-  auto Render::GetFormat( const DXGI_FORMAT format ) -> Render::Format
+  auto Render::GetFormat( const DXGI_FORMAT format ) -> Format
   {
     for( const Render::FormatPair& formatPair : gFormatPairs )
       if( formatPair.mFormatDXGI == format )

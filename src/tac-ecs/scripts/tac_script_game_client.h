@@ -87,7 +87,7 @@ namespace Tac
     bool             mShouldLog                     {};
     bool             mLogReceivedMessages           {};
     bool             mTryAutoConnect                {};
-    GameTime        mConnectionAttemptStartSeconds {};
+    GameTime         mConnectionAttemptStartSeconds {};
   };
 #endif
 

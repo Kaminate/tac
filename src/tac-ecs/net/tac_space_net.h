@@ -30,7 +30,7 @@ namespace Tac
 
   struct DelayedNetMsg
   {
-    GameTime      mDelayedTillSecs {};
+    GameTime       mDelayedTillSecs {};
     Vector< char > mData            {};
   };
 
@@ -39,8 +39,8 @@ namespace Tac
     void SaveMessage( const Vector< char >& data, GameTime elapsedSecs );
     bool TryPopSavedMessage( Vector< char >& data, GameTime elapsedSecs );
 
-    int                        mLagSimulationMS      {};
-    List< DelayedNetMsg >      mSavedNetworkMessages {};
+    int                   mLagSimulationMS      {};
+    List< DelayedNetMsg > mSavedNetworkMessages {};
   };
 
   struct SnapshotBuffer
@@ -50,8 +50,8 @@ namespace Tac
     auto FindSnapshot( GameTime ) -> World*;
     auto GetLatestSnapshot() -> World*; // Most recently added
 
-    List< World* >      mSnapshots   {};
-    const int           maxSnapshots { 32 };
+    List< World* > mSnapshots   {};
+    const int      maxSnapshots { 32 };
   };
 
 } // namespace Tac 

@@ -71,11 +71,10 @@ namespace Tac::Render
 {
   struct ShaderCompiler
   {
-
     struct DXCCompileBlobInputs
     {
-       dynmc DXCReflInfo*      mReflInfo;
-       const DXCCompileParams& mCompileParams;
+      dynmc DXCReflInfo* mReflInfo           {};
+      const DXCCompileParams* mCompileParams {};
     };
 
     auto GetTarget( D3D_SHADER_MODEL model ) const -> String
@@ -106,15 +105,15 @@ namespace Tac::Render
 
     auto DXCCompileBlob( DXCCompileBlobInputs, Errors& ) const -> PCom< IDxcBlob >;
 
-    char mLetter;
-    bool mReflectShaderInputs;
+    char mLetter              {};
+    bool mReflectShaderInputs {};
   };
 
-  static const ShaderCompiler sVSData{ .mLetter { 'v' }, .mReflectShaderInputs{ true }, };
-  static const ShaderCompiler sPSData{ .mLetter { 'p' }, .mReflectShaderInputs{ false }, };
-  static const ShaderCompiler sCSData{ .mLetter { 'c' }, .mReflectShaderInputs{ true }, };
-  static const bool           sVerbose;
-  static dynmc bool           sPrintedCompilerInfo;
+  static const ShaderCompiler sVSData              { .mLetter { 'v' }, .mReflectShaderInputs{ true }, };
+  static const ShaderCompiler sPSData              { .mLetter { 'p' }, .mReflectShaderInputs{ false }, };
+  static const ShaderCompiler sCSData              { .mLetter { 'c' }, .mReflectShaderInputs{ true }, };
+  static const bool           sVerbose             {};
+  static dynmc bool           sPrintedCompilerInfo {};
 
   // -----------------------------------------------------------------------------------------------
 
@@ -194,7 +193,7 @@ namespace Tac::Render
     mReflBindings.push_back( desc );
   }
 
-  static D3D12_SHADER_BYTECODE GetBytecode( const PCom< IDxcBlob >& blob )
+  static auto GetBytecode( const PCom< IDxcBlob >& blob ) -> D3D12_SHADER_BYTECODE
   {
     dynmc IDxcBlob* pBlob{ blob.Get() };
     return pBlob ?
@@ -382,19 +381,21 @@ namespace Tac::Render
 
 
   auto ShaderCompiler::DXCCompileBlob( DXCCompileBlobInputs inputs,
-                                                   Errors& errors ) const -> PCom< IDxcBlob >
+                                       Errors& errors ) const -> PCom< IDxcBlob >
   {
+    TAC_ASSERT( inputs.mCompileParams );
+    const DXCCompileParams& input{ *inputs.mCompileParams };
+
     const Optional< String > optEntryPoint{
-      FindEntryPoint( inputs.mCompileParams.mPreprocessedShader ) };
+      FindEntryPoint( input.mPreprocessedShader ) };
     if( !optEntryPoint.HasValue() )
       return {};
 
     const String& entryPoint{ optEntryPoint.GetValue() };
 
-    const String target{ GetTarget( inputs.mCompileParams.mShaderModel ) };
+    const String target{ GetTarget( input.mShaderModel ) };
 
     DXCReflInfo* reflInfo{ inputs.mReflInfo };
-    const DXCCompileParams& input{ inputs.mCompileParams };
     //bool                    reflectShaderInputs{ inputs.reflectShaderInputs };
 
     TAC_ASSERT( !input.mOutputDir.empty() );
@@ -444,7 +445,7 @@ namespace Tac::Render
     {
       .mEntryPoint    { entryPoint },
       .mTargetProfile { target },
-      .mFilename      { inputs.mCompileParams.mFileName },
+      .mFilename      { input.mFileName },
       .mPDBDir        { input.mOutputDir },
       .mUtils         { pUtils },
     };
@@ -496,9 +497,9 @@ namespace Tac::Render
   }
 
 
-  D3D12_SHADER_BYTECODE DXCCompileOutput::GetVSBytecode() const { return GetBytecode( mVSBlob ); }
-  D3D12_SHADER_BYTECODE DXCCompileOutput::GetPSBytecode() const { return GetBytecode( mPSBlob ); };
-  D3D12_SHADER_BYTECODE DXCCompileOutput::GetCSBytecode() const { return GetBytecode( mCSBlob ); };
+  auto DXCCompileOutput::GetVSBytecode() const -> D3D12_SHADER_BYTECODE { return GetBytecode( mVSBlob ); }
+  auto DXCCompileOutput::GetPSBytecode() const -> D3D12_SHADER_BYTECODE { return GetBytecode( mPSBlob ); };
+  auto DXCCompileOutput::GetCSBytecode() const -> D3D12_SHADER_BYTECODE { return GetBytecode( mCSBlob ); };
 } // namespace Tac::Render
 
 namespace Tac
@@ -510,7 +511,7 @@ namespace Tac
     const ShaderCompiler::DXCCompileBlobInputs blobInput
     {
       .mReflInfo            { &reflInfo },
-      .mCompileParams       { input },
+      .mCompileParams       { &input },
     };
 
     const StringView fileName{ input.mFileName };

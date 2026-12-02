@@ -4,12 +4,12 @@
 #include "tac-std-lib/error/tac_error_handling.h"
 
 void Tac::WriteNetMsgHeader( WriteStream* writer, NetMsgType networkMessageType )
-  {
-    writer->Write( ( u8 )'t' );
-    writer->Write( ( u8 )'a' );
-    writer->Write( ( u8 )'c' );
-    writer->Write( ( u8 )networkMessageType );
-  }
+{
+  writer->Write( ( u8 )'t' );
+  writer->Write( ( u8 )'a' );
+  writer->Write( ( u8 )'c' );
+  writer->Write( ( u8 )networkMessageType );
+}
 
 auto Tac::ReadNetMsgHeader( ReadStream* reader,  Errors& errors ) -> NetMsgType
 {

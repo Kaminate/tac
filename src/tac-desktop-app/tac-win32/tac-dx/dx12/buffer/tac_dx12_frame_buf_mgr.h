@@ -27,8 +27,8 @@ namespace Tac::Render
     using DX12SwapChains = Array< DX12SwapChain, 100 >;
     auto CreateDepthTexture( v2i, SwapChainParams , Errors& ) -> TextureHandle;
     auto CreateColorTextures( DXGISwapChainWrapper, SwapChainParams, Errors& ) -> DX12SwapChainImages;
-    void                NameRTTextures( SwapChainHandle, DX12SwapChainImages, TextureHandle );
+    void NameRTTextures( SwapChainHandle, DX12SwapChainImages, TextureHandle );
 
-    DX12SwapChains      mSwapChains {};
+    DX12SwapChains mSwapChains {};
   };
 } // namespace Tac::Render

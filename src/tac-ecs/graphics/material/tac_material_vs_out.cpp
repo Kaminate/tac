@@ -50,7 +50,7 @@ namespace Tac
     return vso;
   }
 
-  Json          MaterialVSOut::ToJson( const MaterialVSOut& vso )
+  Json MaterialVSOut::ToJson( const MaterialVSOut& vso )
   {
     Json json;
     for( const MaterialVSOut::Variable& var : vso.mVariables )

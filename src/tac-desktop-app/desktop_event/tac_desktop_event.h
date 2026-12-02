@@ -20,80 +20,80 @@ namespace Tac
 
     struct WindowVisibleEvent
     {
-      NativeWindowHandle mWindowHandle{};
-      bool               mVisible{};
+      NativeWindowHandle mWindowHandle {};
+      bool               mVisible      {};
     };
 
     struct WindowCreateEvent
     {
-      NativeWindowHandle mWindowHandle{};
-      const void*        mNativeWindowHandle{};
-      int                mX{};
-      int                mY{};
-      int                mW{};
-      int                mH{};
+      NativeWindowHandle mWindowHandle {};
+      int                mX            {};
+      int                mY            {};
+      int                mW            {};
+      int                mH            {};
     };
 
     struct WindowDestroyEvent
     {
-      NativeWindowHandle mWindowHandle;
+      NativeWindowHandle mWindowHandle {};
     };
 
     struct CursorUnobscuredEvent
     {
-      WindowHandle mWindowHandle;
+      WindowHandle       mWindowHandle {};
     };
 
     struct WindowResizeEvent
     {
-      NativeWindowHandle mWindowHandle{};
-      int          mWidth{};
-      int          mHeight{};
+      NativeWindowHandle mWindowHandle {};
+      int                mWidth        {};
+      int                mHeight       {};
     };
 
     struct KeyStateEvent
     {
-      Key  mKey{ Key::Count };
-      bool mDown{};
+      Key                mKey          { Key::Count };
+      bool               mDown         {};
     };
 
     struct KeyInputEvent
     {
-      Codepoint mCodepoint{};
+      Codepoint          mCodepoint    {};
     };
 
     struct WindowActivationEvent
     {
       enum State { Deactivated, Activated };
-      NativeWindowHandle mWindowHandle;
-      State        mState;
+
+      NativeWindowHandle mWindowHandle {};
+      State              mState        {};
     };
 
     struct MouseWheelEvent
     {
-      float mDelta{};
+      float              mDelta        {};
     };
 
     struct MouseMoveEvent
     {
       // Window that the mouse moved over (?)
-      NativeWindowHandle        mWindowHandle{};
+      NativeWindowHandle mWindowHandle {};
 
       // Position of the mouse relative to the top left corner of the window
-      int                 mX{};
-      int                 mY{};
+      int                mX            {};
+      int                mY            {};
     };
 
     struct WindowMoveEvent
     {
-      NativeWindowHandle mWindowHandle{};
-      int          mX{};
-      int          mY{};
+      NativeWindowHandle mWindowHandle {};
+      int                mX            {};
+      int                mY            {};
     };
 
     struct WindowDpiChangedEvent
     {
-      NativeWindowHandle mWindowHandle{};
+      NativeWindowHandle mWindowHandle {};
     };
 
     // -----------------------------------------------------------------------------------------------

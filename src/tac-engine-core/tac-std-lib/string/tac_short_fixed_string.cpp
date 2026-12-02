@@ -4,7 +4,6 @@
 
 namespace Tac
 {
-
   static void FixedStringAppend( const ShortFixedString::Data& data, const StringView sv )
   {
     const int oldSize { *data.mSize };
@@ -33,11 +32,6 @@ namespace Tac
     FixedStringAppend( data, sv );
   }
 
-
-  ShortFixedString::ShortFixedString( const char* s )        { assign( s ); }
-  ShortFixedString::ShortFixedString( const char* s, int n ) { assign( StringView( s, n ) ); }
-  ShortFixedString::ShortFixedString( StringView sv ) { assign( sv ); }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2, Arg s3, Arg s4, Arg s5, Arg s6, Arg s7 )-> ShortFixedString
   {
     ShortFixedString result;
@@ -51,7 +45,6 @@ namespace Tac
     result += s7;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2, Arg s3, Arg s4, Arg s5, Arg s6 )-> ShortFixedString
   {
     ShortFixedString result;
@@ -64,7 +57,6 @@ namespace Tac
     result += s6;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2, Arg s3, Arg s4, Arg s5 )-> ShortFixedString
   {
     ShortFixedString result;
@@ -76,7 +68,6 @@ namespace Tac
     result += s5;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2, Arg s3, Arg s4 )-> ShortFixedString
   {
     ShortFixedString result;
@@ -87,7 +78,6 @@ namespace Tac
     result += s4;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2, Arg s3)-> ShortFixedString
   {
     ShortFixedString result;
@@ -97,7 +87,6 @@ namespace Tac
     result += s3;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1, Arg s2)-> ShortFixedString
   {
     ShortFixedString result;
@@ -106,7 +95,6 @@ namespace Tac
     result += s2;
     return result;
   }
-
   auto ShortFixedString::Concat( Arg s0, Arg s1)-> ShortFixedString
   {
     ShortFixedString result;
@@ -114,14 +102,14 @@ namespace Tac
     result += s1;
     return result;
   }
-
-  //operator const char* ( ) const;
-
+  ShortFixedString::ShortFixedString( const char* s )                       { assign( s ); }
+  ShortFixedString::ShortFixedString( const char* s, int n )                { assign( StringView( s, n ) ); }
+  ShortFixedString::ShortFixedString( StringView sv )                       { assign( sv ); }
   bool ShortFixedString::empty() const                                      { return !mSize; }
   auto ShortFixedString::size() const -> int                                { return mSize; }
   auto ShortFixedString::capacity() const -> int                            { return N; }
   auto ShortFixedString::data() const -> const char*                        { return mBuf; }
-  void ShortFixedString::assign( const StringView sv )                     { FixedStringAssign( GetData(), sv ); }
+  void ShortFixedString::assign( const StringView sv )                      { FixedStringAssign( GetData(), sv ); }
   auto ShortFixedString::front() dynmc -> dynmc char&                       { return mBuf[ 0 ]; }
   auto ShortFixedString::front() const -> const char&                       { return mBuf[ 0 ]; }
   auto ShortFixedString::back() dynmc -> dynmc char&                        { return mBuf[ mSize - 1 ]; }
@@ -130,26 +118,12 @@ namespace Tac
   auto ShortFixedString::begin() const -> const char*                       { return mBuf; }
   auto ShortFixedString::end()  dynmc -> dynmc char*                        { return mBuf + mSize;}
   auto ShortFixedString::end() const -> const char*                         { return mBuf + mSize;}
+  auto ShortFixedString::GetData() -> Data                                  { return Data { .mBuf{ mBuf }, .mSize{ &mSize }, .mCapacity { N }, }; }
   auto ShortFixedString::operator []( int i ) dynmc -> dynmc char&          { return mBuf[ i ]; }
   auto ShortFixedString::operator []( int i ) const -> const char&          { return mBuf[ i ]; }
   auto ShortFixedString::operator += ( char c ) -> ShortFixedString&        { FixedStringAppend( GetData(), StringView( &c, 1 ) ); return *this; }
   auto ShortFixedString::operator += ( StringView sv ) -> ShortFixedString& { FixedStringAppend( GetData(), sv ); return *this; }
-
-  ShortFixedString::operator StringView() const               { return { mBuf, mSize }; }
-
-  // needed to convert the FixedString result from va()
-  // into the const char* in TAC_ASSERT HandleAssert
-  //ShortFixedString::operator const char*() const               { return mBuf; }
-
-  auto ShortFixedString::GetData() -> Data
-  {
-    return Data
-    {
-      .mBuf      { mBuf },
-      .mSize     { &mSize },
-      .mCapacity { N },
-    };
-  }
+  ShortFixedString::operator StringView() const                             { return { mBuf, mSize }; }
 
 } // namespace Tac
 

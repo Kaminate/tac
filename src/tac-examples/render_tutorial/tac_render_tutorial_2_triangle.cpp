@@ -13,7 +13,7 @@ namespace Tac
   struct Vertex
   {
     NDCSpacePosition3 mPos;
-    LinearColor3       mCol;
+    LinearColor3 mCol;
   };
 
   // -----------------------------------------------------------------------------------------------

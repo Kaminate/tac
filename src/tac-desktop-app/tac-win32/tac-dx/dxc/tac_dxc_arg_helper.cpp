@@ -72,8 +72,8 @@ namespace Tac::Render
   void DXCArgHelper::StripBytecodeDebug()              { AddArg( "-Qstrip_debug" ); }
   void DXCArgHelper::StripBytecodeReflection()         { AddArg( "-Qstrip_reflect" ); }
   void DXCArgHelper::StripBytecodeRootSignature()      { AddArg( "-Qstrip_rootsignature" ); }
-  auto DXCArgHelper::GetArgs() -> LPCWSTR*                         { return mArgs->GetArguments(); }
-  auto DXCArgHelper::GetArgCount() -> UINT32                     { return mArgs->GetCount(); }
+  auto DXCArgHelper::GetArgs() -> LPCWSTR*             { return mArgs->GetArguments(); }
+  auto DXCArgHelper::GetArgCount() -> UINT32           { return mArgs->GetCount(); }
 
   void DXCArgHelper::AddArgs( StringView arg0, StringView arg1 )
   {

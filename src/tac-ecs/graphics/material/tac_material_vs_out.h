@@ -19,7 +19,7 @@ namespace Tac
     };
 
     static auto FromJson( const Json* ) -> MaterialVSOut;
-    static Json          ToJson( const MaterialVSOut& );
+    static Json ToJson( const MaterialVSOut& );
 
     Vector< Variable > mVariables;
   };

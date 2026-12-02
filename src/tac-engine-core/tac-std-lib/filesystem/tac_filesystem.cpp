@@ -85,11 +85,9 @@ namespace Tac
 
   // Constructors
 
-  //Path::Path( const std::filesystem::path& path ) : mPath( path ) { }
-
-  UTF8Path::UTF8Path( const char* path )                  : String( path ) {}
-  UTF8Path::UTF8Path( const String& path )                : String( path ) {}
-  UTF8Path::UTF8Path( const StringView path )            : String( path ) {}
+  UTF8Path::UTF8Path( const char* path )      : String( path ) {}
+  UTF8Path::UTF8Path( const String& path )    : String( path ) {}
+  UTF8Path::UTF8Path( const StringView path ) : String( path ) {}
 
   // -----------------------------------------------------------------------------------------------
 
@@ -97,7 +95,6 @@ namespace Tac
 
   auto UTF8Path::parent_path() const -> UTF8Path              { return TacPath(StdPath(this).parent_path()); }
   bool UTF8Path::has_parent_path() const                      { return StdPath(this).has_parent_path(); }
-
 
   // Note: both filename() and dirname() call std::filesystem::path::filename(),
   // which returns the last element in the path regardless of if its a file or a directory
@@ -112,7 +109,6 @@ namespace Tac
   bool UTF8Path::has_extension() const                        { return StdPath(this).has_extension(); }
   bool UTF8Path::has_filename() const                         { return StdPath(this).has_filename(); }
   bool UTF8Path::has_dirname() const                          { return StdPath(this).has_filename(); }
-
 
   void UTF8Path::SaveToFile(  StringView sv, Errors& errors ) const 
   {
@@ -141,7 +137,6 @@ namespace Tac
     return result;
   }
 
-  auto UTF8Path::GetCurrentWorkingDirectory() -> UTF8Path                { return TacPath( std::filesystem::current_path() ); }
   bool UTF8Path::Exists() const      { return std::filesystem::exists( StdPath( this ) ); }
   bool UTF8Path::CreateDir() const   { return std::filesystem::create_directory( StdPath( this) ); }
 
@@ -168,12 +163,13 @@ namespace Tac
     return IterateFilesHelper( *this, type, &IsEntryDirectory, errors );
   }
 
+  auto UTF8Path::GetCurrentWorkingDirectory() -> UTF8Path { return TacPath( std::filesystem::current_path() ); }
 
   auto UTF8Path::operator /= ( const StringView s ) -> UTF8Path& { return *this = TacPath( StdPath(this) /= s.data() );  }
   auto UTF8Path::operator += ( const StringView s ) -> UTF8Path& { return *this = TacPath( StdPath(this) += s.data() );  }
 
-
   // -----------------------------------------------------------------------------------------------
+
   FileTime::FileTime( FileTime&& other ) noexcept : FileTime()    { SwapWith( ( FileTime&& )other ); }
   FileTime::FileTime() : mImpl                                    { TAC_NEW std::filesystem::file_time_type } {}
   FileTime::FileTime( const FileTime& other ) : FileTime()        { StdTime( this ) = StdTime( other ); }
@@ -182,18 +178,11 @@ namespace Tac
   void FileTime::operator = ( const FileTime& other )             { StdTime( this ) = StdTime( other ); }
   void FileTime::operator = ( FileTime&& other ) noexcept         { SwapWith( ( FileTime&& )other ); }
 
-  // -----------------------------------------------------------------------------------------------
-}
+} // namespace Tac
 
+bool Tac::operator == ( FileTime a, FileTime b) { return StdTime(a).time_since_epoch() == StdTime(b).time_since_epoch(); }
+bool Tac::operator != ( FileTime a, FileTime b) { return StdTime(a).time_since_epoch() != StdTime(b).time_since_epoch(); }
 
+auto Tac::operator / ( const UTF8Path& a, const UTF8Path& b ) -> UTF8Path { return TacPath( StdPath(a) / StdPath( b ) ); }
+bool Tac::operator == ( const UTF8Path& a, const UTF8Path& b )            { return StdPath( a ) == StdPath( b ); }
 
-namespace Tac
-{
-
-  bool Tac::operator == ( FileTime a, FileTime b) { return StdTime(a).time_since_epoch() == StdTime(b).time_since_epoch(); }
-  bool Tac::operator != ( FileTime a, FileTime b) { return StdTime(a).time_since_epoch() != StdTime(b).time_since_epoch(); }
-
-  auto Tac::operator / ( const UTF8Path& a, const UTF8Path& b ) -> UTF8Path { return TacPath( StdPath(a) / StdPath( b ) ); }
-  bool Tac::operator == ( const UTF8Path& a, const UTF8Path& b )            { return StdPath( a ) == StdPath( b ); }
-
-} // namespace

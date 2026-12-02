@@ -15,7 +15,7 @@ namespace Tac::Render
 
     static void SetBreaking( bool );
 
-    PCom< ID3D12InfoQueue >            mInfoQueue;
+    PCom< ID3D12InfoQueue > mInfoQueue;
   };
 
 

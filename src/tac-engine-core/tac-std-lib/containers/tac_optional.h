@@ -9,7 +9,7 @@ namespace Tac
   struct Optional
   {
     Optional() = default;
-    Optional( T t )                     : mT( t ), mExist( true ) {}
+    Optional( T t )                      : mT( t ), mExist( true ) {}
     auto GetValue() dynmc -> dynmc T&    { TAC_ASSERT( mExist ); return mT; }
     auto GetValue() const -> const T&    { TAC_ASSERT( mExist ); return mT; }
     auto GetValueOr( T t ) const -> T    { return mExist ? mT : t; }

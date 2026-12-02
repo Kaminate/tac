@@ -43,7 +43,7 @@ namespace Tac::Render
     ~DX12ExampleContextScope();
 
     auto GetCommandList() -> ID3D12GraphicsCommandList*;
-    void                       ExecuteSynchronously();
+    void ExecuteSynchronously();
 
     DX12ExampleContext                mContext;
     bool                              mSynchronous          {};

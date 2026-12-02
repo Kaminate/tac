@@ -12,7 +12,7 @@ namespace Tac
     struct Params
     {
       //                         Path to a file on disk, such as a .gltf(preferred), .obj, or .fbx
-      AssetPathStringView        mPath        {};
+      AssetPathStringView mPath {};
 
       //                         When the asset importer imports a model file, all of the
       //                         renderable objects in the file are linearized into an array, and

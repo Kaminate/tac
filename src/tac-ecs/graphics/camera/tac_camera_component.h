@@ -2,6 +2,7 @@
 
 #include "tac-ecs/component/tac_component.h"
 #include "tac-engine-core/graphics/camera/tac_camera.h"
+#include "tac-std-lib/meta/tac_meta_decl.h"
 
 namespace Tac
 {

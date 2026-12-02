@@ -39,11 +39,9 @@ namespace Tac::Render
   private:
     struct Entry
     {
-      ResourceHandle mResourceHandle      {};
-      u64            mRenderFrameIndex    { RenderApi::GetCurrentRenderFrameIndex() };
-
-      // why is this needed?
-      GameFrame     mSimulationFrameIndex { GameTimer::GetElapsedFrames() };
+      ResourceHandle   mResourceHandle       {};
+      u64              mRenderFrameIndex     { RenderApi::GetCurrentRenderFrameIndex() };
+      GameFrame        mSimulationFrameIndex { GameTimer::GetElapsedFrames() }; // why is this needed?
     };
 
     FifoQueue< Entry > mEntries;
@@ -56,7 +54,7 @@ namespace Tac::Render
     void BeginRenderFrame( Errors& );
     void EndRenderFrame( Errors& );
 
-    Vector< FenceSignal >      mFrameBufferingFenceValues;
+    Vector< FenceSignal > mFrameBufferingFenceValues;
   };
 
   struct DX12Renderer
@@ -67,26 +65,26 @@ namespace Tac::Render
 
     static DX12Renderer        sRenderer;
 
-    DX12CommandQueue           mCommandQueue;
-    DX12CommandAllocatorPool   mCommandAllocatorPool;
-    DX12ContextManager         mContextManager;
-    DX12UploadPageMgr          mUploadPageManager;
-    DX12DeviceInitializer      mDeviceInitializer;
-    DX12DebugLayer             mDebugLayer;
-    DX12InfoQueue              mInfoQueue;
+    DX12CommandQueue           mCommandQueue         {};
+    DX12CommandAllocatorPool   mCommandAllocatorPool {};
+    DX12ContextManager         mContextManager       {};
+    DX12UploadPageMgr          mUploadPageManager    {};
+    DX12DeviceInitializer      mDeviceInitializer    {};
+    DX12DebugLayer             mDebugLayer           {};
+    DX12InfoQueue              mInfoQueue            {};
 
     // Resource Managers
-    DX12SwapChainMgr           mSwapChainMgr;
-    DX12BufferMgr              mBufMgr;
-    DX12TextureMgr             mTexMgr;
-    DX12ProgramMgr             mProgramMgr;
-    DX12PipelineMgr            mPipelineMgr;
-    DX12SamplerMgr             mSamplerMgr;
-    DX12DescriptorHeapMgr      mDescriptorHeapMgr;
+    DX12SwapChainMgr           mSwapChainMgr         {};
+    DX12BufferMgr              mBufMgr               {};
+    DX12TextureMgr             mTexMgr               {};
+    DX12ProgramMgr             mProgramMgr           {};
+    DX12PipelineMgr            mPipelineMgr          {};
+    DX12SamplerMgr             mSamplerMgr           {};
+    DX12DescriptorHeapMgr      mDescriptorHeapMgr    {};
 
-    ID3D12Device*              mDevice{};
-    DeletionQueue              mDeletionQueue;
-    FrameBufferer              mFrameBufferer;
+    ID3D12Device*              mDevice               {};
+    DeletionQueue              mDeletionQueue        {};
+    FrameBufferer              mFrameBufferer        {};
   };
 
   struct DX12Device : public IDevice

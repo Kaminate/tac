@@ -44,7 +44,7 @@ namespace Tac
   };
 
   static PickData pickData;
-  static Ray      sUnitMouseRay_worldspace      {};
+  static Ray      sUnitMouseRay_worldspace  {};
   static Mesh*    mArrow                    {};
   static bool     mWindowHovered            {};
   bool            CreationMousePicking::sDrawRaycast { true };

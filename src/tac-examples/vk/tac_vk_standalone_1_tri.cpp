@@ -7,12 +7,12 @@ namespace Tac
 {
   DesktopWindowHandle sDesktopWindowHandle;
 
-  static void   StandaloneInit( Errors& errors )
+  static void StandaloneInit( Errors& errors )
   {
     sDesktopWindowHandle = CreateTrackedWindow( "Vk Example.Window" );
   }
 
-  static void   StandaloneUpdate( Errors& errors )
+  static void StandaloneUpdate( Errors& errors )
   {
 
     DesktopWindowState* desktopWindowState = GetDesktopWindowState( sDesktopWindowHandle );
@@ -21,7 +21,7 @@ namespace Tac
 
   }
 
-  static void   StandaloneUninit( Errors& errors )
+  static void StandaloneUninit( Errors& errors )
   {
   }
 

@@ -11,7 +11,7 @@ namespace Tac
     HelloConstBuf( App::Config );
 
   protected:
-    void Init(  Errors& ) override;
+    void Init( Errors& ) override;
     void Render( RenderParams, Errors& ) override;
 
     WindowHandle                    mWindowHandle          {};

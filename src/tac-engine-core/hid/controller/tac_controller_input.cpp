@@ -5,7 +5,7 @@
 
 namespace Tac
 {
-  void             ControllerApi::UpdateJoysticks()
+  void ControllerApi::UpdateJoysticks()
   {
     if( ControllerInput * input{ ControllerInput::Instance } )
       input->Update();
@@ -39,7 +39,7 @@ namespace Tac
     return input->GetController( ci );
   }
 
-  bool             ControllerApi::IsButtonJustPressed( ControllerButton button,
+  bool ControllerApi::IsButtonJustPressed( ControllerButton button,
                                                        Controller* controller )
   {
     return controller->IsButtonJustPressed( button );

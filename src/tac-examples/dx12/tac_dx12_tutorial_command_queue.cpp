@@ -7,7 +7,8 @@ namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------
 
-  auto DX12ExampleCommandQueue::ExecuteCommandList( ID3D12CommandList* cmdlist,
+  auto DX12ExampleCommandQueue::ExecuteCommandList(
+    ID3D12CommandList* cmdlist,
     Errors& errors ) -> FenceSignal
   {
     const Array cmdLists{ cmdlist };
@@ -64,15 +65,6 @@ namespace Tac::Render
     UINT64 completedValue = m_fence->GetCompletedValue();
     TAC_ASSERT( mLastCompletedFenceValue == completedValue );
   }
-
-  //void DX12ExampleCommandQueue::UpdateLastCompletedFenceValue(u64 val)
-  //{
-  //  if( val < mLastCompletedFenceValue )
-  //    return;
-
-  //  const u64 curFenceValue = m_fence->GetCompletedValue();
-  //  mLastCompletedFenceValue = Max( mLastCompletedFenceValue, curFenceValue );
-  //}
 
   bool DX12ExampleCommandQueue::IsFenceComplete( FenceSignal fenceValue )
   {
@@ -133,7 +125,6 @@ namespace Tac::Render
     ID3D12CommandQueue* pCommandQueue{ mCommandQueue.Get() };
     DX12SetName( pCommandQueue, "Command Queue" );
   }
-
 
   void DX12ExampleCommandQueue::WaitForIdle( Errors& errors )
   {

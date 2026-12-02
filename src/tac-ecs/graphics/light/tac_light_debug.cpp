@@ -5,12 +5,9 @@
 #include "tac-std-lib/math/tac_math.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-engine-core/graphics/camera/tac_camera.h"
-//#include "tac-std-lib/memory/tac_frame_memory.h"
 #include "tac-ecs/graphics/light/tac_light.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/world/tac_world.h"
-
-//#include <cmath> // std::tan
 
 namespace Tac
 {
@@ -24,12 +21,10 @@ namespace Tac
         TAC_ASSERT( mNames[ i ] );
     }
     auto GetName( const Light::Type type ) -> const char* { return mNames[ type ]; }
-    const char* mNames[ Light::Type::kCount ]     {};
+    const char* mNames[ Light::Type::kCount ] {};
   } sLightTypeNames;
 
   static auto LightTypeToName( const Light::Type type ) -> const char* { return sLightTypeNames.GetName( type ); }
-  //static Light::Type LightTypeFromName( const char* name )     { return sLightTypeNames.GetType( name ); }
-
 
   static void LightDebugImguiType( Light* light )
   {

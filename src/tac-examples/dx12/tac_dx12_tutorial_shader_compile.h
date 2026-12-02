@@ -14,16 +14,16 @@ namespace Tac::Render
   {
     struct Result
     {
-      PCom< IDxcBlob >      mVSBlob;
-      PCom< IDxcBlob >      mPSBlob;
-      D3D12_SHADER_BYTECODE mVSBytecode;
-      D3D12_SHADER_BYTECODE mPSBytecode;
+      PCom< IDxcBlob >      mVSBlob     {};
+      PCom< IDxcBlob >      mPSBlob     {};
+      D3D12_SHADER_BYTECODE mVSBytecode {};
+      D3D12_SHADER_BYTECODE mPSBytecode {};
     };
 
     struct Params
     {
-      UTF8Path    mOutputDir;
-      ID3D12Device*    mDevice;
+      UTF8Path         mOutputDir {};
+      ID3D12Device*    mDevice    {};
     };
 
     DX12ExampleProgramCompiler( Params, Errors& );

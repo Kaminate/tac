@@ -1,9 +1,6 @@
 #pragma once
 
-
 #include "tac-std-lib/tac_ints.h"
-
-//#include "tac-std-lib/tac_core.h"
 
 namespace Tac { struct StringView; struct String; }// struct AssetPathString; }
 

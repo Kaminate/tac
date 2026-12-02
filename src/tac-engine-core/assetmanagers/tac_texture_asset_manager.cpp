@@ -89,11 +89,11 @@ namespace Tac
     void GenerateMip( int );
 
 #if TAC_TEST_MIPS_BY_ASSIGNING_A_COLOR_PER_MIP()
-    void                  TestMipsByAssigningAColorPerMip();
+    void TestMipsByAssigningAColorPerMip();
 #endif
 
 #if TAC_TEST_MIPS_BY_SAVING_TO_DISC()
-    void                  TestMipsBySavingToDisk();
+    void TestMipsBySavingToDisk();
 #endif
 
 
@@ -105,7 +105,7 @@ namespace Tac
 
     //                             for a single texture, this is a file on desk,
     //                             for a cubemap texture, this is a folder containing 6 files
-    UTF8Path                  mFilepath     {  };
+    UTF8Path                       mFilepath     {};
   };
 
   // -----------------------------------------------------------------------------------------------

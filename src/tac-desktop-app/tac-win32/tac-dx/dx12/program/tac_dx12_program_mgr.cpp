@@ -11,8 +11,8 @@
 
 namespace Tac::Render
 {
-  static const D3D_SHADER_MODEL sShaderModel { D3D_SHADER_MODEL_6_5 };
-  static GameTime              sHotReloadTick;
+  static const D3D_SHADER_MODEL sShaderModel   { D3D_SHADER_MODEL_6_5 };
+  static GameTime               sHotReloadTick {};
 
   static auto GetHighestShaderModel( ID3D12Device* device ) -> D3D_SHADER_MODEL
   {

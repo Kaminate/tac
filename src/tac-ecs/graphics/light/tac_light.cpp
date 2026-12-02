@@ -35,7 +35,7 @@ namespace Tac
   }
 
 #if 0
-  static void       SaveLightComponent( Json& lightJson, Component* component )
+  static void SaveLightComponent( Json& lightJson, Component* component )
   {
     auto light{ ( Light* )component };
     lightJson[ TAC_MEMBER_NAME( Light, mSpotHalfFOVRadians ) ].SetNumber( light->mSpotHalfFOVRadians );
@@ -46,7 +46,7 @@ namespace Tac
     lightJson[ TAC_MEMBER_NAME( Light, mNearPlaneOverride ) ].SetNumber( light->mNearPlaneOverride );
   }
 
-  static void       LoadLightComponent( Json& lightJson, Component* component )
+  static void LoadLightComponent( Json& lightJson, Component* component )
   {
     auto light{ ( Light* )component };
 
@@ -71,7 +71,7 @@ namespace Tac
 #endif
 
 
-  auto Light::RegisterComponent() -> void
+  void Light::RegisterComponent()
   {
     *( sComponentInfo = ComponentInfo::Register() ) = ComponentInfo
     {
@@ -86,7 +86,7 @@ namespace Tac
     };
   }
 
-  auto Light::GetLight( Entity* entity ) -> Light*
+  auto Light::GetLight( dynmc Entity* entity ) -> dynmc Light*
   {
     return ( Light* )entity->GetComponent( sComponentInfo );
   }
@@ -168,7 +168,7 @@ namespace Tac
     return camera;
   }
 
-  auto Light::FreeRenderResources() -> void
+  void Light::FreeRenderResources()
   {
     mCreatedRenderResources = false;
 
