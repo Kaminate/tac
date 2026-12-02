@@ -218,7 +218,7 @@ namespace Tac
     }
 
 
-    if( auto childrenJson{ prefabJson.mObjectChildrenMap.find( "mChildren" ) };
+    if( auto childrenJson{ prefabJson.mObjectChildrenMap.Find( "mChildren" ) };
         childrenJson != prefabJson.mObjectChildrenMap.end() )
     {
       for( auto& [_, arrayElements] { ( *childrenJson ) };

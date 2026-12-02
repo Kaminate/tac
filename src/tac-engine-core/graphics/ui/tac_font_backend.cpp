@@ -230,7 +230,7 @@ namespace Tac
 
   auto FontFile::TryFindFontAtlasCell( Codepoint codepoint ) const -> FontAtlasCell*
   {
-    auto it{ mCells.find( codepoint ) };
+    auto it{ mCells.Find( codepoint ) };
     if( it == mCells.end() )
       return nullptr;
     auto& [_, cell] {*it};
@@ -639,7 +639,7 @@ namespace Tac
 
   auto FontAtlas::GetLanguageFontDims( Language language ) -> const FontDims*
   {
-    auto it{ mDefaultFonts.find( language )};
+    auto it{ mDefaultFonts.Find( language )};
     if( it == mDefaultFonts.end() )
       return {};
 

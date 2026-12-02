@@ -82,7 +82,7 @@ namespace Tac
 
     const HashValue hashedValue{ GetModelHash( params ) };
 
-    if( auto it { sMeshMap.find( hashedValue ) }; it != sMeshMap.end() )
+    if( auto it { sMeshMap.Find( hashedValue ) }; it != sMeshMap.end() )
     {
       auto& [_, mesh] { *it};
       return mesh;

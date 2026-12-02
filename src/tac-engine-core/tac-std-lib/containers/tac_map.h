@@ -22,8 +22,8 @@ namespace Tac
   template< typename TKey, typename TVal >
   struct Map : public std::map< TKey, TVal >
   {
-    std::map<TKey, TVal>::iterator       Find( const TKey& key ) dynmc { return std::map<TKey, TVal>::find( key ); }
-    std::map<TKey, TVal>::const_iterator Find( const TKey& key ) const { return std::map<TKey, TVal>::find( key ); }
+    auto Find( const TKey& key ) dynmc -> std::map<TKey, TVal>::iterator       { return std::map<TKey, TVal>::find( key ); }
+    auto Find( const TKey& key ) const -> std::map<TKey, TVal>::const_iterator { return std::map<TKey, TVal>::find( key ); }
   };
 }
 #else
@@ -176,7 +176,7 @@ auto Tac::Map<TKey, TVal>::OccupyNode( TKey key ) dynmc -> dynmc Map<TKey, TVal>
   Node* node { FindNode( key ) };
   node->mOccupied = true;
   node->mHash = Tac::Hash( key );
-  node->mPair.mAssertMsg = key;
+  node->mPair.mFirst = key;
   mSize++;
 
   return node;
@@ -190,7 +190,7 @@ auto Tac::Map<TKey, TVal>::FindNodeIndex( TKey key ) const -> int
   for( ;; )
   {
     Node* node { &mNodes[ i ] };
-    if( !node->mOccupied || ( node->mHash == hash && node->mPair.mAssertMsg == key ) )
+    if( !node->mOccupied || ( node->mHash == hash && node->mPair.mFirst == key ) )
       return i;
 
     i = ( i + 1 ) % mCapacity;
@@ -211,7 +211,7 @@ void Tac::Map< TKey, TVal >::Reserve( int capacity )
 
   for( int i{}; i < oldCapacity; ++i )
     if( oldNodes[ i ].mOccupied )
-      this->operator[]( oldNodes[i].mPair.mAssertMsg ) =  oldNodes[i].mPair.mSecond;
+      this->operator[]( oldNodes[i].mPair.mFirst ) =  oldNodes[i].mPair.mSecond;
 
   TAC_DELETE [] oldNodes;
 }

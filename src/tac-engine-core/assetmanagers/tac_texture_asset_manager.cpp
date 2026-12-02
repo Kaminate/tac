@@ -569,7 +569,7 @@ namespace Tac
 
   static auto FindLoadingTexture( const StringID& key ) -> TextureLoadJob*
   {
-    auto it{ mLoadingTextures.find( key ) };
+    auto it{ mLoadingTextures.Find( key ) };
     if( it == mLoadingTextures.end() )
       return nullptr;
     auto& [_, job] { *it};

@@ -36,7 +36,7 @@ auto Tac::ModelLoadFunctionFind( MeshFileExt ext ) -> MeshLoadFunction
 {
   ValidateExt( ext );
   const HashValue hashedValue{ ModelExtensionHash( ext ) };
-  auto it{ functionMap.find( hashedValue ) };
+  auto it{ functionMap.Find( hashedValue ) };
   if( it == functionMap.end() )
     return nullptr;
   auto& [_, fn]{*it};

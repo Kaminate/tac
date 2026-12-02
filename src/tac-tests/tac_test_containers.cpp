@@ -247,7 +247,8 @@ void Tac::MapUnitTest()
   {
     auto it { myMap.Find( 0 ) };
     TAC_ASSERT( it != myMap.end() );
-    TAC_ASSERT( ( *it ).second == "zero" );
+    auto& [_, val] { *it };
+    TAC_ASSERT( val == "zero" );
   }
 
   TAC_ASSERT( myMap.Find( 3 ) == myMap.end() );

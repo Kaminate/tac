@@ -191,11 +191,8 @@ namespace Tac
   void Json::SetBool( bool b )                { mType = JsonType::Bool; mBoolean = b; }
   void Json::Clear()
   {
-    for( auto& pair : mObjectChildrenMap )
-    {
-      Json* json { pair.second };
+    for( auto& [_, json] : mObjectChildrenMap )
       TAC_DELETE json;
-    }
 
     mObjectChildrenMap.clear();
 
@@ -297,8 +294,12 @@ namespace Tac
 
   auto Json::FindChild( StringView key ) const -> Json*
   {
-    auto it{ mObjectChildrenMap.find( key ) };
-    return it == mObjectChildrenMap.end() ? nullptr : ( *it ).second;
+    auto it{ mObjectChildrenMap.Find( key ) };
+    if( it == mObjectChildrenMap.end() )
+      return nullptr;
+
+    auto& [_, child] { *it };
+    return child;
   }
 
   auto Json::GetChild( StringView key ) -> Json&
