@@ -91,6 +91,7 @@ namespace Tac::Render
   {
     void Init( Errors& ) override;
     void Uninit() override;
+    void WaitForIdle( Errors& ) override;
     Info GetInfo() const override;
     void BeginRenderFrame( Errors& ) override;
     void EndRenderFrame( Errors& ) override;

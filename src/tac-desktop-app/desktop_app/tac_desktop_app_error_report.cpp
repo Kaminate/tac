@@ -66,12 +66,6 @@ namespace Tac
     sNamedErrors.Add( name, errors );
   }
 
-  void DesktopAppErrorReport::Report( Errors* errors )
-  {
-    Add( "errors", errors );
-    Report();
-  }
-
   void DesktopAppErrorReport::Report()
   {
     const String combinedErrorStr{ sNamedErrors.FormatErrorString() };

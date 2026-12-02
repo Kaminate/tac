@@ -185,6 +185,11 @@ namespace Tac::Render
     Render::DXGIReportLiveObjects();
   }
 
+  void DX12Device::WaitForIdle( Errors& errors )
+  {
+    TAC_CALL( DX12Renderer::sRenderer.mCommandQueue.WaitForIdle( errors ) );
+  }
+
   auto DX12Device::GetInfo() const -> IDevice::Info
   {
     const NDCAttribs ndcAttribs

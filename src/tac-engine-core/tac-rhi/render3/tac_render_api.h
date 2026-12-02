@@ -539,6 +539,7 @@ namespace Tac::Render
     virtual ~IDevice() = default;
     virtual void Init( Errors& )                                                  = 0;
     virtual void Uninit()                                                         = 0;
+    virtual void WaitForIdle( Errors& )                                           = 0;
     virtual void BeginRenderFrame( Errors& )                                      = 0;
     virtual void EndRenderFrame( Errors& )                                        = 0;
     virtual auto GetInfo() const -> Info                                          = 0;

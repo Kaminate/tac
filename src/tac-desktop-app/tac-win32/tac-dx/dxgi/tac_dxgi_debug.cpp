@@ -21,7 +21,6 @@ namespace Tac::Render
   {
     if constexpr( kIsDebugMode )
     {
-
       const UINT flags{};
       DXGIGetDebugInterface1( flags, mDbg.iid(), mDbg.ppv() );
     }

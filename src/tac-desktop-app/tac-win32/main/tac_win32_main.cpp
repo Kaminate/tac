@@ -1,6 +1,7 @@
 #include "tac_win32_main.h"
 
-#include "tac-desktop-app/desktop_app/tac_desktop_app.h"              // DesktopApp::Init
+#include "tac-desktop-app/desktop_app/tac_desktop_app.h"              // DesktopApp
+#include "tac-desktop-app/desktop_app/tac_desktop_app_error_report.h" // DesktopAppErrorReport
 #include "tac-dx/dx12/tac_renderer_dx12_ver3.h"                       // DX12Device
 #include "tac-std-lib/dataprocess/tac_log.h"                          // LogScope
 #include "tac-win32/desktopwindow/tac_win32_desktop_window_manager.h" // Win32WindowManagerInit
@@ -9,7 +10,28 @@
 #include "tac-win32/main/tac_win32_platform.h"                        // Win32Platform
 #include "tac-win32/net/tac_net_winsock.h"                            // NetWinsockInit
 
-static Tac::Render::DX12Device sDX12Device;
+namespace Tac
+{
+  static Render::DX12Device sDX12Device;
+  static Errors             gInitErrors( Errors::kDebugBreaks );
+  static Errors             gUpdateErrors( Errors::kDebugBreaks );
+  static Errors             gUninitErrors( Errors::kDebugBreaks );
+
+  static void WinMainInit()
+  {
+    Errors& errors{ gInitErrors };
+
+    Win32RedirectStdoutVisualStudioOutputWindow();
+    Win32EnableDpiAwareness();
+    Win32OSInit();
+    //TAC_CALL( Win32InitWinsock( errors ) );
+    TAC_CALL( Win32InitXInput( errors ) );
+    TAC_CALL( Win32WindowManagerInit( errors ) );
+
+    TAC_CALL( sDX12Device.Init( errors ) );
+    TAC_CALL( DesktopApp::Init( errors ) );
+  }
+}
 
 int CALLBACK WinMain( _In_     HINSTANCE hInstance,
                       _In_opt_ HINSTANCE hPrevInstance,
@@ -17,21 +39,21 @@ int CALLBACK WinMain( _In_     HINSTANCE hInstance,
                       _In_     int nCmdShow )
 {
   using namespace Tac;
-  Errors& errors{ DesktopApp::GetMainErrors() };
-  TAC_SCOPE_GUARD( LogScope );
-
-
-  Win32RedirectStdoutVisualStudioOutputWindow();
-  Win32EnableDpiAwareness();
   Win32SetStartupParams( hInstance, hPrevInstance, lpCmdLine, nCmdShow );
-  //Win32MouseEdgeInit();
-  Win32OSInit();
-  //TAC_CALL_RET( Win32InitWinsock( errors ) );
-  TAC_CALL_RET( Win32InitXInput( errors ) );
-  TAC_CALL_RET( Win32WindowManagerInit( errors ) );
-  TAC_CALL_RET( sDX12Device.Init( errors ) );
-  TAC_CALL_RET( DesktopApp::Run( errors ) );
-  sDX12Device.Uninit();
-  return 0;
+  TAC_SCOPE_GUARD( LogScope );
+  TAC_ON_DESTRUCT( sDX12Device.Uninit() );
+  TAC_ON_DESTRUCT(
+    DesktopAppErrorReport::Add( "Game Init", &gInitErrors );
+    DesktopAppErrorReport::Add( "Game Update", &gUpdateErrors );
+    DesktopAppErrorReport::Add( "Game Uninit", &gUninitErrors );
+    DesktopAppErrorReport::Report();
+  );
+
+  if( WinMainInit(); gInitErrors )
+    return -1;
+
+  DesktopApp::Run( gUpdateErrors );
+  DesktopApp::Uninit( gUninitErrors );
+  return gUpdateErrors || gUninitErrors ? -1 : 0;
 }
 

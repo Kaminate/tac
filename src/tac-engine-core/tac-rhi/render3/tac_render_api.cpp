@@ -71,7 +71,7 @@ namespace Tac::Render
     // ...
   }
   auto RenderApi::GetMaxGPUFrameCount() -> int           { return sMaxGPUFrameCount; }
-  auto RenderApi::GetShaderOutputPath() -> UTF8Path { return sShaderOutputPath; }
+  auto RenderApi::GetShaderOutputPath() -> UTF8Path      { return sShaderOutputPath; }
   auto RenderApi::GetRenderDevice() -> IDevice*          { return sDevice; }
   void RenderApi::SetRenderDevice( IDevice* device )     { sDevice = device; }
   void RenderApi::BeginRenderFrame( Errors& errors )

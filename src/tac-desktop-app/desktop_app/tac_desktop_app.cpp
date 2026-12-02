@@ -38,15 +38,14 @@
 
 namespace Tac
 {
-  static Errors          gMainFunctionErrors( Errors::kDebugBreaks );
   static UniquePtr< App > sApp;
-  static App::State      sPrevState;
-  static App::State      sCurrState;
-  static DesktopApp      sDesktopApp;
-  static SettingsRoot    sSettingsRoot;
-  static const bool      sVerbose;
-  static GameTime        sRenderDelay;
-  static int             sNumRenderFramesSincePrevSimFrame;
+  static App::State       sPrevState;
+  static App::State       sCurrState;
+  static DesktopApp       sDesktopApp;
+  static SettingsRoot     sSettingsRoot;
+  static const bool       sVerbose;
+  static GameTime         sRenderDelay;
+  static int              sNumRenderFramesSincePrevSimFrame;
   
   static auto ImGuiToPlatformMouseCursor( ImGuiMouseCursor imguiCursor ) -> PlatformMouseCursor
   {
@@ -194,7 +193,7 @@ namespace Tac
       sNumRenderFramesSincePrevSimFrame++;
   }
 
-  static void DesktopAppInit( Errors& errors )
+  void DesktopApp::Init( Errors& errors )
   {
     sApp = App::Create();
     FrameMemoryInitThreadAllocator( 1024 * 1024 * 10 );
@@ -246,8 +245,25 @@ namespace Tac
     sPrevState = sApp->GameState_Create();
   }
 
-  static void DesktopAppUninit( Errors& errors )
+  void DesktopApp::Run( Errors& errors )
   {
+    while( OS::OSAppIsRunning() )
+    {
+      TAC_CALL( Platform::PlatformFrameBegin( errors ) ); // poll wndproc
+      TAC_CALL( DesktopEventApi::ApplyQueuedEvents( errors ) ); // apply queued wndproc events to keyboard/window state
+      TAC_CALL( Platform::PlatformFrameEnd( errors ) );
+      //TAC_CALL( Network::NetApi::Update( errors ) );
+      TAC_CALL( sSettingsRoot.Tick( errors ) );
+      TAC_CALL( DesktopAppUpdateSimulation( errors ) );
+      TAC_CALL( DesktopAppRender( errors ) );
+      std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) ); // Dont max out power usage
+    }
+  }
+
+  void DesktopApp::Uninit( Errors& errors )
+  {
+    TAC_CALL( Render::RenderApi::GetRenderDevice()->WaitForIdle( errors ) );
+
     sApp->Uninit( errors );
     sApp.clear();
 
@@ -265,29 +281,6 @@ namespace Tac
     Render::RenderApi::Uninit();
   }
 
-  void DesktopApp::Run( Errors& errors )
-  {
-    TAC_ON_DESTRUCT( DesktopAppErrorReport::Report( &errors ) );
-    TAC_CALL( DesktopAppInit( errors ) );
-    while( OS::OSAppIsRunning() )
-    {
-      TAC_CALL( Platform::PlatformFrameBegin( errors ) ); // poll wndproc
-      TAC_CALL( DesktopEventApi::ApplyQueuedEvents( errors ) ); // apply queued wndproc events to keyboard/window state
-      TAC_CALL( DesktopApp::Update( errors ) );
-      TAC_CALL( Platform::PlatformFrameEnd( errors ) );
-      //TAC_CALL( Network::NetApi::Update( errors ) );
-      TAC_CALL( sSettingsRoot.Tick( errors ) );
-      TAC_CALL( DesktopAppUpdateSimulation( errors ) );
-      TAC_CALL( DesktopAppRender( errors ) );
-      std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) ); // Dont max out power usage
-    }
-
-    TAC_CALL( DesktopAppUninit( errors ) );
-  }
-
-  void DesktopApp::Update( Errors& )
-  {
-  }
 
   void DesktopApp::DebugImGui( Errors& errors )
   {
@@ -298,7 +291,6 @@ namespace Tac
     }
   }
 
-  auto DesktopApp::GetMainErrors() -> Errors& { return gMainFunctionErrors; }
 
 } // namespace Tac
 

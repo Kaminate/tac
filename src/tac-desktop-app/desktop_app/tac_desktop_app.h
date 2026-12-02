@@ -6,10 +6,10 @@ namespace Tac
 {
   struct DesktopApp
   {
-    static void Run( Errors& );
-    static void Update( Errors& );
+    static void Init( Errors& );
+    static void Run( Errors& ); // Runs until the app closes or an error occurs
+    static void Uninit( Errors& );
     static void DebugImGui( Errors& );
-    static auto GetMainErrors() -> Errors&;
   };
 
 } // namespace Tac
