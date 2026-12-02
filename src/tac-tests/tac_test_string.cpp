@@ -1,5 +1,7 @@
 #include "tac_tests.h"
 
+#include "tac-std-lib/algorithm/tac_algorithm.h"
+#include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
@@ -60,5 +62,73 @@ void Tac::StringUnitTest()
       s += ( char )( 'a' + i % 26 );
     TAC_ASSERT( s.size() == 1000 );
     TAC_ASSERT( s[ 999 ] == 'a' + 999 % 26 );
+  }
+
+  // move ctor steals a heap buffer
+  {
+    String a { kLong };
+    const char* buf { a.mStr };
+    String b { move( a ) };
+    TAC_ASSERT( b.mStr == buf );
+    TAC_ASSERT( b == kLong );
+    TAC_ASSERT( a.empty() && a.mStr == a.mSSOBuffer && a.c_str()[ 0 ] == '\0' );
+    a += "reuse";
+    TAC_ASSERT( a == String( "reuse" ) );
+  }
+
+  // move ctor copies a sso string
+  {
+    String a { kShort };
+    String b { move( a ) };
+    TAC_ASSERT( b == kShort && b.mStr == b.mSSOBuffer );
+    TAC_ASSERT( a.empty() );
+  }
+
+  // move assign over a heap buffer, from heap and from sso
+  {
+    String a { kLong };
+    String b { kLong };
+    b += "!";
+    const char* buf { a.mStr };
+    b = move( a );
+    TAC_ASSERT( b.mStr == buf && b == kLong );
+    TAC_ASSERT( a.empty() );
+
+    String c { kShort };
+    b = move( c );
+    TAC_ASSERT( b == kShort );
+    TAC_ASSERT( c.empty() );
+  }
+
+  // self move assign
+  {
+    String a { kLong };
+    String& ref { a };
+    a = move( ref );
+    TAC_ASSERT( a == kLong );
+  }
+
+  // Vector growth moves its Strings
+  {
+    Vector< String > v;
+    for( int i {}; i < 100; ++i )
+      v.push_back( kLong + ToString( i ) );
+    for( int i {}; i < 100; ++i )
+      TAC_ASSERT( v[ i ] == kLong + ToString( i ) );
+  }
+
+  // pop_back
+  {
+    String s { "abc" };
+    s.pop_back();
+    TAC_ASSERT( s == String( "ab" ) && s.c_str()[ 2 ] == '\0' );
+  }
+
+  // const begin/end
+  {
+    const String& s { kShort };
+    const char* b { s.begin() };
+    const char* e { s.end() };
+    TAC_ASSERT( e - b == 2 );
   }
 }

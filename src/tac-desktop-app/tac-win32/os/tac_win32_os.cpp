@@ -161,7 +161,7 @@ namespace Tac
     return path;
   }
 
-  static void Win32AssertCallback(StringView msg)
+  static void Win32AssertCallback( StringView msg )
   {
     Win32OSDebugPopupBox( msg );
     Win32DebugBreak();

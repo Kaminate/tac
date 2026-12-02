@@ -35,7 +35,7 @@ namespace Tac
 
 } // namespace Tac
 
-#define TAC_GLTF_CALL( fn, ... ) {                             \
+#define TAC_GLTF_CALL( fn, ... ) do{                           \
   const cgltf_result fnResult{ fn( __VA_ARGS__ ) };            \
   if( fnResult != cgltf_result_success )                       \
   {                                                            \
@@ -44,4 +44,4 @@ namespace Tac
                                             #__VA_ARGS__ ) };  \
       TAC_RAISE_ERROR( msg );                                  \
   }                                                            \
-}
+} while( false )

@@ -10,4 +10,21 @@ add_executable( TacTests
 set_target_properties( TacTests PROPERTIES FOLDER "Tests" )
 target_link_libraries( TacTests PRIVATE TacStdLib TacRHI )
 
-add_test( NAME TacTests COMMAND TacTests )
+# Mirrored with tac_tests_main.cpp sTests[]
+foreach( test
+  TestString
+  TestList
+  TestForwardList
+  TestMap
+  TestSet
+  TestFifoQueue
+  Testm2
+  Testm3
+  Testv3
+  TestMetaVar
+  TestMetaComposite
+  TestMetaFnSig
+  TestMetaFn
+  TestIdCollection )
+  add_test( NAME ${test} COMMAND TacTests ${test} )
+endforeach()

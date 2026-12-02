@@ -46,16 +46,16 @@ namespace Tac::Render
 } // namespace Tac::Render
 
 #define TAC_DXGI_CALL( call )                                                                      \
-{                                                                                                  \
+do{                                                                                                \
   const HRESULT hr { call };                                                                       \
   const bool failed { FAILED( hr ) };                                                              \
   TAC_RAISE_ERROR_IF( failed, Tac::Render::DXGICallAux( #call, hr ) );                             \
-}
+} while( false )
 
 #define TAC_DXGI_CALL_RET( call )                                                                  \
-{                                                                                                  \
+do{                                                                                                \
   const HRESULT hr { call };                                                                       \
   const bool failed { FAILED( hr ) };                                                              \
   TAC_RAISE_ERROR_IF_RETURN( failed, Tac::Render::DXGICallAux( #call, hr ) );                      \
-}
+} while( false )
 

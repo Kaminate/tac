@@ -6,33 +6,30 @@
 
 namespace Tac
 {
-  Vector< AssertFns::Callback > sCallbacks    {};
-  static bool                   sExitOnAssert { !kIsDebugMode };
+  static Vector< AssertFns::Callback > sCallbacks {};
 
-  void AssertFns::AddAssertCallback( Callback cb )
-  {
-    sCallbacks.push_back( cb );
-  }
-
-  void AssertFns::SetExitOnAssert( bool exitOnAssert )
-  {
-    sExitOnAssert = exitOnAssert;
-  }
-
-  void AssertFns::HandleAssert( StringView message, StackFrame sf )
+  static void Report( StringView kind, StringView message, StackFrame sf )
   {
     const String str{ String()
-      + "ASSERT FAILED( " + message + " ) "
+      + kind + " FAILED( " + message + " ) "
       + "in " + sf.Stringify() };
     LogApi::LogMessagePrintLine( str, LogApi::kError );
 
-    for( Callback cb : sCallbacks )
+    for( AssertFns::Callback cb : sCallbacks )
       cb( str );
+  }
 
-    if( sExitOnAssert )
-      std::exit( -1 );
+  void AssertFns::AddAssertCallback( Callback cb ) { sCallbacks.push_back( cb ); }
 
-    // TODO: c++26 <debugging> std::is_debugger_present (still unavailable in vs2026)
+  void AssertFns::HandleAssert( StringView message, StackFrame sf )
+  {
+    Report( "ASSERT", message, sf );
+    std::exit( -1 );
+  }
+
+  void AssertFns::HandleVerifyFailed( StringView message, StackFrame sf )
+  {
+    Report( "VERIFY", message, sf );
   }
 
   void AssertFns::HandleAssertCase( const char* name, int val, StackFrame sf )

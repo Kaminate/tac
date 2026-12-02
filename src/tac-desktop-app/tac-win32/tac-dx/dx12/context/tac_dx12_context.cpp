@@ -381,8 +381,7 @@ namespace Tac::Render
   {
     DX12TextureMgr* textureMgr{ &DX12Renderer::sRenderer.mTexMgr };
     DX12Texture* texture{ textureMgr->FindTexture( h ) };
-    TAC_ASSERT( texture );
-    if( !texture )
+    if( !TAC_VERIFY( texture ) )
       return;
 
     TAC_ASSERT( texture->mDSV.HasValue() );

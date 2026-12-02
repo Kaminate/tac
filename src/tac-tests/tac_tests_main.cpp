@@ -1,28 +1,12 @@
-// Runs the engine's XxxUnitTest() functions. Returns nonzero if any TAC_ASSERT fails.
-// Run with: ctest --test-dir build_vs2026 -C Debug --output-on-failure
-
 #include "tac_tests.h"
 
 #include "tac-std-lib/error/tac_assert.h"
-#include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 
 #include <cstdio>
 
 namespace Tac
 {
-  static struct
-  {
-    int    mAssertCount {};
-    String mAssertMsg   {};
-  } sCurTestData;
-
-  static void OnAssert( StringView message )
-  {
-    if( !sCurTestData.mAssertCount++ )
-      sCurTestData.mAssertMsg = message;
-  }
-
   using TestFn = void ( * )( );
   struct TestCase
   {
@@ -30,57 +14,80 @@ namespace Tac
     TestFn      mFn   {};
   };
 
+  // Mirrored with tac-tests/CMakeLists.txt
   static const TestCase sTests[]
   {
-    { "String",        StringUnitTest },
-    { "List",          ListUnitTest },
-    { "ForwardList",   ForwardListUnitTest },
-    { "Map",           MapUnitTest },
-    { "Set",           SetUnitTest },
-    { "FifoQueue",     FifoQueueUnitTest },
-    { "m2",            m2UnitTest },
-    { "m3",            m3UnitTest },
-    { "v3",            v3UnitTest },
-    { "MetaVar",       MetaVarUnitTest },
-    { "MetaComposite", MetaCompositeUnitTest },
-    { "MetaFnSig",     MetaFnSigUnitTest },
-    { "MetaFn",        MetaFnUnitTest },
-    { "IdCollection",  IdCollectionUnitTest },
+    { "TestString",        StringUnitTest },
+    { "TestList",          ListUnitTest },
+    { "TestForwardList",   ForwardListUnitTest },
+    { "TestMap",           MapUnitTest },
+    { "TestSet",           SetUnitTest },
+    { "TestFifoQueue",     FifoQueueUnitTest },
+    { "Testm2",            m2UnitTest },
+    { "Testm3",            m3UnitTest },
+    { "Testv3",            v3UnitTest },
+    { "TestMetaVar",       MetaVarUnitTest },
+    { "TestMetaComposite", MetaCompositeUnitTest },
+    { "TestMetaFnSig",     MetaFnSigUnitTest },
+    { "TestMetaFn",        MetaFnUnitTest },
+    { "TestIdCollection",  IdCollectionUnitTest },
   };
 
-  int RunTests()
+  static const TestCase* sCurTest       {};
+  static bool            sCurTestFailed {};
+  static bool            sAnyTestFailed {};
+
+  static void OnFailure( StringView msg )
   {
-    AssertFns::AddAssertCallback( OnAssert );
-    AssertFns::SetExitOnAssert( false );
-
-    int failedTestCount {};
-    for( const TestCase& test : sTests )
+    if( sCurTest )
     {
-      sCurTestData = {};
-      test.mFn();
-
-      if( !sCurTestData.mAssertCount )
-      {
-        std::printf( "[PASS] %s\n", test.mName );
-        continue;
-      }
-
-      ++failedTestCount;
-      std::printf( "[FAIL] %s (%d assert%s)\n       %s\n",
-                   test.mName,
-                   sCurTestData.mAssertCount,
-                   sCurTestData.mAssertCount == 1 ? "" : "s",
-                   sCurTestData.mAssertMsg.c_str() );
+      std::printf( "[FAIL] %s\n       %.*s\n", sCurTest->mName, msg.size(), msg.data() );
+      std::fflush( stdout );
+      sCurTestFailed = true;
+      sAnyTestFailed = true;
     }
+  }
 
-    std::printf( "%d/%d passed\n",
-                 ( int )TAC_ARRAY_SIZE( sTests ) - failedTestCount,
-                 ( int )TAC_ARRAY_SIZE( sTests ) );
-    return failedTestCount;
+  static void RunTest( const TestCase& test )
+  {
+    sCurTest = &test;
+    sCurTestFailed = false;
+    test.mFn();
+    if( !sCurTestFailed )
+      std::printf( "[PASS] %s\n", test.mName );
+  }
+
+  static auto FindTestCase( StringView name ) -> const TestCase*
+  {
+    for( const TestCase& test : sTests )
+      if( name == StringView( test.mName ) )
+        return &test;
+    return nullptr;
+  }
+
+  static int RunTests( int argc, char** argv )
+  {
+    AssertFns::AddAssertCallback( OnFailure );
+
+    if( argc > 1 )
+    {
+      if( const TestCase* testToRun{ FindTestCase( argv[ 1 ] ) } )
+        RunTest( *testToRun );
+      else
+      {
+        std::printf( "Test not found: %s\n", argv[ 1 ] );
+        return 1;
+      }
+    }
+    else
+      for( const TestCase& test : sTests )
+        RunTest( test );
+
+    return sAnyTestFailed ? 1 : 0;
   }
 }
 
-int main()
+int main( int argc, char** argv )
 {
-  return Tac::RunTests();
+  return Tac::RunTests( argc, argv );
 }

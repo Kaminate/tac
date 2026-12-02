@@ -44,6 +44,7 @@ namespace Tac
     String() = default;
     String( StringView );
     String( const String& );
+    String( String&& ) noexcept;
     String( const char* begin, const char* end );
     String( const char*, int );
     String( int len, char c );
@@ -52,6 +53,7 @@ namespace Tac
     auto operator[]( int ) const -> char;
     auto operator[]( int ) -> char&;
     void operator = ( const String& );
+    void operator = ( String&& ) noexcept;
     void operator = ( StringView );
     void operator = ( const char* );
     auto operator += ( StringView ) -> String&;
@@ -78,8 +80,10 @@ namespace Tac
     void replace( StringView, StringView );
     void push_back( char );
     void pop_back();
-    auto begin() const -> char*;
-    auto end() const -> char*;
+    auto begin() dynmc -> dynmc char*;
+    auto begin() const -> const char*;
+    auto end() dynmc -> dynmc char*;
+    auto end() const -> const char*;
     auto back() -> char&;
     auto back() const -> char;
     auto front() -> char&;

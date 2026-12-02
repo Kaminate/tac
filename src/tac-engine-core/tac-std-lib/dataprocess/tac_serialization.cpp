@@ -143,10 +143,9 @@ namespace Tac
 
   void ReadStream::ReadBytes( void* dst, int n, Errors& errors )
   {
-    TAC_UNUSED_PARAMETER( dst );
-    TAC_UNUSED_PARAMETER( n );
-    TAC_UNUSED_PARAMETER( errors );
-    TAC_ASSERT_UNIMPLEMENTED;
+    const void* src{ Advance( n ) };
+    TAC_RAISE_ERROR_IF( !src, "Read past end of stream" );
+    MemCpy( dst, src, n );
   }
 
   // -----------------------------------------------------------------------------------------------

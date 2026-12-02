@@ -43,6 +43,10 @@ namespace Tac
   {
     assign( rhs );
   }
+  String::String( String&& rhs ) noexcept
+  {
+    *this = ( String&& )rhs;
+  }
   String::String( int len, char c )
   {
     reserve( len );
@@ -108,7 +112,11 @@ namespace Tac
     *this = result;
   }
 
-  void String::pop_back() { mStr[ --mLen ] = '\0'; }
+  void String::pop_back()
+  {
+    TAC_ASSERT( mLen );
+    mStr[ --mLen ] = '\0';
+  }
 
   auto String::find_last_of( const char* c ) const -> int
   {
@@ -148,6 +156,31 @@ namespace Tac
   }
   void String::operator = ( const char* str )                 { assign( StringView( str ) ); }
   void String::operator = ( const String& str )               { assign( str.c_str(), str.size() ); }
+  void String::operator = ( String&& str ) noexcept
+  {
+    if( this == &str )
+      return;
+
+    // A small string lives inside str.mSSOBuffer, so it can't be stolen. Copying it is cheap.
+    if( str.mStr == str.mSSOBuffer )
+    {
+      assign( str.mStr, str.mLen );
+    }
+    else
+    {
+      if( mStr != mSSOBuffer )
+        TAC_DELETE[] mStr;
+
+      mStr = str.mStr;
+      mLen = str.mLen;
+      mCapacity = str.mCapacity;
+      str.mStr = str.mSSOBuffer;
+      str.mCapacity = ssocapacity;
+    }
+
+    str.mLen = 0;
+    str.mStr[ 0 ] = '\0';
+  }
   void String::operator = ( const StringView str )            { assign( str.data(), str.size() ); }
   auto String::operator += ( char c ) -> String&              { append( &c, 1 ); return *this; }
   auto String::operator += ( const StringView sv ) -> String& { append( sv.data(), sv.size() ); return *this; }
@@ -203,8 +236,10 @@ namespace Tac
   }
   void String::append( const String& s )              { *this += s;               }
   void String::prepend( const String& s )             { *this = s + *this;        }
-  auto String::begin() const -> char*                 { return mStr;              }
-  auto String::end() const -> char*                   { return mStr + mLen;       }
+  auto String::begin() dynmc -> dynmc char*           { return mStr;              }
+  auto String::begin() const -> const char*           { return mStr;              }
+  auto String::end() dynmc -> dynmc char*             { return mStr + mLen;       }
+  auto String::end() const -> const char*             { return mStr + mLen;       }
   auto String::back() -> char&                        { return mStr[ mLen - 1 ];  }
   char String::back() const                           { return mStr[ mLen - 1 ];  }
   auto String::front() -> char&                       { return *mStr;             }

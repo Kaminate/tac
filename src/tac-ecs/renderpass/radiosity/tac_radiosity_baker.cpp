@@ -10,6 +10,7 @@
 #include "tac-engine-core/thirdparty/cgltf/cgltf_write.h"
 #include "tac-engine-core/graphics/color/tac_color.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-engine-core/os/tac_os.h"
 
  #if TAC_SHOULD_IMPORT_STD()
@@ -362,6 +363,8 @@ namespace Tac
     Vector< cgltf_buffer_view> bufferViews( mInstances.size() * nAttribs );
     Vector< cgltf_attribute> attribs( mInstances.size() * nAttribs );
 
+    Vector< UniquePtr< char[] > > names; // cgltf uses dynmc name, so we make a copy
+
     struct Vertex
     {
       v3 mPosition {};
@@ -387,7 +390,11 @@ namespace Tac
     for( int iInst{}; iInst < mInstances.size(); ++iInst )
     {
       Instance& inst = mInstances[ iInst ];
-      char* name{ inst.mEntity->mName.begin() };
+
+      const String& entityName{ inst.mEntity->mName };
+      char* name{ TAC_NEW char[ entityName.size() + 1 ] };
+      MemCpy( name, entityName.c_str(), entityName.size() + 1 );
+      names.push_back( name );
 
       cgltf_attribute*   cglTF_mesh_attributes   { &attribs[ iInst * nAttribs ] };
       cgltf_buffer_view* cglTF_mesh_buffer_views { &bufferViews[ iInst * nAttribs ] };

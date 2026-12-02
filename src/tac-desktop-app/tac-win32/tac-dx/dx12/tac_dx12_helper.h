@@ -29,16 +29,16 @@ namespace Tac::Render
 } // namespace Tac::Render
 
 #define TAC_DX12_CALL( call )                                                                      \
-{                                                                                                  \
+do{                                                                                                \
   const HRESULT hr { call };                                                                       \
   const bool failed { FAILED( hr ) };                                                              \
   TAC_RAISE_ERROR_IF( failed, Tac::Render::DX12CallAux( #call, hr ) );                             \
-}
+} while( false )
 
 #define TAC_DX12_CALL_RET( call )                                                                  \
-{                                                                                                  \
+do{                                                                                                \
   const HRESULT hr { call };                                                                       \
   const bool failed { FAILED( hr ) };                                                              \
   TAC_RAISE_ERROR_IF_RETURN( failed, Tac::Render::DX12CallAux( #call, hr ) );                      \
-}
+} while( false )
 
