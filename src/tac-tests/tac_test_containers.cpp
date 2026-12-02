@@ -1,5 +1,6 @@
 #include "tac_tests.h"
 
+#include "tac-std-lib/algorithm/tac_algorithm.h"
 #include "tac-std-lib/containers/tac_fifo_queue.h"
 #include "tac-std-lib/containers/tac_forward_list.h"
 #include "tac-std-lib/containers/tac_list.h"
@@ -10,6 +11,26 @@
 
 void Tac::ListUnitTest()
 {
+  // Checks size, and that the list holds [first, first + n) walking both forwards and backwards.
+  // Walking backwards catches a sentinel that wasn't relinked after a move.
+  const auto holdsRange { []( List< int >& list, const int first, const int n ) -> bool
+  {
+    if( list.size() != n )
+      return false;
+
+    int expected { first };
+    for( const int i : list )
+      if( i != expected++ )
+        return false;
+
+    expected = first + n - 1;
+    for( auto it { list.rbegin() }; it != list.end(); --it )
+      if( *it != expected-- )
+        return false;
+
+    return expected == first - 1;
+  } };
+
   List< String > myStrs;
   myStrs.push_back( "hello" );
   {
@@ -45,6 +66,109 @@ void Tac::ListUnitTest()
   {
     const int val{ myList.pop_front() };
     TAC_ASSERT( val == expected );
+  }
+
+  // move ctor
+  {
+    List< int > a;
+    a.push_back( 1 );
+    a.push_back( 2 );
+    a.push_back( 3 );
+    List< int > b( move( a ) );
+    TAC_ASSERT( holdsRange( b, 1, 3 ) );
+    TAC_ASSERT( holdsRange( a, 0, 0 ) );
+
+    // the moved-from list is still usable
+    a.push_back( 7 );
+    TAC_ASSERT( holdsRange( a, 7, 1 ) );
+  }
+
+  // move assign over a non-empty list
+  {
+    List< int > a;
+    a.push_back( 1 );
+    a.push_back( 2 );
+    List< int > b;
+    b.push_back( 9 );
+    b = move( a );
+    TAC_ASSERT( holdsRange( b, 1, 2 ) );
+    TAC_ASSERT( holdsRange( a, 9, 1 ) ); // move assign swaps, a frees b's old nodes later
+  }
+
+  // move an empty list
+  {
+    List< int > a;
+    List< int > b( move( a ) );
+    TAC_ASSERT( holdsRange( b, 0, 0 ) );
+    b.push_back( 4 );
+    TAC_ASSERT( holdsRange( b, 4, 1 ) );
+  }
+
+  // self move assign is a no-op
+  {
+    List< int > a;
+    a.push_back( 1 );
+    List< int >& alias { a };
+    a = move( alias );
+    TAC_ASSERT( holdsRange( a, 1, 1 ) );
+  }
+
+  // self copy assign keeps the contents
+  {
+    List< int > a;
+    a.push_back( 1 );
+    a.push_back( 2 );
+    const List< int >& alias { a };
+    a = alias;
+    TAC_ASSERT( holdsRange( a, 1, 2 ) );
+  }
+
+  // pop_back
+  {
+    List< int > a;
+    a.push_back( 1 );
+    a.push_back( 2 );
+    a.push_back( 3 );
+    TAC_ASSERT( a.pop_back() == 3 );
+    TAC_ASSERT( holdsRange( a, 1, 2 ) );
+  }
+
+  // member swap, both non-empty
+  {
+    List< int > a;
+    a.push_back( 1 );
+    List< int > b;
+    b.push_back( 5 );
+    b.push_back( 6 );
+    a.swap( b );
+    TAC_ASSERT( holdsRange( a, 5, 2 ) );
+    TAC_ASSERT( holdsRange( b, 1, 1 ) );
+  }
+
+  // member swap, one empty
+  {
+    List< int > a;
+    List< int > b;
+    b.push_back( 5 );
+    a.swap( b );
+    TAC_ASSERT( holdsRange( a, 5, 1 ) );
+    TAC_ASSERT( holdsRange( b, 0, 0 ) );
+    b.push_back( 8 );
+    TAC_ASSERT( holdsRange( b, 8, 1 ) );
+  }
+
+  // Swap goes through the move ctor and move assign
+  {
+    List< int > a;
+    a.push_back( 1 );
+    a.push_back( 2 );
+    List< int > b;
+    b.push_back( 5 );
+    b.push_back( 6 );
+    b.push_back( 7 );
+    Swap( a, b );
+    TAC_ASSERT( holdsRange( a, 5, 3 ) );
+    TAC_ASSERT( holdsRange( b, 1, 2 ) );
   }
 }
 

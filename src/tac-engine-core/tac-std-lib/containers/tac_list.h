@@ -3,6 +3,7 @@
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 
 namespace Tac
 {
@@ -62,6 +63,7 @@ public:
 
   List() = default;
   List(const List& other) : List()          { assign( other ); }
+  List( List&& other ) noexcept : List()    { swap( other ); }
   ~List()                                   { clear(); }
 
 
@@ -84,12 +86,15 @@ public:
   auto empty() const -> bool                { return !mSize; }
   auto size() const -> int                  { return mSize; }
   void clear();
+  void swap( List& );
   auto erase( Iterator it ) -> Iterator; // returns the next iterator after `it`
   void operator = ( const List& l ) { assign( l ); }
+  void operator = ( List&& l ) noexcept    { swap( l ); } // l's destructor frees our old nodes
 
 private:
 
   void assign( const List& );
+  void RelinkSentinel();
   auto FindNode( T ) -> Node*;
   void EraseNode( Node* );
   void InsertAfter( Node* n, T t )  { InsertBetween( n, n->mNext, t ); }
@@ -104,9 +109,37 @@ private:
 template< typename T >
 void Tac::List<T>::assign( const List& other )
 {
+  if( this == &other )
+    return;
+
   clear();
   for( const T& t : other )
     push_back( t );
+}
+
+template< typename T >
+void Tac::List<T>::swap( List& other )
+{
+  Swap( mDummy.mNext, other.mDummy.mNext );
+  Swap( mDummy.mPrev, other.mDummy.mPrev );
+  Swap( mSize, other.mSize );
+  RelinkSentinel();
+  other.RelinkSentinel();
+}
+
+template< typename T >
+void Tac::List<T>::RelinkSentinel()
+{
+  if( mSize )
+  {
+    mDummy.mNext->mPrev = &mDummy;
+    mDummy.mPrev->mNext = &mDummy;
+  }
+  else
+  {
+    mDummy.mNext = &mDummy;
+    mDummy.mPrev = &mDummy;
+  }
 }
 
 template< typename T >
@@ -122,7 +155,7 @@ template< typename T >
 auto Tac::List<T>::pop_back() -> T
 {
   TAC_ASSERT( !empty() );
-  T t { mDummy.mPrev.mT };
+  T t { mDummy.mPrev->mT };
   EraseNode( mDummy.mPrev );
   return t;
 }

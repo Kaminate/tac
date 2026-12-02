@@ -19,11 +19,13 @@ if( MSVC )
 
     set( CMAKE_VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} )
 
-    # same as add_compile_options( /ZI  ) ?Produce a PDB that supports Edit and Continue
-    # set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>")
+    # Debug:          /ZI, a PDB that supports Edit and Continue
+    # RelWithDebInfo: /Zi, a regular PDB (cmake default)
+    # Release:        no debug info (cmake default)
+    set( CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
+         "$<IF:$<CONFIG:Debug>,EditAndContinue,$<$<CONFIG:RelWithDebInfo>:ProgramDatabase>>" )
 
-    add_compile_options( /ZI  # Produce a PDB that supports Edit and Continue
-                         /external:W0 # disable warnings for external headers
+    add_compile_options( /external:W0 # disable warnings for external headers
                          /W4  # warning level 4
                          /WX  # treat linker warnings as errors
                          /MP  # multi processor compilation

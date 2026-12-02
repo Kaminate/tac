@@ -14,16 +14,18 @@ import std; // <thread>
 
 namespace Tac
 {
-
-  // todo: rename PerThreadProfileData
-  struct PerThreadProfileFrame
+  struct ThreadProfileHistory
   {
-    ~PerThreadProfileFrame();
+    explicit ThreadProfileHistory( std::thread::id );
+    ThreadProfileHistory( ThreadProfileHistory&& ) noexcept;
+    ThreadProfileHistory( const ThreadProfileHistory& ) = delete;
+    ~ThreadProfileHistory();
+    void operator = ( ThreadProfileHistory&& ) noexcept;
+    void operator = ( const ThreadProfileHistory& ) = delete;
     void Clear();
-    void DeepCopy( const PerThreadProfileFrame& );
+    void DeepCopy( const ThreadProfileHistory& );
     void RemoveOldFunctions();
     bool empty() const;
-    void operator = ( const PerThreadProfileFrame& );
 
     // There are no 'frames', these are top-level functions added by
     // TAC_PROFILE_BLOCK/TAC_PROFILE_BLOCK_NAMED. By "top-level", we just mean that these
@@ -37,21 +39,22 @@ namespace Tac
     std::thread::id          mThreadId;
   };
 
-  // todo: rename ProfileData
-  struct ProfileFrame
+  struct ProfileHistory
   {
-    ProfileFrame() = default;
-    ProfileFrame( ProfileFrame& ) = default;
+    ProfileHistory() = default;
+    ProfileHistory( ProfileHistory&& ) noexcept = default;
+    ProfileHistory( const ProfileHistory& ) = delete;
+    auto operator = ( ProfileHistory&& ) noexcept -> ProfileHistory& = default;
+    auto operator = ( const ProfileHistory& ) -> ProfileHistory& = delete;
     void Clear();
+    void DeepCopy( const ProfileHistory& );
     bool empty() const;
-    auto Find( std::thread::id ) -> PerThreadProfileFrame*;
-    void operator = ( const ProfileFrame& );
-    void operator = ( ProfileFrame&& ) noexcept;
-    Vector< PerThreadProfileFrame > mThreadFrames;
+    auto Find( std::thread::id ) -> ThreadProfileHistory*;
+    Vector< ThreadProfileHistory > mThreadHistories;
   };
 
 
   auto ProfileRealTimeGetLastGameFrameBegin() -> RealTime;
-  auto ProfileCopyFrame() -> ProfileFrame&&;
+  auto ProfileCopyHistory() -> ProfileHistory;
 }
 

@@ -60,18 +60,20 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
   static float                  sMilisecondsToDisplay { 20.0f };
-  static RealTime              sPauseSec             {};
-  static ProfileFrame           sProfiledFunctions    {};
-  static ImguiProfileWidgetData sDefaultWidgetData;
-  static ProfileThreadManager   sProfileThreadManager;
-  static const ImGuiRscIdx      sWidgetID{
+  static RealTime               sPauseSec             {};
+  static ProfileHistory         sProfiledFunctions    {};
+  static ImguiProfileWidgetData sDefaultWidgetData    {};
+  static ProfileThreadManager   sProfileThreadManager {};
+  static const ImGuiRscIdx      sWidgetID 
+  {
     ImGuiWindowResource::Register(
       ImGuiWindowResource::Params
       {
         .mName                 { TAC_TYPESAFE_STRINGIFY_TYPE( ImguiProfileWidgetData ) },
         .mInitialDataBytes     { &sDefaultWidgetData },
         .mInitialDataByteCount { sizeof( ImguiProfileWidgetData ) },
-      } ) };
+      } )
+  };
 
 
   // -----------------------------------------------------------------------------------------------
@@ -138,10 +140,10 @@ namespace Tac
 
     IndexedThreadProfileData indexedThreadProfileDatas[ 10 ]  {};
 
-    for( const PerThreadProfileFrame& threadFrame : sProfiledFunctions.mThreadFrames )
+    for( const ThreadProfileHistory& threadHistory : sProfiledFunctions.mThreadHistories )
     {
-      const List< ProfileFunction* >& profiledFunctionList { threadFrame.mFunctions };
-      const int iThread { sProfileThreadManager.GetProfileThreadNumber( threadFrame.mThreadId ) };
+      const List< ProfileFunction* >& profiledFunctionList { threadHistory.mFunctions };
+      const int iThread { sProfileThreadManager.GetProfileThreadNumber( threadHistory.mThreadId ) };
 
       int treeHeight {};
       for( const ProfileFunction* profileFunction : profiledFunctionList )
@@ -353,7 +355,7 @@ void Tac::ImGuiProfileWidget()
     if( hasData )
       sProfiledFunctions.Clear();
 
-    sProfiledFunctions = ProfileCopyFrame();
+    sProfiledFunctions = ProfileCopyHistory();
     if( ImGuiButton( "Pause Profiling" ) )
     {
       ProfileSetIsRuning( false );

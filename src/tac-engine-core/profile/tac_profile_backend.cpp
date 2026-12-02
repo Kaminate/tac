@@ -3,6 +3,7 @@
 #include "tac-engine-core/profile/tac_profile_function_pool.h"
 #include "tac-engine-core/shell/tac_shell_time.h"
 #include "tac-std-lib/mutex/tac_mutex.h"
+#include "tac-std-lib/algorithm/tac_algorithm.h"
 
 namespace Tac
 {
@@ -10,12 +11,12 @@ namespace Tac
   {
     struct Scope
     {
-      ProfileFrame& mProfileFrame { sProfiledFunctions };
-      LockGuard     mLockGuard    { sProfiledFunctionsMutex};
+      ProfileHistory& mProfileHistory { sProfiledFunctions };
+      LockGuard       mLockGuard      { sProfiledFunctionsMutex };
     };
 
   private:
-    static ProfileFrame    sProfiledFunctions;
+    static ProfileHistory  sProfiledFunctions;
     static Mutex           sProfiledFunctionsMutex;
   };
 
@@ -29,14 +30,28 @@ namespace Tac
   static RealTime               sGameFrameRealTimeCurr;
   static RealTime               sGameFrameRealTimePrev;
 
-  ProfileFrame                  ProfiledFunctions::sProfiledFunctions;
+  ProfileHistory                ProfiledFunctions::sProfiledFunctions;
   Mutex                         ProfiledFunctions::sProfiledFunctionsMutex;
 
   // -----------------------------------------------------------------------------------------------
 
-  PerThreadProfileFrame::~PerThreadProfileFrame() { Clear(); }
+  ThreadProfileHistory::ThreadProfileHistory( std::thread::id threadId ) : mThreadId( threadId ) {}
 
-  void PerThreadProfileFrame::Clear()
+  ThreadProfileHistory::ThreadProfileHistory( ThreadProfileHistory&& other ) noexcept
+  {
+    Swap( mFunctions, other.mFunctions );
+    Swap( mThreadId, other.mThreadId );
+  }
+
+  ThreadProfileHistory::~ThreadProfileHistory() { Clear(); }
+
+  void ThreadProfileHistory::operator = ( ThreadProfileHistory&& other ) noexcept
+  {
+    Swap( mFunctions, other.mFunctions );
+    Swap( mThreadId, other.mThreadId );
+  }
+
+  void ThreadProfileHistory::Clear()
   {
     for( ProfileFunction* fn : mFunctions )
       ProfileFunctionPool::sFunctionPool.Dealloc( fn );
@@ -44,7 +59,7 @@ namespace Tac
     mFunctions.clear();
   }
 
-  void PerThreadProfileFrame::DeepCopy( const PerThreadProfileFrame& other )
+  void ThreadProfileHistory::DeepCopy( const ThreadProfileHistory& other )
   {
     Clear();
     mThreadId = other.mThreadId;
@@ -54,11 +69,9 @@ namespace Tac
     }
   }
 
-  void PerThreadProfileFrame::operator = ( const PerThreadProfileFrame& other ) { DeepCopy( other ); }
+  bool ThreadProfileHistory::empty() const { return mFunctions.empty(); }
 
-  bool PerThreadProfileFrame::empty() const { return mFunctions.empty(); }
-
-  void PerThreadProfileFrame::RemoveOldFunctions()
+  void ThreadProfileHistory::RemoveOldFunctions()
   {
     const RealTime now { RealTime::Now() };
     for( auto it { mFunctions.begin() };
@@ -79,41 +92,35 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
 
-  void ProfileFrame::Clear()
+  void ProfileHistory::Clear()
   {
-    for( PerThreadProfileFrame& perThreadProfileFrame : mThreadFrames )
-      perThreadProfileFrame.Clear();
+    for( ThreadProfileHistory& threadHistory : mThreadHistories )
+      threadHistory.Clear();
 
-    mThreadFrames.clear();
+    mThreadHistories.clear();
   }
 
-  void ProfileFrame::operator = ( ProfileFrame&& other ) noexcept
+  void ProfileHistory::DeepCopy( const ProfileHistory& other )
   {
-    mThreadFrames.swap( other.mThreadFrames );
+    Clear();
+    for( const ThreadProfileHistory& otherThreadHistory : other.mThreadHistories )
+      mThreadHistories.emplace_back( otherThreadHistory.mThreadId ).DeepCopy( otherThreadHistory );
   }
 
-  void ProfileFrame::operator = ( const ProfileFrame& other )
+  bool ProfileHistory::empty() const
   {
-    mThreadFrames = other.mThreadFrames;
-  }
-
-  bool ProfileFrame::empty() const
-  {
-    for( const PerThreadProfileFrame& f : mThreadFrames )
+    for( const ThreadProfileHistory& f : mThreadHistories )
       if( !f.empty() )
         return false;
     return true;
   }
 
-  auto ProfileFrame::Find( std::thread::id id ) -> PerThreadProfileFrame*
+  auto ProfileHistory::Find( std::thread::id id ) -> ThreadProfileHistory*
   {
-    for(PerThreadProfileFrame& perThreadData : mThreadFrames )
+    for(ThreadProfileHistory& perThreadData : mThreadHistories )
       if( perThreadData.mThreadId == id )
         return &perThreadData;
-    PerThreadProfileFrame frame;
-    frame.mThreadId = id;
-    mThreadFrames.push_back( frame );
-    return &mThreadFrames.back();
+    return &mThreadHistories.emplace_back( id );
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -154,7 +161,7 @@ namespace Tac
 
     // there should be one mutex per thread?
     ProfiledFunctions::Scope scope;
-    PerThreadProfileFrame* perThread { scope.mProfileFrame.Find( std::this_thread::get_id() ) };
+    ThreadProfileHistory* perThread { scope.mProfileHistory.Find( std::this_thread::get_id() ) };
     TAC_ASSERT(perThread);
 
     // Since we just added a top-level function, use this opportunity to clean old data.
@@ -165,15 +172,15 @@ namespace Tac
 
 } // namespace Tac
 
-auto Tac::ProfileCopyFrame() -> ProfileFrame&&
+auto Tac::ProfileCopyHistory() -> ProfileHistory
 {
-  ProfileFrame frameCopy;
   if( !sIsRunning )
-    return move(frameCopy);
+    return {};
 
   ProfiledFunctions::Scope scope;
-  frameCopy = scope.mProfileFrame;
-  return move( frameCopy );
+  ProfileHistory historyCopy;
+  historyCopy.DeepCopy( scope.mProfileHistory );
+  return historyCopy;
 }
 
 void Tac::ProfileSetIsRuning( const bool isRunning ) { sIsRunning = isRunning; }
