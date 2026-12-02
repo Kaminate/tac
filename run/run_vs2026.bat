@@ -9,14 +9,12 @@ pushd "%~dp0"
 
 :: change directory from tac/run to tac/ before running cmake
 pushd ..
-:: cmake                   -G "Visual Studio 18 2026" -A x64 -B build_vs2026
-
-:: generate project files
+:: generate project files into build_vs2026 (see CMakePresets.json)
 :: -WDev enables developer warnings
-cmake --log-level=VERBOSE -G "Visual Studio 18 2026" -A x64 -B build_vs2026 -Wdev
+cmake --preset vs2026 --log-level=VERBOSE -Wdev
 
 :: build the project
-:: cmake --build build_vs2026
+:: cmake --build --preset vs2026-debug
 
 popd
 

@@ -36,14 +36,15 @@ You should have these two files.
 If you don't install dxc, then it will fallback to a (possibly) older version in the windows sdk.
 
 
-## Building ( Windows Visual Studio 2022 )
+## Building ( Windows Visual Studio 2026 )
+
+Configure with `run\run_vs2026.bat`, then open `build_vs2026\Tac.slnx`.
+
+Or from the command line, using [CMakePresets.json](./CMakePresets.json):
 
 ```
-pushd run
-run_vs2022
-popd
-pushd build_vs2022
-tac.sln
+cmake --preset vs2026
+cmake --build --preset vs2026-debug
 ```
 
 ## Building ( Linux Fedora 32 Visual Studio Code )

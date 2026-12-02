@@ -42,7 +42,6 @@ endif()
 #
 # Cache TAC_DXIL_DLL_PATH/TAC_DXCOMPILER_DLL_PATH to be used by the shader compiler.
 # CMake must have been run after vcvars.bat to have 
-# (see tac/run/run_vs2022.bat which runs vcvars.bat prior to CMake)
 # The reason TAC_DXIL_DLL_PATH is cached is because cmake can be re-run from inside visual studio,
 # which doesn't have $ENV{WindowsSdkVerBinPath}.
 
