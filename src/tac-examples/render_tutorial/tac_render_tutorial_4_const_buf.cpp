@@ -125,6 +125,13 @@ namespace Tac
     mShaderConstantBuffer->SetResource( mConstantBuf );
   }
 
+  void HelloConstBuf::Uninit( Errors& )
+  {
+    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+    renderDevice->DestroyBindlessArray( mBindlessArray );
+    mBindlessArray = nullptr;
+  }
+
   void HelloConstBuf::Render( RenderParams renderParams, Errors& errors )
   {
 

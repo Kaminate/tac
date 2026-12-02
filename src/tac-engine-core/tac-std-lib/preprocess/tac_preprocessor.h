@@ -100,8 +100,8 @@ namespace Tac
 
 // -------------------------------------------------------------------------------------------------
 
-#if TAC_IS_DEBUG_MODE()
 #if defined( _MSC_VER )
+#if TAC_IS_DEBUG_MODE()
 #pragma warning( disable: 4100 ) // unused function parameter
 #pragma warning( disable: 4189 ) // local variable is initialized but not referenced
 #pragma warning( disable: 4201 ) // nameless struct/union
@@ -114,10 +114,10 @@ namespace Tac
 #pragma warning( disable: 6387 ) // unexpected value passed to annotated argument
 #pragma warning( disable: 28251 ) // inconsistant annotation for new
 #pragma warning( disable: 33011 ) // unchecked upper bound array enum index
-#endif // #if defined( _MSC_VER )
 #else
 #pragma warning( disable: 4201 ) // nameless struct/union
 #endif // #if TAC_IS_DEBUG_MODE()
+#endif // #if defined( _MSC_VER )
 
 // -------------------------------------------------------------------------------------------------
 

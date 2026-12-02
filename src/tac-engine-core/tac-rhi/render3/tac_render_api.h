@@ -14,10 +14,6 @@
 #include "tac-rhi/render3/tac_render_handle.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
 
-// i dont like how the compiler shows it as IHandle<3> instead of like IHandle<kTexture>
-// also you cant fwd decalre
-#define TAC_IS_IHANDLE_TEMPLATE() 0
-
 namespace Tac::Render
 {
   struct IContext;
@@ -126,7 +122,7 @@ namespace Tac::Render
   {
     static auto GetFloat() -> FormatElement;
     int          mPerElementByteCount {};
-    GraphicsType mPerElementDataType { GraphicsType::unknown };
+    GraphicsType mPerElementDataType  { GraphicsType::unknown };
   };
 
 
@@ -394,8 +390,8 @@ namespace Tac::Render
   {
     struct Params
     {
-      HandleType      mHandleType;
-      Render::Binding mBinding;
+      HandleType      mHandleType {};
+      Render::Binding mBinding    {};
     };
 
     struct Binding
@@ -409,25 +405,27 @@ namespace Tac::Render
     };
 
     IBindlessArray( Params );
+    virtual ~IBindlessArray() = default;
     virtual auto Bind( ResourceHandle, Errors& ) -> Binding= 0;
     virtual void Unbind( Binding ) = 0;
 
   protected:
-    HandleType      mHandleType;
-    Render::Binding mBinding;
+    HandleType      mHandleType {};
+    Render::Binding mBinding    {};
   };
 
   struct IShaderVar
   {
-    virtual void SetResource( ResourceHandle )             {};
-    virtual void SetResourceAtIndex( ResourceHandle, int ) {};
-    virtual void SetBindlessArray( IBindlessArray* )       {};
+    virtual ~IShaderVar() = default;
+    virtual void SetResource( ResourceHandle )             = 0;
+    virtual void SetResourceAtIndex( ResourceHandle, int ) = 0;
+    virtual void SetBindlessArray( IBindlessArray* )       = 0;
   };
 
   struct CreateSamplerParams
   {
-    Filter     mFilter;
-    StringView mName;
+    Filter     mFilter {};
+    StringView mName   {};
   };
 
   struct IContext
@@ -438,33 +436,31 @@ namespace Tac::Render
       ~Scope();
       auto operator ->() -> IContext*;
       auto GetContext() -> IContext*;
-#if 0
-      /*oper*/      operator IContext* ();
-#endif
 
     private:
-      IContext* mContext{};
+      IContext* mContext {};
     };
 
-    virtual void SetViewport( v2i ) {}
-    virtual void SetScissor( v2i ) {}
-    virtual void SetRenderTargets( Targets ) {}
-    virtual void SetPrimitiveTopology( PrimitiveTopology ) {};
-    virtual void SetPipeline( PipelineHandle ) {}
-    virtual void SetSynchronous() {}
+    virtual ~IContext() = default;
+    virtual void SetViewport( v2i ) = 0;
+    virtual void SetScissor( v2i ) = 0;
+    virtual void SetRenderTargets( Targets ) = 0;
+    virtual void SetPrimitiveTopology( PrimitiveTopology ) = 0;
+    virtual void SetPipeline( PipelineHandle ) = 0;
+    virtual void SetSynchronous() = 0;
 
     // represents a region of time ( from the call till the end of scope  StringView )
-    virtual void DebugEventBegin( StringView ) {}
-    virtual void DebugEventEnd() {}
+    virtual void DebugEventBegin( StringView ) = 0;
+    virtual void DebugEventEnd() = 0;
 
     // represents a single point in time
-    virtual void DebugMarker( StringView ) {}
+    virtual void DebugMarker( StringView ) = 0;
 
-    virtual void ClearColor( TextureHandle, v4 ) {}
-    virtual void ClearDepth( TextureHandle, float ) {}
+    virtual void ClearColor( TextureHandle, v4 ) = 0;
+    virtual void ClearDepth( TextureHandle, float ) = 0;
 
-    virtual void SetVertexBuffer( BufferHandle ) {}
-    virtual void SetIndexBuffer( BufferHandle ) {}
+    virtual void SetVertexBuffer( BufferHandle ) = 0;
+    virtual void SetIndexBuffer( BufferHandle ) = 0;
 
     //                                       | hack?/todo? this makes it so that i allocate the dyn buffer
     //                                       | once per frame in this function, but then i have to group all
@@ -472,10 +468,11 @@ namespace Tac::Render
     //                                       |
     //                                       | it would be nicer to just if(first call this frame){allocate buf}
     //                                       v then i can call updatebuffer from multiple places.
-    virtual void UpdateBuffer( BufferHandle, Span< const UpdateBufferParams >, Errors& ) {}
+    virtual void UpdateBuffer( BufferHandle, Span< const UpdateBufferParams >, Errors& ) = 0;
 
 #if 1
-    template< typename T > void UpdateBufferSimple( BufferHandle h, const T& t, Errors& errors )
+    template< typename T >
+    void UpdateBufferSimple( BufferHandle h, const T& t, Errors& errors )
     {
       static_assert( !kIsPointer< T > );
       const UpdateBufferParams params
@@ -488,12 +485,12 @@ namespace Tac::Render
     }
 #endif
 
-    virtual void UpdateTexture( TextureHandle, UpdateTextureParams, Errors& ) {}
+    virtual void UpdateTexture( TextureHandle, UpdateTextureParams, Errors& ) = 0;
 
-    virtual void Draw( DrawArgs ) {}
-    virtual void Dispatch( v3i ) {}
-    virtual void Execute( Errors& ) {}
-    virtual void CommitShaderVariables() {}
+    virtual void Draw( DrawArgs ) = 0;
+    virtual void Dispatch( v3i ) = 0;
+    virtual void Execute( Errors& ) = 0;
+    virtual void CommitShaderVariables() = 0;
 
   protected:
     virtual void Retire() = 0;
@@ -539,34 +536,35 @@ namespace Tac::Render
       ProgramAttribs mProgramAttribs;
     };
 
-    virtual void Init( Errors& )                                                     {}
-    virtual void Uninit()                                                            {}
-    virtual void BeginRenderFrame( Errors& )                                         {}
-    virtual void EndRenderFrame( Errors& )                                           {}
-    virtual Info GetInfo() const                                                     { return {}; }
-    virtual auto CreatePipeline( PipelineParams, Errors& ) -> PipelineHandle         {}
-    virtual auto GetShaderVariable( PipelineHandle, StringView ) -> IShaderVar*      { return {}; }
-    virtual void DestroyPipeline( PipelineHandle )                                   {}
-    virtual auto CreateProgram( ProgramParams, Errors& ) -> ProgramHandle            {}
-    virtual auto GetProgramBindings_TEST( ProgramHandle ) -> String                  { return {}; }
-    virtual void DestroyProgram( ProgramHandle )                                     {}
-    virtual auto CreateSampler( CreateSamplerParams ) -> SamplerHandle               {}
-    virtual void DestroySampler( SamplerHandle )                                     {}
-    virtual auto CreateSwapChain( SwapChainParams, Errors& ) -> SwapChainHandle      {}
-    virtual void ResizeSwapChain( SwapChainHandle, v2i, Errors& )                    {}
-    //virtual auto GetSwapChainParams( SwapChainHandle ) -> SwapChainParams            { return {}; }
-    virtual auto GetSwapChainColorFmt( SwapChainHandle ) -> TexFmt                   { return TexFmt::kUnknown; }
-    virtual auto GetSwapChainDepthFmt( SwapChainHandle ) -> TexFmt                   { return TexFmt::kUnknown; }
-    virtual void DestroySwapChain( SwapChainHandle )                                 {}
-    virtual auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle        { return {}; }
-    virtual auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle               { return {}; }
-    virtual void Present( SwapChainHandle, Errors& )                                 {}
-    virtual auto CreateBuffer( CreateBufferParams, Errors& ) -> BufferHandle         {}
-    virtual void DestroyBuffer( BufferHandle )                                       {}
-    virtual auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle      {}
-    virtual void DestroyTexture( TextureHandle )                                     {}
-    virtual auto CreateRenderContext( Errors& ) -> IContext::Scope                   { return {}; }
-    virtual auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray*    { return {}; }
+    virtual ~IDevice() = default;
+    virtual void Init( Errors& )                                                  = 0;
+    virtual void Uninit()                                                         = 0;
+    virtual void BeginRenderFrame( Errors& )                                      = 0;
+    virtual void EndRenderFrame( Errors& )                                        = 0;
+    virtual auto GetInfo() const -> Info                                          = 0;
+    virtual auto CreatePipeline( PipelineParams, Errors& ) -> PipelineHandle      = 0;
+    virtual auto GetShaderVariable( PipelineHandle, StringView ) -> IShaderVar*   = 0;
+    virtual void DestroyPipeline( PipelineHandle )                                = 0;
+    virtual auto CreateProgram( ProgramParams, Errors& ) -> ProgramHandle         = 0;
+    virtual auto GetProgramBindings_TEST( ProgramHandle ) -> String               = 0;
+    virtual void DestroyProgram( ProgramHandle )                                  = 0;
+    virtual auto CreateSampler( CreateSamplerParams ) -> SamplerHandle            = 0;
+    virtual void DestroySampler( SamplerHandle )                                  = 0;
+    virtual auto CreateSwapChain( SwapChainParams, Errors& ) -> SwapChainHandle   = 0;
+    virtual void ResizeSwapChain( SwapChainHandle, v2i, Errors& )                 = 0;
+    virtual auto GetSwapChainColorFmt( SwapChainHandle ) -> TexFmt                = 0;
+    virtual auto GetSwapChainDepthFmt( SwapChainHandle ) -> TexFmt                = 0;
+    virtual void DestroySwapChain( SwapChainHandle )                              = 0;
+    virtual auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle     = 0;
+    virtual auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle            = 0;
+    virtual void Present( SwapChainHandle, Errors& )                              = 0;
+    virtual auto CreateBuffer( CreateBufferParams, Errors& ) -> BufferHandle      = 0;
+    virtual void DestroyBuffer( BufferHandle )                                    = 0;
+    virtual auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle   = 0;
+    virtual void DestroyTexture( TextureHandle )                                  = 0;
+    virtual auto CreateRenderContext( Errors& ) -> IContext::Scope                = 0;
+    virtual auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray* = 0;
+    virtual void DestroyBindlessArray( IBindlessArray* )                          = 0;
   };
 }
 

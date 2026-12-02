@@ -123,6 +123,10 @@ namespace Tac
     }
 
     sMeshMap = {};
+
+    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+    renderDevice->DestroyBindlessArray( sModelBindlessArray );
+    sModelBindlessArray = nullptr;
   }
 
 

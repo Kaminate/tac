@@ -115,6 +115,7 @@ namespace Tac::Render
     auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle override;
     void DestroyTexture( TextureHandle ) override;
     auto CreateRenderContext( Errors& ) -> IContext::Scope override;
-    auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray*override;
+    auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray* override;
+    void DestroyBindlessArray( IBindlessArray* ) override;
   };
 } // namespace Tac::Render

@@ -638,6 +638,13 @@ namespace Tac
     TAC_ASSERT( sBindlessArray );
   }
 
+  void TextureAssetManager::Uninit()
+  {
+    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+    renderDevice->DestroyBindlessArray( sBindlessArray );
+    sBindlessArray = nullptr;
+  }
+
   auto TextureAssetManager::GetTextureSize( AssetPathStringView path, Errors& errors ) -> v3i
   {
     if( const LoadedTexture* loadedTexture{ mLoadedTextures.FindLoadedTexture( path ) };

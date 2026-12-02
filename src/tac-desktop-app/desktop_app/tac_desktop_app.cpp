@@ -259,6 +259,7 @@ namespace Tac
   #endif
 
     ModelAssetManager::Uninit();
+    TextureAssetManager::Uninit();
 
     ImGuiUninit();
     Render::RenderApi::Uninit();
