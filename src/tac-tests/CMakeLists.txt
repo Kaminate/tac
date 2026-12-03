@@ -11,23 +11,12 @@ add_executable( TacTests
 set_target_properties( TacTests PROPERTIES FOLDER "Tests" )
 target_link_libraries( TacTests PRIVATE TacStdLib TacRHI )
 
-# Mirrored with tac_tests_main.cpp sTests[]
-foreach( test
-  TestString
-  TestList
-  TestForwardList
-  TestMap
-  TestSet
-  TestFifoQueue
-  TestVector
-  TestStream
-  Testm2
-  Testm3
-  Testv3
-  TestMetaVar
-  TestMetaComposite
-  TestMetaFnSig
-  TestMetaFn
-  TestIdCollection )
-  add_test( NAME ${test} COMMAND TacTests ${test} )
-endforeach()
+set( tacTestsExeFile ${CMAKE_CURRENT_BINARY_DIR}/TacTests_exe )
+file( GENERATE
+  OUTPUT  ${tacTestsExeFile}-$<CONFIG>.cmake
+  CONTENT "set( TAC_TESTS_EXE [==[$<TARGET_FILE:TacTests>]==] )\n" )
+file( WRITE ${CMAKE_CURRENT_BINARY_DIR}/TacTests_include.cmake
+  "set( TAC_TESTS_EXE_FILE [==[${tacTestsExeFile}]==] )\n"
+  "include( [==[${CMAKE_CURRENT_SOURCE_DIR}/tac_tests_discover.cmake]==] )\n" )
+set_property( DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/TacTests_include.cmake )

@@ -14,7 +14,6 @@ namespace Tac
     TestFn      mFn   {};
   };
 
-  // Mirrored with tac-tests/CMakeLists.txt
   static const TestCase sTests[]
   {
     { "TestString",        StringUnitTest },
@@ -69,6 +68,13 @@ namespace Tac
 
   static int RunTests( int argc, char** argv )
   {
+    if( argc > 1 && StringView( argv[ 1 ] ) == StringView( "--list" ) )
+    {
+      for( const TestCase& test : sTests )
+        std::printf( "%s\n", test.mName );
+      return 0;
+    }
+
     AssertFns::AddAssertCallback( OnFailure );
 
     if( argc > 1 )
