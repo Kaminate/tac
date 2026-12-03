@@ -175,8 +175,8 @@ namespace Tac
 
 
       const float timeScaleSeconds { sMilisecondsToDisplay / 1000.0f };
-      const RealTime gameBeginRealTime { ProfileRealTimeGetLastGameFrameBegin() };
-      const RealTime RealTimeLeft { ProfileGetIsRuning() ? gameBeginRealTime : sPauseSec };
+      const RealTime frameBeginRealTime { ProfileGetLastFrameBegin() };
+      const RealTime RealTimeLeft { ProfileGetIsRuning() ? frameBeginRealTime : sPauseSec };
 
       while( !visitors.empty() )
       {
@@ -359,7 +359,7 @@ void Tac::ImGuiProfileWidget()
     if( ImGuiButton( "Pause Profiling" ) )
     {
       ProfileSetIsRuning( false );
-      sPauseSec = ProfileRealTimeGetLastGameFrameBegin();
+      sPauseSec = ProfileGetLastFrameBegin();
     }
   }
   else if( ImGuiButton( "Resume Profiling" ) )

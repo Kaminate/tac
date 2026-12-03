@@ -17,7 +17,6 @@ namespace Tac
 
       GameFrame mFrameIndex {};
       GameTime  mGameTime   {};
-      RealTime  mRealTime   {};
     };
 
     struct Config

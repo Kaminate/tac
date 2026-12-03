@@ -64,13 +64,7 @@ namespace Tac
 
   static void DesktopAppUpdateSimulation( Errors& errors )
   {
-    if( !GameTimer::Update() )
-      return;
-
-    // update at the end so that GameFrame 0 has GameTimer 0
-
     TAC_PROFILE_BLOCK;
-    ProfileSetGameFrame();
 
     LogApi::LogFlush();
 
@@ -98,7 +92,6 @@ namespace Tac
     {
       sCurrState->mFrameIndex = GameTimer::GetElapsedFrames();
       sCurrState->mGameTime = GameTimer::GetElapsedTime();
-      sCurrState->mRealTime = GameTimer::GetLastTick();
     }
 
     sNumRenderFramesSincePrevSimFrame = 0;
@@ -115,28 +108,17 @@ namespace Tac
       //
       // Explanation:
       //   Suppose we have game states A, B, and C, except C doesn't exist yet, because C is in
-      //   the future. If the current time is 25% of the way from B to C, we render (25% A + 75% B).
-      //   This introduces some latency at the expense of misprediction (the alternative is 
-      //   predicting 125% B)
+      //   the future. If the current time is 25% of the way from B to C, we render (75% A + 25% B).
+      //   This adds one step of latency instead of mispredicting (the alternative is
+      //   extrapolating to 125% B)
 
       if( !sCurrState || !sPrevState || !sCurrState->mFrameIndex )
         return;
 
-      TAC_ASSERT( sCurrState->mGameTime != sPrevState->mGameTime );
-      const auto now{ RealTime::Now() };
-      dynmc float t{
-        ( now - sPrevState->mRealTime ) /
-        ( sCurrState->mGameTime - sPrevState->mGameTime ) };
-
-      // if currTime is inbetween pair.mOldState->mGameTime and pair.mNewState->mGameTime,
-      // then we should instead of picking the two most recent simulation states, should pick
-      // a pair thats one frame less recent
-      TAC_ASSERT( t >= 0 );
-
+      const float t{ GameTimer::GetInterpolationT() };
       if( sVerbose )
-        LogApi::LogMessagePrintLine( String() + "t before clamping: " + ToString( t ) );
+        LogApi::LogMessagePrintLine( String() + "t: " + ToString( t ) );
 
-      t = Min( t, 1.0f );
       TAC_CALL( FontApi::UpdateGPU( errors ) );
       TAC_CALL( ImGuiPlatformRenderFrameBegin( errors ) );
       if( sCurrState->mGameTime.mSeconds > sRenderDelay )
@@ -249,14 +231,20 @@ namespace Tac
   {
     while( OS::OSAppIsRunning() )
     {
+      ProfileSetFrameBegin();
       TAC_CALL( Platform::PlatformFrameBegin( errors ) ); // poll wndproc
       TAC_CALL( DesktopEventApi::ApplyQueuedEvents( errors ) ); // apply queued wndproc events to keyboard/window state
       TAC_CALL( Platform::PlatformFrameEnd( errors ) );
       //TAC_CALL( Network::NetApi::Update( errors ) );
       TAC_CALL( sSettingsRoot.Tick( errors ) );
-      TAC_CALL( DesktopAppUpdateSimulation( errors ) );
+
+      GameTimer::Tick();
+      while( GameTimer::TryStep() )
+      {
+        TAC_CALL( DesktopAppUpdateSimulation( errors ) );
+      }
+
       TAC_CALL( DesktopAppRender( errors ) );
-      std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) ); // Dont max out power usage
     }
   }
 

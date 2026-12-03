@@ -27,8 +27,8 @@ namespace Tac
   thread_local ProfileFunction* sFunctionUnfinished{};
 
   static bool                   sIsRunning;
-  static RealTime               sGameFrameRealTimeCurr;
-  static RealTime               sGameFrameRealTimePrev;
+  static RealTime               sFrameBeginCurr;
+  static RealTime               sFrameBeginPrev;
 
   ProfileHistory                ProfiledFunctions::sProfiledFunctions;
   Mutex                         ProfiledFunctions::sProfiledFunctionsMutex;
@@ -187,11 +187,11 @@ void Tac::ProfileSetIsRuning( const bool isRunning ) { sIsRunning = isRunning; }
 
 bool Tac::ProfileGetIsRuning() { return sIsRunning; }
 
-void Tac::ProfileSetGameFrame()
+void Tac::ProfileSetFrameBegin()
 {
-  sGameFrameRealTimePrev = sGameFrameRealTimeCurr;
-  sGameFrameRealTimeCurr = RealTime::Now();
+  sFrameBeginPrev = sFrameBeginCurr;
+  sFrameBeginCurr = RealTime::Now();
 }
 
-auto Tac::ProfileRealTimeGetLastGameFrameBegin() -> RealTime { return sGameFrameRealTimePrev; }
+auto Tac::ProfileGetLastFrameBegin() -> RealTime { return sFrameBeginPrev; }
 

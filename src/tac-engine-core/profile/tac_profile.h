@@ -6,7 +6,7 @@
 namespace Tac
 {
   //   Sets a point of reference to align the profile visulization
-  void ProfileSetGameFrame();
+  void ProfileSetFrameBegin();
 
   //   Profile data will be collected when running is true
   void ProfileSetIsRuning( bool );

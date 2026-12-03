@@ -41,10 +41,11 @@ namespace Tac
 
   struct GameTimer
   {
-    static bool Update();
+    static void Tick();
+    static bool TryStep();
     static auto GetElapsedTime() -> GameTime;
     static auto GetElapsedFrames() -> GameFrame;
-    static auto GetLastTick() -> RealTime;
+    static auto GetInterpolationT() -> float;
   };
 
   struct RealTimer

@@ -5,6 +5,7 @@
 #include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
+#include "tac-std-lib/math/tac_math.h" // Min
 
 #if TAC_SHOULD_IMPORT_STD()
   import std;
@@ -64,10 +65,11 @@ namespace Tac
 
   static_assert( is_same< std::chrono::nanoseconds::rep, RealTime::NanosecondDuration >::value );
 
-  static RealTimer     sTimer         {};
+  static RealTimer     sRealTimer     {};
   static GameTime      sElapsedTime   {};
   static RealTimeDelta sAccumulator   {};
   static GameFrame     sElapsedFrames {};
+  static bool          sRanFirstStep  {};
 
   // -----------------------------------------------------------------------------------------------
 
@@ -119,16 +121,28 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  bool GameTimer::Update()
+  void GameTimer::Tick()
   {
-    if( !sTimer.IsRunning() )
+    if( !sRealTimer.IsRunning() )
     {
-      sTimer.Start();
+      sRealTimer.Start();
+      return;
+    }
+
+    const RealTimeDelta dt{ sRealTimer.Tick() };
+    const float maxBacklog{ TAC_DT.mSeconds * 4.0f };
+    sAccumulator.mSeconds = Min( sAccumulator.mSeconds + dt.mSeconds, maxBacklog );
+  }
+
+  bool GameTimer::TryStep()
+  {
+    // The first step runs immediately, so that GameFrame 0 has GameTime 0
+    if( !sRanFirstStep )
+    {
+      sRanFirstStep = true;
       return true;
     }
 
-    const RealTimeDelta dt{ sTimer.Tick() };
-    sAccumulator.mSeconds = Fmod( sAccumulator.mSeconds + dt.mSeconds, TAC_DT.mSeconds * 2.0f );
     if( sAccumulator < TAC_DT )
       return false;
 
@@ -139,7 +153,12 @@ namespace Tac
   }
   auto GameTimer::GetElapsedTime() -> GameTime                { return sElapsedTime; }
   auto GameTimer::GetElapsedFrames() -> GameFrame             { return sElapsedFrames; }
-  auto GameTimer::GetLastTick() -> RealTime                   { return sTimer.GetLastTick(); }
+  auto GameTimer::GetInterpolationT() -> float
+  {
+    const RealTimeDelta sinceTick{ RealTime::Now() - sRealTimer.GetLastTick() };
+    const float t{ ( sAccumulator.mSeconds + sinceTick.mSeconds ) / TAC_DT.mSeconds };
+    return Min( t, 1.0f );
+  }
 
 } // namespace Tac
 

@@ -54,7 +54,7 @@ namespace Tac
   };
 
 
-  auto ProfileRealTimeGetLastGameFrameBegin() -> RealTime;
+  auto ProfileGetLastFrameBegin() -> RealTime;
   auto ProfileCopyHistory() -> ProfileHistory;
 }
 
