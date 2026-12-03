@@ -901,9 +901,9 @@ namespace Tac
 		//  String portString = ToString( scriptMatchmaker->mPort );
 		//  if( ImGuiInputText( "Port", portString ) )
 		//    scriptMatchmaker->mPort = ( u16 )std::atoi( portString.c_str() );
-		//  JobState status = mConnectToServerJob->GetStatus();
-		//  if( status == JobState::ThreadQueued ||
-		//    status == JobState::ThreadRunning )
+		//  Job::State status = mConnectToServerJob->GetStatus();
+		//  if( status == Job::State::ThreadQueued ||
+		//    status == Job::State::ThreadRunning )
 		//  {
 		//    String text = "Connecting to server";
 		//    for( int i{}; i < ( int )GameTimer::GetElapsedTime() % 4; ++i )
@@ -912,7 +912,7 @@ namespace Tac
 		//  }
 		//  else
 		//  {
-		//    if( status == JobState::ThreadFailed )
+		//    if( status == Job::State::ThreadFailed )
 		//      ImGuiText( mConnectToServerJob->mErrors.mMessage );
 		//    if( ImGuiButton( "Connect to server" ) )
 		//    {

@@ -262,6 +262,7 @@ namespace Tac
 
   void DesktopApp::Uninit( Errors& errors )
   {
+    Job::JobQueueUninit(); // Jobs use the app, asset managers, and settings
     TAC_CALL( Render::RenderApi::GetRenderDevice()->WaitForIdle( errors ) );
 
     sApp->Uninit( errors );

@@ -579,8 +579,7 @@ namespace Tac
 
   static void UpdateTextureLoadJob( const AssetPathStringView& key, TextureLoadJob* asyncTexture, Errors& errors )
   {
-    if( const JobState status{ asyncTexture->GetStatus() };
-        status != JobState::ThreadFinished )
+    if( asyncTexture->GetState() != Job::State::ThreadFinished )
       return;
 
     const StringID id( key );

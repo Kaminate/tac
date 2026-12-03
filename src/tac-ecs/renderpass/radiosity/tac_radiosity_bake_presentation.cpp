@@ -118,14 +118,14 @@ namespace Tac
     TAC_IMGUI_INDENT_BLOCK;
 #endif
 
-    if( !sPreBakeScene || sPreBakeScene->GetStatus() == JobState::ThreadFinished )
+    if( !sPreBakeScene || sPreBakeScene->GetState() == Job::State::ThreadFinished )
     {
       sRequestBake |= ImGuiButton( "Bake Radiosity" );
     }
 
     if( sPreBakeScene )
     {
-      if( sPreBakeScene->GetStatus() == JobState::ThreadRunning )
+      if( sPreBakeScene->GetState() == Job::State::ThreadRunning )
       {
         ImGuiText( "Baking" + String( "...", ( int )GameTimer::GetElapsedTime() % 4 )
                    + " ("
@@ -133,7 +133,7 @@ namespace Tac
                    + ")" );
       }
 
-      if( sPreBakeScene->GetStatus() == JobState::ThreadFinished )
+      if( sPreBakeScene->GetState() == Job::State::ThreadFinished )
       {
         static Errors saveErrors;
         static bool saved;

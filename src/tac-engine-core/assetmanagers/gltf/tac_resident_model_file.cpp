@@ -136,7 +136,7 @@ namespace Tac
 
     for( LoadingStuff& loadingStuff : sLoadingStuff )
     {
-      if( loadingStuff.mJob.GetStatus() != JobState::ThreadFinished )
+      if( loadingStuff.mJob.GetState() != Job::State::ThreadFinished )
         continue;
 
       if( loadingStuff.mJob.mErrors )
