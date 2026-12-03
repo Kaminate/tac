@@ -71,21 +71,6 @@ set( CMAKE_INCLUDE_CURRENT_DIR ON )
 
 # --------------------------------------------------------------------------------------------------
 
-# Clone git submodules (does this work?)
-
-find_package( Git REQUIRED )
-if( GIT_FOUND )
-  execute_process(
-    COMMAND ${GIT_EXECUTABLE} submodule update --init --recursive
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    RESULT_VARIABLE GIT_SUBMOD_RESULT )
-  if( NOT GIT_SUBMOD_RESULT EQUAL "0" )
-    message( FATAL_ERROR "failed to update submodules, because ${GIT_SUBMOD_RESULT}" )
-  endif()
-endif()
-
-# --------------------------------------------------------------------------------------------------
-
 enable_testing() # lets ctest find the add_test() in src/tac-tests
 
 add_subdirectory( src )
