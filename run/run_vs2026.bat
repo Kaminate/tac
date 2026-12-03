@@ -10,8 +10,11 @@ pushd "%~dp0"
 :: change directory from tac/run to tac/ before running cmake
 pushd ..
 :: generate project files into build_vs2026 (see CMakePresets.json)
+:: uses vs2026-local from CMakeUserPresets.json if it exists (see README.md)
 :: -WDev enables developer warnings
-cmake --preset vs2026 --log-level=VERBOSE -Wdev
+set preset=vs2026
+if exist CMakeUserPresets.json set preset=vs2026-local
+cmake --preset %preset% --log-level=VERBOSE -Wdev
 
 :: build the project
 :: cmake --build --preset vs2026-debug

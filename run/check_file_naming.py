@@ -2,10 +2,11 @@
 # consistent between windows and linux (by brutishly forcing
 # everything to be lowercase)
 
-import tac_utils
 import os
 
-print( 'tac root:', tac_utils.tac_root )
+# This file is in tac/run
+tac_root = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
+print( 'tac root:', tac_root )
 
 def ensure_prefix( filename ):
   if not filename.startswith( 'tac' ):
@@ -40,7 +41,7 @@ def process_file( dirpath, filename ):
       os.rename( cur_file_path, new_file_path )
 
 def process_files():
-  tac_src = os.path.join( tac_utils.tac_root, 'src' )
+  tac_src = os.path.join( tac_root, 'src' )
   print( 'recursively processing files in:', tac_src )
   print( '\n--- begin file processing' )
   for dirpath, dirnames, filenames in os.walk( tac_src ):

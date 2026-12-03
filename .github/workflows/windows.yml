@@ -15,8 +15,6 @@ jobs:
         config: [ debug, release ]
     steps:
       - uses: actions/checkout@v5
-        with:
-          submodules: recursive
 
       - name: Configure
         run: cmake --preset vs2026
