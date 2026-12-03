@@ -115,8 +115,11 @@ namespace Tac
 
   void WriteStream::WriteBytes( const void* src, int n )
   {
-    dynmc void* dst{ Advance( n ) };
-    MemCpy( dst, src, n );
+    if( n )
+    {
+      dynmc void* dst{ Advance( n ) };
+      MemCpy( dst, src, n );
+    }
   }
 
   auto WriteStream::Advance( int n ) -> void*
@@ -124,7 +127,7 @@ namespace Tac
     const int oldSize{ mBytes.size() };
     const int newSize{ oldSize + n };
     mBytes.resize( newSize );
-    return &mBytes[ oldSize ];
+    return mBytes.data() + oldSize;
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -134,7 +137,7 @@ namespace Tac
     if( mIndex + n > mBytes.size() )
       return nullptr;
 
-    const void* result { &mBytes[ mIndex ] };
+    const void* result { mBytes.data() + mIndex };
     mIndex += n;
     return result;
   }
@@ -143,9 +146,12 @@ namespace Tac
 
   void ReadStream::ReadBytes( void* dst, int n, Errors& errors )
   {
-    const void* src{ Advance( n ) };
-    TAC_RAISE_ERROR_IF( !src, "Read past end of stream" );
-    MemCpy( dst, src, n );
+    if( n )
+    {
+      const void* src{ Advance( n ) };
+      TAC_RAISE_ERROR_IF( !src, "Read past end of stream" );
+      MemCpy( dst, src, n );
+    }
   }
 
   // -----------------------------------------------------------------------------------------------

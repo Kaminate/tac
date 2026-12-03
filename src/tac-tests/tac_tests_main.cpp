@@ -23,6 +23,8 @@ namespace Tac
     { "TestMap",           MapUnitTest },
     { "TestSet",           SetUnitTest },
     { "TestFifoQueue",     FifoQueueUnitTest },
+    { "TestVector",        VectorUnitTest },
+    { "TestStream",        StreamUnitTest },
     { "Testm2",            m2UnitTest },
     { "Testm3",            m3UnitTest },
     { "Testv3",            v3UnitTest },

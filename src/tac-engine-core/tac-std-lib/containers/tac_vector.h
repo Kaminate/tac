@@ -121,7 +121,7 @@ namespace Tac
         mTCapacity = newCapacity;
       }
 
-      return mTs[ mTCount++ ]; // count goes up only after the element exists, in case T() looks at size()
+      return mTs[ mTCount++ ];
     }
 
     void pop_back()
@@ -136,7 +136,12 @@ namespace Tac
     void resize( const int newSize )
     {
       const int oldSize{ mTCount };
-      reserve( newSize );
+
+      if( newSize > mTCapacity )
+      {
+        const int grownCapacity{ int( mTCapacity * 1.5f ) + 1 };
+        reserve( newSize > grownCapacity ? newSize : grownCapacity );
+      }
 
       if( newSize > oldSize )
       {

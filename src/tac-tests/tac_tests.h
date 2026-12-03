@@ -11,6 +11,10 @@ namespace Tac
   void MapUnitTest();
   void SetUnitTest();
   void FifoQueueUnitTest();
+  void VectorUnitTest();
+
+  // tac_test_serialization.cpp
+  void StreamUnitTest();
 
   // tac_test_math.cpp
   void m2UnitTest();

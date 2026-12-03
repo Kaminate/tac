@@ -6,6 +6,7 @@
 #include "tac-std-lib/containers/tac_list.h"
 #include "tac-std-lib/containers/tac_map.h"
 #include "tac-std-lib/containers/tac_set.h"
+#include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_string.h"
 
@@ -334,5 +335,51 @@ void Tac::FifoQueueUnitTest()
     TAC_ASSERT( myQueue.back() == 6 );
     myQueue.pop();
     TAC_ASSERT( myQueue.empty() );
+  }
+}
+
+void Tac::VectorUnitTest()
+{
+  // resize( size() + 1 ) grows geometrically: the gap between reallocations keeps growing.
+  // Exact growth would realloc every time (gap 1), and fixed-step growth would have a constant gap.
+  // The growth factor itself isn't tested.
+  {
+    Vector< int > v;
+    const int* prevData{};
+    int        firstGap{};
+    int        prevGap{};
+    int        gap{};
+    for( int i{}; i < 1000; ++i )
+    {
+      v.resize( v.size() + 1 );
+      v[ i ] = i;
+      gap++;
+      if( v.data() == prevData )
+        continue;
+
+      // Reallocated (the new buffer is allocated before the old one is freed, so the pointer changes)
+      if( prevData )
+      {
+        TAC_ASSERT( gap >= prevGap );
+        firstGap = firstGap ? firstGap : gap;
+        prevGap = gap;
+      }
+
+      prevData = v.data();
+      gap = 0;
+    }
+
+    TAC_ASSERT( prevGap > firstGap );
+    for( int i{}; i < 1000; ++i )
+      TAC_ASSERT( v[ i ] == i );
+  }
+
+  // Shrinking keeps the elements in front
+  {
+    Vector< int > v;
+    v.resize( 10, 7 );
+    v.resize( 3 );
+    TAC_ASSERT( v.size() == 3 );
+    TAC_ASSERT( v[ 0 ] == 7 && v[ 2 ] == 7 );
   }
 }

@@ -5,6 +5,7 @@ add_executable( TacTests
   tac_test_math.cpp
   tac_test_meta.cpp
   tac_test_rhi.cpp
+  tac_test_serialization.cpp
   tac_test_string.cpp
 )
 set_target_properties( TacTests PROPERTIES FOLDER "Tests" )
@@ -18,6 +19,8 @@ foreach( test
   TestMap
   TestSet
   TestFifoQueue
+  TestVector
+  TestStream
   Testm2
   Testm3
   Testv3
