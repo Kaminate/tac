@@ -27,7 +27,11 @@ namespace Tac
 #define TAC_ASSERT_MSG( exp, msg )      do{ if( !( exp ) ) TAC_ASSERT_CRITICAL( msg ); } while( false )
 #define TAC_ASSERT_RANGE( foos )        for( const auto& foo : foos ) TAC_ASSERT( foo )
 #define TAC_ASSERT_INVALID_CASE( v )    Tac::AssertFns::HandleAssertCase( #v, ( int )v, TAC_STACK_FRAME )
-#define TAC_ASSERT_INDEX_AUX( ui, un )  do{ if( !( ui < un ) ) Tac::AssertFns::HandleAssertIndex( ui, un, TAC_STACK_FRAME ); } while( false )
-#define TAC_ASSERT_INDEX( i, n )        TAC_ASSERT_INDEX_AUX( ( unsigned )i, ( unsigned )n )
+#define TAC_ASSERT_INDEX( i, n )        do{                                                               \
+                                          const auto ii{ ( unsigned )( i ) };                             \
+                                          const auto nn{ ( unsigned )( n ) };                             \
+                                          if( !( ii < nn ) )                                              \
+                                            Tac::AssertFns::HandleAssertIndex( ii, nn, TAC_STACK_FRAME ); \
+                                        } while( false )
 #define TAC_VERIFY( x )                 Tac::AssertFns::HandleVerify( x, #x, TAC_STACK_FRAME )
 
