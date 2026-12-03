@@ -9,6 +9,7 @@
 #else
   #include <thread>
   #include <mutex>
+  #include <condition_variable>
 #endif
 
 namespace Tac
@@ -19,9 +20,10 @@ namespace Tac
 
   struct JobQueueData
   {
-    Vector< std::thread > mThreads       {};
-    std::mutex            mMutex         {};
-    RingVector< Job* >    mUnstarted     {}; // The jobs are unowned
+    Vector< std::thread >   mThreads       {};
+    std::mutex              mMutex         {};
+    std::condition_variable mJobPushed     {};
+    RingVector< Job* >      mUnstarted     {}; // The jobs are unowned
   };
 
   // Never deallocated, so jobs can still reference during program exit
@@ -29,50 +31,41 @@ namespace Tac
 
   static auto GetJob() -> Job*
   {
-    TAC_SCOPE_GUARD( std::lock_guard, sJobQueueData->mMutex );
-    return sJobQueueData->mUnstarted.empty() ? nullptr : sJobQueueData->mUnstarted.Pop();
+    std::unique_lock lock( sJobQueueData->mMutex );
+    sJobQueueData->mJobPushed.wait( lock, []() { return !sJobQueueData->mUnstarted.empty(); } );
+    return sJobQueueData->mUnstarted.Pop();
   }
 
   static void WorkerThread()
   {
     const std::chrono::milliseconds minJobRunMsec( ( int )( sJobQueueMinJobSeconds * 1000 ) );
-    const std::chrono::milliseconds minJobGetMsec( 1 );
 
     // const std::thread::id id = std::this_thread::get_id();
     while( sJobQueueRunning )
     {
-      std::this_thread::sleep_for( minJobGetMsec );
+      Job* job{ GetJob() };
 
-      if( Job * job{ GetJob() } )
-      {
-        std::this_thread::sleep_for( minJobRunMsec );
+      std::this_thread::sleep_for( minJobRunMsec );
 
-        job->SetState( JobState::ThreadRunning );
-        job->Execute( job->mErrors );
-        job->SetState( JobState::ThreadFinished );
-      }
+      job->SetState( JobState::ThreadRunning );
+      job->Execute( job->mErrors );
+      job->SetState( JobState::ThreadFinished );
     }
   }
 
   void Job::Abort()
   {
-    //mStatusMutex.lock();
-    //mErrors.Append( "Job aborted by user" );
-    //mStatusMutex.unlock();
     mAbortRequested = true;
   }
 
   bool Job::AbortRequested() const
   {
     return mAbortRequested;
-    //return mErrors;
   }
 
   void Job::SetState( JobState JobState )
   {
-    //mStatusMutex.lock();
     mAsyncLoadStatus = JobState;
-    //mStatusMutex.unlock();
   }
 
   void Job::Clear()
@@ -94,9 +87,12 @@ namespace Tac
   {
     job->SetState( JobState::ThreadQueued );
     job->mErrors.clear();
-    sJobQueueData->mMutex.lock();
-    sJobQueueData->mUnstarted.Push( job );
-    sJobQueueData->mMutex.unlock();
+    {
+      TAC_SCOPE_GUARD( std::lock_guard, sJobQueueData->mMutex );
+      sJobQueueData->mUnstarted.Push( job );
+    }
+
+    sJobQueueData->mJobPushed.notify_one();
   }
 
   void Job::JobQueueInit()
