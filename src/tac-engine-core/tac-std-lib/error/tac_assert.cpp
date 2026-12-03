@@ -4,6 +4,8 @@
 #include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac-std-lib/containers/tac_vector.h"
 
+#include <cstdlib> // std::_Exit
+
 namespace Tac
 {
   static Vector< AssertFns::Callback > sCallbacks {};
@@ -24,7 +26,7 @@ namespace Tac
   void AssertFns::HandleAssert( StringView message, StackFrame sf )
   {
     Report( "ASSERT", message, sf );
-    std::exit( -1 );
+    std::_Exit( -1 ); // Doesn't run static dtors or show dialogs like std::exit/std::abort
   }
 
   void AssertFns::HandleVerifyFailed( StringView message, StackFrame sf )
