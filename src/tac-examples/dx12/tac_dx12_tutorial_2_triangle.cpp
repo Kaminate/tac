@@ -991,8 +991,8 @@ namespace Tac
     return TAC_NEW DX12AppHelloTriangle(
       Config
       {
-        .mName            { "DX12 Hello Triangle" },
-        .mDisableRenderer { true },
+        .mName        { "DX12 Hello Triangle" },
+        .mPacesItself { true },
       } );
   };
 

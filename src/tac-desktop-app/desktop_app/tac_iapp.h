@@ -21,11 +21,9 @@ namespace Tac
 
     struct Config
     {
-      String mName            { "Tac" };
-      String mStudioName      { "Sleeping Studio" };
-
-      //     Can disable the renderer for headless apps or for apps that define their own renderer
-      bool   mDisableRenderer {};
+      String mName        { "Tac" };
+      String mStudioName  { "Sleeping Studio" };
+      bool   mPacesItself {}; // App waits on the present of its own swap chain
     };
 
     struct RenderParams
@@ -49,9 +47,7 @@ namespace Tac
     virtual auto GameState_Create() -> State;
     virtual void GameState_Update( IState* ) {} // should be called like, sync render state
 
-    bool IsRenderEnabled() const;
-    auto GetAppName() const -> StringView;
-    auto GetStudioName() const -> StringView;
+    auto GetConfig() const -> const Config&;
 
     static auto Create() -> App*;
     static auto Instance() -> App*;

@@ -179,8 +179,8 @@ namespace Tac
   {
     sApp = App::Create();
     FrameMemoryInitThreadAllocator( 1024 * 1024 * 10 );
-    Shell::sShellAppName = sApp->GetAppName();
-    Shell::sShellStudioName = sApp->GetStudioName();
+    Shell::sShellAppName = sApp->GetConfig().mName;
+    Shell::sShellStudioName = sApp->GetConfig().mStudioName;
     TAC_CALL( Shell::sShellPrefPath = OS::OSGetApplicationDataPath( errors ) );
     TAC_ASSERT( !Shell::sShellAppName.empty() );
     TAC_ASSERT( !Shell::sShellStudioName.empty() );
@@ -242,7 +242,13 @@ namespace Tac
       while( GameTimer::TryStep() )
         TAC_CALL( DesktopAppUpdateSimulation( errors ) );
 
+      const u64 presentCount{ Render::RenderApi::GetRenderDevice()->GetPresentCount() };
       TAC_CALL( DesktopAppRender( errors ) );
+
+      // Dont max out cpu usage (if vsync hasent blocked on present)
+      if( Render::RenderApi::GetRenderDevice()->GetPresentCount() == presentCount
+          && !sApp->GetConfig().mPacesItself )
+        std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) ); // ~15ms on Windows
     }
   }
 

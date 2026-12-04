@@ -559,6 +559,7 @@ namespace Tac::Render
     virtual auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle     = 0;
     virtual auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle            = 0;
     virtual void Present( SwapChainHandle, Errors& )                              = 0;
+    virtual auto GetPresentCount() const -> u64                                   = 0;
     virtual auto CreateBuffer( CreateBufferParams, Errors& ) -> BufferHandle      = 0;
     virtual void DestroyBuffer( BufferHandle )                                    = 0;
     virtual auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle   = 0;

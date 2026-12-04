@@ -85,6 +85,7 @@ namespace Tac::Render
     ID3D12Device*              mDevice               {};
     DeletionQueue              mDeletionQueue        {};
     FrameBufferer              mFrameBufferer        {};
+    u64                        mPresentCount         {};
   };
 
   struct DX12Device : public IDevice
@@ -111,6 +112,7 @@ namespace Tac::Render
     auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle override;
     auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle override;
     void Present( SwapChainHandle, Errors& ) override;
+    auto GetPresentCount() const -> u64 override;
     auto CreateBuffer( CreateBufferParams, Errors& ) -> BufferHandle override;
     void DestroyBuffer( BufferHandle ) override;
     auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle override;

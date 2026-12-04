@@ -1255,8 +1255,8 @@ namespace Tac
   {
     const App::Config config
     {
-      .mName            { "DX12 Hello Const Buf" },
-      .mDisableRenderer { true },
+      .mName        { "DX12 Hello Const Buf" },
+      .mPacesItself { true },
     };
     return TAC_NEW DX12AppHelloConstBuf( config );
   };

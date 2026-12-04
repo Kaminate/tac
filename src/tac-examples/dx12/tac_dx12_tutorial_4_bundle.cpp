@@ -1321,8 +1321,8 @@ namespace Tac
   {
     const App::Config config
     {
-      .mName { "DX12 Hello Bundle" },
-      .mDisableRenderer { true },
+      .mName        { "DX12 Hello Bundle" },
+      .mPacesItself { true },
     };
     return TAC_NEW DX12AppHelloBundle( config );
   };

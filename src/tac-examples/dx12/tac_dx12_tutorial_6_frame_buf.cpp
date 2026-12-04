@@ -1184,8 +1184,8 @@ namespace Tac
   {
     const App::Config config
     {
-      .mName            { "DX12 Hello Frame Buf" },
-      .mDisableRenderer { true },
+      .mName        { "DX12 Hello Frame Buf" },
+      .mPacesItself { true },
     };
     return TAC_NEW DX12AppHelloFrameBuf( config );
   };

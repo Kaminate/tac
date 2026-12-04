@@ -483,8 +483,8 @@ namespace Tac
   {
     const App::Config config
     {
-      .mName            { "DX12 Hello Window" },
-      .mDisableRenderer { true },
+      .mName        { "DX12 Hello Window" },
+      .mPacesItself { true },
     };
     return TAC_NEW DX12AppHelloWindow( config );
   };

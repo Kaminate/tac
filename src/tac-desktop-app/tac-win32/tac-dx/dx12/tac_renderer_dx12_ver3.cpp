@@ -342,7 +342,10 @@ namespace Tac::Render
 
     // I think this technically adds a frame onto the present queue
     TAC_DX12_CALL( swapChain4->Present1( SyncInterval, PresentFlags, &params ) );
+    DX12Renderer::sRenderer.mPresentCount++;
   }
+
+  auto DX12Device::GetPresentCount() const -> u64 { return DX12Renderer::sRenderer.mPresentCount; }
 
   auto DX12Device::CreateBuffer( CreateBufferParams params, Errors& errors ) -> BufferHandle
   {

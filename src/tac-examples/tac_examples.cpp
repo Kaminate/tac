@@ -260,7 +260,7 @@ namespace Tac
   {
     AssetPathString result;
     result += "assets/";
-    result += App::Instance()->GetAppName();
+    result += App::Instance()->GetConfig().mName;
     result += "/";
     result += filename;
     return result;

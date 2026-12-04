@@ -1284,8 +1284,8 @@ namespace Tac
   {
     const App::Config config
     {
-      .mName            { "DX12 Hello Texture" },
-      .mDisableRenderer { true },
+      .mName        { "DX12 Hello Texture" },
+      .mPacesItself { true },
     };
     return TAC_NEW DX12AppHelloTexture( config );
   };
