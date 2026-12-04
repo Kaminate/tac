@@ -95,9 +95,7 @@ namespace Tac::Render
       commandQueue->ExecuteCommandList( commandList, errors ) }  );
 
     if( mState.mSynchronous )
-    {
       TAC_CALL( commandQueue->WaitForFence( fenceSignal, errors ) );
-    }
 
     mState.mDescriptorCache.SetFence( fenceSignal );
 

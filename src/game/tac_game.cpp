@@ -32,9 +32,7 @@ namespace Tac
   void GameApp::Update( Errors& errors )
   {
     if( sGhost )
-    {
       TAC_CALL( sGhost->Update( errors ) );
-    }
 
     static bool showWindow{ true };
     static bool shownWindow{};

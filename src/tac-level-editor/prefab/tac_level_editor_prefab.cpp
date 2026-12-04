@@ -208,9 +208,7 @@ void Tac::PrefabLoad(  Errors& errors )
     paths.push_back( child.GetValue().mString );
 
   for( StringView path : paths )
-  {
     TAC_CALL( PrefabLoadAtPath(  path, errors ) );
-  }
 }
 
 bool Tac::PrefabSave( World* world, Errors& errors )

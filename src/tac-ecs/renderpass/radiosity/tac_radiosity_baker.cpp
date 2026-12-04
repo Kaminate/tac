@@ -640,9 +640,7 @@ namespace Tac
     const SaveParams saveParams{ .mSuggestedFilename{}, };
     static UTF8Path path;
     if( path.empty() )
-    {
       TAC_CALL( path = OS::OSSaveDialog( saveParams, errors ) );
-    }
 
     if( path.empty() )
       return;

@@ -802,9 +802,7 @@ namespace Tac
     Render::IContext* renderContext{ renderContextScope.GetContext() };
     renderContext->DebugEventBegin( "ImGuiPlatformRender()" );
     for( ImGuiDesktopWindowImpl* desktopWindow : ImGuiGlobals::mDesktopWindows )
-    {
       TAC_CALL( UpdateAndRenderWindow( renderContext, desktopWindow, errors ) );
-    }
     renderContext->DebugEventEnd();
     renderContext->Execute( errors );
   }

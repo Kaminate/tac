@@ -380,9 +380,7 @@ namespace Tac
     else
     {
       if( ImGuiButton( "Begin simulation" ) )
-      {
         TAC_CALL( PlayGame( errors ) );
-      }
     }
 #endif
 
@@ -482,9 +480,7 @@ namespace Tac
 
 #if 0
     if( sSoul )
-    {
       TAC_CALL( sSoul->Update( errors ) );
-    }
 #endif
 
     CreationMousePicking::BeginFrame( windowHandle );

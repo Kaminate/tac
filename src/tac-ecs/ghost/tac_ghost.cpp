@@ -141,9 +141,7 @@ namespace Tac
     };
 
     for( const char* playerName : playerNames )
-    {
       TAC_CALL( AddPlayer( playerName, errors ));
-    }
 
     //mUIRoot->mElapsedSeconds = &GameTimer::GetElapsedTime(); // eww
     //mUIRoot->mGhost = this;

@@ -240,9 +240,7 @@ namespace Tac
 
       GameTimer::Tick();
       while( GameTimer::TryStep() )
-      {
         TAC_CALL( DesktopAppUpdateSimulation( errors ) );
-      }
 
       TAC_CALL( DesktopAppRender( errors ) );
     }

@@ -119,9 +119,7 @@ namespace Tac
   {
     Vector< char > delayedMsg;
     while( mSavedNetworkMessages.TryPopSavedMessage( delayedMsg, mWorld->mElapsedSecs ) )
-    {
       TAC_CALL( ExecuteNetMsg( delayedMsg.data(), ( int )delayedMsg.size(), errors ) );
-    }
 
     WriteStream writer{};
     WriteNetMsgHeader( &writer, NetMsgType::Input );

@@ -57,17 +57,13 @@ namespace Tac
   const HRESULT hr { fn };                                                                         \
   const bool failed { FAILED( hr ) };                                                              \
   if( failed )                                                                                     \
-  {                                                                                                \
     TAC_CALL( Tac::HrCallAux( hr, #fn, errors ) );                                                 \
-  }                                                                                                \
 } while( false )
 
 #define TAC_HR_CALL_RET( fn ) do{                                                                  \
   const HRESULT hr { fn };                                                                         \
   const bool failed { FAILED( hr ) };                                                              \
   if( failed )                                                                                     \
-  {                                                                                                \
     TAC_CALL_RET( Tac::HrCallAux( hr, #fn, errors ) );                                             \
-  }                                                                                                \
 } while( false )
 

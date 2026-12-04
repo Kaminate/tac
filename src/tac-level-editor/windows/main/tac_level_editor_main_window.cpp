@@ -56,9 +56,7 @@ namespace Tac
 
     World* world{ Creation::GetWorld() };
     for( Entity* entity : world->mEntities )
-    {
       TAC_CALL( ImGuiSaveEntityAs( entity, errors ) );
-    }
   }
 
   // -----------------------------------------------------------------------------------------------

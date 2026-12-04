@@ -26,9 +26,7 @@ namespace Tac::Render
       mCommandQueue->ExecuteCommandList( commandList, errors ) } );
 
     if( mSynchronous )
-    {
       TAC_CALL( mCommandQueue->WaitForFence( fenceSignal, errors ) );
-    }
 
     mCommandAllocatorPool->Retire( mContext.mCommandAllocator, fenceSignal );
     mContext.mCommandAllocator = {};

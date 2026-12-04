@@ -453,9 +453,7 @@ namespace Tac
   static void UIFilesModels( Errors& errors )
   {
     for( const AssetPathStringView path : sAssetViewModelPaths )
-    {
       TAC_CALL( UIFilesModelImGui( path, errors ) );
-    }
   }
 
   static void UIFilesImages( [[maybe_unused]]Errors& errors )
@@ -559,9 +557,7 @@ namespace Tac
     {
       AssetViewImportedModel* loadedModel{ GetLoadedModel( assetPath ) };
       if( !loadedModel )
-      {
         TAC_CALL( loadedModel = CreateLoadedModel( assetPath, errors ) );
-      }
 
       AssetImporterAttemptLoadEntity( loadedModel, assetPath, errors );
       Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };

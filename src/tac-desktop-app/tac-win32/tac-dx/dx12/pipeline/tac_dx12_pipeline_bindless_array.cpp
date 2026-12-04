@@ -105,9 +105,7 @@ namespace Tac::Render
       const Binding binding( i );
       const IHandle handle{ mHandles[ i ] };
       if( handle.IsValid() )
-      {
         TAC_CALL( CopyDescriptor( handle, binding, errors ) );
-      }
     }
   }
 
