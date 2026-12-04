@@ -62,7 +62,7 @@ namespace Tac
     for( int i {}; i < n; ++i )
     {
       const MetaMember& member { GetMember( i ) };
-      if( Json * child{ json->FindChild( member.mName ) } )
+      if( const Json* child{ json->FindChild( member.mName ) } )
       {
         member.mMetaType->JsonDeserialize( child, member.Get( v ) );
       }

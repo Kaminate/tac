@@ -7,6 +7,7 @@
 #include "tac-engine-core/graphics/ui/tac_text_edit.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui_state.h"
 #include "tac-engine-core/hid/tac_app_keyboard_api.h"
+#include "tac-engine-core/i18n/tac_localization.h" // UTF8ToCodepointString, CodepointsToUTF8
 
 namespace Tac
 {

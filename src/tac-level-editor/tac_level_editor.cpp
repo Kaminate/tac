@@ -216,7 +216,7 @@ namespace Tac
     void Load( Data& data )
     {
       const ShortFixedString path{ MakePath( data.mWindowName_savefile ) };
-      *data.mShow = Shell::sShellSettings.GetChild( path ).GetValueWithFallback( true );
+      *data.mShow = Shell::sShellSettings.GetChild( path ).GetValueWithFallback( true ).mBoolean;
     }
 
     void Save(Data&data)

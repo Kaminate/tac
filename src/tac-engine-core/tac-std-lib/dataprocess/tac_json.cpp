@@ -4,27 +4,142 @@
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/dataprocess/tac_text_parser.h"
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/string/tac_codepoint.h"
 
 namespace Tac
 {
-  static auto Quote( StringView s ) -> String { return String("\"") + String( s ) + String("\""); }
+  // Wraps the string in quotes, escaping " \ and control characters
+  static auto Quote( StringView s ) -> String
+  {
+    const char* hexDigits{ "0123456789abcdef" };
+    String result;
+    result.reserve( s.size() + 2 );
+    result += '\"';
+    for( const char c : s )
+    {
+      switch( c )
+      {
+        case '\"': result += "\\\""; break;
+        case '\\': result += "\\\\"; break;
+        case '\b': result += "\\b";  break;
+        case '\f': result += "\\f";  break;
+        case '\n': result += "\\n";  break;
+        case '\r': result += "\\r";  break;
+        case '\t': result += "\\t";  break;
+        default:
+        {
+          const unsigned char u{ ( unsigned char )c };
+          if( u < 0x20 ) // Other control characters as \u00XX. Non-ASCII UTF-8 bytes pass through
+          {
+            result += "\\u00";
+            result += hexDigits[ u >> 4 ];
+            result += hexDigits[ u & 0xf ];
+          }
+          else
+          {
+            result += c;
+          }
+        } break;
+      }
+    }
+    result += '\"';
+    return result;
+  }
+
+  // Appends where the parser is, ie "Expected ] (line 3, column 7)"
+  static auto At( const ParseData* parseData, const StringView msg ) -> String
+  {
+    return String() + msg
+      + " (line " + ToString( parseData->GetPosLineNumber() )
+      + ", column " + ToString( parseData->GetPosColumnNumber() ) + ")";
+  }
+
+  static auto HexDigitValue( const char c ) -> int
+  {
+    if( c >= '0' && c <= '9' ) return c - '0';
+    if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+    if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+    return -1;
+  }
+
+  // Parses the 4 hex digits after \u
+  static auto ParseHex4( ParseData* parseData, Errors& errors ) -> unsigned
+  {
+    const char* hex{ parseData->EatBytes( 4 ) };
+    TAC_RAISE_ERROR_IF_RETURN( !hex, At( parseData, "\\u escape needs 4 hex digits" ) );
+    unsigned result{};
+    for( int i{}; i < 4; ++i )
+    {
+      const int digit{ HexDigitValue( hex[ i ] ) };
+      TAC_RAISE_ERROR_IF_RETURN( digit == -1, At( parseData, "\\u escape has an invalid hex digit" ) );
+      result = result * 16 + ( unsigned )digit;
+    }
+    return result;
+  }
+
+  // Parses the \uXXXX escape (the \u is already eaten), including a \uXXXX\uXXXX surrogate pair
+  static auto ParseUnicodeEscape( ParseData* parseData, Errors& errors ) -> Codepoint
+  {
+    TAC_DECL_RET( const u32 high{ ParseHex4( parseData, errors ) } );
+    const bool isHighSurrogate{ high >= 0xd800 && high <= 0xdbff };
+    const bool isLowSurrogate{ high >= 0xdc00 && high <= 0xdfff };
+    TAC_RAISE_ERROR_IF_RETURN( isLowSurrogate,
+                               At( parseData, "\\u escape has a low surrogate without a high surrogate" ) );
+    if( !isHighSurrogate )
+      return high;
+
+    TAC_RAISE_ERROR_IF_RETURN( !parseData->EatStringExpected( "\\u" ),
+                               At( parseData, "\\u escape has a high surrogate without a low surrogate" ) );
+    TAC_DECL_RET( const u32 low{ ParseHex4( parseData, errors ) } );
+    TAC_RAISE_ERROR_IF_RETURN( low < 0xdc00 || low > 0xdfff,
+                               At( parseData, "\\u escape has a high surrogate without a low surrogate" ) );
+    return 0x10000 + ( ( high - 0xd800 ) << 10 ) + ( low - 0xdc00 );
+  }
 
   static void ParseObject( Json* json, ParseData* parseData, Errors& errors );
 
   static void ParseArray( Json* json, ParseData* parseData, Errors& errors );
 
-  static void ParseQuotedString( StringView* stringView, ParseData* parseData, Errors& errors )
+  // Parses a quoted string, unescaping it
+  static auto ParseQuotedString( ParseData* parseData, Errors& errors ) -> String
   {
-    if( parseData->GetRemainingByteCount() < 2 )
-      TAC_RAISE_ERROR( "not enough space for quoted string");
-    const char* quotedStrBegin { parseData->GetPos() };
-    if( *quotedStrBegin != '\"' )
-      TAC_RAISE_ERROR( "string does not begin with quote");
-    parseData->EatByte();
-    if( !parseData->EatUntilCharIsPrev( '\"' ) )
-      TAC_RAISE_ERROR( "string does not end with quote");
-    const char* quotedStrEnd = parseData->GetPos();
-    *stringView = StringView( quotedStrBegin + 1, quotedStrEnd - 1 );
+    const char* openQuote{ parseData->EatByte() };
+    TAC_RAISE_ERROR_IF_RETURN( !openQuote || *openQuote != '\"', At( parseData, "string does not begin with quote" ) );
+    String result;
+    for( ;; )
+    {
+      const char* c{ parseData->EatByte() };
+      TAC_RAISE_ERROR_IF_RETURN( !c, At( parseData, "string does not end with quote" ) );
+      if( *c == '\"' )
+        return result;
+
+      if( *c != '\\' )
+      {
+        result += *c;
+        continue;
+      }
+
+      const char* escaped{ parseData->EatByte() };
+      TAC_RAISE_ERROR_IF_RETURN( !escaped, At( parseData, "string does not end with quote" ) );
+      switch( *escaped )
+      {
+        case '\"': result += '\"'; break;
+        case '\\': result += '\\'; break;
+        case '/':  result += '/';  break;
+        case 'b':  result += '\b'; break;
+        case 'f':  result += '\f'; break;
+        case 'n':  result += '\n'; break;
+        case 'r':  result += '\r'; break;
+        case 't':  result += '\t'; break;
+        case 'u':
+        {
+          TAC_DECL_RET( const Codepoint codepoint{ ParseUnicodeEscape( parseData, errors ) } );
+          char bytes[ 4 ];
+          result += StringView( bytes, EncodeUTF8( codepoint, bytes ) );
+        } break;
+        default:   TAC_RAISE_ERROR_RETURN( At( parseData, String() + "invalid escape \\" + *escaped + " in string" ) );
+      }
+    }
   }
 
   static void ParseUnknownType( Json* json, ParseData* parseData, Errors& errors )
@@ -32,7 +147,7 @@ namespace Tac
     json->Clear();
     parseData->EatWhitespace();
     const char* b { parseData->PeekByte() };
-    TAC_RAISE_ERROR_IF( !b, "Nothing to parse!" );
+    TAC_RAISE_ERROR_IF( !b, At( parseData, "Nothing to parse!" ) );
 
     const char c { *b };
     if( c == '{' )
@@ -45,34 +160,33 @@ namespace Tac
     }
     else if( c == '\"' )
     {
-      StringView s;
-      TAC_CALL( ParseQuotedString( &s, parseData, errors ));
+      TAC_DECL( const String s{ ParseQuotedString( parseData, errors ) } );
       json->SetString( s );
     }
     else if( ( c >= '0' && c <= '9' ) || c == '-' || c == '.' )
     {
       const Optional< double > d{ parseData->EatDouble() };
-      TAC_RAISE_ERROR_IF( !d.HasValue(), "Failed to parse number" );
+      TAC_RAISE_ERROR_IF( !d.HasValue(), At( parseData, "Failed to parse number" ) );
       json->SetNumber( d.GetValue() );
     }
     else if( c == 'n' )
     {
       if( !parseData->EatStringExpected( "null" ) )
-        TAC_RAISE_ERROR( "Failed parsing null" );
+        TAC_RAISE_ERROR( At( parseData, "Failed parsing null" ) );
       json->mType = JsonType::Null;
     }
     else if( c == 't' )
     {
       const StringView str = "true";
       if( !parseData->EatStringExpected( str ) )
-        TAC_RAISE_ERROR( "encountered t but no true" );
+        TAC_RAISE_ERROR( At( parseData, "encountered t but no true" ) );
       json->SetBool( true );
     }
     else if( c == 'f' )
     {
       const StringView str = "false";
       if( !parseData->EatStringExpected( str ) )
-        TAC_RAISE_ERROR( "encountered f but no false" );
+        TAC_RAISE_ERROR( At( parseData, "encountered f but no false" ) );
       json->SetBool( false );
     }
     else if( c == '/' )
@@ -83,7 +197,7 @@ namespace Tac
     else
     {
       const String errorMsg = String( "Unexpected character: " ) + c;
-      TAC_RAISE_ERROR( errorMsg );
+      TAC_RAISE_ERROR( At( parseData, errorMsg ) );
     }
   }
 
@@ -92,7 +206,7 @@ namespace Tac
     json->mType = JsonType::Object;
     parseData->EatWhitespace();
     if( !parseData->EatStringExpected( "{" ) )
-      TAC_RAISE_ERROR( "Expected {" );
+      TAC_RAISE_ERROR( At( parseData, "Expected {" ) );
 
     for( ;; )
     {
@@ -109,11 +223,10 @@ namespace Tac
         continue;
       }
 
-      StringView key;
-      TAC_CALL( ParseQuotedString( &key, parseData, errors ));
-      TAC_RAISE_ERROR_IF( key.empty(), "object key cannot be empty" );
+      TAC_DECL( const String key{ ParseQuotedString( parseData, errors ) } );
+      TAC_RAISE_ERROR_IF( key.empty(), At( parseData, "object key cannot be empty" ) );
       if( !parseData->EatUntilCharIsPrev( ':' ) )
-        TAC_RAISE_ERROR( "Missing : after json key" );
+        TAC_RAISE_ERROR( At( parseData, "Missing : after json key" ) );
       TAC_CALL( ParseUnknownType( &json->GetChild( key ), parseData, errors ));
     }
   }
@@ -123,12 +236,12 @@ namespace Tac
     json->mType = JsonType::Array;
     parseData->EatWhitespace();
     if( !parseData->EatStringExpected( "[" ) )
-      TAC_RAISE_ERROR( "Expected [");
+      TAC_RAISE_ERROR( At( parseData, "Expected [" ) );
     for( ;; )
     {
       parseData->EatWhitespace();
 
-      TAC_RAISE_ERROR_IF( !parseData->GetRemainingByteCount(), "Expected ]" );
+      TAC_RAISE_ERROR_IF( !parseData->GetRemainingByteCount(), At( parseData, "Expected ]" ) );
       
       if( parseData->EatStringExpected( "]" ) )
         break;
@@ -158,8 +271,6 @@ namespace Tac
     return result;
   }
 
-  Json::Json( const Json* json ) : Json( *json ) { }
-
   Json::Json( const Json& json )
   {
     mType = json.mType;
@@ -168,10 +279,10 @@ namespace Tac
     mBoolean = json.mBoolean;
 
     for( const auto& [childKey, childJson] : json.mObjectChildrenMap )
-      GetChild( childKey ) = Json( childJson );
+      GetChild( childKey ) = *childJson;
 
     for( const Json* child : json.mArrayElements )
-      *AddChild() = Json( *child );
+      *AddChild() = *child;
   }
     
   Json::Json( String v )                      { SetString( v ); }
@@ -182,13 +293,16 @@ namespace Tac
   Json::Json()                                { SetNull(); }
   Json::Json( Json&& json ) noexcept          { Swap( json ); };
   Json::~Json()                               { Clear(); }
-  Json::operator String()                     { return mString; }
-  Json::operator JsonNumber()                 { return mNumber; }
-  Json::operator bool()                       { return mBoolean; }
-  void Json::SetNull()                        { mType = JsonType::Null; }
-  void Json::SetNumber( JsonNumber number )   { mType = JsonType::Number; mNumber = number; }
-  void Json::SetString( StringView str )      { mType = JsonType::String; mString = str; }
-  void Json::SetBool( bool b )                { mType = JsonType::Bool; mBoolean = b; }
+  void Json::SetNull()                        { Clear(); mType = JsonType::Null; }
+  void Json::SetNumber( JsonNumber number )   { Clear(); mType = JsonType::Number; mNumber = number; }
+  void Json::SetBool( bool b )                { Clear(); mType = JsonType::Bool; mBoolean = b; }
+  void Json::SetString( StringView str )
+  {
+    String copy{ str };
+    Clear();
+    mType = JsonType::String;
+    mString = move( copy );
+  }
   void Json::Clear()
   {
     for( auto& [_, json] : mObjectChildrenMap )
@@ -271,35 +385,16 @@ namespace Tac
     Tac::Swap( mBoolean, json.mBoolean );
     Tac::Swap( mType, json.mType );
   };
-
-  Json Json::Parse( const char* bytes, int byteCount, Errors& errors )
-  {
-    ParseData parseData( bytes, byteCount );
-
-    Json json;
-    ParseUnknownType( &json, &parseData, errors );
-
-    return json;
-  }
-
-  Json Json::Parse( StringView s, Errors& errors )
-  {
-    ParseData parseData( s.data(), s.size() );
-
-    Json json;
-    ParseUnknownType( &json, &parseData, errors );
-
-    return json;
-  }
-
-  auto Json::FindChild( StringView key ) const -> Json*
+  auto Json::FindChild( StringView key ) const -> const Json*
   {
     auto it{ mObjectChildrenMap.Find( key ) };
-    if( it == mObjectChildrenMap.end() )
-      return nullptr;
+    return it == mObjectChildrenMap.end() ? nullptr : it->second;
+  }
 
-    auto& [_, child] { *it };
-    return child;
+  auto Json::FindChild( StringView key ) dynmc -> dynmc Json*
+  {
+    auto it{ mObjectChildrenMap.Find( key ) };
+    return it == mObjectChildrenMap.end() ? nullptr : it->second;
   }
 
   auto Json::GetChild( StringView key ) -> Json&
@@ -314,24 +409,6 @@ namespace Tac
     mType = JsonType::Object;
     return *child;
   }
-  auto Json::operator[]( StringView key ) -> Json&    { return GetChild( key ); }
-  auto Json::operator[]( const char* key ) -> Json&   { return GetChild( key ); }
-  auto Json::operator[]( int i ) -> Json&
-  {
-    mType = JsonType::Array;
-
-    while( mArrayElements.size() <= i )
-      AddChild();
-
-    return *mArrayElements[ i ];
-  }
-  auto Json::operator = ( const Json& json ) -> Json&     { Json copy( json ); Swap( copy ); return *this; }
-  auto Json::operator = ( const Json* json ) -> Json&     { Json copy( json ); Swap( copy ); return *this; }
-  auto Json::operator = ( Json&& json ) noexcept -> Json& { Json copy( move( json ) ); Swap( copy ); return *this; }
-  auto Json::operator = ( StringView v ) -> Json&         { SetString( v ); return *this; }
-  auto Json::operator = ( JsonNumber v ) -> Json&         { SetNumber( v ); return *this; }
-  auto Json::operator = ( int v ) -> Json&                { SetNumber( ( JsonNumber )v );return *this;  }
-  auto Json::operator = ( bool v ) -> Json&               { SetBool( v ); return *this; }
 
   void Json::AddChild( const Json& json )
   {
@@ -355,9 +432,48 @@ namespace Tac
   auto Json::AddChild( StringView key ) -> Json*
   {
     mType = JsonType::Object;
-    auto child { TAC_NEW Json };
-    mObjectChildrenMap[ key ] = child;
-    return child;
+    TAC_DELETE mObjectChildrenMap[ key ];
+    return mObjectChildrenMap[ key ] = TAC_NEW Json;
+  }
+
+  auto Json::operator[]( StringView key ) -> Json&        { return GetChild( key ); }
+  auto Json::operator[]( const char* key ) -> Json&       { return GetChild( key ); }
+  auto Json::operator[]( int i ) -> Json&
+  {
+    mType = JsonType::Array;
+
+    while( mArrayElements.size() <= i )
+      AddChild();
+
+    return *mArrayElements[ i ];
+  }
+  auto Json::operator = ( const Json& json ) -> Json&     { Json copy( json ); Swap( copy ); return *this; }
+  auto Json::operator = ( Json&& json ) noexcept -> Json& { Json copy( move( json ) ); Swap( copy ); return *this; }
+  auto Json::operator = ( StringView v ) -> Json&         { SetString( v ); return *this; }
+  auto Json::operator = ( const char* v ) -> Json&        { SetString( v ); return *this; }
+  auto Json::operator = ( JsonNumber v ) -> Json&         { SetNumber( v ); return *this; }
+  auto Json::operator = ( int v ) -> Json&                { SetNumber( ( JsonNumber )v );return *this;  }
+  auto Json::operator = ( bool v ) -> Json&               { SetBool( v ); return *this; }
+
+
+  Json Json::Parse( const char* bytes, int byteCount, Errors& errors )
+  {
+    ParseData parseData( bytes, byteCount );
+
+    Json json;
+    ParseUnknownType( &json, &parseData, errors );
+
+    return json;
+  }
+
+  Json Json::Parse( StringView s, Errors& errors )
+  {
+    ParseData parseData( s.data(), s.size() );
+
+    Json json;
+    ParseUnknownType( &json, &parseData, errors );
+
+    return json;
   }
 
 

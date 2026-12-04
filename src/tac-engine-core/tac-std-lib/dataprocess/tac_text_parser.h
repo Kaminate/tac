@@ -46,6 +46,8 @@ namespace Tac
     auto PeekNewline() const -> int;
     auto PeekStringExpected( StringView ) const -> bool;
     auto GetPos() const -> const char*;
+    auto GetPosLineNumber() const -> int;   // 1-indexed
+    auto GetPosColumnNumber() const -> int; // 1-indexed
     auto GetRemainingByteCount() const -> int;
 
     operator bool() const;

@@ -178,6 +178,22 @@ namespace Tac
 
   }
 
+  auto ParseData::GetPosLineNumber() const -> int
+  {
+    int line{ 1 };
+    for( int i{}; i < mIByte; ++i )
+      line += mStr.data()[ i ] == '\n';
+    return line;
+  }
+
+  auto ParseData::GetPosColumnNumber() const -> int
+  {
+    int column{ 1 };
+    for( int i{ mIByte }; i > 0 && mStr.data()[ i - 1 ] != '\n'; --i )
+      ++column;
+    return column;
+  }
+
   auto ParseData::GetRemainingByteCount() const -> int { return mStr.size() - mIByte; }
 
   ParseData::operator bool() const

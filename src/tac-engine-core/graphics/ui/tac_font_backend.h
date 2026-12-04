@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tac_font.h"
-#include "tac-engine-core/i18n/tac_localization.h" // Codepoint
+#include "tac-engine-core/i18n/tac_localization.h" // Language
 #include "tac-std-lib/math/tac_vector2.h" // v2
 #include "tac-std-lib/containers/tac_map.h"
 #include "tac-engine-core/asset/tac_asset.h"

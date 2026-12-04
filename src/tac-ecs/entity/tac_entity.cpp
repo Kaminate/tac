@@ -10,21 +10,23 @@
 
 namespace Tac
 {
-  static auto Vector3FromJson( Json& json ) -> v3
+  static auto Vector3FromJson( const Json& json ) -> v3
   {
-    return {
-      ( float )json[ "x" ].mNumber,
-      ( float )json[ "y" ].mNumber,
-      ( float )json[ "z" ].mNumber, };
+    const auto GetNumber{ [ & ]( const StringView key ) -> float
+    {
+      const Json* child{ json.FindChild( key ) };
+      return child ? ( float )child->mNumber : 0;
+    } };
+    return { GetNumber( "x" ), GetNumber( "y" ), GetNumber( "z" ) };
   }
 
-  static auto Vector3ToJson( v3 v ) -> Json*
+  static auto Vector3ToJson( v3 v ) -> Json
   {
-    static Json json;
+    Json json;
     json.GetChild( "x" ).SetNumber( v.x );
     json.GetChild( "y" ).SetNumber( v.y );
     json.GetChild( "z" ).SetNumber( v.z );
-    return &json;
+    return json;
   }
 }
 
@@ -190,12 +192,12 @@ namespace Tac
                     "This entity has not been spawned, and is therefore missing an ID" );
 
     // If any of these are null, should that be an error?
-    Json* jsonPos { prefabJson.FindChild( "mPosition" ) };
-    Json* jsonScale { prefabJson.FindChild( "mScale" ) };
-    Json* jsonEuler { prefabJson.FindChild( "mEulerRads" ) };
-    Json* jsonName { prefabJson.FindChild( "mName" ) };
-    Json* jsonActive { prefabJson.FindChild( "mActive" ) };
-    Json* jsonStatic { prefabJson.FindChild( "mStatic" ) };
+    const Json* jsonPos { prefabJson.FindChild( "mPosition" ) };
+    const Json* jsonScale { prefabJson.FindChild( "mScale" ) };
+    const Json* jsonEuler { prefabJson.FindChild( "mEulerRads" ) };
+    const Json* jsonName { prefabJson.FindChild( "mName" ) };
+    const Json* jsonActive { prefabJson.FindChild( "mActive" ) };
+    const Json* jsonStatic { prefabJson.FindChild( "mStatic" ) };
 
     Entity* entity { this };
     entity->mRelativeSpace.mPosition = jsonPos ? Vector3FromJson( *jsonPos ) : entity->mRelativeSpace.mPosition;

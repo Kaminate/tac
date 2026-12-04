@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tac-engine-core/i18n/tac_localization.h"
+#include "tac-std-lib/string/tac_codepoint.h"
 #include "tac-std-lib/containers/tac_vector.h"
 //#include "tac-std-lib/tac_core.h"
 

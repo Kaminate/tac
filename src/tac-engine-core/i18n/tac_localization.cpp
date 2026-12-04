@@ -215,66 +215,6 @@ namespace Tac
   {
     return mBegin < mEnd ? *mBegin++ : 0;
   }
-
-  //===--- Codepoint View ---===//
-
-  CodepointView::CodepointView( const Codepoint* codepoints, int codepointCount )
-  {
-    mCodepoints = codepoints;
-    mCodepointCount = codepointCount;
-  }
-
-  CodepointView::CodepointView( const CodepointString& codepointString )
-  {
-    mCodepoints = codepointString.data();
-    mCodepointCount = codepointString.size();
-  }
-
-  auto CodepointView::data() const -> const Codepoint*
-  {
-    return mCodepoints;
-
-  }
-
-  auto CodepointView::begin() const -> const Codepoint*
-  {
-    return mCodepoints;
-  }
-
-  auto CodepointView::end() const -> const Codepoint*
-  {
-    return mCodepoints + mCodepointCount;
-  }
-
-  auto CodepointView::size() const -> int
-  {
-    return mCodepointCount;
-  }
-
-  bool CodepointView::empty() const
-  {
-    return mCodepointCount == 0;
-  }
-
-  auto CodepointView::operator[]( int i ) const -> Codepoint
-  {
-    return mCodepoints[ i ];
-  }
-}
-
-bool Tac::operator != ( CodepointView a, CodepointView b )
-{
-  return !( a == b );
-}
-
-bool Tac::operator == ( CodepointView a, CodepointView b )
-{
-  if( a.size() != b.size() )
-    return false;
-  for( int i{}; i < a.size(); ++i )
-    if( a[ i ] != b[ i ] )
-      return false;
-  return true;
 }
 
 auto Tac::LanguageToStr( Language language ) -> StringView
@@ -317,31 +257,8 @@ auto Tac::CodepointsToUTF8( CodepointView codepointView ) -> StringView
   int len{};
 
   for( Codepoint codepoint : codepointView )
-  {
-    if( codepoint >= 0x10000 )
-    {
-      str[ len++ ] = 0b11110000 | ( 0b00000111 & ( codepoint >> 18 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 12 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 6 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 0 ) );
-    }
-    else if( codepoint >= 0x800 )
-    {
-      str[ len++ ] = 0b11100000 | ( 0b00001111 & ( codepoint >> 12 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 6 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 0 ) );
-    }
-    else if( codepoint >= 0x80 )
-    {
-      str[ len++ ] = 0b11000000 | ( 0b00011111 & ( codepoint >> 6 ) );
-      str[ len++ ] = 0b10000000 | ( 0b00111111 & ( codepoint >> 0 ) );
-    }
-    else
-    {
-      str[ len++ ] = 0b01111111 & codepoint;
-    }
+    len += EncodeUTF8( codepoint, str + len );
 
-  }
   return { str, len };
 }
 
@@ -406,6 +323,4 @@ void Tac::LanguageDebugImgui( StringView, Language* )
   //  return;
   //*language = ( Language )currentItem;
 }
-
-bool Tac::IsAsciiCharacter( Codepoint codepoint ) { return codepoint < ( Codepoint )128; }
 

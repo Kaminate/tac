@@ -24,6 +24,8 @@ namespace Tac
     { "TestFifoQueue",     FifoQueueUnitTest },
     { "TestVector",        VectorUnitTest },
     { "TestStream",        StreamUnitTest },
+    { "TestJsonString",    JsonStringUnitTest },
+    { "TestJson",          JsonUnitTest },
     { "Testm2",            m2UnitTest },
     { "Testm3",            m3UnitTest },
     { "Testv3",            v3UnitTest },

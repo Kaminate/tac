@@ -232,7 +232,7 @@ namespace Tac
   auto TextureLoadJob::CalculateMipCount( int w, int h, SettingsNode settingsNode ) -> int
   {
     int n{ 1 };
-    const bool genMips{ settingsNode.GetChild( "gen mips" ).GetValueWithFallback( true ) };
+    const bool genMips{ settingsNode.GetChild( "gen mips" ).GetValueWithFallback( true ).mBoolean };
     if( genMips )
     {
       for( ;; )
@@ -265,7 +265,7 @@ namespace Tac
     TAC_CALL( settingsRoot.Init( metaPath, errors ) );
 
     SettingsNode settingsNode{ settingsRoot.GetRootNode() };
-    mIs_sRGB = settingsNode.GetChild( "is sRGB" ).GetValueWithFallback( true );
+    mIs_sRGB = settingsNode.GetChild( "is sRGB" ).GetValueWithFallback( true ).mBoolean;
     
     int x{};
     int y{};

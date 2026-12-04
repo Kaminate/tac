@@ -4,10 +4,10 @@
     {
       "Terrain":
       {
-        "mGroundTexturePath": "assets\grass.png",
+        "mGroundTexturePath": "assets\\grass.png",
         "mHeight": 120,
         "mHeightmapTexturePath": "assets/heightmaps/heightmap2.png",
-        "mNoiseTexturePath": "assets\shadertoy_gray_noise_med_256x256.png",
+        "mNoiseTexturePath": "assets\\shadertoy_gray_noise_med_256x256.png",
         "mSideLength": 1049.900024,
         "mSideVertexCount": 512
       },

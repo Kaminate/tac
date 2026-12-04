@@ -8,6 +8,7 @@ target_sources( TacStdLib
   tac_string_format.h
   tac_string_identifier.h
   tac_string_util.h
+  tac_codepoint.h
   PRIVATE
   tac_string.cpp
   tac_string_meta.cpp
@@ -16,5 +17,6 @@ target_sources( TacStdLib
   tac_string_literal.cpp
   tac_string_identifier.cpp
   tac_string_util.cpp
+  tac_codepoint.cpp
 )
 

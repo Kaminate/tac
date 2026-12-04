@@ -15,6 +15,8 @@ namespace Tac
 
   // tac_test_serialization.cpp
   void StreamUnitTest();
+  void JsonStringUnitTest();
+  void JsonUnitTest();
 
   // tac_test_math.cpp
   void m2UnitTest();

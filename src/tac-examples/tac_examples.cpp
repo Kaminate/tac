@@ -66,7 +66,7 @@ namespace Tac
 
     ExampleRegistryPopulate();
     SettingsNode childNode{ Shell::sShellSettings.GetChild( "Example.Name" ) };
-    const String settingExampleName { childNode.GetValueWithFallback( "" ) };
+    const String settingExampleName { childNode.GetValueWithFallback( "" ).mString };
     const int    settingExampleIndex { GetExampleIndex( settingExampleName ) };
     SetNextExample( settingExampleIndex );
     TAC_CALL( GamePresentation::Init( errors ));

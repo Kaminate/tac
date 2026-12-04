@@ -1,5 +1,6 @@
 #include "tac_tests.h"
 
+#include "tac-std-lib/dataprocess/tac_json.h"
 #include "tac-std-lib/dataprocess/tac_serialization.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/error/tac_error_handling.h"
@@ -28,4 +29,93 @@ void Tac::StreamUnitTest()
   // Reading past the end is an error, not an assert
   readStream.Read< int >( errors );
   TAC_ASSERT( errors );
+}
+
+void Tac::JsonStringUnitTest()
+{
+  // Strings that need escaping survive a Stringify/Parse round trip, in values and keys
+  {
+    const StringView tricky{ "say \"hi\" C:\\dir\\ \n\t\r\b\f \x01 \xc3\xa9 /" };
+    Json json;
+    json[ "value" ] = tricky;
+    json[ "key \"with\" \\quotes" ] = "x";
+
+    Errors errors;
+    Json parsed{ Json::Parse( json.Stringify(), errors ) };
+    TAC_ASSERT( !errors );
+    TAC_ASSERT( StringView( parsed[ "value" ].mString ) == tricky );
+    TAC_ASSERT( parsed[ "key \"with\" \\quotes" ].mString == "x" );
+  }
+
+  // Every escape the spec allows, including a surrogate pair
+  {
+    Errors errors;
+    Json parsed{ Json::Parse( R"({ "a": "\"\\\/\b\f\n\r\t\u00e9\ud83d\ude00" })", errors ) };
+    TAC_ASSERT( !errors );
+    TAC_ASSERT( parsed[ "a" ].mString == "\"\\/\b\f\n\r\t\xc3\xa9\xf0\x9f\x98\x80" );
+  }
+
+  // Malformed strings are errors
+  for( const char* bad : { R"({ "a": "\q" })",          // unknown escape
+                           R"({ "a": "\u12" })",        // short \u
+                           R"({ "a": "\ude00" })",      // low surrogate alone
+                           R"({ "a": "\ud83d" })",      // high surrogate alone
+                           R"({ "a": "unterminated )" } )
+  {
+    Errors errors;
+    const Json parsed{ Json::Parse( bad, errors ) };
+    TAC_ASSERT( errors );
+  }
+}
+
+void Tac::JsonUnitTest()
+{
+  // Setting a value on an object or array removes its old children
+  {
+    Json json;
+    json[ "a" ][ "b" ] = 1;
+    json[ "a" ] = "x";
+    TAC_ASSERT( json[ "a" ].mType == JsonType::String );
+    TAC_ASSERT( json[ "a" ].mObjectChildrenMap.empty() );
+
+    json[ "c" ][ 0 ] = 1;
+    json[ "c" ] = 2;
+    TAC_ASSERT( json[ "c" ].mArrayElements.empty() );
+  }
+
+  // Setting a node to a string that lives in its own child
+  {
+    Json json;
+    json[ "a" ][ "b" ] = "inner";
+    Json& a{ json[ "a" ] };
+    a = StringView( a[ "b" ].mString );
+    TAC_ASSERT( a.mString == "inner" );
+  }
+
+  // AddChild( key ) replaces an existing child
+  {
+    Json json;
+    *json.AddChild( StringView( "a" ) ) = 1;
+    *json.AddChild( StringView( "a" ) ) = 2;
+    TAC_ASSERT( json.mObjectChildrenMap.size() == 1 );
+    TAC_ASSERT( json[ "a" ].mNumber == 2 );
+  }
+
+  // FindChild
+  {
+    Json json;
+    json[ "a" ] = true;
+    const Json& constJson{ json };
+    const Json* found{ constJson.FindChild( "a" ) };
+    TAC_ASSERT( found && found->mBoolean );
+    TAC_ASSERT( !constJson.FindChild( "b" ) );
+  }
+
+  // Parse errors say where they happened
+  {
+    Errors errors;
+    const Json parsed{ Json::Parse( "{\n  \"a\": 1,\n  \"b\": tru\n}", errors ) };
+    TAC_ASSERT( errors );
+    TAC_ASSERT( errors.GetMessage().contains( "(line 3, column 8)" ) );
+  }
 }

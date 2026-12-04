@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/math/tac_math.h" // Min/Max
 #include "tac-std-lib/string/tac_string.h"
+#include "tac-engine-core/i18n/tac_localization.h" // UTF8ToCodepointString, CodepointsToUTF8
 
 namespace Tac
 {

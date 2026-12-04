@@ -5,6 +5,7 @@
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/string/tac_codepoint.h"
 
 void Tac::StringUnitTest()
 {
@@ -130,5 +131,30 @@ void Tac::StringUnitTest()
     const char* b { s.begin() };
     const char* e { s.end() };
     TAC_ASSERT( e - b == 2 );
+  }
+
+  // EncodeUTF8, at the edges of each byte count
+  {
+    struct Case { Codepoint mCodepoint; StringView mUTF8; };
+    const Case cases[]
+    {
+      { 0x24,     "\x24" },
+      { 0x7f,     "\x7f" },
+      { 0x80,     "\xc2\x80" },
+      { 0xe9,     "\xc3\xa9" },
+      { 0x7ff,    "\xdf\xbf" },
+      { 0x800,    "\xe0\xa0\x80" },
+      { 0x20ac,   "\xe2\x82\xac" },
+      { 0xffff,   "\xef\xbf\xbf" },
+      { 0x10000,  "\xf0\x90\x80\x80" },
+      { 0x1f600,  "\xf0\x9f\x98\x80" },
+      { 0x10ffff, "\xf4\x8f\xbf\xbf" },
+    };
+    for( const Case& c : cases )
+    {
+      char bytes[ 4 ];
+      const int n{ EncodeUTF8( c.mCodepoint, bytes ) };
+      TAC_ASSERT( StringView( bytes, n ) == c.mUTF8 );
+    }
   }
 }

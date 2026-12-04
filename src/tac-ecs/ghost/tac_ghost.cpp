@@ -120,7 +120,7 @@ namespace Tac
 
     const String serverTypeGameClient { TAC_TYPESAFE_STRINGIFY_TYPE( ScriptGameClient ) };
     const String serverType {
-      Shell::sShellSettings.GetChild( "server type" ).GetValueWithFallback( serverTypeGameClient ) };
+      Shell::sShellSettings.GetChild( "server type" ).GetValueWithFallback( serverTypeGameClient ).mString };
 
 #if TAC_TEMPORARILY_DISABLED()
     ScriptThread* child {};

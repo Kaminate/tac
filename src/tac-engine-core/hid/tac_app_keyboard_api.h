@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tac-engine-core/i18n/tac_localization.h" // Codepoint
+#include "tac-std-lib/string/tac_codepoint.h"
 #include "tac-engine-core/hid/tac_key.h" // Tac::Key
 #include "tac-engine-core/shell/tac_shell_time.h" // TimeDelta
 #include "tac-std-lib/containers/tac_span.h"

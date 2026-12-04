@@ -1,7 +1,6 @@
 // This file implements the JavaScript Object Notation,
+
 // which is a file format for de/serializing data
-//
-// TODO: Add escape sequences: \" \\ \/ \b \f \n \r \t \u
 
 #pragma once
 
@@ -13,8 +12,6 @@ namespace Tac
 {
   struct Errors;
   using JsonNumber = double;
-
-  const bool JsonParseDebug {};
 
 	enum class JsonType
 	{
@@ -44,7 +41,7 @@ namespace Tac
 		Json();
     Json( Json&& ) noexcept;
     Json( const Json& );
-    Json( const Json* );
+    Json( const Json* ) = delete;
 		~Json();
 
     static Json Parse( StringView, Errors& );
@@ -59,8 +56,9 @@ namespace Tac
 		void SetBool( bool );
 		void SetString( StringView );
 		auto operator = ( const Json& ) -> Json&;
-		auto operator = ( const Json* ) -> Json&;
+		auto operator = ( const Json* ) -> Json& = delete;
 		auto operator = ( StringView ) -> Json&;
+		auto operator = ( const char* ) -> Json&;
 		auto operator = ( JsonNumber ) -> Json&;
 		auto operator = ( int ) -> Json&;
 		auto operator = ( bool ) -> Json&;
@@ -74,15 +72,13 @@ namespace Tac
     // you can use addchild for arrays but not objects
 		auto AddChild( StringView ) -> Json*;
 		auto GetChild( StringView ) -> Json&;
-		auto FindChild( StringView ) const -> Json*;
+		auto FindChild( StringView ) const -> const Json*;
+		auto FindChild( StringView ) dynmc -> dynmc Json*;
 		auto HasChild( StringView ) -> bool;
 		auto Stringify( const Indentation* = nullptr, int tabCount = 0 ) const -> String;
 		auto operator[]( StringView ) -> Json&;
 		auto operator[]( const char* ) -> Json&;
 		auto operator[]( int ) -> Json&;
-		operator String();
-		operator JsonNumber();
-		operator bool();
 
     Map< String, Json* >      mObjectChildrenMap {};
     String                    mString            {};

@@ -65,7 +65,7 @@ namespace Tac
     TAC_ASSERT(!prefabPath.empty());
     SettingsNode frames{ Shell::sShellSettings.GetChild( "prefabCameraRefFrames" ) };
     for( SettingsNode node : frames.GetChildrenArray()  )
-      if( node.GetChild( "path" ).GetValue() == prefabPath )
+      if( StringView( node.GetChild( "path" ).GetValue().mString ) == prefabPath )
         return node;
     return frames.GetChild( "[0]" ); // create if not exist
   }
