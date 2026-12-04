@@ -5,16 +5,16 @@
 #else
   #include <cstdlib>
   #include <cstring>
+  #include <atomic>
 #endif
 
 namespace Tac
 {
   static thread_local StackFrame sNewStackFrame;
 
-  // these should be atomic
-  static int memAllocCounter;
-  static int memFreeCounter;
-  static int memCount;
+  static std::atomic< int > memAllocCounter;
+  static std::atomic< int > memFreeCounter;
+  static std::atomic< int > memCount;
 }
 
 // Generally speaking, there should be no dynmaic allocations per frame
@@ -31,8 +31,8 @@ auto Tac::Allocate( const std::size_t sz ) -> void*
   // track dynamic memory allocations
   //if( GameTimer::GetElapsedTime() > 2)
   {
-    ++memAllocCounter;
-    ++memCount;
+    memAllocCounter.fetch_add( 1, std::memory_order_relaxed );
+    memCount.fetch_add( 1, std::memory_order_relaxed );
   }
   return result;
 }
@@ -47,8 +47,8 @@ void  Tac::Deallocate( void* ptr )
 {
   if( ptr )
   {
-    ++memFreeCounter;
-    --memCount;
+    memFreeCounter.fetch_add( 1, std::memory_order_relaxed );
+    memCount.fetch_sub( 1, std::memory_order_relaxed );
     std::free( ptr );
   }
 }
