@@ -23,10 +23,7 @@ auto Tac::Allocate( const std::size_t sz ) -> void*
   void* result{ std::malloc( sz ) };
   
   if constexpr( kIsDebugMode )
-  {
-    // hmm
-    std::memset( result, 0, sz );
-  }
+    std::memset( result, 0xCD, sz );
 
   // track dynamic memory allocations
   //if( GameTimer::GetElapsedTime() > 2)
