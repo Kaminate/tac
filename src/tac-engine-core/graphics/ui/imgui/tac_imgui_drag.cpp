@@ -275,7 +275,7 @@ namespace Tac
 
   static void DragFloatSetter( const StringView from, void* to )
   {
-    *( float* )to = ( float )Atof( from.c_str() );
+    *( float* )to = Atof( from );
   };
 
   static void DragFloatMouseHandler( float mouseChangeSinceBeginningOfDrag,
@@ -294,7 +294,7 @@ namespace Tac
 
   static void DragIntSetter( const StringView from, void* to )
   {
-    *( int* )to = Atoi( from.c_str() );
+    *( int* )to = Atoi( from );
   };
 
   static void DragIntMouseHandler ( float mouseChangeSinceBeginningOfDrag,

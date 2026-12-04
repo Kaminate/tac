@@ -324,7 +324,7 @@ namespace Tac
 
   static void UpdateEquation_worldspace( TextBlockDef& def)
   {
-    const StringView eqStr{ def.mLaTeX };
+    const String& eqStr{ def.mLaTeX };
     const v2 pos_worldspace{ def.mPos_worldspace };
     dynmc float fontSize_worldspace{ def.mScaleMultiplier };
     switch( def.mStyle )

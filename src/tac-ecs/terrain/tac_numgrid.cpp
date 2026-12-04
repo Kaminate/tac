@@ -85,7 +85,7 @@ namespace Tac
       if( ImGuiButton( "Remove" ) )
         numGrid->mImages[ i ] = {};
       if( ImGuiButton( "Change" ) )
-        if( AssetPathStringView newPath{ AssetOpenDialog( numGridErrors ) } )
+        if( const AssetPathStringView newPath{ AssetOpenDialog( numGridErrors ) }; !newPath.empty() )
           numGrid->mImages[ i ] = newPath;
       ImGuiEndGroup();
 

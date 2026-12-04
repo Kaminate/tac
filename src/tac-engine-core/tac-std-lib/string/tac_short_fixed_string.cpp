@@ -8,9 +8,6 @@ namespace Tac
   {
     const int oldSize { *data.mSize };
     const int maxSize { data.mCapacity - 1 };
-    if( oldSize == maxSize )
-      return;
-
     dynmc int n{ sv.size() };
     if( oldSize + n > maxSize )
       n = maxSize - oldSize;
@@ -19,7 +16,7 @@ namespace Tac
     MemCpy( data.mBuf + oldSize, src, n );
     const StringView dots{ "..." };
     if( n != sv.size() )
-      MemCpy( data.mBuf + maxSize - dots.size(), dots, dots.size() );
+      MemCpy( data.mBuf + maxSize - dots.size(), dots.data(), dots.size() );
 
     const int newSize{ *data.mSize + n };
     *data.mSize = newSize;

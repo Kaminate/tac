@@ -69,7 +69,7 @@ namespace Tac
       }
 
       TAC_ASSERT( oldRoot != root );
-      TAC_ASSERT( StrCmp( oldPath, path ) );
+      TAC_ASSERT( !( oldPath == path ) );
     }
     TAC_ASSERT( root != mJson );
     return { mRoot, root };

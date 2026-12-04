@@ -1,5 +1,7 @@
 #include "tac_pix_runtime.h" // self-inc
 
+#include "tac-std-lib/string/tac_short_fixed_string.h"
+
 /*
   https://developercommunity.visualstudio.com/t/Compiler-bug-with-import-std-throwing-/10706221
 
@@ -81,10 +83,11 @@ namespace Tac::Render
   void PixRuntimeApi::BeginEvent( ID3D12GraphicsCommandList* commandList, StringView str )
   {
     TAC_ASSERT( sInitialized );
+    const ShortFixedString name{ str }; // PIX needs a null-terminated string
 #if TAC_IS_COMPILER_BROKEN()
-      sBeginEvent(commandList, sDefaultColor, str );
+      sBeginEvent(commandList, sDefaultColor, name.data() );
 #else
-      PIXBeginEvent( commandList, PIX_COLOR_DEFAULT, str );
+      PIXBeginEvent( commandList, PIX_COLOR_DEFAULT, name.data() );
 #endif
   }
 
@@ -101,10 +104,11 @@ namespace Tac::Render
   void PixRuntimeApi::SetMarker( ID3D12GraphicsCommandList* commandList, StringView str )
   {
     TAC_ASSERT( sInitialized );
+    const ShortFixedString name{ str }; // PIX needs a null-terminated string
 #if TAC_IS_COMPILER_BROKEN()
-    sSetMarker( commandList, sDefaultColor, str );
+    sSetMarker( commandList, sDefaultColor, name.data() );
 #else
-    PIXSetMarker( commandList, PIX_COLOR_DEFAULT, str );
+    PIXSetMarker( commandList, PIX_COLOR_DEFAULT, name.data() );
 #endif
   }
 

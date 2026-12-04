@@ -341,7 +341,7 @@ namespace Tac
   {
     if constexpr( kIsDebugMode )
     {
-      std::cout << sv.c_str();
+      std::cout.write( sv.data(), sv.size() );
     }
 
     sLog.LogMessagePrint( sv );
@@ -359,8 +359,7 @@ namespace Tac
   {
     if constexpr( kIsDebugMode )
     {
-      const char* szstr{ sv.c_str() };
-      std::cout << szstr << std::endl;
+      std::cout.write( sv.data(), sv.size() ) << std::endl;
     }
 
     sLog.LogMessagePrintLine( sv );

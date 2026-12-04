@@ -5,6 +5,8 @@
 
 namespace Tac
 {
+  // Guaranteed to be null terminated.
+  // If the string is too long, it will be truncated with "..."
   struct ShortFixedString
   {
     struct Data // For va() in tac_string_format.h

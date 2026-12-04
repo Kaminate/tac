@@ -3,12 +3,10 @@
 namespace Tac
 {
   StringView::StringView( const char* str ) : mStr( str ), mLen( str ? StrLen( str ) : 0 ) { }
-  StringView::operator const char* ( ) const                  { return mStr; }
   auto StringView::data() const -> const char*                { return mStr; }
   auto StringView::size() const -> int                        { return mLen; }
   auto StringView::begin() const -> const char*               { return mStr; }
   auto StringView::end() const -> const char*                 { return mStr + mLen; }
-  auto StringView::c_str() const -> const char*               { return mStr; }
   bool StringView::empty() const                              { return mLen == 0; }
   auto StringView::find_last_of( const StringView s ) const -> int
   {

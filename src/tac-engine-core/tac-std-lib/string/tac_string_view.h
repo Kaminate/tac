@@ -21,12 +21,10 @@ namespace Tac
     StringView( int ) = delete; // prevent StringView( 0 ) from compiling
     constexpr StringView( const char*, int );
     constexpr StringView( const char*, const char* );
-    operator const char* () const;
     auto data() const -> const char*;
     auto size() const -> int;
     auto begin() const -> const char*;
     auto end() const -> const char*;
-    auto c_str() const -> const char*;
     bool empty() const;
 
     //   searches this stringview for the last character which matches

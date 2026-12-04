@@ -105,17 +105,17 @@ namespace Tac
 
   static auto Win32OSGetLoadedDLL( StringView name ) -> void*
   {
-    return GetModuleHandleA( name.c_str() ) ;
+    return GetModuleHandleA( String( name ).c_str() ) ;
   }
 
   static auto Win32OSLoadDLL( StringView path ) -> void*
   {
-    return LoadLibraryA( path.c_str() );
+    return LoadLibraryA( String( path ).c_str() );
   }
 
   static auto Win32OSGetProcAddr( void* dll, StringView path ) -> void*
   {
-    return GetProcAddress( ( HMODULE )dll, path.c_str() );
+    return GetProcAddress( ( HMODULE )dll, String( path ).c_str() );
   }
 
   static void Win32OSOpenPath( const UTF8Path& path, Errors& errors )
