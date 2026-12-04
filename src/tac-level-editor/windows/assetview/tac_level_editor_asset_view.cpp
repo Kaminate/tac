@@ -115,7 +115,6 @@ namespace Tac
     {
       TAC_ON_DESTRUCT( loadedModel->mAttemptedToLoadEntity = true );
 
-      ++asdf;
       // todo: async
       TAC_DECL( const String fileStr{ LoadFilePath( path, errors ) } );
       const void* fileBytes{ fileStr.data() };

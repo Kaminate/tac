@@ -53,14 +53,10 @@ namespace Tac::Render::DebugGroup
 
   void Stack::AssertNodeHeights() const
   {
-
     for( const Render::DebugGroup::Node& node : mNodes )
     {
-      ++asdf;
       TAC_ASSERT( node.mHeight < 100 );
-      ++asdf;
       TAC_ASSERT( node.mHeight >= 0 );
-      ++asdf;
     }
   }
 

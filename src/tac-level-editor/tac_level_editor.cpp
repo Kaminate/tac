@@ -270,9 +270,6 @@ namespace Tac
 
   void Creation::Uninit( Errors& )
   {
-
-    LogApi::LogHACK_HACK_HACK____STOP_LOGGING();
-
     ShowWindowHelper::GetInstance().Save();
     IconRenderer::Uninit();
     WidgetRenderer::Uninit();

@@ -492,8 +492,6 @@ namespace Tac
             .mNormal   { normal },
             .mColor    { color },
           };
-          TAC_NO_OP;
-          ++asdf;
         }
       }
 

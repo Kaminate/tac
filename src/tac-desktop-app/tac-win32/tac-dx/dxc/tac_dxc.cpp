@@ -238,8 +238,6 @@ namespace Tac::Render
 
       D3D12_SHADER_BUFFER_DESC desc{}; // ie CBufferPerFrame, CBufferPerObject
       cBuf->GetDesc( &desc );
-
-      ++asdf;
     }
 
     for( UINT iRsc {}; iRsc < shaderDesc.BoundResources; ++iRsc )
@@ -247,7 +245,6 @@ namespace Tac::Render
       // ie: CBufferPerFrame, CBufferPerObject, "linearSampler", "image"
       D3D12_SHADER_INPUT_BIND_DESC desc; 
       shaderReflection->GetResourceBindingDesc( iRsc, &desc );
-      ++asdf;
 
       // see also definition of D3D12_SHADER_INPUT_BIND_DESC for desc of each parameter
 
@@ -283,7 +280,6 @@ namespace Tac::Render
         };
         reflInfo->mInputs.push_back( input );
       }
-      ++asdf;
     }
 
     for( UINT iOutput {}; iOutput < shaderDesc.OutputParameters; ++iOutput )
@@ -291,7 +287,6 @@ namespace Tac::Render
       // ie: SV_POSITION, SV_TARGET, etc
       D3D12_SIGNATURE_PARAMETER_DESC desc;
       shaderReflection->GetOutputParameterDesc( iOutput, &desc );
-      ++asdf;
     }
 
     reflInfo->mReflBlobs.push_back( reflBlob );
@@ -409,9 +404,7 @@ namespace Tac::Render
       for( UINT32 i {}; i < n; ++i )
       {
         //DXC_OUT_KIND kind { pResults->GetOutputByIndex( i ) };
-        ++asdf;
       }
-      ++asdf;
     }
 
     dynmc DXCArgHelper::Params argHelperSetup

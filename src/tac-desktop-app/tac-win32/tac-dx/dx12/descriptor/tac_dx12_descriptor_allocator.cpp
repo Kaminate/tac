@@ -288,9 +288,7 @@ namespace Tac::Render
       if constexpr( kIsDebugMode )
       {
         OS::OSDebugBreak();
-
         DebugPrint();
-        ++asdf;
       }
 
       return {};
@@ -500,8 +498,6 @@ namespace Tac::Render
     const String dbgTitle{  "Free( idx " + ToString( ( int )index ) + " )" };
     if( mOwner->GetType() == TAC_GPU_REGION_DEBUG_TYPE )
     {
-      if( (int)index == 2 )
-        ++asdf;
       DebugTitleBegin( dbgTitle );
     }
 #endif

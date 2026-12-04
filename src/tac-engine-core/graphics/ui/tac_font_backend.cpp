@@ -465,9 +465,6 @@ namespace Tac
       {
         checkerboard = 1 - checkerboard;
 
-        if( r == 6 && c == 8 )
-          ++asdf;
-
         const u8 val{ vals[ checkerboard ] };
         const int beginRow{ r * ( FontCellPxHeight + BilinearFilteringPadding ) };
         const int beginColumn{ c * ( FontCellPxWidth + BilinearFilteringPadding ) };
