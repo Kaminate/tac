@@ -118,10 +118,10 @@ namespace Tac
     flags.Set( MaterialFlags::kIsGLTF_PBR_SpecularGlossiness,
                material->mIsGlTF_PBR_SpecularGlossiness );
 
-    TAC_CALL_RET( Render::IBindlessArray::Binding diffuse{
+    TAC_DECL_RET( Render::IBindlessArray::Binding diffuse{
       TextureAssetManager::GetBindlessIndex( material->mTextureDiffuse, errors ) } );
 
-    TAC_CALL_RET( Render::IBindlessArray::Binding specular{
+    TAC_DECL_RET( Render::IBindlessArray::Binding specular{
       TextureAssetManager::GetBindlessIndex( material->mTextureSpecular, errors ) } );
 
     /*
@@ -243,7 +243,7 @@ namespace Tac
       if( !material->mRenderEnabled )
         continue;
 
-      TAC_CALL( const Mesh * mesh{
+      TAC_DECL( const Mesh * mesh{
         ModelAssetManager::GetMesh(
           ModelAssetManager::Params
           {
@@ -256,11 +256,11 @@ namespace Tac
 
       TAC_RENDER_GROUP_BLOCK( renderContext, model->mEntity->mName );
 
-      TAC_CALL( Render::RenderMaterial* renderMaterial{
+      TAC_DECL( Render::RenderMaterial* renderMaterial{
         Render::RenderMaterialApi::GetRenderMaterial( material, errors ) } );
 
 
-      TAC_CALL( const ConstBufData_Material constBufData_Material{
+      TAC_DECL( const ConstBufData_Material constBufData_Material{
         GetMaterialParams( material, errors ) } );
       TAC_CALL( renderContext->UpdateBufferSimple( sConstBufHandle_Material,
                                                    constBufData_Material,

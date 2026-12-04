@@ -57,12 +57,12 @@ namespace Tac
 
   void ClientData::ReadSnapshotBody( ReadStream* reader, Errors& errors )
   {
-    TAC_CALL( const GameTime newGameTime{ reader->Read< GameTime >( errors ) } );
+    TAC_DECL( const GameTime newGameTime{ reader->Read< GameTime >( errors ) } );
     if( World* latestSnapshot{ mSnapshots.GetLatestSnapshot() };
       newGameTime < latestSnapshot->mElapsedSecs )
       return;
 
-    TAC_CALL( const GameTime oldGameTime{ reader->Read<GameTime >( errors ) } );
+    TAC_DECL( const GameTime oldGameTime{ reader->Read<GameTime >( errors ) } );
 
     World* snapshotFrom { mSnapshots.FindSnapshot( oldGameTime ) };
     if( !snapshotFrom )
@@ -99,7 +99,7 @@ namespace Tac
   {
     ReadStream readStream{ .mBytes { ( const char* )bytes, byteCount }, };
 
-    TAC_CALL( const NetMsgType networkMessage{ ReadNetMsgHeader( &readStream, errors ) } );
+    TAC_DECL( const NetMsgType networkMessage{ ReadNetMsgHeader( &readStream, errors ) } );
 
     switch( networkMessage )
     {

@@ -351,7 +351,7 @@ namespace Tac
     // Indicates that recording to the command list has finished.
     TAC_DX12_CALL( m_commandList->Close() );
 
-    TAC_CALL( const FenceSignal signalValue {
+    TAC_DECL( const FenceSignal signalValue {
       mCommandQueue.ExecuteCommandList( m_commandList.Get(), errors ) } );
 
     // wait until assets have been uploaded to the GPU.
@@ -601,7 +601,7 @@ namespace Tac
     // Indicates that recording to the command list has finished.
     TAC_DX12_CALL( m_commandList->Close() );
 
-    TAC_CALL( const FenceSignal signalValue{
+    TAC_DECL( const FenceSignal signalValue{
       mCommandQueue.ExecuteCommandList( m_commandList.Get(), errors ) } );
 
     // wait until assets have been uploaded to the GPU.
@@ -653,7 +653,7 @@ namespace Tac
                                 .RegisterSpace  {},
                              } );
 
-    m_rootSignature = TAC_CALL( builder.Build( errors ) );
+    TAC_CALL( m_rootSignature = builder.Build( errors ) );
     DX12SetName( m_rootSignature, "My Root Signature" );
   }
 
@@ -692,9 +692,9 @@ namespace Tac
       .mDevice    { m_device.Get() },
     };
 
-    TAC_CALL( const DX12ExampleProgramCompiler compiler( programParams, errors ) );
+    TAC_DECL( const DX12ExampleProgramCompiler compiler( programParams, errors ) );
 
-    TAC_CALL( const DX12ExampleProgramCompiler::Result compileResult{
+    TAC_DECL( const DX12ExampleProgramCompiler::Result compileResult{
       compiler.Compile( shaderAssetPath, errors ) } );
 
 
@@ -991,7 +991,7 @@ namespace Tac
         constexpr int byteAlign{ D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT };
         constexpr int byteCount{ RoundUpToNearestMultiple( sizeof( MyCBufType ), byteAlign ) };
 
-        TAC_CALL( DX12ExampleGPUUploadAllocator::DynAlloc allocation{
+        TAC_DECL( DX12ExampleGPUUploadAllocator::DynAlloc allocation{
           mUploadAllocator.Allocate( byteCount, errors ) } );
 
         MemCpy( allocation.mCPUAddr, &cbuf, sizeof( MyCBufType ) );
@@ -1231,7 +1231,7 @@ namespace Tac
     TAC_CALL( CreateTexture( errors ) );
     TAC_CALL( PopulateCommandList( errors ) );
 
-    TAC_CALL( const FenceSignal signalValue{
+    TAC_DECL( const FenceSignal signalValue{
       mCommandQueue.ExecuteCommandList( m_commandList.Get(), errors ) } );
 
     mUploadAllocator.FreeAll( signalValue );

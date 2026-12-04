@@ -244,21 +244,21 @@ namespace Tac
 
   void EntityDiffs::ReadDeleted( World* world, ReadStream* reader, Errors& errors )
   {
-    TAC_CALL( const EntityCount numDeletedEntities{ reader->Read< EntityCount >( errors ) } );
+    TAC_DECL( const EntityCount numDeletedEntities{ reader->Read< EntityCount >( errors ) } );
     for( EntityCount i{}; i < numDeletedEntities; ++i )
     {
-      TAC_CALL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
+      TAC_DECL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
       world->KillEntity( entityUUID );
     }
   }
 
   void EntityDiffs::ReadCreated( World* world, ReadStream* reader, Errors& errors )
   {
-    TAC_CALL( const EntityCount n{ reader->Read< EntityCount >( errors ) } );
+    TAC_DECL( const EntityCount n{ reader->Read< EntityCount >( errors ) } );
     for( EntityCount i{}; i < n; ++i )
     {
-      TAC_CALL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
-      TAC_CALL( const ComponentRegistryBits componentRegistryBits{
+      TAC_DECL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
+      TAC_DECL( const ComponentRegistryBits componentRegistryBits{
         reader->Read< ComponentRegistryBits >( errors ) } );
 
       Entity* entity { world->SpawnEntity( entityUUID ) };
@@ -277,15 +277,15 @@ namespace Tac
 
   void EntityDiffs::ReadModified( World* world, ReadStream* reader, Errors& errors )
   {
-    TAC_CALL( const EntityCount n{ reader->Read< EntityCount >( errors ) } );
+    TAC_DECL( const EntityCount n{ reader->Read< EntityCount >( errors ) } );
     for( EntityCount i {}; i < n; ++i )
     {
-      TAC_CALL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
+      TAC_DECL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
 
       Entity* entity { world->FindEntity( entityUUID ) };
 
       const ComponentRegistryBits oldComponents( entity );
-      TAC_CALL( const ComponentRegistryBits newComponents{
+      TAC_DECL( const ComponentRegistryBits newComponents{
         reader->Read< ComponentRegistryBits >( errors ) } );
 
       for( const ComponentInfo& componentInfo : ComponentInfo::Iterate() )

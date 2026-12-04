@@ -166,7 +166,7 @@ namespace Tac
 #endif
     };
 
-    TAC_CALL( Render::IContext::Scope renderContext{
+    TAC_DECL( Render::IContext::Scope renderContext{
       renderDevice->CreateRenderContext( errors ) } );
     renderContext->SetRenderTargets( renderTargets );
     renderContext->SetPipeline( mPipeline );

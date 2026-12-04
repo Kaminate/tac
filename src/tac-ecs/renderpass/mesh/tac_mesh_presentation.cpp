@@ -224,7 +224,7 @@ namespace Tac
                                           Errors& errors )
   {
     TAC_UNUSED_PARAMETER( viewId );
-    TAC_CALL( const Mesh* mesh{ LoadModel( model, errors ) } );
+    TAC_DECL( const Mesh* mesh{ LoadModel( model, errors ) } );
     if( !mesh )
       return;
 

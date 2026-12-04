@@ -91,7 +91,7 @@ namespace Tac::Render
     // Indicates that recording to the command list has finished.
     TAC_DX12_CALL( commandList->Close() );
 
-    TAC_CALL( const FenceSignal fenceSignal{
+    TAC_DECL( const FenceSignal fenceSignal{
       commandQueue->ExecuteCommandList( commandList, errors ) }  );
 
     if( mState.mSynchronous )
@@ -124,7 +124,7 @@ namespace Tac::Render
     TAC_ASSERT( !mCommandAllocator );
     TAC_ASSERT( commandAllocatorPool );
 
-    mCommandAllocator = TAC_CALL( commandAllocatorPool->GetAllocator( errors ) );
+    TAC_CALL( mCommandAllocator = commandAllocatorPool->GetAllocator( errors ) );
 
     // Command list allocators can only be reset when the associated 
     // command lists have finished execution on the GPU; apps should use 

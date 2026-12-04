@@ -80,7 +80,7 @@ namespace Tac
   static auto MousePickingEntityModel( const Model* model, Errors& errors ) -> RaycastResult
   {
     const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
-    TAC_CALL_RET( const Mesh * mesh{ MeshPresentation::GetModelMesh( model, errors ) } );
+    TAC_DECL_RET( const Mesh * mesh{ MeshPresentation::GetModelMesh( model, errors ) } );
     if( mesh )
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
         mesh->mMeshRaycast.Raycast_worldspace( ray_worldspace, model->mEntity->mWorldTransform ) };
@@ -97,7 +97,7 @@ namespace Tac
 
     if( const Model * model{ Model::GetModel( entity ) } )
     {
-      TAC_CALL_RET( const RaycastResult raycastResult{ MousePickingEntityModel( model, errors ) } );
+      TAC_DECL_RET( const RaycastResult raycastResult{ MousePickingEntityModel( model, errors ) } );
       if( raycastResult.mHit )
         return raycastResult;
     }
@@ -161,7 +161,7 @@ namespace Tac
       for( World* world{ Creation::GetWorld() };
            Entity* entity : world->mEntities )
       {
-        TAC_CALL( const RaycastResult raycastResult{ MousePickingEntity( entity, errors ) } );
+        TAC_DECL( const RaycastResult raycastResult{ MousePickingEntity( entity, errors ) } );
         if( raycastResult.mHit && pickData.IsNewClosest( raycastResult.mT ) )
         {
           pickData.closestDist = raycastResult.mT;

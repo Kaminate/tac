@@ -255,7 +255,7 @@ namespace Tac
 
     if( ImGuiButton( "Open Prefab" ) )
     {
-      TAC_CALL( const AssetPathStringView prefabAssetPath{ AssetOpenDialog( errors ) } );
+      TAC_DECL( const AssetPathStringView prefabAssetPath{ AssetOpenDialog( errors ) } );
       if( !prefabAssetPath.empty() )
       {
         TAC_CALL( PrefabLoadAtPath(  prefabAssetPath, errors ) );

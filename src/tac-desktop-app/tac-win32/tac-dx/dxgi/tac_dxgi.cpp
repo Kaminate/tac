@@ -297,7 +297,7 @@ namespace Tac
     TAC_ASSERT( mFactory );
     DXGISetObjectName( ( IDXGIFactory4* )mFactory, "my-dxgi-factory" );
 
-    TAC_CALL( PCom< IDXGIAdapter1 > bestAdapter{
+    TAC_DECL( PCom< IDXGIAdapter1 > bestAdapter{
       GetBestAdapter( ( IDXGIFactory1* )mFactory, errors ) } );
 
     mAdapter = bestAdapter.QueryInterface< IDXGIAdapter4 >();

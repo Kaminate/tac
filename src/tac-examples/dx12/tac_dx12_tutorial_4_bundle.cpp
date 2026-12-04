@@ -755,7 +755,7 @@ namespace Tac
                                       .RegisterSpace      { 1 },
                                     } );
 
-    m_rootSignature = TAC_CALL( builder.Build( errors ) );
+    TAC_CALL( m_rootSignature = builder.Build( errors ) );
     DX12SetName( m_rootSignature, "my_root_signature" );
   }
 
@@ -771,8 +771,8 @@ namespace Tac
       .mOutputDir { Shell::sShellPrefPath },
       .mDevice    { ( ID3D12Device* )m_device },
     };
-    TAC_CALL( DX12ExampleProgramCompiler compiler( programInput, errors ) );
-    TAC_CALL( DX12ExampleProgramCompiler::Result compileResult{ compiler.Compile( shaderAssetPath, errors ) } );
+    TAC_DECL( DX12ExampleProgramCompiler compiler( programInput, errors ) );
+    TAC_DECL( DX12ExampleProgramCompiler::Result compileResult{ compiler.Compile( shaderAssetPath, errors ) } );
     const D3D12_RASTERIZER_DESC RasterizerState
     {
       .FillMode              { D3D12_FILL_MODE_SOLID },

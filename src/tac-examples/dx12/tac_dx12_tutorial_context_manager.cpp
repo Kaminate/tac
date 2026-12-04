@@ -22,7 +22,7 @@ namespace Tac::Render
     // Indicates that recording to the command list has finished.
     TAC_DX12_CALL( commandList->Close() );
 
-    TAC_CALL( FenceSignal fenceSignal{
+    TAC_DECL( FenceSignal fenceSignal{
       mCommandQueue->ExecuteCommandList( commandList, errors ) } );
 
     if( mSynchronous )
@@ -98,7 +98,7 @@ namespace Tac::Render
 
     if( mAvailableContexts.empty() )
     {
-      TAC_CALL_RET( PCom<ID3D12GraphicsCommandList > cmdList{ CreateCommandList( errors ) } );
+      TAC_DECL_RET( PCom<ID3D12GraphicsCommandList > cmdList{ CreateCommandList( errors ) } );
       context.mCommandList = cmdList;
       context.mGPUUploadAllocator.Init(mUploadPageManager);
     }

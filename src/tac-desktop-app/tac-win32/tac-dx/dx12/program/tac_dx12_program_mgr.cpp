@@ -57,7 +57,7 @@ namespace Tac::Render
       String combinedInputs;
       for( const String& input : programParams.mInputs )
       {
-        TAC_CALL_RET( const String inputStr{
+        TAC_DECL_RET( const String inputStr{
           LoadFilePath( sShaderDir + input + sShaderExt, errors ) } );
 
         combinedInputs += inputStr;
@@ -87,7 +87,7 @@ namespace Tac::Render
     const ProgramAttribs programAttribs{ info.mProgramAttribs };
     const StringView shaderExt{ programAttribs.mExt };
     const PreprocessorInput assetPaths( programParams );
-    TAC_CALL_RET( const String preprocessedShader{
+    TAC_DECL_RET( const String preprocessedShader{
       HLSLPreprocessor::Process( assetPaths, errors ) } );
     const UTF8Path outputDir{ RenderApi::GetShaderOutputPath() };
     const String fileName{ programParams.mName + shaderExt };
@@ -136,10 +136,10 @@ namespace Tac::Render
 
     TAC_RAISE_ERROR_IF( params.mInputs.empty(), "Missing shader sources" );
     TAC_RAISE_ERROR_IF( params.mName.empty(), "Missing shader name" );
-    TAC_CALL( const DXCCompileOutput output{ Compile( params, errors ) } );
+    TAC_DECL( const DXCCompileOutput output{ Compile( params, errors ) } );
     const D3D12ProgramBindDescs programBindDescs( output.mReflInfo.mReflBindings );
     const DX12Program::Inputs programInputs( output.mReflInfo.mInputs );
-    TAC_CALL( const DX12Program::HotReloadInputs hotReloadInputs( params, errors ) );
+    TAC_DECL( const DX12Program::HotReloadInputs hotReloadInputs( params, errors ) );
     mPrograms[ h.GetIndex() ] = DX12Program
     {
       .mVSBlob           { output.mVSBlob },
@@ -194,7 +194,7 @@ namespace Tac::Render
       int updatedTimeCount{};
       for( dynmc DX12Program::HotReloadInput& hotReloadInput : program.mHotReloadInputs )
       {
-        TAC_CALL( const FileTime fileTime{ hotReloadInput.mFilePath.GetFileLastModifiedTime( errors ) } );
+        TAC_DECL( const FileTime fileTime{ hotReloadInput.mFilePath.GetFileLastModifiedTime( errors ) } );
         if( hotReloadInput.mFileTime != fileTime )
         {
           hotReloadInput.mFileTime = fileTime;

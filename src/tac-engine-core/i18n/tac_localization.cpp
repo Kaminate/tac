@@ -360,7 +360,7 @@ auto Tac::LocalizationGetString( Language language, StringView reference ) -> Co
 
 void Tac::LocalizationLoad( const UTF8Path& path, Errors& errors )
 {
-  TAC_CALL( const String str{ path.LoadFilePath( errors ) }  );
+  TAC_DECL( const String str{ path.LoadFilePath( errors ) }  );
   ParseData parseData( str.data(), str.size() );
   LocalizedString localizedString;
   while( LoadLocalizedString( &localizedString, parseData ) )

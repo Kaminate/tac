@@ -145,7 +145,7 @@ void Tac::LightDebugImgui( Light* light )
 
   static Errors errors;
 
-  TAC_CALL( const Render::TextureHandle viz{
+  TAC_DECL( const Render::TextureHandle viz{
     DepthBufferLinearVisualizationRender(
       light->mShadowMapDepth,
       light->mShadowResolution,

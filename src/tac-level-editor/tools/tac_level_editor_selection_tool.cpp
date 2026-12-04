@@ -34,7 +34,7 @@ namespace Tac
     if( !model )
       return;
 
-    TAC_CALL( const Mesh* mesh { MeshPresentation::GetModelMesh( model, errors ) } );
+    TAC_DECL( const Mesh* mesh { MeshPresentation::GetModelMesh( model, errors ) } );
     if( !mesh )
       return;
 

@@ -798,7 +798,7 @@ namespace Tac
     }
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    TAC_CALL( Render::IContext::Scope renderContextScope{ renderDevice->CreateRenderContext( errors ) } );
+    TAC_DECL( Render::IContext::Scope renderContextScope{ renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{ renderContextScope.GetContext() };
     renderContext->DebugEventBegin( "ImGuiPlatformRender()" );
     for( ImGuiDesktopWindowImpl* desktopWindow : ImGuiGlobals::mDesktopWindows )

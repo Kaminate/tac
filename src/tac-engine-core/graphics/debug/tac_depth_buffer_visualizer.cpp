@@ -41,7 +41,7 @@ namespace Tac
       .mOptionalName { "sCBufferVizf" },
       .mStackFrame   { TAC_STACK_FRAME },
     };
-    sConstantBuffer = TAC_CALL( renderDevice->CreateBuffer( createBufferParams, errors ) );
+    TAC_CALL( sConstantBuffer = renderDevice->CreateBuffer( createBufferParams, errors ) );
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
 

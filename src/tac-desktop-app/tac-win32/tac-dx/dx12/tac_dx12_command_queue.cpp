@@ -125,7 +125,7 @@ namespace Tac::Render
 
   void DX12CommandQueue::WaitForIdle( Errors& errors )
   {
-    TAC_CALL( FenceSignal fenceValue { IncrementFence( errors )  });
+    TAC_DECL( FenceSignal fenceValue { IncrementFence( errors )  });
     TAC_CALL( WaitForFence( fenceValue, errors ) );
   };
 

@@ -59,7 +59,7 @@ namespace Tac
       TAC_RAISE_ERROR_IF_RETURN( !entity, "No entity" );
       Model* model { Model::GetModel(entity) };
       TAC_RAISE_ERROR_IF_RETURN( !model, "No model" );
-      TAC_CALL_RET( const Mesh * mesh{
+      TAC_DECL_RET( const Mesh * mesh{
         ModelAssetManager::GetMesh(
           ModelAssetManager::Params
           {

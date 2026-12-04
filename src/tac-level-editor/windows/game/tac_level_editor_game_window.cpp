@@ -412,7 +412,7 @@ namespace Tac
       return;
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    TAC_CALL( Render::IContext::Scope renderScope{ renderDevice->CreateRenderContext( errors ) } );
+    TAC_DECL( Render::IContext::Scope renderScope{ renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{ renderScope.GetContext() };
     const Render::SwapChainHandle swapChainHandle{ AppWindowApi::GetSwapChainHandle( windowHandle ) };
     GamePresentation::Render(

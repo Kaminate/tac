@@ -759,7 +759,7 @@ namespace Tac
                                       .RegisterSpace      { 1 }, 
                                     } );
 
-    m_rootSignature = TAC_CALL( builder.Build( errors ) );
+    TAC_CALL( m_rootSignature = builder.Build( errors ) );
     DX12SetName( m_rootSignature, "My Root Signature" );
   }
 
@@ -773,9 +773,9 @@ namespace Tac
       .mDevice    { ( ID3D12Device* )mDevice },
     };
 
-    TAC_CALL( DX12ExampleProgramCompiler compiler( params, errors ) );
+    TAC_DECL( DX12ExampleProgramCompiler compiler( params, errors ) );
 
-    TAC_CALL( DX12ExampleProgramCompiler::Result compileResult
+    TAC_DECL( DX12ExampleProgramCompiler::Result compileResult
               { compiler.Compile( shaderAssetPath, errors ) } );
 
 

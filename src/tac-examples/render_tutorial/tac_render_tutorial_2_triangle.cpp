@@ -142,7 +142,7 @@ namespace Tac
     Render::TextureHandle swapChainColor { renderDevice->GetSwapChainCurrentColor( swapChain ) };
     Render::TextureHandle swapChainDepth { renderDevice->GetSwapChainDepth( swapChain ) };
 
-    TAC_CALL( Render::IContext::Scope renderContext{ renderDevice->CreateRenderContext( errors ) } );
+    TAC_DECL( Render::IContext::Scope renderContext{ renderDevice->CreateRenderContext( errors ) } );
     const Render::Targets renderTargets { .mColors{ swapChainColor } };
     const v4 clearColor{ 0.5f, 0.8f, 1, 0 };
 

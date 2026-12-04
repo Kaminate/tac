@@ -21,11 +21,11 @@ namespace Tac
     {
       const NetVarRegistration& playerVars{ PlayerNetVarsGet() };
 
-      TAC_CALL( const PlayerCount n{ reader->Read<PlayerCount>( errors ) } );
+      TAC_DECL( const PlayerCount n{ reader->Read<PlayerCount>( errors ) } );
 
       for( PlayerCount i{}; i < n; ++i )
       {
-        TAC_CALL( const PlayerUUID playerUUID{ reader->Read< PlayerUUID >( errors ) } );
+        TAC_DECL( const PlayerUUID playerUUID{ reader->Read< PlayerUUID >( errors ) } );
 
         Player* player{ world->FindPlayer( playerUUID ) };
         TAC_ASSERT( player );
@@ -60,11 +60,11 @@ namespace Tac
     }
     static void Read( World* world, ReadStream* reader, Errors& errors )
     {
-      TAC_CALL( const auto n{ reader->Read<PlayerCount>( errors ) } );
+      TAC_DECL( const auto n{ reader->Read<PlayerCount>( errors ) } );
 
       for( PlayerCount i{}; i < n; ++i )
       {
-        TAC_CALL( const PlayerUUID playerUUID{ reader->Read<PlayerUUID >( errors ) } );
+        TAC_DECL( const PlayerUUID playerUUID{ reader->Read<PlayerUUID >( errors ) } );
         world->KillPlayer( playerUUID );
       }
     }
@@ -83,7 +83,7 @@ namespace Tac
     static void Read( World* world, ReadStream* reader, Errors& errors )
     {
       const NetVarRegistration& playerVars{ PlayerNetVarsGet() };
-      TAC_CALL( const PlayerCount n{ reader->Read< PlayerCount >( errors ) } );
+      TAC_DECL( const PlayerCount n{ reader->Read< PlayerCount >( errors ) } );
       for( PlayerCount i{}; i < n; ++i )
       {
         Player player{};

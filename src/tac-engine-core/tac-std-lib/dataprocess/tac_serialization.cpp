@@ -48,7 +48,7 @@ namespace Tac
     TAC_ASSERT( stream );
     TAC_ASSERT( basePtr );
 
-    TAC_CALL( const NetVarDiff diff{ stream->Read< NetVarDiff >( errors ) } );
+    TAC_DECL( const NetVarDiff diff{ stream->Read< NetVarDiff >( errors ) } );
 
     const int n{ mMetaType->GetMemberCount() };
     for( int i{}; i < n; ++i )

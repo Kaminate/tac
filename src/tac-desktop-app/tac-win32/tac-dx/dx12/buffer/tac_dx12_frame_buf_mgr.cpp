@@ -32,10 +32,10 @@ namespace Tac::Render
     DXGI_SWAP_CHAIN_DESC1 swapChainDesc;
     TAC_DX12_CALL_RET( swapChain->GetDesc1( &swapChainDesc ) );
 
-    TAC_CALL_RET( const DX12SwapChainImages swapChainImages{
+    TAC_DECL_RET( const DX12SwapChainImages swapChainImages{
       CreateColorTextures( swapChain, params, errors ) } );
 
-    TAC_CALL_RET( const TextureHandle swapChainDepth{
+    TAC_DECL_RET( const TextureHandle swapChainDepth{
       CreateDepthTexture( size, params, errors ) } );
 
     const SwapChainHandle h{ AllocSwapChainHandle() };

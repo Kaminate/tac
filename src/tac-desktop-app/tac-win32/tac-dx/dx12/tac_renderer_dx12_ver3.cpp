@@ -138,7 +138,7 @@ namespace Tac::Render
     const u64 currentRenderFrameIndex{ RenderApi::GetCurrentRenderFrameIndex() };
     if( mFrameBufferingFenceValues.size() < maxGPUFrameCount )
       mFrameBufferingFenceValues.resize( maxGPUFrameCount, 0 );
-    TAC_CALL( const FenceSignal signalValue{ mCommandQueue.IncrementFence( errors ) } );
+    TAC_DECL( const FenceSignal signalValue{ mCommandQueue.IncrementFence( errors ) } );
     mFrameBufferingFenceValues[ currentRenderFrameIndex % maxGPUFrameCount ] = signalValue;
   }
 

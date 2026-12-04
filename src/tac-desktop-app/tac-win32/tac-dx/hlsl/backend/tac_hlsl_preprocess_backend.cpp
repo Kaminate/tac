@@ -16,7 +16,7 @@ namespace Tac::Render
   {
     for( HLSLLinePreprocessor* lineProcessor : mProcessors )
     {
-      TAC_CALL_RET( Optional< String > optNewLines{
+      TAC_DECL_RET( Optional< String > optNewLines{
         lineProcessor->Preprocess( input, errors ) } );
       if( optNewLines.HasValue() )
       {
@@ -47,7 +47,7 @@ namespace Tac::Render
         .mFile       { mAssetPath },
         .mLineNumber { lineNumber },
       };
-      TAC_CALL_RET( Optional< String > optResult{
+      TAC_DECL_RET( Optional< String > optResult{
         PreprocessLine( preprocessorInput, errors ) } );
 
 
@@ -58,7 +58,7 @@ namespace Tac::Render
       if( !isSame )
       {
         // Recurse
-        recursed = TAC_CALL_RET( PreprocessSource( procLine, errors ) );
+        TAC_CALL_RET( recursed = PreprocessSource( procLine, errors ) );
         procLine = recursed;
       }
 
@@ -74,7 +74,7 @@ namespace Tac::Render
                                                Errors& errors ) -> String
   {
     mAssetPath = assetPath;
-    TAC_CALL_RET( const String sourceCode{ LoadAssetPath( assetPath, errors ) } );
+    TAC_DECL_RET( const String sourceCode{ LoadAssetPath( assetPath, errors ) } );
     return PreprocessSource( sourceCode, errors );
   }
 

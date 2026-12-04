@@ -203,7 +203,7 @@ void Tac::GamePresentation::Render( RenderParams renderParams, Errors& errors )
   if( mRenderEnabledDebug3D )
   {
     TAC_ASSERT( world->mDebug3DDrawData );
-    TAC_CALL( const Debug3DDrawBuffers::Buffer * debug3DDrawBuffer{
+    TAC_DECL( const Debug3DDrawBuffers::Buffer * debug3DDrawBuffer{
       debug3DDrawBuffers->Update( renderContext,
                                   world->mDebug3DDrawData->GetVerts(),
                                   errors ) } );

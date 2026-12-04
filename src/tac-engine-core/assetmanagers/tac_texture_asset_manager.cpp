@@ -251,7 +251,7 @@ namespace Tac
 
   void TextureLoadJob::ExecuteTexSingleJob( Errors& errors )
   {
-    TAC_CALL( const String memory{ mFilepath.LoadFilePath( errors ) } );
+    TAC_DECL( const String memory{ mFilepath.LoadFilePath( errors ) } );
     const UTF8Path metaPath{
       [ & ]()
       {
@@ -471,7 +471,7 @@ namespace Tac
 
   void TextureLoadJob::ExecuteTexCubemapJob( Errors& errors )
   {
-    TAC_CALL( UTF8Paths files{
+    TAC_DECL( UTF8Paths files{
       mFilepath.IterateFiles( UTF8Path::IterateType::Recursive, errors ) } );
 
     if( files.size() != 6 )
@@ -513,7 +513,7 @@ namespace Tac
     for( int iFile {}; iFile < 6; ++iFile )
     {
       const UTF8Path& filepath { files[ iFile ] };
-      TAC_CALL( const String memory { filepath.LoadFilePath( errors ) });
+      TAC_DECL( const String memory { filepath.LoadFilePath( errors ) });
 
       int x{};
       int y{};
@@ -587,9 +587,9 @@ namespace Tac
     TAC_ON_DESTRUCT( TAC_DELETE asyncTexture );
     TAC_ON_DESTRUCT( if( errors ) sFailedTextures.insert( id ) );
     TAC_RAISE_ERROR_IF( asyncTexture->mErrors, asyncTexture->mErrors.ToString() );
-    TAC_CALL( const Render::TextureHandle texture{ asyncTexture->CreateTexture( errors ) } );
+    TAC_DECL( const Render::TextureHandle texture{ asyncTexture->CreateTexture( errors ) } );
     TAC_ASSERT( sBindlessArray );
-    TAC_CALL( const Render::IBindlessArray::Binding binding{
+    TAC_DECL( const Render::IBindlessArray::Binding binding{
       sBindlessArray->Bind( texture, errors ) } );
 
     const LoadedTexture loadedTexture

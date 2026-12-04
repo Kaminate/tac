@@ -221,7 +221,7 @@ auto Tac::IterateAssetsDirs( const AssetPathStringView& dir,
                              Errors& errors ) -> AssetPathStrings
 {
   const UTF8Path::IterateType fsIterate { AssetToFSIterateType( type ) };
-  TAC_CALL_RET( const UTF8Paths paths{ UTF8Path( dir ).IterateDirectories( fsIterate, errors ) } );
+  TAC_DECL_RET( const UTF8Paths paths{ UTF8Path( dir ).IterateDirectories( fsIterate, errors ) } );
   return ConvertAssetPaths( paths );
 }
 
@@ -230,14 +230,14 @@ auto Tac::IterateAssetsInDir( const AssetPathStringView& dir,
                               Errors& errors ) -> AssetPathStrings
 {
   const UTF8Path::IterateType fsIterate { AssetToFSIterateType( type ) };
-  TAC_CALL_RET( const UTF8Paths paths{ UTF8Path( dir ).IterateFiles(  fsIterate, errors ) } );
+  TAC_DECL_RET( const UTF8Paths paths{ UTF8Path( dir ).IterateFiles(  fsIterate, errors ) } );
   return ConvertAssetPaths( paths );
 }
 
 auto Tac::AssetOpenDialog( Errors& errors ) -> AssetPathStringView
 {
   const UTF8Path dir { sInitialWorkingDir / sAssetPathRootFolderName };
-  TAC_CALL_RET( const UTF8Path fsPath{ OS::OSOpenDialog(
+  TAC_DECL_RET( const UTF8Path fsPath{ OS::OSOpenDialog(
     OpenParams{.mDefaultFolder { dir }, }, errors ) } );
   return ModifyPathRelative( fsPath, errors );
 }

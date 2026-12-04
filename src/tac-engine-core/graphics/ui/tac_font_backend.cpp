@@ -82,7 +82,7 @@ namespace Tac
   FontFile::FontFile( const AssetPathStringView& filepath, Errors& errors )
   {
     mAssetPath = filepath;
-    mFontMemory = TAC_CALL( LoadAssetPath( filepath, errors ) );
+    TAC_CALL( mFontMemory = LoadAssetPath( filepath, errors ) );
 
     stbtt_InitFont( &mFontInfo, ( const unsigned char* )mFontMemory.data(), 0 );
     const float scale{ stbtt_ScaleForPixelHeight( &mFontInfo, ( float )TextPxHeight ) };
@@ -259,7 +259,7 @@ namespace Tac
 
     const int atlasVramByteCount { mPxWidth * mPxHeight };
 
-    TAC_CALL( const AssetPathStrings fontAssetPaths{
+    TAC_DECL( const AssetPathStrings fontAssetPaths{
       IterateAssetsInDir( "assets/fonts", AssetIterateType::Default, errors ) } );
 
     for( const AssetPathString& assetPath : fontAssetPaths )
@@ -268,7 +268,7 @@ namespace Tac
       if( language == Language::Count )
         continue;
 
-      TAC_CALL( FontFile* fontFile{ TAC_NEW FontFile( assetPath, errors ) } );
+      TAC_DECL( FontFile* fontFile{ TAC_NEW FontFile( assetPath, errors ) } );
       mFontFiles.push_back( fontFile );
       mDefaultFonts[ language ] = fontFile;
     }
@@ -337,7 +337,7 @@ namespace Tac
       .mOptionalName { "text-atlas" },
       .mStackFrame   { TAC_STACK_FRAME },
     };
-    mTextureId = TAC_CALL( renderDevice->CreateTexture( cmdData, errors ) );
+    TAC_CALL( mTextureId = renderDevice->CreateTexture( cmdData, errors ) );
   }
 
   void FontAtlas::Uninit()
@@ -524,7 +524,7 @@ namespace Tac
     };
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    TAC_CALL( Render::IContext::Scope renderContext{
+    TAC_DECL( Render::IContext::Scope renderContext{
       renderDevice->CreateRenderContext( errors ) } );
 
     renderContext->SetSynchronous(); // needed or not???

@@ -169,8 +169,8 @@ void Tac::PrefabLoadAtPath( const AssetPathStringView prefabPath, Errors& errors
 {
   World* world{ Creation::GetWorld() };
   EntityUUIDCounter* entityUUIDCounter{ Creation::GetEntityUUIDCounter() };
-  TAC_CALL( const String memory{ LoadAssetPath( prefabPath, errors ) } );
-  TAC_CALL( const Json prefabJson{ Json::Parse( memory, errors ) } );
+  TAC_DECL( const String memory{ LoadAssetPath( prefabPath, errors ) } );
+  TAC_DECL( const Json prefabJson{ Json::Parse( memory, errors ) } );
 
   if( world->mEntities.empty() )
     if( Camera * camera{ Creation::GetEditorCamera() } )

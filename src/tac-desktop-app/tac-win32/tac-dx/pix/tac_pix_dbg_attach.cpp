@@ -39,7 +39,7 @@ namespace Tac::Render
     if( !pixInstallPath.Exists() )
       return {};
 
-    TAC_CALL_RET( const UTF8Paths subdirs{ pixInstallPath.IterateDirectories(
+    TAC_DECL_RET( const UTF8Paths subdirs{ pixInstallPath.IterateDirectories(
       UTF8Path::IterateType::Default,
       errors ) } );
 

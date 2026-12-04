@@ -157,7 +157,7 @@ namespace Tac
     vtxDecls.push_back( sUVDecl );
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    TAC_CALL_RET( const Render::PipelineHandle pipeline{ renderDevice->CreatePipeline(
+    TAC_DECL_RET( const Render::PipelineHandle pipeline{ renderDevice->CreatePipeline(
       Render::PipelineParams
       {
         .mProgram         { mProgram },

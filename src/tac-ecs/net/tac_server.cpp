@@ -114,7 +114,7 @@ namespace Tac
   {
     ReadStream reader { .mBytes { ( const char* )bytes, byteCount }, };
 
-    TAC_CALL( const auto networkMessage { ReadNetMsgHeader( &reader, errors )  });
+    TAC_DECL( const auto networkMessage { ReadNetMsgHeader( &reader, errors )  });
     switch( networkMessage )
     {
       case NetMsgType::Input:

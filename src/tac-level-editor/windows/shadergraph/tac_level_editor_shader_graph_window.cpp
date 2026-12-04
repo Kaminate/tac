@@ -308,7 +308,7 @@ namespace Tac
     ImGuiSameLine();
     if( ImGuiButton( "Select" ) )
     {
-      TAC_CALL( dynmc String assetPath{ AssetOpenDialog( errors ) } );
+      TAC_DECL( dynmc String assetPath{ AssetOpenDialog( errors ) } );
       if( !assetPath.empty() )
       {
         const Render::ProgramAttribs programAttribs{
@@ -376,7 +376,7 @@ namespace Tac
     if( !ImGuiButton( "File --> Open" ) )
       return;
 
-    TAC_CALL( const AssetPathStringView openPath{ AssetOpenDialog( errors ) } );
+    TAC_DECL( const AssetPathStringView openPath{ AssetOpenDialog( errors ) } );
     if( openPath.empty() )
       return;
 

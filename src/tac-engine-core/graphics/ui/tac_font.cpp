@@ -65,7 +65,7 @@ namespace Tac
   void FontApi::LoadFont( Language language, AssetPathStringView assetPath, Errors& errors )
   {
     FontAtlas& fontAtlas{ FontAtlas::Instance };
-    TAC_CALL( FontFile* fontFile{ TAC_NEW FontFile( assetPath, errors ) } );
+    TAC_DECL( FontFile* fontFile{ TAC_NEW FontFile( assetPath, errors ) } );
     fontAtlas.mFontFiles.push_back( fontFile );
     fontAtlas.mDefaultFonts[ language ] = fontFile;
   }

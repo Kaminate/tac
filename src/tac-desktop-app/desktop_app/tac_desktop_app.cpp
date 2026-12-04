@@ -181,7 +181,7 @@ namespace Tac
     FrameMemoryInitThreadAllocator( 1024 * 1024 * 10 );
     Shell::sShellAppName = sApp->GetAppName();
     Shell::sShellStudioName = sApp->GetStudioName();
-    Shell::sShellPrefPath = TAC_CALL( OS::OSGetApplicationDataPath( errors ) );
+    TAC_CALL( Shell::sShellPrefPath = OS::OSGetApplicationDataPath( errors ) );
     TAC_ASSERT( !Shell::sShellAppName.empty() );
     TAC_ASSERT( !Shell::sShellStudioName.empty() );
     TAC_ASSERT( !Shell::sShellPrefPath.empty() );

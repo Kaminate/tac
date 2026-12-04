@@ -1409,7 +1409,7 @@ void Tac::ImGuiPlatformRenderFrameBegin( Errors& errors )
     if( !AppWindowApi::IsShown( hDesktopWindow ) )
       continue;
 
-    TAC_CALL( Render::IContext::Scope renderContextScope{
+    TAC_DECL( Render::IContext::Scope renderContextScope{
       renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{ renderContextScope.GetContext() };
 

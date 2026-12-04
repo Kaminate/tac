@@ -101,8 +101,8 @@ namespace Tac
   {
     if( !Exists( sPresentationDefAssetPath ) )
       return;
-    TAC_CALL( const String presentationJsonStr{ LoadAssetPath( sPresentationDefAssetPath, errors ) } );
-    TAC_CALL( const Json presentationJson{ Json::Parse( presentationJsonStr, errors ) } );
+    TAC_DECL( const String presentationJsonStr{ LoadAssetPath( sPresentationDefAssetPath, errors ) } );
+    TAC_DECL( const Json presentationJson{ Json::Parse( presentationJsonStr, errors ) } );
     GetMetaType( sPresentationDef ).JsonDeserialize( &presentationJson, &sPresentationDef );
 
     for( TextBlockDef& textBlockDef : sPresentationDef.mTextBlockDefs )

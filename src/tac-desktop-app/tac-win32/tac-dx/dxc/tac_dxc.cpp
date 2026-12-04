@@ -496,9 +496,9 @@ namespace Tac
       TAC_CALL_RET( hlslShaderPath.SaveToFile( input.mPreprocessedShader, errors ) );
     }
 
-    TAC_CALL_RET( PCom< IDxcBlob > vsBlob { sVSData.DXCCompileBlob( blobInput, errors ) } );
-    TAC_CALL_RET( PCom< IDxcBlob > psBlob { sPSData.DXCCompileBlob( blobInput, errors ) } );
-    TAC_CALL_RET( PCom< IDxcBlob > csBlob { sCSData.DXCCompileBlob( blobInput, errors ) } );
+    TAC_DECL_RET( PCom< IDxcBlob > vsBlob { sVSData.DXCCompileBlob( blobInput, errors ) } );
+    TAC_DECL_RET( PCom< IDxcBlob > psBlob { sPSData.DXCCompileBlob( blobInput, errors ) } );
+    TAC_DECL_RET( PCom< IDxcBlob > csBlob { sCSData.DXCCompileBlob( blobInput, errors ) } );
 
     TAC_RAISE_ERROR_IF_RETURN( !( vsBlob || psBlob || csBlob ),
                                String() + "Shader " + fileName + " compiled no blobs" );

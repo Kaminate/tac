@@ -28,7 +28,7 @@ namespace Tac
     if( entity->mParent )
       return; // why?
 
-    TAC_CALL( const AssetPathStringView assetPath{ AssetSaveDialog(
+    TAC_DECL( const AssetPathStringView assetPath{ AssetSaveDialog(
       AssetSaveDialogParams 
       {
         .mSuggestedFilename { entity->mName + ".prefab" },

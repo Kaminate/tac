@@ -223,7 +223,7 @@ namespace Tac
       .Layout           { D3D12_TEXTURE_LAYOUT_ROW_MAJOR },
     };
 
-    TAC_CALL( DX12ExampleContextScope context{ mContextManager.GetContext( errors ) } );
+    TAC_DECL( DX12ExampleContextScope context{ mContextManager.GetContext( errors ) } );
     ID3D12GraphicsCommandList* m_commandList { context.GetCommandList() };
 
     // Create the GPU upload buffer.
@@ -468,7 +468,7 @@ namespace Tac
       .Layout           { D3D12_TEXTURE_LAYOUT_ROW_MAJOR },
     };
 
-    TAC_CALL( DX12ExampleContextScope context{ mContextManager.GetContext( errors ) } );
+    TAC_DECL( DX12ExampleContextScope context{ mContextManager.GetContext( errors ) } );
     ID3D12GraphicsCommandList* m_commandList { context.GetCommandList() };
 
     // Create default heap
@@ -503,7 +503,7 @@ namespace Tac
 
 
     // Copy the triangle data to the vertex buffer upload heap.
-    TAC_CALL( DX12ExampleGPUUploadAllocator::DynAlloc alloc{
+    TAC_DECL( DX12ExampleGPUUploadAllocator::DynAlloc alloc{
       context.mContext.mGPUUploadAllocator.Allocate( m_vertexBufferByteCount, errors ) }  );
     MemCpy( alloc.mCPUAddr, triangleVertices, m_vertexBufferByteCount );
 
@@ -579,7 +579,7 @@ namespace Tac
                                   .RegisterSpace  {},
                                } );
 
-    m_rootSignature = TAC_CALL( builder.Build( errors ) );
+    TAC_CALL( m_rootSignature = builder.Build( errors ) );
     DX12SetName( m_rootSignature, "My Root Signature" );
   }
 
@@ -592,9 +592,9 @@ namespace Tac
       .mOutputDir { Shell::sShellPrefPath },
       .mDevice    { ( ID3D12Device* )m_device },
     };
-    TAC_CALL( DX12ExampleProgramCompiler compiler( compilerParams, errors ) );
+    TAC_DECL( DX12ExampleProgramCompiler compiler( compilerParams, errors ) );
 
-    TAC_CALL( DX12ExampleProgramCompiler::Result compileResult{
+    TAC_DECL( DX12ExampleProgramCompiler::Result compileResult{
       compiler.Compile( shaderAssetPath, errors ) } );
 
     const VertexDeclaration posDecl
@@ -935,7 +935,7 @@ namespace Tac
 
         DX12ExampleGPUUploadAllocator& mUploadAllocator { context.mContext.mGPUUploadAllocator };
 
-        TAC_CALL( DX12ExampleGPUUploadAllocator::DynAlloc allocation{
+        TAC_DECL( DX12ExampleGPUUploadAllocator::DynAlloc allocation{
           mUploadAllocator.Allocate( byteCount, errors ) }  );
 
         MemCpy( allocation.mCPUAddr, &cbuf, sizeof( MyCBufType ) );
@@ -1084,7 +1084,7 @@ namespace Tac
 
   void DX12AppHelloFrameBuf::RenderEnd( Errors& errors )
   {
-    mFenceValues[ m_gpuFlightFrameIndex ] = TAC_CALL( mCommandQueue.IncrementFence( errors ) );
+    TAC_CALL( mFenceValues[ m_gpuFlightFrameIndex ] = mCommandQueue.IncrementFence( errors ) );
     TAC_CALL( SwapChainPresent( errors ) );
 
     m_backbufferIndex = m_swapChain->GetCurrentBackBufferIndex();
@@ -1121,7 +1121,7 @@ namespace Tac
     TAC_CALL( RenderBegin( errors ) );
 
     {
-      TAC_CALL( DX12ExampleContextScope context { mContextManager.GetContext( errors )  });
+      TAC_DECL( DX12ExampleContextScope context { mContextManager.GetContext( errors )  });
       ID3D12GraphicsCommandList* m_commandList { context.GetCommandList() };
 
       // The associated pipeline state (IA, OM, RS, ... )

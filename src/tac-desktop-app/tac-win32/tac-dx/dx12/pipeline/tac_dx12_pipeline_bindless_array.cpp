@@ -179,7 +179,7 @@ namespace Tac::Render
     if( !transitionHelper.empty() )
     {
       DX12ContextManager* contextManager{ &renderer.mContextManager };
-      TAC_CALL( DX12Context* context{ contextManager->GetContext( errors ) } );
+      TAC_DECL( DX12Context* context{ contextManager->GetContext( errors ) } );
       context->SetSynchronous();
       IContext::Scope contextScope{ context };
       ID3D12GraphicsCommandList* commandList { context->GetCommandList() };

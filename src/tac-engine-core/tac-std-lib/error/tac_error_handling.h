@@ -46,7 +46,11 @@ namespace Tac
 #define TAC_RAISE_ERROR_IF( pred, msg)               do{ if( pred ){ TAC_RAISE_ERROR( msg ); } }              while( false )
 #define TAC_RAISE_ERROR_IF_RETURN( pred, msg )       do{ if( pred ){ TAC_RAISE_ERROR_RETURN( msg ); } }       while( false )
 
-// Call a function, and upon errors propagates the stack frame
-#define TAC_CALL( call )                             call; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return; }
-#define TAC_CALL_RET( call )                         call; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return {}; }
+// Call a function, and upon errors propagates the stack frame.
+#define TAC_CALL( call )                             do{ call; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return;    } } while( false )
+#define TAC_CALL_RET( call )                         do{ call; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return {}; } } while( false )
+
+// Declare a variable from a call that can fail, ie TAC_DECL( const Foo foo{ MakeFoo( errors ) } );
+#define TAC_DECL( ... )                              __VA_ARGS__; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return;    }
+#define TAC_DECL_RET( ... )                          __VA_ARGS__; if( errors ){ errors.Propagate( TAC_STACK_FRAME ); return {}; }
 

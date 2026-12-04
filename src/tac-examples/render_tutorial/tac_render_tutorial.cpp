@@ -16,7 +16,7 @@ auto Tac::RenderTutorialCreateWindow( StringView name, Errors& errors ) -> Tac::
     .mPos  { windowPos },
     .mSize { windowSize },
   };
-  TAC_CALL_RET( const WindowHandle windowHandle{
+  TAC_DECL_RET( const WindowHandle windowHandle{
     AppWindowApi::CreateWindow( windowCreateParams, errors ) } );
   return windowHandle;
 }

@@ -237,7 +237,7 @@ namespace Tac
       .mStackFrame   { TAC_STACK_FRAME },
     };
     Render::IDevice* device { Render::RenderApi::GetRenderDevice() };
-    TAC_CALL_RET( const Render::BufferHandle indexBuffer{
+    TAC_DECL_RET( const Render::BufferHandle indexBuffer{
        device->CreateBuffer( createBufferParams, errors ) } );
 
     return indexBuffer;
@@ -586,7 +586,7 @@ namespace Tac
       }
 
       const String vtxBufName{ bufferNamePrefix + " vtxs" };
-      TAC_CALL_RET( const Render::BufferHandle vertexBuffer{
+      TAC_DECL_RET( const Render::BufferHandle vertexBuffer{
         ConvertToVertexBuffer( vtxDecls, parsedPrim, vtxBufName, errors ) } );
 
       const MeshRaycast subMeshRaycast{ GetMeshRaycast( parsedPrim ) };
@@ -597,7 +597,7 @@ namespace Tac
       const cgltf_primitive_type supportedType{ glTF_PrimitiveFromTac( topology ) };
       TAC_ASSERT( parsedPrim->type == supportedType );
       Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
-      TAC_CALL_RET( const Render::IBindlessArray::Binding vtxBufBinding{
+      TAC_DECL_RET( const Render::IBindlessArray::Binding vtxBufBinding{
         bindlessArray->Bind( vertexBuffer, errors ) } );
       const SubMesh subMesh
       {
@@ -623,7 +623,7 @@ namespace Tac
     dynmc Render::VertexDeclarations vtxDecls{ params.mOptVtxDecls };
     dynmc MeshRaycast meshRaycast;
     dynmc JPPTCPUMeshData jpptCPUMeshData;
-    TAC_CALL_RET( const Vector< SubMesh > submeshes{
+    TAC_DECL_RET( const Vector< SubMesh > submeshes{
       PopulateSubmeshes( params.mPath,
                          params.mModelIndex,
                          vtxDecls,
@@ -639,10 +639,10 @@ namespace Tac
     // only autodetecting the first.
     //
     const Render::GPUInputLayout gpuInputLayout( vtxDecls );
-    TAC_CALL_RET( const Render::BufferHandle gpuInputLayoutBuffer{
+    TAC_DECL_RET( const Render::BufferHandle gpuInputLayoutBuffer{
       ConvertInputLayoutBuffer( gpuInputLayout, params.mPath.GetFilename() + " input layout", errors ) } );
     Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
-    TAC_CALL_RET( const Render::IBindlessArray::Binding gpuInputLayoutBinding{
+    TAC_DECL_RET( const Render::IBindlessArray::Binding gpuInputLayoutBinding{
       bindlessArray->Bind( gpuInputLayoutBuffer, errors ) } );
     return Mesh
     {

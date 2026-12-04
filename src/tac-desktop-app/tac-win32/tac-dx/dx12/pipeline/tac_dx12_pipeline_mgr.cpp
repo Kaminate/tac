@@ -140,7 +140,7 @@ namespace Tac::Render
     rootSigBuilder.AddBindings( program->mProgramBindDescs.data(),
                                 program->mProgramBindDescs.size() );
 
-    TAC_CALL( PCom< ID3D12RootSignature > rootSig{ rootSigBuilder.Build( errors ) } );
+    TAC_DECL( PCom< ID3D12RootSignature > rootSig{ rootSigBuilder.Build( errors ) } );
 
     const DXGI_SAMPLE_DESC SampleDesc{ .Count { 1 } };
     const DXGI_FORMAT DSVFormat{ DXGIFormatFromTexFmt( params.mDSVDepthFmt ) };

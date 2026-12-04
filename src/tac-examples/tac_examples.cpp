@@ -160,7 +160,7 @@ namespace Tac
       renderDevice->GetSwapChainCurrentColor( swapChain ) };
     const Render::TextureHandle backbufferDepth{
       renderDevice->GetSwapChainDepth( swapChain ) };
-    TAC_CALL( Render::IContext::Scope renderContextScope{
+    TAC_DECL( Render::IContext::Scope renderContextScope{
       renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{renderContextScope.GetContext()};
     renderContext->ClearColor( backbufferColor, v4( 0, 0, 0, 1 ) );

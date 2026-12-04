@@ -182,7 +182,7 @@ namespace Tac
     /*TAC_PROFILE_BLOCK*/;
     const AssetPathStringView defaultSkybox{ "assets/skybox/daylight" };
     const AssetPathStringView skyboxDirToUse{ skyboxDir.empty() ? defaultSkybox : skyboxDir };
-    TAC_CALL( const Render::TextureHandle cubemap{
+    TAC_DECL( const Render::TextureHandle cubemap{
       TextureAssetManager::GetTexture( skyboxDirToUse, errors ) } );
     if( !cubemap.IsValid() )
       return;
@@ -194,7 +194,7 @@ namespace Tac
       .mOptVtxDecls { mVertexDecls},
     };
 
-    TAC_CALL( Mesh * boxMesh{ ModelAssetManager::GetMesh( meshParams, errors ) } );
+    TAC_DECL( Mesh * boxMesh{ ModelAssetManager::GetMesh( meshParams, errors ) } );
     if( !boxMesh )
       return;
 

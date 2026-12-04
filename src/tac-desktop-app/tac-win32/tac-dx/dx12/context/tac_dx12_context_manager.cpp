@@ -27,7 +27,7 @@ namespace Tac::Render
 
     if( mAvailableContexts.empty() )
     {
-      TAC_CALL_RET( PCom< ID3D12GraphicsCommandList > commandList{
+      TAC_DECL_RET( PCom< ID3D12GraphicsCommandList > commandList{
         CreateCommandList( errors ) } );
 
       const DX12Context::Params params

@@ -51,7 +51,7 @@ namespace Tac::Render
       .mBinding      { Render::Binding::ConstantBuffer },
       .mOptionalName { "sCBufferPerFrame" },
     };
-    sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
+    TAC_CALL( sHandle = renderDevice->CreateBuffer( params, errors ) );
   }
 
   void DefaultCBufferPerObject::Init(Errors& errors)
@@ -64,7 +64,7 @@ namespace Tac::Render
       .mBinding      { Render::Binding::ConstantBuffer },
       .mOptionalName { "sCBufferPerObject" },
     };
-    sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
+    TAC_CALL( sHandle = renderDevice->CreateBuffer( params, errors ) );
   }
 
   //void      DefaultCBufferPerObject::SetColor( const v3& sRGB, float linearAlpha )
@@ -130,7 +130,7 @@ namespace Tac::Render
       .mBinding      { Render::Binding::ConstantBuffer },
       .mOptionalName { "sCBufferLights" },
     };
-    sHandle = TAC_CALL( renderDevice->CreateBuffer( params, errors ) );
+    TAC_CALL( sHandle = renderDevice->CreateBuffer( params, errors ) );
   }
 
 } // namespace Tac::Render

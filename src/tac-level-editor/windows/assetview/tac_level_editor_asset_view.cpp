@@ -117,7 +117,7 @@ namespace Tac
 
       ++asdf;
       // todo: async
-      TAC_CALL( const String fileStr{ LoadFilePath( path, errors ) } );
+      TAC_DECL( const String fileStr{ LoadFilePath( path, errors ) } );
       const void* fileBytes{ fileStr.data() };
       const int fileByteCount{ fileStr.size() };
       const WavefrontObj wavefrontObj{ WavefrontObj::Load( fileBytes, fileByteCount ) };
@@ -302,7 +302,7 @@ namespace Tac
       .mOptionalName { colorParamsName },
     };
 
-    TAC_CALL_RET( const Render::TextureHandle textureHandleColor{
+    TAC_DECL_RET( const Render::TextureHandle textureHandleColor{
       renderDevice->CreateTexture( texSpecColor, errors ) } );
 
     const String depthParamsName{ "AssetView " + assetPath + " depth" };
@@ -317,7 +317,7 @@ namespace Tac
       .mOptionalName { depthParamsName },
     };
 
-    TAC_CALL_RET( const Render::TextureHandle textureHandleDepth{
+    TAC_DECL_RET( const Render::TextureHandle textureHandleDepth{
       renderDevice->CreateTexture( texSpecDepth, errors ) } );
 
     auto result{ TAC_NEW AssetViewImportedModel
@@ -565,7 +565,7 @@ namespace Tac
 
       AssetImporterAttemptLoadEntity( loadedModel, assetPath, errors );
       Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-      TAC_CALL( Render::IContext::Scope renderContextScope{
+      TAC_DECL( Render::IContext::Scope renderContextScope{
         renderDevice->CreateRenderContext( errors ) } );
       Render::IContext* renderContext{ renderContextScope.GetContext() };
       RenderImportedModel( renderContext, loadedModel, errors );

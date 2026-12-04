@@ -466,13 +466,13 @@ namespace Tac
       : "assets/hlsl/DX12HelloTriangleBindless.hlsl" };
 
     ID3D12Device* device{ m_device.Get() };
-    TAC_CALL( DX12ExampleProgramCompiler compiler(
+    TAC_DECL( DX12ExampleProgramCompiler compiler(
       DX12ExampleProgramCompiler::Params
       {
         .mOutputDir { Shell::sShellPrefPath },
         .mDevice    { device },
       }, errors ) );
-    TAC_CALL( DX12ExampleProgramCompiler::Result program{ compiler.Compile( shaderAssetPath, errors ) } );
+    TAC_DECL( DX12ExampleProgramCompiler::Result program{ compiler.Compile( shaderAssetPath, errors ) } );
 
     const VertexDeclaration posDecl
     {

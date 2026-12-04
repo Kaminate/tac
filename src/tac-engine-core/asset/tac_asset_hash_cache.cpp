@@ -24,7 +24,7 @@ namespace Tac
     if( sInitialized )
       return;
 
-    TAC_CALL( const AssetPathStrings paths{
+    TAC_DECL( const AssetPathStrings paths{
       IterateAssetsInDir( "assets", AssetIterateType::Recursive, errors ) } );
 
     for( const AssetPathString& assetPath : paths )

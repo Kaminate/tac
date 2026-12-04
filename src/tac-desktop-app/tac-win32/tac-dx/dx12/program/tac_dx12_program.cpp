@@ -12,7 +12,7 @@ namespace Tac::Render
     for( const String& input : params.mInputs )
     {
       const UTF8Path filePath{ shaderDir + input + shaderExt };
-      TAC_CALL( const FileTime fileTime{ filePath.GetFileLastModifiedTime( errors ) } );
+      TAC_DECL( const FileTime fileTime{ filePath.GetFileLastModifiedTime( errors ) } );
       const DX12Program::HotReloadInput hotReloadInput
       {
         .mFilePath{ filePath },

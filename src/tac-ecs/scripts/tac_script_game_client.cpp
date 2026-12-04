@@ -245,7 +245,7 @@ namespace Tac
 
 		TAC_TIMELINE_BEGIN;
 
-    mSocket = TAC_CALL( Network::Net::Instance->CreateSocket(
+    TAC_CALL( mSocket = Network::Net::Instance->CreateSocket(
       "Matchmaking socket",
       Network::AddressFamily::IPv4,
       Network::SocketType::TCP,

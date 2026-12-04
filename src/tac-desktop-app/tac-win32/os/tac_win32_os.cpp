@@ -147,7 +147,7 @@ namespace Tac
 
   static auto Win32OSGetApplicationDataPath( Errors& errors ) -> UTF8Path
   {
-    TAC_CALL_RET( UTF8Path path{ GetRoamingAppDataUTF8Path( errors ) } );
+    TAC_DECL_RET( UTF8Path path{ GetRoamingAppDataUTF8Path( errors ) } );
     TAC_ASSERT( path.Exists() );
 
     path /= Shell::sShellStudioName;

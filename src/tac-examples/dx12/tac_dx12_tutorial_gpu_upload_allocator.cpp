@@ -158,7 +158,7 @@ namespace Tac::Render
     DX12ExampleGPUUploadPage* pageToAllocateFrom {};
     if( byteCount > DX12ExampleGPUUploadPage::kDefaultByteCount )
     {
-      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
+      TAC_DECL_RET( DX12ExampleGPUUploadPage requested{
         mPageManager->RequestPage( byteCount, errors ) } );
       mLargePages.push_back( requested );
       pageToAllocateFrom = &mLargePages.back();
@@ -180,7 +180,7 @@ namespace Tac::Render
 
     if( !pageToAllocateFrom )
     {
-      TAC_CALL_RET( DX12ExampleGPUUploadPage requested{
+      TAC_DECL_RET( DX12ExampleGPUUploadPage requested{
         mPageManager->RequestPage( DX12ExampleGPUUploadPage::kDefaultByteCount, errors ) } );
 
       mActivePages.push_back( requested );

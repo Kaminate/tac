@@ -50,7 +50,7 @@ namespace Tac::Render
   auto DX12ExampleProgramCompiler::Compile( const AssetPathStringView& path, Errors& errors ) const -> Result
   {
     const String shaderStrProcessed { HLSLPreprocessor::Process( { path }, errors ) };
-    TAC_CALL_RET( DXCCompileOutput compileOutput{ DXCCompile(
+    TAC_DECL_RET( DXCCompileOutput compileOutput{ DXCCompile(
       DXCCompileParams
       {
         .mFileName           { path.GetFilename() },
