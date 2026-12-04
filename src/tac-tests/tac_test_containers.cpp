@@ -338,6 +338,19 @@ void Tac::FifoQueueUnitTest()
   }
 }
 
+namespace
+{
+  // No default constructor, and the const member blocks copy assignment
+  struct Handle
+  {
+    explicit Handle( int id ) : mId{ id } { sAlive++; }
+    Handle( const Handle& h ) : mId{ h.mId } { sAlive++; }
+    ~Handle() { sAlive--; }
+    const int mId;
+    static inline int sAlive;
+  };
+}
+
 void Tac::VectorUnitTest()
 {
   // resize( size() + 1 ) grows geometrically: the gap between reallocations keeps growing.
@@ -381,5 +394,47 @@ void Tac::VectorUnitTest()
     v.resize( 3 );
     TAC_ASSERT( v.size() == 3 );
     TAC_ASSERT( v[ 0 ] == 7 && v[ 2 ] == 7 );
+  }
+
+  // Copying only needs a copy constructor: no default constructor, no copy assignment
+  {
+    {
+      Vector< Handle > a;
+      for( int i{}; i < 5; ++i )
+        a.push_back( Handle( i ) );
+
+      Vector< Handle > b{ a };
+      TAC_ASSERT( b.size() == 5 && b[ 4 ].mId == 4 );
+
+      b = a;
+      b = b;
+      TAC_ASSERT( b.size() == 5 && b[ 4 ].mId == 4 );
+
+      // Assign from a range inside itself
+      b.assign( b.data() + 1, b.data() + 3 );
+      TAC_ASSERT( b.size() == 2 && b[ 0 ].mId == 1 && b[ 1 ].mId == 2 );
+
+      // Fill with one of its own elements, growing past the capacity
+      b.assign( 100, b[ 1 ] );
+      TAC_ASSERT( b.size() == 100 && b[ 0 ].mId == 2 && b[ 99 ].mId == 2 );
+
+      b.resize( 200, b[ 0 ] );
+      TAC_ASSERT( b.size() == 200 && b[ 199 ].mId == 2 );
+
+      const Vector< Handle > c( 3, Handle( 9 ) );
+      TAC_ASSERT( c.size() == 3 && c[ 2 ].mId == 9 );
+
+      // ShrinkToFit keeps the elements and drops the spare capacity
+      b.resize( 10, Handle( 0 ) );
+      b.ShrinkToFit();
+      TAC_ASSERT( b.size() == 10 && b.mTCapacity == 10 && b[ 9 ].mId == 2 );
+
+      // ShrinkToFit on an empty vector frees the buffer
+      b.clear();
+      b.ShrinkToFit();
+      TAC_ASSERT( !b.mTs && !b.mTCapacity );
+    }
+
+    TAC_ASSERT( Handle::sAlive == 0 );
   }
 }

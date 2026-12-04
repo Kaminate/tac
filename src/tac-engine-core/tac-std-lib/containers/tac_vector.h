@@ -17,39 +17,12 @@ namespace Tac
   struct Vector
   {
     Vector() = default;
-
-    Vector( Vector&& v ) noexcept
-    {
-      swap( v );
-    }
-
-    Vector( const Vector& v )
-    {
-      const int size { v.size() };
-      resize( size );
-      for( int i{}; i < size; ++i )
-        mTs[ i ] = v[ i ];
-    }
-
-    Vector( int size ) { resize( size ); }
-
-    Vector( int size, T initialValue )
-    {
-      assign( size, initialValue );
-    }
-
-    Vector( const T* tbegin, const T* tend )
-    {
-      const int size { ( int )( tend - tbegin ) };
-      resize( size );
-      for( int i{}; i < size; ++i )
-        mTs[ i ] = tbegin[ i ];
-    }
-
-    Vector( std::initializer_list< T > ts )
-    {
-      assign( ts.begin(), ts.end() );
-    }
+    Vector( Vector&& v ) noexcept               { swap( v ); }
+    Vector( const Vector& v )                   { assign( v.begin(), v.end() ); }
+    explicit Vector( int size )                 { resize( size ); }
+    Vector( int size, const T& initialValue )   { assign( size, initialValue ); }
+    Vector( const T* tbegin, const T* tend )    { assign( tbegin, tend ); }
+    Vector( std::initializer_list< T > ts )     { assign( ts.begin(), ts.end() ); }
 
     ~Vector()
     {
@@ -59,29 +32,40 @@ namespace Tac
       mTCapacity = {};
     }
 
-    void operator =( Vector< T >&& v ) noexcept
-    {
-      swap( v );
-    }
-
-    void operator =( const Vector< T >& v )
-    {
-      assign( v.begin(), v.end() );
-    }
+    void operator =( Vector< T >&& v ) noexcept { swap( v ); }
+    void operator =( const Vector< T >& v )     { if( &v != this ) assign( v.begin(), v.end() ); }
 
     void assign( const T* begin, const T* end )
     {
+      if( Contains( begin ) )
+      {
+        Vector tmp( begin, end );
+        swap( tmp );
+        return;
+      }
+
       const int n { ( int )( end - begin ) };
-      resize( n );
+      clear();
+      reserve( n );
       for( int i{}; i < n; ++i )
-        mTs[ i ] = begin[ i ];
+        TAC_PLACEMENT_NEW( &mTs[ i ] )T( begin[ i ] );
+      mTCount = n;
     }
 
     void assign( int n, const T& t )
     {
-      resize( n );
+      if( Contains( &t ) )
+      {
+        const T copy{ t };
+        assign( n, copy );
+        return;
+      }
+
+      clear();
+      reserve( n );
       for( int i{}; i < n; ++i )
-        mTs[ i ] = t;
+        TAC_PLACEMENT_NEW( &mTs[ i ] )T( t );
+      mTCount = n;
     }
 
     void clear()
@@ -92,8 +76,8 @@ namespace Tac
       mTCount = 0;
     }
 
-    void push_back( T&& t )      { emplace_back( Tac::move( t ) ); }
-    void push_back( const T& t ) { emplace_back( t ); }
+    void push_back( T&& t )                     { emplace_back( Tac::move( t ) ); }
+    void push_back( const T& t )                { emplace_back( t ); }
 
     template< class ... Args >
     auto emplace_back( Args&& ... args ) -> T&
@@ -104,7 +88,7 @@ namespace Tac
       }
       else
       {
-        const int newCapacity{ int( mTCount * 1.5f ) + 1 };
+        const int newCapacity{ CalculateGrowth( mTCount + 1 ) };
         T* newTs{ ( T* )Allocate( sizeof( T ) * newCapacity ) };
 
         // Construct before moving the old elements: args may refer into mTs
@@ -130,53 +114,33 @@ namespace Tac
       mTs[ mTCount - 1 ].~T();
       mTCount--;
     }
-    bool empty() const              { return !mTCount; }
-    auto size() const -> int        { return mTCount; }
+    bool empty() const                          { return !mTCount; }
+    auto size() const -> int                    { return mTCount; }
 
     void resize( const int newSize )
     {
-      const int oldSize{ mTCount };
+      for( int i{ newSize }; i < mTCount; ++i )
+        mTs[ i ].~T();
 
       if( newSize > mTCapacity )
-      {
-        const int grownCapacity{ int( mTCapacity * 1.5f ) + 1 };
-        reserve( newSize > grownCapacity ? newSize : grownCapacity );
-      }
+        reserve( CalculateGrowth( newSize ) );
 
-      if( newSize > oldSize )
-      {
-        for( int i{ oldSize }; i < newSize; ++i )
-        {
-          TAC_PLACEMENT_NEW( &mTs[ i ] )T();
-        }
-      }
-
-      if( newSize < oldSize )
-      {
-        for( int i{ newSize }; i < oldSize; ++i )
-        {
-          mTs[i].~T();
-        }
-      }
-
+      for( int i{ mTCount }; i < newSize; ++i )
+        TAC_PLACEMENT_NEW( &mTs[ i ] )T();
       mTCount = newSize;
     }
 
     void resize( int newSize, const T value )
     {
-      const int oldSize{ mTCount };
-      resize( newSize );
+      for( int i{ newSize }; i < mTCount; ++i )
+        mTs[ i ].~T();
 
-      for( int i{ oldSize }; i < newSize; ++i )
-        mTs[ i ] = value;
+      if( newSize > mTCapacity )
+        reserve( CalculateGrowth( newSize ) );
 
+      for( int i{ mTCount }; i < newSize; ++i )
+        TAC_PLACEMENT_NEW( &mTs[ i ] )T( value );
       mTCount = newSize;
-    }
-
-    void reserve()
-    {
-      if( mTCount == mTCapacity )
-        reserve( int( mTCount * 1.5f ) + 1 );
     }
 
     void reserve( int capacity )
@@ -198,11 +162,36 @@ namespace Tac
       mTCapacity = capacity;
     }
 
+    void ShrinkToFit()
+    {
+      if( mTCount == mTCapacity )
+        return;
+
+      Vector tmp;
+      tmp.reserve( mTCount );
+      for( int i{}; i < mTCount; ++i )
+        tmp.emplace_back( Tac::move( mTs[ i ] ) );
+      swap( tmp );
+    }
+
     void swap( Vector<T>& other )
     {
       Swap( mTs, other.mTs );
       Swap( mTCount, other.mTCount );
       Swap( mTCapacity, other.mTCapacity );
+    }
+
+    // Is t one of our elements
+    bool Contains( const T* t ) const
+    {
+      return mTCount && t >= mTs && t < mTs + mTCount;
+    }
+
+    auto CalculateGrowth( const int newSize ) const -> int
+    {
+      TAC_ASSERT( newSize > mTCapacity );
+      const int grownCapacity{ int( mTCapacity * 1.5f ) + 1 };
+      return newSize > grownCapacity ? newSize : grownCapacity;
     }
 
     auto begin() dynmc -> dynmc T*              { return mTs; };
