@@ -26,7 +26,7 @@ namespace Tac
     void GameState_Update( IState* ) override;
     void Update( Errors& ) override;
     void Render( App::RenderParams, Errors& ) override;
-    void Uninit( Errors& ) override;
+    void Uninit() override;
   };
 
 } // namespace Tac

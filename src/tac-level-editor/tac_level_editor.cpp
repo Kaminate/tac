@@ -268,7 +268,7 @@ namespace Tac
     TAC_CALL( CreationGameWindow::Init( errors ));
   }
 
-  void Creation::Uninit( Errors& )
+  void Creation::Uninit()
   {
     ShowWindowHelper::GetInstance().Save();
     IconRenderer::Uninit();

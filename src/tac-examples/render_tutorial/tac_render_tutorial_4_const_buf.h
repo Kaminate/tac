@@ -12,7 +12,7 @@ namespace Tac
 
   protected:
     void Init( Errors& ) override;
-    void Uninit( Errors& ) override;
+    void Uninit() override;
     void Render( RenderParams, Errors& ) override;
 
     WindowHandle                    mWindowHandle          {};

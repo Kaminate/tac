@@ -33,7 +33,7 @@ namespace Tac
     Creation::Render( &renderState->mWorld, camera, errors );
   }
 
-  void LevelEditorApp::Uninit( Errors& errors ) { Creation::Uninit( errors ); }
+  void LevelEditorApp::Uninit() { Creation::Uninit(); }
 
 
   auto App::Create() -> App* { return TAC_NEW LevelEditorApp( App::Config{ .mName { "Level Editor" } } ); }

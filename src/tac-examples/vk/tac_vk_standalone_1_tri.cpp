@@ -21,7 +21,7 @@ namespace Tac
 
   }
 
-  static void StandaloneUninit( Errors& errors )
+  static void StandaloneUninit()
   {
   }
 
@@ -30,7 +30,7 @@ namespace Tac
     VKApp1Tri( const Config& cfg ) : App( cfg ) {}
     void Init( Errors& errors ) override { StandaloneInit( errors ); }
     void Update( Errors& errors ) override { StandaloneUpdate( errors ); }
-    void Uninit( Errors& errors ) override{  StandaloneUninit( errors ); }
+    void Uninit() override{  StandaloneUninit(); }
   };
 
   App* App::Create() { return TAC_NEW VKApp1Tri( { .mName = "Vk_ex_01_tri" } ); }

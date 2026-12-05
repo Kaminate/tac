@@ -167,7 +167,7 @@ namespace Tac
     t = t + deltaT;
   }
 
-  void ExampleFluid::Uninit( Errors& errors )
+  void ExampleFluid::Uninit()
   {
 
   }

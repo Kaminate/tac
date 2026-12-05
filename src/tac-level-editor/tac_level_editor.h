@@ -15,7 +15,7 @@ namespace Tac
   struct Creation
   {
     static void Init( Errors& );
-    static void Uninit( Errors& );
+    static void Uninit();
     static void Update( Errors& );
     static void Render( World*, const Camera*, Errors& );
     static auto GetEditorCameraVisibleRelativeSpace( const Camera* ) -> RelativeSpace;

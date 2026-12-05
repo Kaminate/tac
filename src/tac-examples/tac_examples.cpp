@@ -72,7 +72,7 @@ namespace Tac
     TAC_CALL( GamePresentation::Init( errors ));
   }
 
-  static void ExamplesUninitCallback( Errors& ) { ExampleStateMachineUnint(); }
+  static void ExamplesUninitCallback() { ExampleStateMachineUnint(); }
 
   static void ExampleSelectorWindow( Errors& )
   {
@@ -235,7 +235,7 @@ namespace Tac
       }
     }
 
-    void Uninit( Errors& errors ) override { ExamplesUninitCallback( errors ); }
+    void Uninit() override { ExamplesUninitCallback(); }
   };
 
   auto App::Create() -> App*
