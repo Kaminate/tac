@@ -43,7 +43,7 @@ namespace Tac
     virtual void Update( Errors& ){};
     virtual void Render( RenderParams, Errors& ){};
     //virtual void Present( Errors& ){};
-    virtual void Uninit( Errors& ){};
+    virtual void Uninit(){};
     virtual auto GameState_Create() -> State;
     virtual void GameState_Update( IState* ) {} // should be called like, sync render state
 

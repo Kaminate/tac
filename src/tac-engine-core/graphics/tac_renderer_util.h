@@ -37,6 +37,7 @@ namespace Tac::Render
     static auto name_near()        { return "near";        };
     static auto name_gbuffersize() { return "gbufferSize"; };
     static void Init( Errors& );
+    static void Uninit();
 
     m4                                  mView;
     m4                                  mProjection;
@@ -67,6 +68,7 @@ namespace Tac::Render
     static auto name_world()       { return "World";       };
     static auto name_color()       { return "Color";       };
     static void Init(Errors&);
+    static void Uninit();
     auto GetWorld() const -> const m4&;
     auto GetColor() const -> const v4&;
 
@@ -98,6 +100,7 @@ namespace Tac::Render
 
     bool TryAddLight( const ShaderLight& );
     static void Init( Errors& );
+    static void Uninit();
 
     static const int TAC_MAX_SHADER_LIGHTS            { 4 };
     static const int sShaderRegister                  { 2 };

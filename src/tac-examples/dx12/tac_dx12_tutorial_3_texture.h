@@ -34,7 +34,7 @@ namespace Tac
     void Init( Errors& ) override;
     void Update( Errors& ) override;
     void Render( RenderParams, Errors& ) override;
-    void Uninit( Errors& ) override;
+    void Uninit() override;
 
   private:
 

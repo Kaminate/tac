@@ -21,6 +21,7 @@ namespace Tac
   struct AssetHashCache
   {
     static void Init( Errors& );
+    static void Uninit();
     static auto GetPathFromHash( AssetHash ) -> AssetPathStringView;
   };
 
