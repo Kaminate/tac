@@ -6,14 +6,7 @@
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/dataprocess/tac_text_parser.h"
-#include "tac-std-lib/error/tac_assert.h"
-#include "tac-std-lib/preprocess/tac_preprocessor.h"
-
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <charconv> // std::to_chars
-#endif
+#include "tac-std-lib/string/tac_short_fixed_string.h"
 
 
 // -------------------------------------------------------------------------------------------------
@@ -304,20 +297,8 @@ auto Tac::ToString( unsigned long long val ) -> Tac::String { return ItoaU64( ( 
 auto Tac::ToString( int val ) -> Tac::String                { return Itoa( val ); }
 auto Tac::ToString( char c ) -> Tac::String                 { return { 1, c }; }
 auto Tac::ToString( const void* val ) -> Tac::String        { return "0x" + ItoaU64( ( u64 )val, 16 ); }
-auto Tac::ToString( const double val ) -> Tac::String      
-{
-  char buf[ 32 ];
-  const auto [ ptr, ec ]{ std::to_chars( buf, buf + sizeof( buf ), val ) };
-  TAC_ASSERT( ec == std::errc{} );
-  return Tac::String( buf, ( int )( ptr - buf ) );
-}
-auto Tac::ToString( const float val ) -> Tac::String       
-{
-  char buf[ 32 ];
-  const auto [ ptr, ec ]{ std::to_chars( buf, buf + sizeof( buf ), val ) };
-  TAC_ASSERT( ec == std::errc{} );
-  return Tac::String( buf, ( int )( ptr - buf ) );
-}
+auto Tac::ToString( const double val ) -> Tac::String       { return StringView( ToShortFixedString( val ) ); }
+auto Tac::ToString( const float val ) -> Tac::String        { return StringView( ToShortFixedString( val ) ); }
 
 bool Tac::operator == ( const StringView a, const StringView b )
 {

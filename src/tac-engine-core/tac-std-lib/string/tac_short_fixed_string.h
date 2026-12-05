@@ -58,5 +58,11 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
+  auto ToShortFixedString( int ) -> ShortFixedString;
+  auto ToShortFixedString( unsigned int ) -> ShortFixedString;
+  auto ToShortFixedString( unsigned long long ) -> ShortFixedString;
+  auto ToShortFixedString( float ) -> ShortFixedString;
+  auto ToShortFixedString( double ) -> ShortFixedString;
+
 } // namespace Tac
 

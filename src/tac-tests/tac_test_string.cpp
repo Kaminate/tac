@@ -6,6 +6,7 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/string/tac_codepoint.h"
+#include "tac-std-lib/string/tac_short_fixed_string.h"
 
 void Tac::StringUnitTest()
 {
@@ -18,6 +19,22 @@ void Tac::StringUnitTest()
     TAC_ASSERT( ToString( 0.0005 ) == "5e-04" ); // Scientific when that's shorter
     TAC_ASSERT( ToString( 0.005 ) == "0.005" );
     TAC_ASSERT( ToString( 1e20 ) == "1e+20" );
+  }
+
+  // ToShortFixedString matches ToString, without allocating
+  {
+    TAC_ASSERT( StringView( ToShortFixedString( 0 ) ) == "0" );
+    TAC_ASSERT( StringView( ToShortFixedString( -42 ) ) == "-42" );
+    TAC_ASSERT( StringView( ToShortFixedString( 4000000000u ) ) == "4000000000" );
+    TAC_ASSERT( StringView( ToShortFixedString( ( unsigned long long )-1 ) ) == "18446744073709551615" );
+    TAC_ASSERT( StringView( ToShortFixedString( 0.1f ) ) == "0.1" );
+    TAC_ASSERT( StringView( ToShortFixedString( -1.5e300 ) ) == "-1.5e+300" );
+
+    const ShortFixedString s{ ToShortFixedString( 123 ) };
+    TAC_ASSERT( s.size() == 3 && s.data()[ 3 ] == '\0' ); // null terminated
+
+    const ShortFixedString msg{ ShortFixedString::Concat( "n=", ToShortFixedString( 7 ), "!" ) };
+    TAC_ASSERT( StringView( msg ) == "n=7!" );
   }
 
   // Too big to fit inside the sso buffer

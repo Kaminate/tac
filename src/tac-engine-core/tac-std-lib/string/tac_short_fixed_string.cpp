@@ -1,9 +1,31 @@
 #include "tac_short_fixed_string.h" // self-inc
 
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/error/tac_assert.h"
+
+#if TAC_SHOULD_IMPORT_STD()
+  import std;
+#else
+  #include <charconv> // std::to_chars
+#endif
 
 namespace Tac
 {
+  template< typename T >
+  static auto NumberToShortFixedString( const T val ) -> ShortFixedString
+  {
+    ShortFixedString result;
+    const ShortFixedString::Data data{ result.GetData() };
+    char* const end{ data.mBuf + data.mCapacity - 1 }; // leave room for the null terminator
+    const auto [ ptr, ec ]{ std::to_chars( data.mBuf, end, val ) };
+    TAC_ASSERT( ec == std::errc{} ); // The longest number is ~24 chars
+    *ptr = '\0';
+    *data.mSize = ( int )( ptr - data.mBuf );
+    return result;
+  }
+
+  // -----------------------------------------------------------------------------------------------
+
   static void FixedStringAppend( const ShortFixedString::Data& data, const StringView sv )
   {
     const int oldSize { *data.mSize };
@@ -121,6 +143,14 @@ namespace Tac
   auto ShortFixedString::operator += ( char c ) -> ShortFixedString&        { FixedStringAppend( GetData(), StringView( &c, 1 ) ); return *this; }
   auto ShortFixedString::operator += ( StringView sv ) -> ShortFixedString& { FixedStringAppend( GetData(), sv ); return *this; }
   ShortFixedString::operator StringView() const                             { return { mBuf, mSize }; }
+
+  // -----------------------------------------------------------------------------------------------
+
+  auto ToShortFixedString( const int v ) -> ShortFixedString                { return NumberToShortFixedString( v ); }
+  auto ToShortFixedString( const unsigned int v ) -> ShortFixedString       { return NumberToShortFixedString( v ); }
+  auto ToShortFixedString( const unsigned long long v ) -> ShortFixedString { return NumberToShortFixedString( v ); }
+  auto ToShortFixedString( const float v ) -> ShortFixedString              { return NumberToShortFixedString( v ); }
+  auto ToShortFixedString( const double v ) -> ShortFixedString             { return NumberToShortFixedString( v ); }
 
 } // namespace Tac
 
