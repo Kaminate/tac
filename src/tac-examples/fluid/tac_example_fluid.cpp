@@ -417,7 +417,7 @@ namespace Tac
     static Vector< String > texts;
     static Vector< FnDraw > fns;
     const int NULL_STEP { -1 };
-    static int iStep = NULL_STEP;
+    static int iStep{ NULL_STEP };
     static int iStepNext;
     static int stepCount;
 
@@ -437,7 +437,7 @@ namespace Tac
     const v2 canvas_pos { ImGuiGetCursorPos() };
     const v2 canvas_size { v2( 400, 300 ) };
     ImGuiImage( Render::TextureHandle().GetIndex(), canvas_size );
-    UI2DDrawData* drawData = ImGuiGetDrawData();
+    UI2DDrawData* drawData{ ImGuiGetDrawData() };
 
     sEquationGrapher.FrameBegin( canvas_pos, canvas_size );
     sEquationGrapher.DrawVerticalGridLines( drawData );
@@ -460,8 +460,8 @@ namespace Tac
 
   // Next/Prev step ui
     {
-      const bool nextAvailable = iStep < stepCount - 1;
-      const bool prevAvailable = iStep > 0;
+      const bool nextAvailable{ iStep < stepCount - 1 };
+      const bool prevAvailable{ iStep > 0 };
       if( prevAvailable && ( ImGuiButton( "Prev" ) || AppKeyboardApi::JustPressed( Key::LeftArrow ) ) )
         iStepNext = iStep - 1;
 

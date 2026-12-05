@@ -169,9 +169,9 @@ namespace Tac
 
   struct ReferenceResolution
   {
-    int mWidthPx = 1920;
-    int mHeightPx = 1080;
-    int mDpi = 96;
+    int mWidthPx  { 1920 };
+    int mHeightPx { 1080 };
+    int mDpi      { 96 };
   };
 
   struct ImGuiGlobals

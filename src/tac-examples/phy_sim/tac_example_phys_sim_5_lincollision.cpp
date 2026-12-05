@@ -195,7 +195,7 @@ namespace Tac
                                               mPlayer.mLinPos + keyboardForce * TAC_DT,
                                               mPlayer.mColor);
 
-    const Sim5CollisionResult collisionResult = Sim5Collide( mPlayer, mObstacle );
+    const Sim5CollisionResult collisionResult{ Sim5Collide( mPlayer, mObstacle ) };
     Sim5ResolveCollision( collisionResult, mPlayer, mObstacle );
 
     if(spin)
@@ -208,7 +208,7 @@ namespace Tac
 
   void ExamplePhysSim5LinCollision::DrawObject( const ExamplePhys5SimObj& obj )
   {
-    Debug3DDrawData* drawData = mWorld->mDebug3DDrawData;
+    Debug3DDrawData* drawData{ mWorld->mDebug3DDrawData };
     drawData->DebugDraw3DCircle( obj.mLinPos, mCamera->mForwards, obj.mRadius, obj.mColor );
 
     if(spin)

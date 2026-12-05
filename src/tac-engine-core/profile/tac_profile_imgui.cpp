@@ -163,7 +163,7 @@ namespace Tac
 
     for( int iThread {}; iThread < sProfileThreadManager.GetProfileThreadCount(); ++iThread )
     {
-      IndexedThreadProfileData* indexedThreadProfileData = &indexedThreadProfileDatas[ iThread ];
+      IndexedThreadProfileData* indexedThreadProfileData{ &indexedThreadProfileDatas[ iThread ] };
 
       TAC_ON_DESTRUCT(
         threadY += Max( indexedThreadProfileData->mTreeHeight, 1 ) * boxHeight
@@ -368,8 +368,8 @@ void Tac::ImGuiProfileWidget()
   static bool profileDrawGrid { true };
   ImGuiCheckbox( "Profile draw grid", &profileDrawGrid );
 
-  const float timelineW = imguiWindow->mViewportSpaceVisibleRegion.mMaxi.x - imguiWindow->mViewportSpaceCurrCursor.x;
-  const float timelineH = fontSize * 3.0f;
+  const float timelineW{ imguiWindow->mViewportSpaceVisibleRegion.mMaxi.x - imguiWindow->mViewportSpaceCurrCursor.x };
+  const float timelineH{ fontSize * 3.0f };
   const v2 timelineSize{ timelineW, timelineH };
   const v2 timelinePos { imguiWindow->mViewportSpaceCurrCursor };
 

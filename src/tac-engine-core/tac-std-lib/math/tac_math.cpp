@@ -190,9 +190,9 @@ namespace Tac
 
   auto SphericalCoordinate::FromCartesian( v3 v ) -> SphericalCoordinate
   {
-    const float x = v.x;
-    const float y = v.y;
-    const float z = v.z;
+    const float x{ v.x };
+    const float y{ v.y };
+    const float z{ v.z };
     const float q { x * x + y * y + z * z };
     if( q < 0.01f )
       return {};
@@ -366,8 +366,8 @@ auto Tac::RaySphere( Ray ray, Sphere sphere  ) -> float
 
 auto Tac::ClosestPointLineSegment( LineSegment line, const v3& p ) -> Tac::v3
 {
-  const v3& p0 = line[ 0 ];
-  const v3& p1 = line[ 1 ];
+  const v3& p0{ line[ 0 ] };
+  const v3& p1{ line[ 1 ] };
   const v3 to1 { p1 - p0 };
   const v3 toP { p - p0 };
   const float toP_dot_to1 { Dot( toP, to1 ) };
@@ -490,10 +490,10 @@ auto Tac::SampleCosineWeightedHemisphere() -> Tac::SphericalCoordinate
   //   \phi = 2 pi \xi_{\phi}
   //
 
-  float xi_theta = RandomFloat0To1();
-  float xi_phi = RandomFloat0To1();
-  float theta = Asin( Sqrt( xi_theta ) );
-  float phi = 2 * 3.14f * xi_phi;
+  float xi_theta{ RandomFloat0To1() };
+  float xi_phi{ RandomFloat0To1() };
+  float theta{ Asin( Sqrt( xi_theta ) ) };
+  float phi{ 2 * 3.14f * xi_phi };
 
   return SphericalCoordinate
   {

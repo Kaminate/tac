@@ -146,7 +146,7 @@ namespace Tac
     if( mPositions.size() < 2 )
       return;
 
-    v3 prev = mPositions[ 0 ];
+    v3 prev{ mPositions[ 0 ] };
 
     for( int i{ 1 }; i < mPositions.size(); ++i )
     {

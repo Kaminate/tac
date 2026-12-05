@@ -147,7 +147,7 @@ namespace Tac
   auto m4::operator[]( int i ) const -> const float& { return data()[ i ]; }
   void m4::operator /= ( const float f )
   {
-    const float finv = 1.0f / f;
+    const float finv{ 1.0f / f };
     for( int i{}; i < 16; ++i )
       data()[ i ] *= finv;
   }
@@ -235,7 +235,7 @@ namespace Tac
 
   auto m4::Transform( const v3& scale, const v3& eulerRads, const v3& translate ) -> m4
   {
-    const m3 rot = m3::RotRadEuler( eulerRads );
+    const m3 rot{ m3::RotRadEuler( eulerRads ) };
     return m4::Transform( scale, rot, translate );
   }
 

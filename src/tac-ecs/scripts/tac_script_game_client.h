@@ -92,10 +92,10 @@ namespace Tac
 #endif
 
   // Mirrored in server.js
-  static const String kMatchMessageCreateRoom = "create room";
-  static const String kScriptMatchmakerName = "matchmaker";
-  static const String kScriptMsgDisconnect = "websocket disconnect";
-  static const String kScriptMsgConnect = "websocket connect";
+  static const String kMatchMessageCreateRoom { "create room" };
+  static const String kScriptMatchmakerName   { "matchmaker" };
+  static const String kScriptMsgDisconnect    { "websocket disconnect" };
+  static const String kScriptMsgConnect       { "websocket connect" };
 
   using ScriptMainMenuMessageCallback = void ( ScriptMainMenu:: * )( const ScriptMsg* scriptMsg );
   using ScriptCallbacks = Set< ScriptMainMenuMessageCallback > ;

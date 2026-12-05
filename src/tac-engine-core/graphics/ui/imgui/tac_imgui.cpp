@@ -268,12 +268,12 @@ void Tac::TextInputDataUpdateKeys( TextInputData* inputData, const v2& mousePos,
 
   if( UIKeyboardApi::JustPressed( Key::MouseLeft ) )
   {
-    const int numGlyphsBeforeCaret = GetCaret( inputData->mCodepoints, mousePos.x - textPos.x );
+    const int numGlyphsBeforeCaret{ GetCaret( inputData->mCodepoints, mousePos.x - textPos.x ) };
     inputData->OnClick( numGlyphsBeforeCaret );
   }
   else if( UIKeyboardApi::IsPressed( Key::MouseLeft ) )
   {
-    const int numGlyphsBeforeCaret = GetCaret( inputData->mCodepoints, mousePos.x - textPos.x );
+    const int numGlyphsBeforeCaret{ GetCaret( inputData->mCodepoints, mousePos.x - textPos.x ) };
     inputData->OnDrag( numGlyphsBeforeCaret );
   }
 }
@@ -1037,7 +1037,7 @@ void Tac::ImGuiDefaultColors()
 {
   const v4 unsetColor( -1.0f );
 
-  UIStyle& style = ImGuiGetStyle();
+  UIStyle& style{ ImGuiGetStyle() };
   for( v4& color : style.colors )
     color = unsetColor;
 

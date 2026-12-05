@@ -66,7 +66,7 @@ namespace Tac
   {
     ImGuiInputText( "Name", entity->mName );
 
-    const AssetPathStringView prefabPath = PrefabGetOrNull( entity );
+    const AssetPathStringView prefabPath{ PrefabGetOrNull( entity ) };
     if( prefabPath.empty() )
     {
       ImGuiText( "<not a prefab>" );

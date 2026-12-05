@@ -72,10 +72,10 @@ namespace Tac
     int iData{ FindAppWindowData( name ) };
     if( iData == -1 )
     {
-      int x = 50;
-      int y = 50;
-      int w = 400;
-      int h = 300;
+      int x{ 50 };
+      int y{ 50 };
+      int w{ 400 };
+      int h{ 300 };
 
       SettingsNode windowJson{ GetWindowSettingsJson( name ) };
       x = ( int )windowJson.GetChild( "x" ).GetValueWithFallback( ( JsonNumber )x ).mNumber;

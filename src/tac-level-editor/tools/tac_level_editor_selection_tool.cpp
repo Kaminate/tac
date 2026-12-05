@@ -65,7 +65,7 @@ namespace Tac
       v3 v1{ ( model->mEntity->mWorldTransform * v4( closestTri_modelspace[ 1 ], 1.0f ) ).xyz() };
       v3 v2{ ( model->mEntity->mWorldTransform * v4( closestTri_modelspace[ 2 ], 1.0f ) ).xyz() };
 
-      v3 zfighting = 0.001f * Normalize( Cross( v1 - v0, v2 - v0 ) );
+      v3 zfighting{ 0.001f * Normalize( Cross( v1 - v0, v2 - v0 ) ) };
       v0 += zfighting;
       v1 += zfighting;
       v2 += zfighting;
@@ -76,7 +76,7 @@ namespace Tac
       v2 += ( centroid - v2 ) * 0.01f;
       for( float t {}; t < 1; t += 0.1f )
       {
-        v3 color = v3( 1 - t, 0, 0 );
+        v3 color{ v3( 1 - t, 0, 0 ) };
         drawData->DebugDraw3DTriangle( v0 + ( centroid - v0 ) * t,
                                        v1 + ( centroid - v1 ) * t,
                                        v2 + ( centroid - v2 ) * t,

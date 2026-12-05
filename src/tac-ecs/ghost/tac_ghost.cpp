@@ -312,8 +312,8 @@ namespace Tac
       TAC_ON_DESTRUCT( ImGui::Unindent() );
       for( int iUser {}; iUser < mUsers.size(); ++iUser )
       {
-        auto user = mUsers[ iUser ];
-        const String userHeader = String() + "User: " + ToString( iUser ) + ": " user->mName;
+        auto user{ mUsers[ iUser ] };
+        const String userHeader{ String() + "User: " + ToString( iUser ) + ": " user->mName };
         if( !ImGui::CollapsingHeader( userHeader.c_str() ) )
           continue;
 

@@ -20,7 +20,7 @@ namespace Tac::Render
     }
   }
 
-  static bool sInfoQueueBreaks = true;
+  static bool sInfoQueueBreaks{ true };
 
   void DX12InfoQueue::SetBreaking( bool b )
   {

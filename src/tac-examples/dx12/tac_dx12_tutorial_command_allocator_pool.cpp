@@ -41,7 +41,7 @@ namespace Tac::Render
 
   auto DX12ExampleCommandAllocatorPool::GetAllocator( Errors& errors ) -> PCom< ID3D12CommandAllocator >
   {
-    FenceSignal fenceSignal = mCommandQueue->GetLastCompletedFenceValue();
+    FenceSignal fenceSignal{ mCommandQueue->GetLastCompletedFenceValue() };
     return GetAllocator( fenceSignal, errors );
   }
 

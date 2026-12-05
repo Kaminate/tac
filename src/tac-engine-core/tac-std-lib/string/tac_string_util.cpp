@@ -47,7 +47,7 @@ bool Tac::IsAscii( const StringView s )
 {
   for( char c : s )
   {
-    auto u = static_cast< unsigned char >( c );
+    auto u{ static_cast< unsigned char >( c ) };
     if( u >= 128 )
       return false;
   }

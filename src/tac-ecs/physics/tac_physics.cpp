@@ -335,7 +335,7 @@ namespace Tac
         OnDestruct( ImGui::Unindent() );
         for( int iOBB {}; iOBB < ( int )terrain->mTerrainOBBs.size(); ++iOBB )
         {
-          TerrainOBB& obb = terrain->mTerrainOBBs[ iOBB ];
+          TerrainOBB& obb{ terrain->mTerrainOBBs[ iOBB ] };
           ImGui::PushID( &obb );
           OnDestruct( ImGui::PopID() );
           if( !ImGui::CollapsingHeader( ( ShortFixedString::Concat( "OBB ", ToString(iOBB) ) ) ) )

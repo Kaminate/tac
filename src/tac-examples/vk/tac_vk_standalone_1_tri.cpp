@@ -15,7 +15,7 @@ namespace Tac
   static void StandaloneUpdate( Errors& errors )
   {
 
-    DesktopWindowState* desktopWindowState = GetDesktopWindowState( sDesktopWindowHandle );
+    DesktopWindowState* desktopWindowState{ GetDesktopWindowState( sDesktopWindowHandle ) };
     if( !desktopWindowState->mNativeWindowHandle )
       return;
 

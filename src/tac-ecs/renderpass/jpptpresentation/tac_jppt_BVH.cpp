@@ -53,16 +53,16 @@ namespace Tac
     TAC_ASSERT(Ray.mDirectionInv != v3{} );
     v3 AABBMin{ aabb.mMin };
     v3 AABBMax{ aabb.mMax };
-    float tx1 = ( AABBMin.x - Ray.mOrigin.x ) * Ray.mDirectionInv.x;
-    float tx2 = ( AABBMax.x - Ray.mOrigin.x ) * Ray.mDirectionInv.x;
-    float tmin = Min( tx1, tx2 );
-    float tmax = Max( tx1, tx2 );
-    float ty1 = ( AABBMin.y - Ray.mOrigin.y ) * Ray.mDirectionInv.y;
-    float ty2 = ( AABBMax.y - Ray.mOrigin.y ) * Ray.mDirectionInv.y;
+    float tx1{ ( AABBMin.x - Ray.mOrigin.x ) * Ray.mDirectionInv.x };
+    float tx2{ ( AABBMax.x - Ray.mOrigin.x ) * Ray.mDirectionInv.x };
+    float tmin{ Min( tx1, tx2 ) };
+    float tmax{ Max( tx1, tx2 ) };
+    float ty1{ ( AABBMin.y - Ray.mOrigin.y ) * Ray.mDirectionInv.y };
+    float ty2{ ( AABBMax.y - Ray.mOrigin.y ) * Ray.mDirectionInv.y };
     tmin = Max( tmin, Min( ty1, ty2 ) );
     tmax = Min( tmax, Max( ty1, ty2 ) );
-    float tz1 = ( AABBMin.z - Ray.mOrigin.z ) * Ray.mDirectionInv.z;
-    float tz2 = ( AABBMax.z - Ray.mOrigin.z ) * Ray.mDirectionInv.z;
+    float tz1{ ( AABBMin.z - Ray.mOrigin.z ) * Ray.mDirectionInv.z };
+    float tz2{ ( AABBMax.z - Ray.mOrigin.z ) * Ray.mDirectionInv.z };
     tmin = Max( tmin, Min( tz1, tz2 ) );
     tmax = Min( tmax, Max( tz1, tz2 ) );
     return ( ( tmax <= 0 ) || ( tmax < tmin ) ) ? inf : tmin;
@@ -270,7 +270,7 @@ namespace Tac
     int leftCount = 0, rightCount = 0;
     for( u32 i = 0; i < Node.mTriangleCount; i++ )
     {
-      BVHTriangle& triangle = mMesh->mTriangles[ mTriangleIndices[ Node.mFirstTriangleIndex + i ] ];
+      BVHTriangle& triangle{ mMesh->mTriangles[ mTriangleIndices[ Node.mFirstTriangleIndex + i ] ] };
       if( triangle.mCentroid[ Axis ] < Position )
       {
         leftCount++;
@@ -446,19 +446,19 @@ namespace Tac
 
 
     // A and B index into NodeIndex
-    int A = 0;
-    int B = FindBestMatch( NodeIndex.data(), NodeIndices, A ); //Best match for A
+    int A{ 0 };
+    int B{ FindBestMatch( NodeIndex.data(), NodeIndices, A ) }; //Best match for A
     while( NodeIndices > 1 )
     {
-      int C = FindBestMatch( NodeIndex.data(), NodeIndices, B ); //Best match for B
+      int C{ FindBestMatch( NodeIndex.data(), NodeIndices, B ) }; //Best match for B
       if( A == C ) //There is no better match --> Create a parent for them
       {
-        int NodeIndexA = NodeIndex[ A ];
-        int NodeIndexB = NodeIndex[ B ];
-        TLASNode& NodeA = mNodes[ NodeIndexA ];
-        TLASNode& NodeB = mNodes[ NodeIndexB ];
+        int NodeIndexA{ NodeIndex[ A ] };
+        int NodeIndexB{ NodeIndex[ B ] };
+        TLASNode& NodeA{ mNodes[ NodeIndexA ] };
+        TLASNode& NodeB{ mNodes[ NodeIndexB ] };
 
-        TLASNode& NewNode = mNodes[ mNodesUsed ];
+        TLASNode& NewNode{ mNodes[ mNodesUsed ] };
         NewNode.mLeftRight = NodeIndexA + ( NodeIndexB << 16 );
         NewNode.mAABBMin = Min( NodeA.mAABBMin, NodeB.mAABBMin );
         NewNode.mAABBMax = Max( NodeA.mAABBMax, NodeB.mAABBMax );
@@ -493,10 +493,10 @@ namespace Tac
       {
           if(B != A)
           {
-              v3 BMax = Max(mNodes[List[A]].mAABBMax, mNodes[List[B]].mAABBMax);
-              v3 BMin = Min(mNodes[List[A]].mAABBMin, mNodes[List[B]].mAABBMin);
+              v3 BMax{ Max(mNodes[List[A]].mAABBMax, mNodes[List[B]].mAABBMax) };
+              v3 BMin{ Min(mNodes[List[A]].mAABBMin, mNodes[List[B]].mAABBMin) };
               AABB32 aabb{ .mMin{ BMin }, .mMax{ BMax } };
-              float Area = aabb.Area();
+              float Area{ aabb.Area() };
               if(Area < Smallest) 
               {
                   Smallest = Area;

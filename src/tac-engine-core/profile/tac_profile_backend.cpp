@@ -132,7 +132,7 @@ namespace Tac
     if( !mIsActive )
       return;
     
-    ProfileFunction* function = ProfileFunctionPool::sFunctionPool.Alloc();
+    ProfileFunction* function{ ProfileFunctionPool::sFunctionPool.Alloc() };
     function->mName = name;
     function->mBeginTime = RealTime::Now();
 

@@ -40,8 +40,8 @@ namespace Tac
   static auto CameraToWindow( v2 p_view ) -> v2
   {
     const ImGuiRect contentRect{ ImGuiGetContentRect() };
-    float px_per_world_unit = contentRect.GetHeight() / sWorldspaceCamHeight;
-    v2 p_window = p_view * px_per_world_unit;
+    float px_per_world_unit{ contentRect.GetHeight() / sWorldspaceCamHeight };
+    v2 p_window{ p_view * px_per_world_unit };
     p_window.y *= -1;
     p_window.x += contentRect.GetWidth() / 2;
     p_window.y += contentRect.GetHeight() / 2;
@@ -50,8 +50,8 @@ namespace Tac
 
   static auto WorldToWindow( v2 p_world ) -> v2
   {
-    v2 p_view = WorldToCamera( p_world );
-    v2 p_window = CameraToWindow( p_view );
+    v2 p_view{ WorldToCamera( p_world ) };
+    v2 p_window{ CameraToWindow( p_view ) };
     return p_window;
   }
 

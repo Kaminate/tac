@@ -17,7 +17,7 @@ namespace Tac
   {
     if constexpr( kIsDebugMode )
     {
-      String& lookupEntry = gStringLookup[ stringID % kMaxStringDictionaryEntries ];
+      String& lookupEntry{ gStringLookup[ stringID % kMaxStringDictionaryEntries ] };
       if( !lookupEntry.empty() )
         return;
 

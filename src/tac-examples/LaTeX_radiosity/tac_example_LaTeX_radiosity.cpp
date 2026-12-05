@@ -298,7 +298,7 @@ namespace Tac
     v2 rectMaxi_windowspace{ pos_windowspace + v2( size_windowspace.x * 1.05f,
                                                    size_windowspace.y * 1.25f ) };
     ImGuiRect rect_windowspace{ ImGuiRect::FromMinMax( rectMini_windowspace, rectMaxi_windowspace ) };
-    bool hovered = false;
+    bool hovered{ false };
     WindowHandle hoveredWindow{ Platform::PlatformGetMouseHoveredWindow() };
     WindowHandle imguiWindow{ ImGuiGetWindowHandle() };
     if( hoveredWindow == imguiWindow )
@@ -474,7 +474,7 @@ namespace Tac
 
       WindowHandle hoveredWindow{ Platform::PlatformGetMouseHoveredWindow() };
       WindowHandle imguiWindow{ ImGuiGetWindowHandle() };
-      bool hovered = false;
+      bool hovered{ false };
       if( hoveredWindow == imguiWindow )
       {
         v2i windowPos{ AppWindowApi::GetPos( hoveredWindow ) };

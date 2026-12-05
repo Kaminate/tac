@@ -46,7 +46,7 @@ namespace Tac
   static void ImGuiSaveAs()
   {
     static Errors saveErrors;
-    Errors& errors = saveErrors;
+    Errors& errors{ saveErrors };
 
     if( saveErrors )
       ImGuiText( saveErrors.ToString() );

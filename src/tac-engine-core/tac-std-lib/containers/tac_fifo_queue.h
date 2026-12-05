@@ -62,7 +62,7 @@ namespace Tac
       DynmcIterator e{ end() };
       for( ; i != e; ++i )
       {
-        T& t = *i;
+        T& t{ *i };
         t.~T();
       }
 

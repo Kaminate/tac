@@ -67,12 +67,12 @@ namespace Tac
 
   static void CloseAppWhenAllWindowsClosed()
   {
-    StringView systemName = CreationSystemWindow::GetWindowName();
-    StringView mainName = CreationMainWindow::GetWindowName();
-    StringView assetName = CreationAssetView::GetWindowName();
-    StringView propertyName = CreationPropertyWindow::GetWindowName();
-    StringView shaderGraphName = CreationShaderGraphWindow::GetWindowName();
-    StringView gameName = CreationGameWindow::GetWindowName();
+    StringView systemName{ CreationSystemWindow::GetWindowName() };
+    StringView mainName{ CreationMainWindow::GetWindowName() };
+    StringView assetName{ CreationAssetView::GetWindowName() };
+    StringView propertyName{ CreationPropertyWindow::GetWindowName() };
+    StringView shaderGraphName{ CreationShaderGraphWindow::GetWindowName() };
+    StringView gameName{ CreationGameWindow::GetWindowName() };
 
     Array names
     {
@@ -84,13 +84,13 @@ namespace Tac
       gameName ,
     };
 
-    int numShown = 0;
+    int numShown{ 0 };
     for( StringView name : names )
     {
-      WindowHandle windowHandle = ImGuiGetWindowHandle( name );
+      WindowHandle windowHandle{ ImGuiGetWindowHandle( name ) };
       if( windowHandle.IsValid() )
       {
-        bool shown = AppWindowApi::IsShown( windowHandle );
+        bool shown{ AppWindowApi::IsShown( windowHandle ) };
         if( shown )
           numShown++;
       }
@@ -110,7 +110,7 @@ namespace Tac
       OS::OSAppStopRunning();
       */
 
-    static bool anyEverShown = false;
+    static bool anyEverShown{ false };
     anyEverShown |= numShown > 0;
     if( anyEverShown && !numShown)
       OS::OSAppStopRunning();

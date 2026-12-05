@@ -120,7 +120,7 @@ namespace Tac
 
         if( nextMousePos_uiwindowspace.x != window->GetMousePos_uiwindowspace().x )
         {
-          v2 nextMousePos_desktopspace = nextMousePos_uiwindowspace + window->GetWindowPos_desktopspace();
+          v2 nextMousePos_desktopspace{ nextMousePos_uiwindowspace + window->GetWindowPos_desktopspace() };
 
           Errors errors;
           OS::OSSetScreenspaceCursorPos( nextMousePos_desktopspace, errors );

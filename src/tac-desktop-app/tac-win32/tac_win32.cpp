@@ -95,7 +95,7 @@ HWND Tac::NativeWindowHandleToHWND( NativeWindowHandle nwh )
 BOOL Tac::_IsWindowsVersionOrGreater( WORD major, WORD minor, WORD )
 {
   using PFN_RtlVerifyVersionInfo = LONG( WINAPI* )( OSVERSIONINFOEXW*, ULONG, ULONGLONG );
-  static PFN_RtlVerifyVersionInfo RtlVerifyVersionInfoFn = nullptr;
+  static PFN_RtlVerifyVersionInfo RtlVerifyVersionInfoFn{ nullptr };
   if( !RtlVerifyVersionInfoFn )
     if( HMODULE ntdllModule = ::GetModuleHandleA( "ntdll.dll" ) )
       RtlVerifyVersionInfoFn = ( PFN_RtlVerifyVersionInfo )GetProcAddress( ntdllModule, "RtlVerifyVersionInfo" );

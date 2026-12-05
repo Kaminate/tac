@@ -16,7 +16,7 @@ namespace Tac
     // Inclusive range, wavelength measured in nanometers
     static constexpr int kLambdaMin{ 360 };
     static constexpr int kLambdaMax{ 830 };
-    static constexpr int kSampleCount = kLambdaMax - kLambdaMin + 1;
+    static constexpr int kSampleCount{ kLambdaMax - kLambdaMin + 1 };
     float mValues[ kSampleCount ]{};
   };
 
@@ -31,7 +31,7 @@ namespace Tac
     static const DenseSpectrum X;
     static const DenseSpectrum Y;
     static const DenseSpectrum Z;
-    static constexpr float YIntegral = 106.856895f;
+    static constexpr float YIntegral{ 106.856895f };
   };
 
   // The three components are divided by the luminance of a given white point.

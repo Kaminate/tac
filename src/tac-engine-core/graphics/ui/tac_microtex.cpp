@@ -169,7 +169,7 @@ namespace Tac
   {
     UTF8CodepointString( microtex::u16 glyph )
     {
-      const char* loc = std::setlocale( LC_ALL, "en_US.utf8" );
+      const char* loc{ std::setlocale( LC_ALL, "en_US.utf8" ) };
       std::setlocale( LC_ALL, loc );
       std::mbstate_t state{};
       len = std::c16rtomb( buf, glyph, &state );

@@ -422,7 +422,7 @@ namespace Tac
 
     const int vtxCount { 4 };
     mVtxs.resize( oldVtxCount + 4 );
-    UI2DVertex* pVtx = mVtxs.data() + oldVtxCount;
+    UI2DVertex* pVtx{ mVtxs.data() + oldVtxCount };
     *pVtx++ = { .mPosition  { clippedMini.x, clippedMini.y }, .mGLTexCoord  { 0, 1 } };
     *pVtx++ = { .mPosition  { clippedMini.x, clippedMaxi.y }, .mGLTexCoord  { 0, 0 } };
     *pVtx++ = { .mPosition  { clippedMaxi.x, clippedMaxi.y }, .mGLTexCoord  { 1, 0 } };
@@ -466,7 +466,7 @@ namespace Tac
     mVtxs[ iVert + 2 ] = UI2DVertex( p1 + dp_hat_ccw_scaled );
     mVtxs[ iVert + 3 ] = UI2DVertex( p1 - dp_hat_ccw_scaled );
 
-    const int iIndex = mIdxs.size();
+    const int iIndex{ mIdxs.size() };
     mIdxs.resize( iIndex + 6 );
     mIdxs[ iIndex + 0 ] = ( UI2DIndex )iVert + 0;
     mIdxs[ iIndex + 1 ] = ( UI2DIndex )iVert + 1;
@@ -639,13 +639,13 @@ namespace Tac
       static_assert( idxCount == TAC_ARRAY_SIZE( idxs ) );
 
       mIdxs.resize( oldCharIdxCount + idxCount );
-      auto pIdx = &mIdxs[ oldCharIdxCount ];
+      auto pIdx{ &mIdxs[ oldCharIdxCount ] };
       for( const UI2DIndex& idx : idxs )
         *pIdx++ = idx + ( UI2DIndex )oldCharVtxCount;
 
 
       mVtxs.resize( oldCharVtxCount + vtxCount );
-      auto pVtx = &mVtxs[ oldCharVtxCount ];
+      auto pVtx{ &mVtxs[ oldCharVtxCount ] };
       for( const auto& vtx : vtxs )
         *pVtx++ = vtx;
 

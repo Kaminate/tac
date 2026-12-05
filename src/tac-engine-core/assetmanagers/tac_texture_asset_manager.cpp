@@ -294,10 +294,10 @@ namespace Tac
       {
         for( int j{}; j < x; ++j )
         {
-          u8* r = l++;
-          u8* g = l++;
-          u8* b = l++;
-          u8* a = l++;
+          u8* r{ l++ };
+          u8* g{ l++ };
+          u8* b{ l++ };
+          u8* a{ l++ };
           const float percent{ *a / 255.0f };
           *r = ( u8 )( *r * percent );
           *g = ( u8 )( *g * percent );

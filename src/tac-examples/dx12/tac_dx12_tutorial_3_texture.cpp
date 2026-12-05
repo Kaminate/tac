@@ -416,7 +416,7 @@ namespace Tac
       void* mappedData{};
       TAC_DX12_CALL( textureUploadHeap->Map( (UINT)subresourceIndex, &readRange, &mappedData ) );
 
-      const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& layout = footprints[ subresourceIndex ];
+      const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& layout{ footprints[ subresourceIndex ] };
       const UINT rowCount { rowCounts[ subresourceIndex] };
 
       const D3D12_MEMCPY_DEST DestData 
@@ -640,7 +640,7 @@ namespace Tac
     const D3D12_HEAP_PROPERTIES defaultHeapProps{ .Type { D3D12_HEAP_TYPE_DEFAULT }, };
 
     // we want to copy into here from the upload buffer
-    D3D12_RESOURCE_STATES defaultHeapState = D3D12_RESOURCE_STATE_COPY_DEST;
+    D3D12_RESOURCE_STATES defaultHeapState{ D3D12_RESOURCE_STATE_COPY_DEST };
 
     // Creates both a resource and an implicit heap,
     // such that the heap is big enough to contain the entire resource,

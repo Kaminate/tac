@@ -480,7 +480,7 @@ namespace Tac
         const bool edgeActive{ anyEdgeActive && ( ImGuiGlobals::mResizeMask & dir ) };
         dynmc float& alphaCur{ mBorderData[ iSide ].x };
         dynmc float& alphaVel{ mBorderData[ iSide ].y };
-        dynmc float alphaTgt = 0.05f;
+        dynmc float alphaTgt{ 0.05f };
         if( edgeActive ) { alphaTgt += .6f; }
         else if( hovered ) {
           const GameTimeDelta hoverTime{

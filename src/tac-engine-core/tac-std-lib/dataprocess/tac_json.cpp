@@ -177,14 +177,14 @@ namespace Tac
     }
     else if( c == 't' )
     {
-      const StringView str = "true";
+      const StringView str{ "true" };
       if( !parseData->EatStringExpected( str ) )
         TAC_RAISE_ERROR( At( parseData, "encountered t but no true" ) );
       json->SetBool( true );
     }
     else if( c == 'f' )
     {
-      const StringView str = "false";
+      const StringView str{ "false" };
       if( !parseData->EatStringExpected( str ) )
         TAC_RAISE_ERROR( At( parseData, "encountered f but no false" ) );
       json->SetBool( false );
@@ -196,7 +196,7 @@ namespace Tac
     }
     else
     {
-      const String errorMsg = String( "Unexpected character: " ) + c;
+      const String errorMsg{ String( "Unexpected character: " ) + c };
       TAC_RAISE_ERROR( At( parseData, errorMsg ) );
     }
   }

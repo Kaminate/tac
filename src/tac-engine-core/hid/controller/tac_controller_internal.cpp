@@ -67,7 +67,7 @@ namespace Tac
   }
   Controller::~Controller()
   {
-    ControllerIndex iController = FindControllerIndex();
+    ControllerIndex iController{ FindControllerIndex() };
     mInput->mControllers[ iController ] = nullptr;
   }
   auto Controller::FindControllerIndex() -> ControllerIndex

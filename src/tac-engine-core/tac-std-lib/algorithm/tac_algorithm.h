@@ -40,8 +40,8 @@ namespace Tac
 
   template< typename T > auto RandomNoAccess( const T& ts ) -> decltype( *ts.begin() )
   {
-    int c = RandomIndex( ts.size() );
-    auto it = ts.begin();
+    int c{ RandomIndex( ts.size() ) };
+    auto it{ ts.begin() };
     for( int i{}; i < c; ++i )
       ++it;
     return *it;

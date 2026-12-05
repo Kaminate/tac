@@ -21,14 +21,14 @@ namespace Tac::Render
 
   auto DX12ExampleCommandQueue::GetLastCompletedFenceValue() -> FenceSignal
   {
-    u64 val = m_fence->GetCompletedValue();
+    u64 val{ m_fence->GetCompletedValue() };
     mLastCompletedFenceValue = val;
     return val;
   }
 
   auto DX12ExampleCommandQueue::IncrementFence( Errors& errors ) -> FenceSignal
   {
-    const UINT64 signalValue = mNextFenceValue;
+    const UINT64 signalValue{ mNextFenceValue };
 
     // Use this method to set a fence value from the GPU side
     TAC_DX12_CALL_RET( mCommandQueue->Signal( ( ID3D12Fence* )m_fence, mNextFenceValue ) );
@@ -58,17 +58,17 @@ namespace Tac::Render
     //
     // the event will be 'complete' when it reaches the specified value.
     // This value is set by the cmdqueue::Signal
-    const u64 val = signalValue.GetValue();
+    const u64 val{ signalValue.GetValue() };
     TAC_DX12_CALL( m_fence->SetEventOnCompletion( val, ( HANDLE )m_fenceEvent ) );
     WaitForSingleObject( ( HANDLE )m_fenceEvent, INFINITE );
     mLastCompletedFenceValue = val;
-    UINT64 completedValue = m_fence->GetCompletedValue();
+    UINT64 completedValue{ m_fence->GetCompletedValue() };
     TAC_ASSERT( mLastCompletedFenceValue == completedValue );
   }
 
   bool DX12ExampleCommandQueue::IsFenceComplete( FenceSignal fenceValue )
   {
-    const u64 val = fenceValue.GetValue();
+    const u64 val{ fenceValue.GetValue() };
     if( val <= mLastCompletedFenceValue )
       return true;
 

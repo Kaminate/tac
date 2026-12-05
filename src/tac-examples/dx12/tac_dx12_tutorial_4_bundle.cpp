@@ -108,7 +108,7 @@ namespace Tac
       if( auto infoQueue1{ m_infoQueue.QueryInterface< ID3D12InfoQueue1 >() } )
       {
         const D3D12MessageFunc CallbackFunc{ MyD3D12MessageFunc };
-        const D3D12_MESSAGE_CALLBACK_FLAGS CallbackFilterFlags = D3D12_MESSAGE_CALLBACK_FLAG_NONE;
+        const D3D12_MESSAGE_CALLBACK_FLAGS CallbackFilterFlags{ D3D12_MESSAGE_CALLBACK_FLAG_NONE };
         void* pContext{ this };
         DWORD pCallbackCookie{};
 
@@ -384,8 +384,8 @@ namespace Tac
       void* mappedData{};
       TAC_DX12_CALL( textureUploadHeap->Map( (UINT)subresourceIndex, &readRange, &mappedData ) );
 
-      const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& layout = footprints[ subresourceIndex ];
-      const UINT rowCount = rowCounts[ subresourceIndex];
+      const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& layout{ footprints[ subresourceIndex ] };
+      const UINT rowCount{ rowCounts[ subresourceIndex] };
 
       const D3D12_MEMCPY_DEST DestData 
       {
@@ -1125,7 +1125,7 @@ namespace Tac
 
   void DX12AppHelloBundle::ClearRenderTargetView()
   {
-    const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetRTVCpuDescHandle( m_frameIndex );
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle{ GetRTVCpuDescHandle( m_frameIndex ) };
 
 #if 0
     const double speed { 3 };

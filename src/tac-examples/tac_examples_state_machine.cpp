@@ -5,15 +5,14 @@
 
 namespace Tac
 {
-  static int                       sExampleIndexCurr = -1;
-  static int                       sExampleIndexNext = -1;
-  static UniquePtr< Example >      sCurrExample;
+  static int                  sExampleIndexCurr{ -1 };
+  static int                  sExampleIndexNext{ -1 };
+  static UniquePtr< Example > sCurrExample;
 
   auto GetCurrExample() -> Example*
   {
     return sCurrExample;
   }
-
 
   void SetNextExample( int i )
   {

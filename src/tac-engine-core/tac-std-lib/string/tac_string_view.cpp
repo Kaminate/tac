@@ -54,7 +54,7 @@ namespace Tac
   bool StringView::contains( char c ) const                   { return npos != find( c ); }
   auto StringView::substr( const int pos, const int len ) const -> StringView
   {
-    const int iEnd = len == npos ? mLen: pos + len;
+    const int iEnd{ len == npos ? mLen: pos + len };
     TAC_ASSERT( pos >= 0 && pos <= mLen );
     TAC_ASSERT( iEnd >= 0 && iEnd <= mLen );
     TAC_ASSERT( pos <= iEnd );

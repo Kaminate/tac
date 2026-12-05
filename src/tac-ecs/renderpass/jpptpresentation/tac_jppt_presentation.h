@@ -13,16 +13,16 @@ namespace Tac
 {
   struct JPPTPresentation
   {
-    static void        Init( Errors& );
-    static void        Uninit();
-    static void        Render( Render::IContext*,
-                               const World*,
-                               const Camera*,
-                               v2i viewSize,
-                               Render::TextureHandle color,
-                               Render::TextureHandle depth,
-                               Errors& );
-    static void        DebugImGui();
+    static void Init( Errors& );
+    static void Uninit();
+    static void Render( Render::IContext*,
+                        const World*,
+                        const Camera*,
+                        v2i viewSize,
+                        Render::TextureHandle color,
+                        Render::TextureHandle depth,
+                        Errors& );
+    static void DebugImGui();
   };
 }
 

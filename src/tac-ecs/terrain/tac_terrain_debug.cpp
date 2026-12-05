@@ -40,7 +40,7 @@ namespace Tac
           if( ImGuiButton( heightmapPath ) )
             mTerrain->mHeightmapTexturePath = heightmapPath;
 
-        const bool changedHeightmap = mTerrain->mHeightmapTexturePath != oldHeightmapPath;
+        const bool changedHeightmap{ mTerrain->mHeightmapTexturePath != oldHeightmapPath };
         if( changedHeightmap )
         {
           mTerrain->mTestHeightmapLoadErrors.clear();

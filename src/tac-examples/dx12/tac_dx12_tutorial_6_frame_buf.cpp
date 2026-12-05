@@ -154,7 +154,7 @@ namespace Tac
       .MinLOD         {},
       .MaxLOD         { D3D12_FLOAT32_MAX },
     };
-    const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor = GetSamplerCpuDescHandle( 0 );
+    const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ GetSamplerCpuDescHandle( 0 ) };
     m_device->CreateSampler( &Desc, DestDescriptor );
   }
 
@@ -249,7 +249,7 @@ namespace Tac
 
     // --- update subresource begin ---
 
-    const int nSubRes = 1;
+    const int nSubRes{ 1 };
     Vector< D3D12_PLACED_SUBRESOURCE_FOOTPRINT > footprints( nSubRes ); // aka layouts?
     Vector< UINT64 > rowByteCounts( nSubRes );
     Vector< UINT > rowCounts( nSubRes );

@@ -443,7 +443,7 @@ namespace Tac
     GetFrameRH( arrowDir, tan1, tan2 );
     tan1 *= arrowHeadRadius;
     tan2 *= arrowHeadRadius;
-    const v3 circlePos = to - arrowDir * arrowHeadLen;
+    const v3 circlePos{ to - arrowDir * arrowHeadLen };
     DebugDraw3DLine( from, to, color );
     DebugDraw3DLine( to, circlePos + tan1, color );
     DebugDraw3DLine( to, circlePos - tan1, color );
@@ -470,12 +470,12 @@ namespace Tac
 
     for( int i{}; i < pointCount; ++i )
     {
-      const v3& original_point_i = original_points[ i ];
-      const v3& transfor_point_i = transfor_points[ i ];
+      const v3& original_point_i{ original_points[ i ] };
+      const v3& transfor_point_i{ transfor_points[ i ] };
       for( int j = i + 1; j < pointCount; ++j )
       {
-        const v3& original_point_j = original_points[ j ];
-        const v3& transfor_point_j = transfor_points[ j ];
+        const v3& original_point_j{ original_points[ j ] };
+        const v3& transfor_point_j{ transfor_points[ j ] };
 
         int numSame {};
         for( int axis {}; axis < 3; ++axis )

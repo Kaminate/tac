@@ -123,17 +123,17 @@ namespace Tac
     // luminous flux (lm)
     static auto ComputeRadiance_IlluminantA_RelativeXYZ_v3() -> v3
     {
-      float area = 0.07f; // m^2
-      float luminousFlux = 4000; // lm
-      float luminance = luminousFlux / ( area * 3.14f ); // nits
-      float luminousEfficacy = 15; // lm/W
+      float area{ 0.07f }; // m^2
+      float luminousFlux{ 4000 }; // lm
+      float luminance{ luminousFlux / ( area * 3.14f ) }; // nits
+      float luminousEfficacy{ 15 }; // lm/W
       v3 stdIllumA{ 109.85f, 100, 35.58f };
-      v3 photometricXYZ = stdIllumA / stdIllumA.y * luminance;
-      v3 radiometricXYZ = stdIllumA * luminousEfficacy;
+      v3 photometricXYZ{ stdIllumA / stdIllumA.y * luminance };
+      v3 radiometricXYZ{ stdIllumA * luminousEfficacy };
       m3 xyz_to_scRGB( 3.2406255f, -1.5372080f, -.4986286f,
                        -.9689307f, 1.8757561f, .0415175f,
                        .0557101f, -.2040211f, 1.0569959f );
-      v3 radiance = xyz_to_scRGB * radiometricXYZ;
+      v3 radiance{ xyz_to_scRGB * radiometricXYZ };
       return radiance;
     }
 
@@ -159,7 +159,7 @@ namespace Tac
       // https://en.wikipedia.org/wiki/Luminous_efficacy
       struct
       {
-        float mLumensPerWatt = 15; // typical of tungsten light bulb
+        float mLumensPerWatt{ 15 }; // typical of tungsten light bulb
       } luminousEfficacy;
 
       // Converting from nits (lm/(m^2*sr))

@@ -28,7 +28,7 @@ namespace Tac
 
   static void LightDebugImguiType( Light* light )
   {
-    const char* lightTypeStr = LightTypeToName( light->mType );
+    const char* lightTypeStr{ LightTypeToName( light->mType ) };
     ImGuiText( String() + "Light type: " + ToString( lightTypeStr ) );
     ImGuiText( "Change light type: " );
     for( Light::Type type { ( Light::Type )0 };
@@ -172,7 +172,7 @@ void Tac::LightDebugImgui( Light* light )
 
   const m4 world_xform { light->mEntity->mWorldTransform };
 
-  const Camera camera = light->GetCamera();
+  const Camera camera{ light->GetCamera() };
   v3 x { camera.mRight };
   v3 y { camera.mUp };
   v3 z { -camera.mForwards };

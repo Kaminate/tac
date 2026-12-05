@@ -366,7 +366,7 @@ auto Tac::operator + ( const String& lhs, const String& rhs ) -> String
 }
 auto Tac::operator + ( const String& lhs, const StringView rhs ) -> String
 {
-  String result = lhs;
+  String result{ lhs };
   result += rhs;
   return result;
 }

@@ -389,7 +389,7 @@ namespace Tac
 
     for( int iInst{}; iInst < mInstances.size(); ++iInst )
     {
-      Instance& inst = mInstances[ iInst ];
+      Instance& inst{ mInstances[ iInst ] };
 
       const String& entityName{ inst.mEntity->mName };
       char* name{ TAC_NEW char[ entityName.size() + 1 ] };
@@ -410,7 +410,7 @@ namespace Tac
 
       for( int iPatch{}; iPatch < inst.mPatchPowers.size(); ++iPatch )
       {
-        const PatchPower& patchPower = inst.mPatchPowers[ iPatch ];
+        const PatchPower& patchPower{ inst.mPatchPowers[ iPatch ] };
         for( int iVtx {}; iVtx < 3; ++iVtx )
         {
           v3 position{ patchPower.mTriVerts[ iVtx ] };
@@ -435,19 +435,19 @@ namespace Tac
             Vector< Adjacency > adjacencies;
             adjacencies.push_back ( Adjacency ( patchPower ) );
 
-            v3 runningPower = patchPower.mTotalPower;
+            v3 runningPower{ patchPower.mTotalPower };
             for( int jPatch{}; jPatch < inst.mPatchPowers.size(); ++jPatch )
             {
               if( iPatch == jPatch )
                 continue;
 
-              PatchPower& jPatchPower = inst.mPatchPowers[ jPatch ];
-              float angleRad = Acos(Dot(patchPower.mUnitNormal, jPatchPower.mUnitNormal));
-              float angleDeg = angleRad * 180.0f / 3.14f;
+              PatchPower& jPatchPower{ inst.mPatchPowers[ jPatch ] };
+              float angleRad{ Acos(Dot(patchPower.mUnitNormal, jPatchPower.mUnitNormal)) };
+              float angleDeg{ angleRad * 180.0f / 3.14f };
               if( angleDeg > 10 )
                 continue;
 
-              bool isAdj = false;
+              bool isAdj{ false };
               for( v3& jPos : jPatchPower.mTriVerts )
                 isAdj |= Distance ( jPos, position ) < 0.01f;
               if( !isAdj )
@@ -460,7 +460,7 @@ namespace Tac
             }
 
 
-            float totalArea = 0;
+            float totalArea{ 0 };
             for( Adjacency& adj : adjacencies )
               totalArea += adj.area;
 

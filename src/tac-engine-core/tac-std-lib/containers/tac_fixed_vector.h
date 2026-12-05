@@ -69,7 +69,7 @@ namespace Tac
   template< typename T, int N >
   FixedVector<T, N>::FixedVector( T* tbegin, T* tend )
   {
-    int size = ( int )( tend - tbegin );
+    int size{ ( int )( tend - tbegin ) };
     resize( size );
     for( int i{}; i < size; ++i )
       mTs[ i ] = tbegin[ i ];

@@ -16,169 +16,198 @@
 
 namespace Tac
 {
-  // -----------------------------------------------------------------------------------------------
-  static bool                 sInitialized;
-  static bool                 sEnabled{ true };
-  static Render::BufferHandle sCameraGPUBuffer;
-  static UniquePtr< SceneBVH > sSceneBvh;
-  static SceneBVHDebug        sSceneBvhDebug;
-  static bool                 sShouldCreateSceneBVH;
-  static bool                 sShouldRenderSceneBVHCPU;
-  static bool                 sShouldRenderSceneBVHGPU;
-  static bool                 sVisualizeDistance;
-  static Errors               createBVHErrors;
-  static bool                 sVisualizePositions;
-  static int                  sVisualizeSpeficicTriangle = -1;
-  static bool                 sVisualizeModelSpace;
-  static bool                 sVisualizeNormals;
-  static float                sVisualizeNormalLength{ 1.0f };
-  static bool                 sVisualizeFrame;
-  static int                  sVisualizeFrameIndex;
-  static const char*          sWindowName{ "JPPT" };
-  static Errors               getMeshErrors;
-  static struct
+
+  struct CPURayDebug
   {
+    void DebugImgui();
+    void DrawFrustum( float aspect, Debug3DDrawData* drawData );
+    void DrawRay(float aspect, Debug3DDrawData* drawData);
+    auto GetDebugPx(int mWidth, int mHeight) -> int;
+
     v2                 mUV            { .5f, .5f };
     Optional< Camera > mCamera        {};
     bool               mCaptureCamera {};
     bool               mEnabled       {};
+  };
 
-    void DebugImgui()
+  struct JPPTCamera
+  {
+    m4    mFrame        { 1 };
+    float mLens         { 0.05f }; // ?
+    float mFilm         { 0.036f }; // ?
+    float mAspect       { 1.5f };
+    float mFocus        { 1000 }; // ?
+    v3    mPad0         {};
+    float mAperture     {};
+    i32   mOrthographic {};
+    v3    mPad1         {};
+  };
+
+  // -----------------------------------------------------------------------------------------------
+
+  static bool                     sInitialized;
+  static bool                     sEnabled{ true };
+  static Render::BufferHandle     sCameraGPUBuffer;
+  static UniquePtr< SceneBVH >    sSceneBvh;
+  static SceneBVHDebug            sSceneBvhDebug;
+  static bool                     sShouldCreateSceneBVH;
+  static bool                     sShouldRenderSceneBVHCPU;
+  static bool                     sShouldRenderSceneBVHGPU;
+  static bool                     sVisualizeDistance;
+  static Errors                   createBVHErrors;
+  static bool                     sVisualizePositions;
+  static int                      sVisualizeSpeficicTriangle{ -1 };
+  static bool                     sVisualizeModelSpace;
+  static bool                     sVisualizeNormals;
+  static float                    sVisualizeNormalLength{ 1.0f };
+  static bool                     sVisualizeFrame;
+  static int                      sVisualizeFrameIndex;
+  static const char*              sWindowName{ "JPPT" };
+  static Errors                   getMeshErrors;
+  static CPURayDebug              sCPURayDebug;
+  static int                      sTextureW;
+  static int                      sTextureH;
+  static Render::TextureHandle    sTexture;
+  static Render::ProgramHandle    sProgram;
+  static Render::PipelineHandle   sPipeline;
+
+
+  void CPURayDebug::DebugImgui()
+  {
+    if( !ImGuiCollapsingHeader( "CPU Ray Debug", ImGuiNodeFlags_DefaultOpen ) )
+      return;
+    TAC_IMGUI_INDENT_BLOCK;
+
+    if( ImGuiButton( "Capture Camera" ) )
+      mCaptureCamera = true;
+
+    if( mCamera.HasValue() )
     {
-      if( !ImGuiCollapsingHeader( "CPU Ray Debug", ImGuiNodeFlags_DefaultOpen ) )
-        return;
-      TAC_IMGUI_INDENT_BLOCK;
-
-      if( ImGuiButton( "Capture Camera" ) )
-        mCaptureCamera = true;
-
-      if( mCamera.HasValue() )
+      ImGuiCheckbox( "Enable Debug Render", &mEnabled );
+      if( ImGuiDragFloat2( "uvs", mUV.data() ) )
       {
-        ImGuiCheckbox( "Enable Debug Render", &mEnabled );
-        if( ImGuiDragFloat2( "uvs", mUV.data() ) )
-        {
-          mUV.x = Clamp( mUV.x, 0, 1 );
-          mUV.y = Clamp( mUV.y, 0, 1 );
-        }
+        mUV.x = Clamp( mUV.x, 0, 1 );
+        mUV.y = Clamp( mUV.y, 0, 1 );
       }
     }
+  }
 
-    void DrawFrustum( float aspect, Debug3DDrawData* drawData )
+  void CPURayDebug::DrawFrustum( float aspect, Debug3DDrawData* drawData )
+  {
+    if( !mEnabled )
+      return;
+
+    if(!mCamera.HasValue() )
+      return;
+
+    TAC_ASSERT( mCamera.HasValue() );
+    Camera cam{ mCamera.GetValue() };
+    Camera* camera{ &cam };
+
+    const float halfFovYRad{ camera->mFovyrad / 2.0f };
+
+    const float halfNearPlaneHeight { camera->mNearPlane * Tan( halfFovYRad ) };
+    const float halfNearPlaneWidth { aspect * halfNearPlaneHeight };
+    const v3 nearPlaneX_worldspace{ camera->mRight * halfNearPlaneWidth };
+    const v3 nearPlaneY_worldspace{ camera->mUp * halfNearPlaneHeight };
+    const v3 nearPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mNearPlane };
+
+    const float halfFarPlaneHeight { camera->mFarPlane * Tan( halfFovYRad ) };
+    const float halfFarPlaneWidth { aspect * halfFarPlaneHeight };
+    const v3 farPlaneX_worldspace{ camera->mRight * halfFarPlaneWidth };
+    const v3 farPlaneY_worldspace{ camera->mUp * halfFarPlaneHeight };
+    const v3 farPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mFarPlane };
+
+    const v3 nearBL{ nearPlane0_worldspace - nearPlaneX_worldspace - nearPlaneY_worldspace };
+    const v3 nearBR{ nearPlane0_worldspace + nearPlaneX_worldspace - nearPlaneY_worldspace };
+    const v3 nearTL{ nearPlane0_worldspace - nearPlaneX_worldspace + nearPlaneY_worldspace };
+    const v3 nearTR{ nearPlane0_worldspace + nearPlaneX_worldspace + nearPlaneY_worldspace };
+    const v3 farBL{ farPlane0_worldspace - farPlaneX_worldspace - farPlaneY_worldspace };
+    const v3 farBR{ farPlane0_worldspace + farPlaneX_worldspace - farPlaneY_worldspace };
+    const v3 farTL{ farPlane0_worldspace - farPlaneX_worldspace + farPlaneY_worldspace };
+    const v3 farTR{ farPlane0_worldspace + farPlaneX_worldspace + farPlaneY_worldspace };
+
+    // draw frustum
+    drawData->DebugDraw3DLine( camera->mPos, farBL );
+    drawData->DebugDraw3DLine( camera->mPos, farBR );
+    drawData->DebugDraw3DLine( camera->mPos, farTL );
+    drawData->DebugDraw3DLine( camera->mPos, farTR );
+    drawData->DebugDraw3DLine( nearBL, nearBR );
+    drawData->DebugDraw3DLine( nearBR, nearTR );
+    drawData->DebugDraw3DLine( nearTR, nearTL );
+    drawData->DebugDraw3DLine( nearTL, nearBL );
+    drawData->DebugDraw3DLine( farBL, farBR );
+    drawData->DebugDraw3DLine( farBR, farTR );
+    drawData->DebugDraw3DLine( farTR, farTL );
+    drawData->DebugDraw3DLine( farTL, farBL );
+  }
+
+  void CPURayDebug::DrawRay(float aspect, Debug3DDrawData* drawData)
+  {
+    if(!mEnabled)
+      return;
+
+    if( !mCamera.HasValue() )
+      return;
+
+    if(! sSceneBvh )
+      return;
+
+
+    Camera cam{ mCamera.GetValue() };
+    Camera* camera{&cam};
+    const float halfFovYRad{ camera->mFovyrad / 2.0f };
+
+    const float halfNearPlaneHeight{ camera->mNearPlane * Tan( halfFovYRad ) };
+    const float halfNearPlaneWidth{ aspect * halfNearPlaneHeight };
+    const v3 nearPlaneX_worldspace{ camera->mRight * halfNearPlaneWidth };
+    const v3 nearPlaneY_worldspace{ camera->mUp * halfNearPlaneHeight };
+    const v3 nearPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mNearPlane };
+
+    // directx style uvs
+    const float u{ mUV[ 0 ] };
+    const float v{ mUV[ 1 ] };
+
+    const float ndcX{ ( 0 + u ) * 2 - 1 };
+    const float ndcY{ ( 1 - v ) * 2 - 1 };
+
+    const v3 pointOnFilm_worldspace{ nearPlane0_worldspace +
+                                     nearPlaneX_worldspace * ndcX +
+                                     nearPlaneY_worldspace * ndcY };
+    const v3 rayUnitDir_worldspace{ Normalize( pointOnFilm_worldspace - camera->mPos ) };
+
+    //const TLAS& tlas{ sSceneBvh->mTLAS };
+
+    const BVHRay bvhRay
     {
-      if( !mEnabled )
-        return;
+      .mOrigin    { camera->mPos },
+      .mDirection { rayUnitDir_worldspace },
+    };
 
-      if(!mCamera.HasValue() )
-        return;
+    const SceneIntersection sceneIntersection{
+      sSceneBvh->IntersectTLAS( bvhRay ) };
 
-      TAC_ASSERT( mCamera.HasValue() );
-      Camera cam = mCamera.GetValue();
-      Camera* camera = &cam;
-
-      const float halfFovYRad{ camera->mFovyrad / 2.0f };
-
-      const float halfNearPlaneHeight { camera->mNearPlane * Tan( halfFovYRad ) };
-      const float halfNearPlaneWidth { aspect * halfNearPlaneHeight };
-      const v3 nearPlaneX_worldspace{ camera->mRight * halfNearPlaneWidth };
-      const v3 nearPlaneY_worldspace{ camera->mUp * halfNearPlaneHeight };
-      const v3 nearPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mNearPlane };
-
-      const float halfFarPlaneHeight { camera->mFarPlane * Tan( halfFovYRad ) };
-      const float halfFarPlaneWidth { aspect * halfFarPlaneHeight };
-      const v3 farPlaneX_worldspace{ camera->mRight * halfFarPlaneWidth };
-      const v3 farPlaneY_worldspace{ camera->mUp * halfFarPlaneHeight };
-      const v3 farPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mFarPlane };
-
-      const v3 nearBL{ nearPlane0_worldspace - nearPlaneX_worldspace - nearPlaneY_worldspace };
-      const v3 nearBR{ nearPlane0_worldspace + nearPlaneX_worldspace - nearPlaneY_worldspace };
-      const v3 nearTL{ nearPlane0_worldspace - nearPlaneX_worldspace + nearPlaneY_worldspace };
-      const v3 nearTR{ nearPlane0_worldspace + nearPlaneX_worldspace + nearPlaneY_worldspace };
-      const v3 farBL{ farPlane0_worldspace - farPlaneX_worldspace - farPlaneY_worldspace };
-      const v3 farBR{ farPlane0_worldspace + farPlaneX_worldspace - farPlaneY_worldspace };
-      const v3 farTL{ farPlane0_worldspace - farPlaneX_worldspace + farPlaneY_worldspace };
-      const v3 farTR{ farPlane0_worldspace + farPlaneX_worldspace + farPlaneY_worldspace };
-
-      // draw frustum
-      drawData->DebugDraw3DLine( camera->mPos, farBL );
-      drawData->DebugDraw3DLine( camera->mPos, farBR );
-      drawData->DebugDraw3DLine( camera->mPos, farTL );
-      drawData->DebugDraw3DLine( camera->mPos, farTR );
-      drawData->DebugDraw3DLine( nearBL, nearBR );
-      drawData->DebugDraw3DLine( nearBR, nearTR );
-      drawData->DebugDraw3DLine( nearTR, nearTL );
-      drawData->DebugDraw3DLine( nearTL, nearBL );
-      drawData->DebugDraw3DLine( farBL, farBR );
-      drawData->DebugDraw3DLine( farBR, farTR );
-      drawData->DebugDraw3DLine( farTR, farTL );
-      drawData->DebugDraw3DLine( farTL, farBL );
+    if( sceneIntersection.IsValid() )
+    {
+      drawData->DebugDraw3DLine( bvhRay.mOrigin,
+                                 bvhRay.mOrigin +
+                                 bvhRay.mDirection * sceneIntersection.mDistance );
     }
-
-    void DrawRay(float aspect, Debug3DDrawData* drawData)
+    else
     {
-      if(!mEnabled)
-        return;
-
-      if( !mCamera.HasValue() )
-        return;
-
-      if(! sSceneBvh )
-        return;
-
-
-      Camera cam{ mCamera.GetValue() };
-      Camera* camera{&cam};
-      const float halfFovYRad{ camera->mFovyrad / 2.0f };
-
-      const float halfNearPlaneHeight{ camera->mNearPlane * Tan( halfFovYRad ) };
-      const float halfNearPlaneWidth{ aspect * halfNearPlaneHeight };
-      const v3 nearPlaneX_worldspace{ camera->mRight * halfNearPlaneWidth };
-      const v3 nearPlaneY_worldspace{ camera->mUp * halfNearPlaneHeight };
-      const v3 nearPlane0_worldspace{ camera->mPos + camera->mForwards * camera->mNearPlane };
-
-      // directx style uvs
-      const float u{ mUV[ 0 ] };
-      const float v{ mUV[ 1 ] };
-
-      const float ndcX{ ( 0 + u ) * 2 - 1 };
-      const float ndcY{ ( 1 - v ) * 2 - 1 };
-
-      const v3 pointOnFilm_worldspace{ nearPlane0_worldspace +
-                                       nearPlaneX_worldspace * ndcX +
-                                       nearPlaneY_worldspace * ndcY };
-      const v3 rayUnitDir_worldspace{ Normalize( pointOnFilm_worldspace - camera->mPos ) };
-
-      //const TLAS& tlas{ sSceneBvh->mTLAS };
-
-      const BVHRay bvhRay
+      if( camera->mNearPlane < 1 )
       {
-        .mOrigin    { camera->mPos },
-        .mDirection { rayUnitDir_worldspace },
-      };
-
-      const SceneIntersection sceneIntersection{
-        sSceneBvh->IntersectTLAS( bvhRay ) };
-
-      if( sceneIntersection.IsValid() )
-      {
-        drawData->DebugDraw3DLine( bvhRay.mOrigin,
-                                   bvhRay.mOrigin +
-                                   bvhRay.mDirection * sceneIntersection.mDistance );
+        drawData->DebugDraw3DLine( camera->mPos,
+                                   camera->mPos + Normalize( bvhRay.mDirection ) * 5 );
       }
       else
       {
-        if( camera->mNearPlane < 1 )
-        {
-          drawData->DebugDraw3DLine( camera->mPos,
-                                     camera->mPos + Normalize( bvhRay.mDirection ) * 5 );
-        }
-        else
-        {
-          drawData->DebugDraw3DLine( camera->mPos, pointOnFilm_worldspace );
-        }
+        drawData->DebugDraw3DLine( camera->mPos, pointOnFilm_worldspace );
       }
     }
+  }
 
-    auto GetDebugPx(int mWidth, int mHeight) -> int
+  auto CPURayDebug::GetDebugPx(int mWidth, int mHeight) -> int
     {
       if( !mEnabled )
         return -1;
@@ -208,36 +237,6 @@ namespace Tac
 
       return iDebugPx;
     }
-
-  } sCPURayDebug;
-
-  static int                      sTextureW;
-  static int                      sTextureH;
-  static Render::TextureHandle    sTexture;
-  static Render::ProgramHandle    sProgram;
-  static Render::PipelineHandle   sPipeline;
-
-  struct JPPTCamera
-  {
-    m4    mFrame        { 1 };
-    float mLens         { 0.05f }; // ?
-    float mFilm         { 0.036f }; // ?
-    float mAspect       { 1.5f };
-    float mFocus        { 1000 }; // ?
-    v3    mPad0         {};
-    float mAperture     {};
-    i32   mOrthographic {};
-    v3    mPad1         {};
-  };
-  // ^ wat is with this weird padding
-
-
-  //struct JPPTVertex
-  //{
-  //  v3 mPos;
-  //  v2 mTexCoord;
-  //  v4 mColor;
-  //};
 
   static void VisualizeNormal( Entity* entity )
   {
@@ -553,10 +552,10 @@ FN_DECL ray GetRay(vec2 ImageUV)
     {
       v3 prevColor{};
 
-      int nSamples = 1;
+      int nSamples{ 1 };
       for( int iSample = 0; iSample < nSamples; ++iSample )
       {
-        int nMaxBounces = 3;
+        int nMaxBounces{ 3 };
 
         v3 radiance( 0 );
         v3 weight( 1 ); // is this related to "importance" / "potential function"?

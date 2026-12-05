@@ -8,7 +8,7 @@ namespace Tac
   struct v2; struct v3; struct v4;
   struct m2; struct m3; struct m4;
 
-  inline const float kDiff = 0.001f;
+  inline const float kDiff{ 0.001f };
 
   bool IsAboutZero( float, float = kDiff );
   void AssertAboutZero( float, float = kDiff );

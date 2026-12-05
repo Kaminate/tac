@@ -106,7 +106,7 @@ namespace Tac
       largestDot = dot;
       iLargestDot = i;
     }
-    const v3 result = mPoints[ iLargestDot ];
+    const v3 result{ mPoints[ iLargestDot ] };
     return result;
   }
 
@@ -447,10 +447,10 @@ namespace Tac
       if( mSupports.size() == 4 )
       {
         EnsureCorrectTetrahedronOrientation();
-        const CompoundSupport& d = mSupports[ 0 ];
-        const CompoundSupport& c = mSupports[ 1 ];
-        const CompoundSupport& b = mSupports[ 2 ];
-        const CompoundSupport& a = mSupports[ 3 ];
+        const CompoundSupport& d{ mSupports[ 0 ] };
+        const CompoundSupport& c{ mSupports[ 1 ] };
+        const CompoundSupport& b{ mSupports[ 2 ] };
+        const CompoundSupport& a{ mSupports[ 3 ] };
         const EPATriangle epaABC( a, b, c );
         const EPATriangle epaBDC( b, d, c );
         const EPATriangle epaADB( a, d, b );
@@ -539,7 +539,7 @@ namespace Tac
 
       for( const EPAHalfEdge& edge : edges )
       {
-        const EPAHalfEdge reversed = edge.Reverse();
+        const EPAHalfEdge reversed{ edge.Reverse() };
         if( auto iEdge{ epaHalfEdges.Find( reversed ) } )
           epaHalfEdges.erase( iEdge );
         else
@@ -592,8 +592,8 @@ namespace Tac
     mV0 = v0;
     mV1 = v1;
     mV2 = v2;
-    auto e1 = mV1.mDiffPt - mV0.mDiffPt;
-    auto e2 = mV2.mDiffPt - mV0.mDiffPt;
+    auto e1{ mV1.mDiffPt - mV0.mDiffPt };
+    auto e2{ mV2.mDiffPt - mV0.mDiffPt };
     mNormal = Normalize( Cross( e1, e2 ) );
     ComputeDist();
   }
