@@ -28,7 +28,6 @@ namespace Tac
     // TODO: don't bother storing the codepoints, just compute them on the fly
     Vector< Codepoint > mCodepoints;
     String              mUTF8String;
-
   };
 
   using LanguageMap = Map< Language, LocalizedStringStuff >;
@@ -43,7 +42,8 @@ namespace Tac
   using Languages = String[ ( int )Language::Count ];
 
   static LocalizedStrings sLocalizedStrings;
-  static const Languages  kLanguages
+
+  static const Languages kLanguages
   {
     "Arabic",
     "Chinese",
@@ -65,7 +65,7 @@ namespace Tac
     const CodepointView codepointView{ codepointString.data(), codepointString.size() };
     TAC_ASSERT( !codepointString.empty() );
 
-    LocalizedStringStuff& localizedStringStuff = ( *languageMap )[ language ];
+    LocalizedStringStuff& localizedStringStuff{ ( *languageMap )[ language ] };
     localizedStringStuff.SetCodepointsAndUTF8String( codepointView, utf8String );
   }
 
@@ -282,6 +282,11 @@ void Tac::LocalizationLoad( const UTF8Path& path, Errors& errors )
   LocalizedString localizedString;
   while( LoadLocalizedString( &localizedString, parseData ) )
     sLocalizedStrings.push_back( localizedString );
+}
+
+void Tac::LocalizationUnload()
+{
+  sLocalizedStrings = {};
 }
 
 void Tac::LocalizationDebugImgui()

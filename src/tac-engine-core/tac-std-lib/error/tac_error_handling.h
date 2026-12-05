@@ -20,7 +20,7 @@ namespace Tac
 
     Errors( Flags = kNone );
 
-    operator bool() const;
+    explicit operator bool() const;
 
     bool empty() const;
     void clear();

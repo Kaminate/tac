@@ -38,5 +38,6 @@ namespace Tac
 
   auto LocalizationGetString( Language, StringView ) -> CodepointView;
   void LocalizationLoad( const UTF8Path&, Errors& );
+  void LocalizationUnload();
   void LocalizationDebugImgui();
 } // namespace Tac

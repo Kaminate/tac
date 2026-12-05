@@ -252,26 +252,41 @@ namespace Tac
     }
   }
 
-  void DesktopApp::Uninit( Errors& errors )
+  void DesktopApp::Uninit()
   {
-    Job::JobQueueUninit(); // Jobs use the app, asset managers, and settings
-    TAC_CALL( Render::RenderApi::GetRenderDevice()->WaitForIdle( errors ) );
+    Job::JobQueueUninit();
 
-    sApp->Uninit( errors );
-    sApp.clear();
+    if( Errors errors; Render::RenderApi::GetRenderDevice()->WaitForIdle( errors ), errors )
+      LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
 
-    UI2DCommonDataUninit();
-    Debug3DCommonDataUninit();
+    sPrevState = {};
+    sCurrState = {};
+    sApp->Uninit();
+
+    ImGuiUninit();
 
   #if TAC_FONT_ENABLED()
     FontApi::Uninit();
   #endif
 
+    Debug3DCommonDataUninit();
+    UI2DCommonDataUninit();
+    Render::CBufferLights::Uninit();
+    Render::DefaultCBufferPerObject::Uninit();
+    Render::DefaultCBufferPerFrame::Uninit();
+
+    LocalizationUnload();
+
     ModelAssetManager::Uninit();
     TextureAssetManager::Uninit();
-
-    ImGuiUninit();
     Render::RenderApi::Uninit();
+    AssetHashCache::Uninit();
+
+    if( Errors errors; sSettingsRoot.Flush( errors ), errors )
+      LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
+    Errors errors;
+
+    sApp.clear();
   }
 
 

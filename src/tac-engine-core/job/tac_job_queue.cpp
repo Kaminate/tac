@@ -29,7 +29,6 @@ namespace Tac
   // Never deallocated, so jobs can still reference during program exit
   static JobQueueData* sJobQueueData;
 
-  // Returns nullptr once the queue stops
   static auto GetJob() -> Job*
   {
     std::unique_lock lock( sJobQueueData->mMutex );
@@ -43,12 +42,9 @@ namespace Tac
   static void WorkerThread()
   {
     const std::chrono::milliseconds minJobRunMsec( ( int )( sJobQueueMinJobSeconds * 1000 ) );
-
-    // const std::thread::id id = std::this_thread::get_id();
     while( Job* job{ GetJob() } )
     {
       std::this_thread::sleep_for( minJobRunMsec );
-
       job->SetState( Job::State::ThreadRunning );
       job->Execute( job->mErrors );
       job->SetState( Job::State::ThreadFinished );
@@ -99,10 +95,10 @@ namespace Tac
     const int threadCount{ Max( ( int )std::thread::hardware_concurrency(), kMinThreadCount ) };
 
     sJobQueueData = TAC_NEW JobQueueData;
-    sJobQueueData->mThreads.resize( threadCount );
+    sJobQueueData->mThreads.resize( threadCount - 1 );
     sJobQueueData->mRunning = true;
-    for( int i{}; i < threadCount; ++i )
-      sJobQueueData->mThreads[ i ] = std::thread( WorkerThread );
+    for( std::thread& jobThread : sJobQueueData->mThreads )
+      jobThread = std::thread( WorkerThread );
   }
 
   void Job::JobQueueUninit()
@@ -111,7 +107,6 @@ namespace Tac
       return;
 
     {
-      // Under the lock, otherwise a worker could check the flag, miss the notify, then wait forever
       TAC_SCOPE_GUARD( std::lock_guard, sJobQueueData->mMutex );
       sJobQueueData->mRunning = false;
     }
