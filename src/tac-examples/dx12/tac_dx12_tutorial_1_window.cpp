@@ -1,4 +1,5 @@
 #include "tac_dx12_tutorial_1_window.h" // self-inc
+#include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac_dx12_tutorial.h"
 
 #include "tac-desktop-app/desktop_app/tac_iapp.h"
@@ -470,11 +471,12 @@ namespace Tac
     TAC_CALL( WaitForPreviousFrame( errors ) );
   }
 
-  void DX12AppHelloWindow::Uninit( Errors& errors )
+  void DX12AppHelloWindow::Uninit()
   {
     // Ensure that the GPU is no longer referencing resources that are about to be
     // cleaned up by the destructor.
-    TAC_CALL( WaitForPreviousFrame( errors ));
+    if( Errors errors; WaitForPreviousFrame( errors ), errors )
+      LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
 
     DXGIUninit();
   }

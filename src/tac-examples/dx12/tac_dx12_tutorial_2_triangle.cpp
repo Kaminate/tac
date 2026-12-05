@@ -1,4 +1,5 @@
 #include "tac_dx12_tutorial_2_triangle.h" // self-inc
+#include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac_dx12_tutorial_shader_compile.h"
 #include "tac_dx12_tutorial_input_layout_builder.h"
 #include "tac_dx12_tutorial.h"
@@ -977,11 +978,12 @@ namespace Tac
   {
   }
 
-  void DX12AppHelloTriangle::Uninit( Errors& errors )
+  void DX12AppHelloTriangle::Uninit()
   {
     // Ensure that the GPU is no longer referencing resources that are about to be
     // cleaned up by the destructor.
-    TAC_CALL( WaitForPreviousFrame( errors ));
+    if( Errors errors; WaitForPreviousFrame( errors ), errors )
+      LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
 
     DXGIUninit();
   }

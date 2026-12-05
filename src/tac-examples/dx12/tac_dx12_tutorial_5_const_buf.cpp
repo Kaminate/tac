@@ -1,4 +1,5 @@
 #include "tac_dx12_tutorial_5_const_buf.h" // self-inc
+#include "tac-std-lib/dataprocess/tac_log.h"
 
 #include "tac-desktop-app/desktop_app/tac_iapp.h"
 #include "tac_dx12_tutorial_shader_compile.h"
@@ -1242,11 +1243,12 @@ namespace Tac
     TAC_CALL( mCommandQueue.WaitForFence( signalValue, errors ) );
   }
 
-  void DX12AppHelloConstBuf::Uninit( Errors& errors )
+  void DX12AppHelloConstBuf::Uninit()
   {
       // Ensure that the GPU is no longer referencing resources that are about to be
       // cleaned up by the destructor.
-    TAC_CALL( mCommandQueue.WaitForIdle( errors ) );
+    if( Errors errors; mCommandQueue.WaitForIdle( errors ), errors )
+      LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
 
     DXGIUninit();
   }

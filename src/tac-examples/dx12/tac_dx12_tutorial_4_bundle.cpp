@@ -1,4 +1,5 @@
 #include "tac_dx12_tutorial_4_bundle.h" // self-inc
+#include "tac-std-lib/dataprocess/tac_log.h"
 
 #include "tac-desktop-app/desktop_app/tac_iapp.h"
 #include "tac-dx/dx12/tac_dx12_helper.h"
@@ -1306,13 +1307,13 @@ namespace Tac
     TAC_CALL( WaitForPreviousFrame( errors ) );
   }
 
-  void DX12AppHelloBundle::Uninit( Errors& errors )
+  void DX12AppHelloBundle::Uninit()
   {
-
     if( m_commandQueue && m_fence && m_fenceEvent )
       // Ensure that the GPU is no longer referencing resources that are about to be
       // cleaned up by the destructor.
-      TAC_CALL( WaitForPreviousFrame( errors ) );
+      if( Errors errors; WaitForPreviousFrame( errors ), errors )
+        LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
 
     DXGIUninit();
   }
