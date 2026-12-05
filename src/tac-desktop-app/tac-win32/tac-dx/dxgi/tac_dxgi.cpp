@@ -432,9 +432,9 @@ namespace Tac
   {
     TAC_ASSERT( object );
     // https://docs.microsoft.com/en-us/windows/desktop/api/dxgi/nf-dxgi-idxgiobject-setprivatedata
-    const HRESULT hr = object->SetPrivateData( WKPDID_D3DDebugObjectName,
+    const HRESULT hr{ object->SetPrivateData( WKPDID_D3DDebugObjectName,
                                                name.size(),
-                                               name.data() );
+                                               name.data() ) };
     TAC_ASSERT( hr == S_OK );
   }
 

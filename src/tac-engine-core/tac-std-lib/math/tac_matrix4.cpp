@@ -355,11 +355,11 @@ namespace Tac
       m[ 8 ] * m[ 1 ] * m[ 6 ] -
       m[ 8 ] * m[ 2 ] * m[ 5 ];
 
-    const float det =
+    const float det{
       m[ 0 ] * inv[ 0 ] +
       m[ 1 ] * inv[ 4 ] +
       m[ 2 ] * inv[ 8 ] +
-      m[ 3 ] * inv[ 12 ];
+      m[ 3 ] * inv[ 12 ] };
 
     if( det == 0 )
     {

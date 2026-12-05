@@ -72,8 +72,8 @@ namespace Tac::Render
     ID3D12CommandList* pCommandList{ commandList.Get() };
     DX12SetName( pCommandList, "My Command List" );
 
-    PCom< ID3D12GraphicsCommandList > graphicsList =
-      commandList.QueryInterface< ID3D12GraphicsCommandList >();
+    PCom< ID3D12GraphicsCommandList > graphicsList{
+      commandList.QueryInterface< ID3D12GraphicsCommandList >() };
 
     TAC_ASSERT( graphicsList );
     return graphicsList;

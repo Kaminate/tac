@@ -414,9 +414,9 @@ namespace Tac
     //   Omit this flag if the Input Assembler is not required, though the optimization is minor.
     //   This flat opts in to using the input assembler, which requires an input layout that
     //   defines a set of vertex buffer bindings.
-    const D3D12_ROOT_SIGNATURE_FLAGS rootSigFlags = sUseInputLayout
+    const D3D12_ROOT_SIGNATURE_FLAGS rootSigFlags{ sUseInputLayout
       ? D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT
-      : D3D12_ROOT_SIGNATURE_FLAG_NONE;
+      : D3D12_ROOT_SIGNATURE_FLAG_NONE };
 
     const D3D12_ROOT_SIGNATURE_DESC1 Desc_1_1
     {

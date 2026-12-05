@@ -198,12 +198,12 @@ void Tac::List<T>::clear()
 template< typename T >
 void Tac::List<T>::InsertBetween( Node* head, Node* tail, T t )
 {
-  Node* node = TAC_NEW Node
+  Node* node{ TAC_NEW Node
   {
     .mT { t },
     .mPrev { head },
     .mNext { tail },
-  };
+  } };
   head->mNext = node;
   tail->mPrev = node;
   mSize++;

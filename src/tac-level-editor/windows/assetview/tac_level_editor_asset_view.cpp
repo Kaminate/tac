@@ -179,12 +179,12 @@ namespace Tac
                               pbr_metallic_roughness->base_color_factor[ 2 ],
                               pbr_metallic_roughness->base_color_factor[ 3 ] );
 
-              const v3 emissive = v3( gltfMaterial->emissive_factor[ 0 ],
+              const v3 emissive{ v3( gltfMaterial->emissive_factor[ 0 ],
                                       gltfMaterial->emissive_factor[ 1 ],
                                       gltfMaterial->emissive_factor[ 2 ] ) *
                 ( gltfMaterial->has_emissive_strength
                   ? gltfMaterial->emissive_strength.emissive_strength
-                  : 1 );
+                  : 1 ) };
 
               Material* ecsMaterial{ ( Material* )entity->AddNewComponent( Material{}.GetEntry() ) };
               ecsMaterial->mShaderGraph = "assets/shader-graphs/gltf_pbr.tac.sg";
