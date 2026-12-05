@@ -12,6 +12,7 @@
   import std;
 #else
   #include <filesystem>
+  #include <cstdio> // snprintf
 #endif
 //import std; // iostream, filesystem, ctime (mktime )
 
@@ -73,15 +74,7 @@ namespace Tac
 
   static auto Win32OSGetPrimaryMonitor() -> Monitor
   {
-    HMONITOR win32Monitor{ ::MonitorFromPoint( POINT{}, MONITOR_DEFAULTTOPRIMARY ) };
-    return Win32MonitorToTacMonitor( win32Monitor );
-    
-#if 0
-      return Monitor
-      {
-        .mSize { GetSystemMetrics( SM_CXSCREEN ), GetSystemMetrics( SM_CYSCREEN ) },
-      };
-#endif
+    return Win32MonitorToTacMonitor( ::MonitorFromPoint( POINT{}, MONITOR_DEFAULTTOPRIMARY ) );
   }
 
 
@@ -173,12 +166,95 @@ namespace Tac
     Win32DebugBreak();
   }
 
+  // -----------------------------------------------------------------------------------------------
+
+  static LPTOP_LEVEL_EXCEPTION_FILTER sPrevExceptionFilter;
+
+  // This function writes an unhandled exception to the log
+  static auto WINAPI Win32UnhandledExceptionFilter( EXCEPTION_POINTERS* info ) -> LONG
+  {
+    const LONG result{ sPrevExceptionFilter ? sPrevExceptionFilter( info ) : EXCEPTION_CONTINUE_SEARCH };
+
+    { static bool sEntered; if( sEntered ) return result; sEntered = true; } // Prevent recursion
+
+    const EXCEPTION_RECORD* record{ info->ExceptionRecord };
+    const DWORD code{ record->ExceptionCode };
+    void* addr{ record->ExceptionAddress };
+
+    const char* codeStr{ [ code ]() -> const char*
+    {
+      switch( code )
+      {
+#define CASE( c ) case c: return #c;
+        CASE( EXCEPTION_ACCESS_VIOLATION );
+        CASE( EXCEPTION_ARRAY_BOUNDS_EXCEEDED );
+        CASE( EXCEPTION_BREAKPOINT );
+        CASE( EXCEPTION_DATATYPE_MISALIGNMENT );
+        CASE( EXCEPTION_FLT_DIVIDE_BY_ZERO );
+        CASE( EXCEPTION_FLT_INVALID_OPERATION );
+        CASE( EXCEPTION_ILLEGAL_INSTRUCTION );
+        CASE( EXCEPTION_IN_PAGE_ERROR );
+        CASE( EXCEPTION_INT_DIVIDE_BY_ZERO );
+        CASE( EXCEPTION_INT_OVERFLOW );
+        CASE( EXCEPTION_NONCONTINUABLE_EXCEPTION );
+        CASE( EXCEPTION_PRIV_INSTRUCTION );
+        CASE( EXCEPTION_STACK_OVERFLOW );
+#undef CASE
+      default: return "unknown exception";
+      }
+    }() };
+
+    // Report module + offset rather than the raw address. With ASLR the raw address changes every
+    // run, but the offset can be looked up in the pdb
+    char moduleName[ MAX_PATH ]{ "?" };
+    HMODULE module{};
+    const DWORD moduleFlags{
+      GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT };
+    if( GetModuleHandleExA( moduleFlags, ( LPCSTR )addr, &module ) )
+      GetModuleFileNameA( module, moduleName, MAX_PATH );
+
+    const unsigned long long offset{ ( unsigned long long )( ( UINT_PTR )addr - ( UINT_PTR )module ) };
+
+    char msg[ 1024 ];
+    int n{ std::snprintf( msg,
+                          sizeof( msg ),
+                          "Unhandled exception 0x%08lX %s at %s+0x%llX",
+                          code,
+                          codeStr,
+                          moduleName,
+                          offset ) };
+    n = n < 0 ? 0 : n >= ( int )sizeof( msg ) ? ( int )sizeof( msg ) - 1 : n;
+
+    // https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-exception_record
+    if( ( code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_IN_PAGE_ERROR )
+        && record->NumberParameters >= 2 )
+    {
+      const ULONG_PTR op{ record->ExceptionInformation[ 0 ] };
+      const char* opStr{
+        op == 0 ? "reading" : op == 1 ? "writing" : op == 8 ? "executing" : "accessing" };
+      std::snprintf( msg + n,
+                     sizeof( msg ) - n,
+                     " %s 0x%llX",
+                     opStr,
+                     ( unsigned long long )record->ExceptionInformation[ 1 ] );
+    }
+
+    LogApi::LogFatal( msg );
+
+    return result;
+  }
+
 } // namespace Tac
 
 void Tac::Win32OSInit()
 {
   LogApi::LogAddSink( Win32DebuggerLogSink );
   AssertFns::AddAssertCallback( Win32AssertCallback );
+
+  ULONG stackGuarantee{ 64 * 1024 }; // Reserve stack for exception filter in case of stack overflow
+  SetThreadStackGuarantee( &stackGuarantee );
+  sPrevExceptionFilter = SetUnhandledExceptionFilter( Win32UnhandledExceptionFilter );
+
   OS::OSDebugBreak = Win32DebugBreak;
   OS::OSDebugPopupBox = Win32OSDebugPopupBox;
   OS::OSGetApplicationDataPath = Win32OSGetApplicationDataPath;
