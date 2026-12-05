@@ -6,7 +6,6 @@ target_sources( TacDX PRIVATE
   "tac_dx12_pipeline_dynamic_array.h"
   "tac_dx12_pipeline_bindless_array.cpp"
   "tac_dx12_pipeline_bindless_array.h"
-  "tac_dx12_pipeline_bindless_array.cpp"
   "tac_dx12_pipeline_bind_cache.cpp"
   "tac_dx12_pipeline_bind_cache.h"
   "tac_dx12_pipeline_mgr.cpp"
