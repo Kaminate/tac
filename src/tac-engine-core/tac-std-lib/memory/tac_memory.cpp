@@ -1,5 +1,8 @@
 #include "tac_memory.h" // self-inc
 
+#include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/string/tac_short_fixed_string.h"
+
 #if TAC_SHOULD_IMPORT_STD()
   import std;
 #else
@@ -21,7 +24,12 @@ namespace Tac
 auto Tac::Allocate( const std::size_t sz ) -> void*
 {
   void* result{ std::malloc( sz ) };
-  
+  if( !result && sz )
+  {
+    { static thread_local bool sNoRecurse; if( sNoRecurse ) std::_Exit( -1 ); sNoRecurse = true; }
+    TAC_ASSERT_CRITICAL( ShortFixedString::Concat( "Allocate failed: ", ToShortFixedString( sz ), " bytes" ) );
+  }
+
   if constexpr( kIsDebugMode )
     std::memset( result, 0xCD, sz );
 

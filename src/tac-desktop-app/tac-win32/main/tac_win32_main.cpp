@@ -3,7 +3,7 @@
 #include "tac-desktop-app/desktop_app/tac_desktop_app.h"              // DesktopApp
 #include "tac-desktop-app/desktop_app/tac_desktop_app_error_report.h" // DesktopAppErrorReport
 #include "tac-dx/dx12/tac_renderer_dx12_ver3.h"                       // DX12Device
-#include "tac-std-lib/dataprocess/tac_log.h"                          // LogScope
+#include "tac-std-lib/dataprocess/tac_log.h"                          // LogApi
 #include "tac-win32/desktopwindow/tac_win32_desktop_window_manager.h" // Win32WindowManagerInit
 #include "tac-win32/input/tac_xinput.h"                               // XInputInit
 #include "tac-win32/input/tac_win32_mouse_edge.h"                     // Win32MouseEdgeInit
@@ -38,7 +38,7 @@ int CALLBACK WinMain( _In_     HINSTANCE hInstance,
 {
   using namespace Tac;
   Win32SetStartupParams( hInstance, hPrevInstance, lpCmdLine, nCmdShow );
-  TAC_SCOPE_GUARD( LogScope );
+  TAC_ON_DESTRUCT( LogApi::LogFlush() );
   TAC_ON_DESTRUCT( sDX12Device.Uninit() );
   TAC_ON_DESTRUCT(
     DesktopAppErrorReport::Add( "Game Init", &gInitErrors );

@@ -5,6 +5,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
 #include "tac-std-lib/containers/tac_fixed_vector.h"
+#include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/time/tac_real_time.h"
 
 #if TAC_SHOULD_IMPORT_STD()
@@ -245,6 +246,8 @@ namespace Tac
 
   struct Log
   {
+    static auto Instance() -> Log&;
+
     void Flush();
     void Update();
     void LogMessagePrint( StringView, LogApi::Severity );
@@ -255,6 +258,9 @@ namespace Tac
   private:
     void OnAppend( LogApi::Severity );
 
+    friend struct LockedLog;
+
+    std::mutex       mMutex        {};
     String           mBuffer       {};
     UTF8Path         mPath         { "default.tac.log" };
     std::ofstream    mOfs          {};
@@ -265,9 +271,24 @@ namespace Tac
     static constexpr RealTimeDelta kFlushInterval { 1.0f };
   };
 
+  struct LockedLog
+  {
+    LockedLog() : mLog{ Log::Instance() }, mLock{ mLog.mMutex } {}
+    auto operator ->() -> Log* { return &mLog; }
+
+  private:
+    Log&                          mLog;
+    std::lock_guard< std::mutex > mLock;
+  };
+
   // -----------------------------------------------------------------------------------------------
 
- 
+  auto Log::Instance() -> Log&
+  {
+    static Log* sLog{ TAC_NEW Log }; // Intentionally never freed
+    return *sLog;
+  }
+
   void Log::SetPath( UTF8Path path )
   {
     if( path != mPath )
@@ -324,7 +345,7 @@ namespace Tac
   {
     if( !mBuffer.empty() )
       if( const RealTimeDelta sinceFlush{ RealTime::Now() - mLastFlush };
-          sinceFlush < kFlushInterval )
+          sinceFlush >= kFlushInterval )
         Flush();
   }
 
@@ -361,22 +382,6 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static Log sLog;
-
-  // Guards sLog. Not recursive: asserts inside the locked region go through LogFatal, which doesn't
-  // lock. The sinks aren't guarded, they're only added at startup and must be thread-safe
-  static std::mutex sLogMutex;
-
-  // -----------------------------------------------------------------------------------------------
-
-  LogScope::~LogScope()
-  {
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.Flush();
-  }
-
-  // -----------------------------------------------------------------------------------------------
-
   void LogApi::LogAddSink(Sink sink)
   {
     sSinks.push_back( sink );
@@ -385,38 +390,35 @@ namespace Tac
   void LogApi::LogMessagePrint( const StringView sv, Severity severity )
   {
     SendToSinks( sv, severity );
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.LogMessagePrint( sv, severity );
+    LockedLog()->LogMessagePrint( sv, severity );
   }
 
   void LogApi::LogMessagePrintLine( const StringView sv, Severity severity )
   {
     SendToSinks( String( sv ) + '\n', severity );
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.LogMessagePrintLine( sv, severity );
+    LockedLog()->LogMessagePrintLine( sv, severity );
   }
 
   void LogApi::LogFlush()
   {
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.Flush();
+    LockedLog()->Flush();
   }
 
   void LogApi::LogUpdate()
   {
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.Update();
+    LockedLog()->Update();
   }
 
   void LogApi::LogFatal( const StringView sv )
   {
-    sLog.Fatal( sv ); // No lock
+    Log::Instance().Fatal( sv ); // No lock
   }
 
   void LogApi::LogSetPath( const UTF8Path& path )
   {
-    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.SetPath( path );
-  }} // namespace Tac
+    LockedLog()->SetPath( path );
+  }
+
+} // namespace Tac
 
 

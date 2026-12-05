@@ -45,11 +45,6 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  struct LogScope
-  {
-    ~LogScope();
-  };
-
   // The purpose of this log here is so that if this program is run outside of a debugger,
   // (for example from PIX), and something goes wrong, there is diagnostics information.
   namespace LogApi
