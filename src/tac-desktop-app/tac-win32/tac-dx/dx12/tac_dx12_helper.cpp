@@ -89,20 +89,22 @@ namespace Tac
 
   void Render::DX12NameHelper::NameObject( ID3D12Object* obj ) const
   {
-    ShortFixedString str{ mName };
+    String name{ mName };
+    String comma{ "" };
+    auto Append{ [&]( const StringView& sv ) { name += comma; name += sv; comma = ", "; } };
 
     if( mStackFrame )
-      str += ( str.empty() ? "" : ", " )
-      + mStackFrame.Stringify();
+      Append( mStackFrame.Stringify() );
 
     if( mHandle.IsValid() )
-      str += ( str.empty() ? "" : ", " )
-      + String( HandleTypeToString( mHandle.GetHandleType() ) )
-      + " "
-      + Tac::ToString( mHandle.GetIndex() );
+    {
+      Append( HandleTypeToString( mHandle.GetHandleType() ) );
+      name += " ";
+      name += ToString( mHandle.GetIndex() );
+    }
 
-    TAC_ASSERT( !str.empty() );
-    DX12SetName( obj, str );
+    TAC_ASSERT( !name.empty() );
+    DX12SetName( obj, name );
   }
 
 } // namespace Tac
