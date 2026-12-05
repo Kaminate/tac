@@ -11,11 +11,7 @@
 
 #if TAC_MAP_STL()
 
-#if TAC_SHOULD_IMPORT_STD()
-import std;
-#else
 #include <map>
-#endif
 
 namespace Tac
 {

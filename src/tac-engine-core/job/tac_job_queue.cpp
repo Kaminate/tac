@@ -4,13 +4,9 @@
 #include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/math/tac_math.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <thread>
-  #include <mutex>
-  #include <condition_variable>
-#endif
+#include <thread>
+#include <mutex>
+#include <condition_variable>
 
 namespace Tac
 {

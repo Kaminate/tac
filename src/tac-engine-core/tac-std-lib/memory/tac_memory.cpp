@@ -3,13 +3,9 @@
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_short_fixed_string.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <cstdlib>
-  #include <cstring>
-  #include <atomic>
-#endif
+#include <cstdlib>
+#include <cstring>
+#include <atomic>
 
 namespace Tac
 {

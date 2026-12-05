@@ -8,11 +8,7 @@
 
 #if TAC_SET_STL()
 
-#if TAC_SHOULD_IMPORT_STD()
-import std;
-#else
 #include <set>
-#endif
 
 namespace Tac
 {

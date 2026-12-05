@@ -9,7 +9,7 @@ namespace Tac
   // If the string is too long, it will be truncated with "..."
   struct ShortFixedString
   {
-    struct Data // For va() in tac_string_format.h
+    struct Data
     {
       char* mBuf      {};
       int*  mSize     {};

@@ -3,11 +3,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <cstring> // memcpy, memmove, memset, memcmp, strlen, strcmp, strcpy
-#endif
+#include <cstring> // memcpy, memmove, memset, memcmp, strlen, strcmp, strcpy
 
 namespace Tac { struct String; }
 

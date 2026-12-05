@@ -5,7 +5,6 @@ target_sources( TacStdLib
   tac_string_view.h
   tac_short_fixed_string.h
   tac_string_literal.h
-  tac_string_format.h
   tac_string_identifier.h
   tac_string_util.h
   tac_codepoint.h

@@ -8,11 +8,7 @@
 #include "tac-dx/dx12/resource/tac_dx12_resource.h"
 
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <mutex>
-#endif
+#include <mutex>
 
 namespace Tac::Render
 {

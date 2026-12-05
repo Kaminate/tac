@@ -10,13 +10,8 @@
 #include "tac-std-lib/tac_ints.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <memory>
-#endif
+#include <memory>
 
-//import std; // std::size_t
 //#include <cstddef> // std::size_t
 
 namespace Tac

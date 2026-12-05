@@ -3,11 +3,7 @@
 #include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string_util.h" // IsAscii
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <string>
-#endif
+#include <string>
 
 namespace Tac::Render
 {

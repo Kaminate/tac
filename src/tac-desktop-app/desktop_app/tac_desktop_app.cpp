@@ -30,11 +30,7 @@
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/string/tac_string.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <thread>
-#endif
+#include <thread>
 
 namespace Tac
 {

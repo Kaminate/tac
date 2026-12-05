@@ -2,11 +2,7 @@
 
 #include "tac-std-lib/error/tac_error_handling.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <atomic>
-#endif
+#include <atomic>
 
 namespace Tac
 {

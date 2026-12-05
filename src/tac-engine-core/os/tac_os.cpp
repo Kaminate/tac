@@ -4,11 +4,7 @@
 #include "tac-std-lib/containers/tac_set.h"
 #include "tac-std-lib/string/tac_string.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std; // <cstdio> ( printf ), <thread>, <iostream>
-#else
-  #include <thread>
-#endif
+#include <thread>
 
 namespace Tac::OS
 {

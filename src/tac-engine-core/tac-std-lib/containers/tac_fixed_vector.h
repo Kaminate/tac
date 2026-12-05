@@ -8,11 +8,7 @@
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/error/tac_assert.h" // TAC_ASSERT
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <initializer_list>
-#endif
+#include <initializer_list>
 
 namespace Tac
 {

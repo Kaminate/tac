@@ -3,11 +3,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/error/tac_assert.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <charconv> // std::to_chars
-#endif
+#include <charconv> // std::to_chars
 
 namespace Tac
 {

@@ -2,11 +2,7 @@
 
 #pragma once
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <initializer_list>
-#endif
+#include <initializer_list>
 
 #include "tac-engine-core/framememory/tac_frame_memory.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"

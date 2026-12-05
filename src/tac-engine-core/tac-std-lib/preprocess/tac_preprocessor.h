@@ -23,8 +23,6 @@ namespace Tac
   constexpr bool kIsDebugMode {};
 #endif
 
-#define TAC_SHOULD_IMPORT_STD() false
-
   template< typename T>
   struct OnDestructAux
   {

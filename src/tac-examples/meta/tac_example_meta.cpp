@@ -5,11 +5,7 @@
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <sstream>
-#endif
+#include <sstream>
 
 namespace Tac
 {

@@ -8,13 +8,8 @@
 #include "tac-win32/filedialog/tac_win32_file_dialog.h"
 #include "tac-win32/tac_win32.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <filesystem>
-  #include <cstdio> // snprintf
-#endif
-//import std; // iostream, filesystem, ctime (mktime )
+#include <filesystem>
+#include <cstdio> // snprintf
 
 #include <Shlobj.h> // SHGetKnownFolderPath
 

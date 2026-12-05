@@ -8,11 +8,7 @@
 
 #if TAC_RADIOSITY_BAKE_PRESENTATION_ENABLED()
 
-//#if TAC_SHOULD_IMPORT_STD()
-//  import std;
-//#else
-//  #include <limits>
-//#endif
+//#include <limits>
 
 namespace Tac
 {

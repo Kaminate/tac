@@ -8,14 +8,10 @@
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/time/tac_real_time.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <fstream>
-  #include <filesystem>
-  #include <iostream>
-  #include <mutex>
-#endif
+#include <fstream>
+#include <filesystem>
+#include <iostream>
+#include <mutex>
 
 
 

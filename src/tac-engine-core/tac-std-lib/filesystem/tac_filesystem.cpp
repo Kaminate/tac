@@ -5,13 +5,9 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/memory/tac_memory.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-import std;
-#else
 #include <fstream>
 //#include <chrono>
 #include <filesystem>
-#endif
 
 
 

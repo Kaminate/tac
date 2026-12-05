@@ -7,11 +7,7 @@
 #include "tac-std-lib/string/tac_codepoint.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <cmath> // std::isfinite
-#endif
+#include <cmath> // std::isfinite
 
 namespace Tac
 {

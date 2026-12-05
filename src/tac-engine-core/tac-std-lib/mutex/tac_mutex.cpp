@@ -2,11 +2,7 @@
 
 #include "tac-std-lib/memory/tac_memory.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-import std;
-#else
 #include <mutex>
-#endif
 
 namespace Tac
 {

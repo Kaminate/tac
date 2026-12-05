@@ -2,7 +2,6 @@ target_sources( TacStdLib
 PUBLIC
   tac_array.h
   tac_fixed_vector.h
-  tac_frame_vector.h
   tac_list.h
   tac_inlist.h
   tac_forward_list.h

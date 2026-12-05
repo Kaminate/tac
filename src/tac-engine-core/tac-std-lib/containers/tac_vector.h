@@ -5,11 +5,7 @@
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <initializer_list>
-#endif
+#include <initializer_list>
 
 namespace Tac
 {

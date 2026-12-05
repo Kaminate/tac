@@ -13,12 +13,8 @@
 #include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-engine-core/os/tac_os.h"
 
- #if TAC_SHOULD_IMPORT_STD()
-   import std;
- #else
-   #include <limits>
-   #include <fstream>
- #endif
+#include <limits>
+#include <fstream>
 
 namespace Tac
 {

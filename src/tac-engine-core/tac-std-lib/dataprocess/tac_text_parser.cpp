@@ -3,11 +3,7 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
-#if TAC_SHOULD_IMPORT_STD()
-import std;
-#else
 #include <charconv> // std::from_chars
-#endif
 
 namespace Tac
 {

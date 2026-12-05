@@ -4,12 +4,8 @@
 #include "tac-win32/tac_win32.h" // TAC_HR_CALL
 #include "tac-win32/tac_win32_com_ptr.h" // PCom
 
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <string>
-  #include <filesystem>
-#endif
+#include <string>
+#include <filesystem>
 
 #include <shobjidl_core.h> // IFileDialog, IFileSaveDialog, IFileOpenDialog
 

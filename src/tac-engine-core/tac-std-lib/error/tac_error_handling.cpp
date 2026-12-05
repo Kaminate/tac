@@ -5,11 +5,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 
 #if 0 // c++26, vs2026
-#if TAC_SHOULD_IMPORT_STD()
-  import std;
-#else
-  #include <debugging>
-#endif
+#include <debugging>
 #endif
 
 #if _WIN32
