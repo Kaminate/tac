@@ -15,7 +15,6 @@ namespace Tac
   static Render::DX12Device sDX12Device;
   static Errors             gInitErrors( Errors::kDebugBreaks );
   static Errors             gUpdateErrors( Errors::kDebugBreaks );
-  static Errors             gUninitErrors( Errors::kDebugBreaks );
 
   static void WinMainInit()
   {
@@ -44,7 +43,6 @@ int CALLBACK WinMain( _In_     HINSTANCE hInstance,
   TAC_ON_DESTRUCT(
     DesktopAppErrorReport::Add( "Game Init", &gInitErrors );
     DesktopAppErrorReport::Add( "Game Update", &gUpdateErrors );
-    DesktopAppErrorReport::Add( "Game Uninit", &gUninitErrors );
     DesktopAppErrorReport::Report();
   );
 
@@ -52,7 +50,7 @@ int CALLBACK WinMain( _In_     HINSTANCE hInstance,
     return -1;
 
   DesktopApp::Run( gUpdateErrors );
-  DesktopApp::Uninit( gUninitErrors );
-  return gUpdateErrors || gUninitErrors ? -1 : 0;
+  DesktopApp::Uninit();
+  return gUpdateErrors ? -1 : 0;
 }
 

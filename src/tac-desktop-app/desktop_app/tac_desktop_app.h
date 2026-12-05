@@ -8,7 +8,7 @@ namespace Tac
   {
     static void Init( Errors& );
     static void Run( Errors& ); // Runs until the app closes or an error occurs
-    static void Uninit( Errors& );
+    static void Uninit();
     static void DebugImGui( Errors& );
   };
 

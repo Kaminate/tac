@@ -54,6 +54,24 @@ namespace Tac::Render
     TAC_CALL( sHandle = renderDevice->CreateBuffer( params, errors ) );
   }
 
+  void DefaultCBufferPerFrame::Uninit()
+  {
+    Render::RenderApi::GetRenderDevice()->DestroyBuffer( sHandle );
+    sHandle = {};
+  }
+
+  void DefaultCBufferPerObject::Uninit()
+  {
+    Render::RenderApi::GetRenderDevice()->DestroyBuffer( sHandle );
+    sHandle = {};
+  }
+
+  void CBufferLights::Uninit()
+  {
+    Render::RenderApi::GetRenderDevice()->DestroyBuffer( sHandle );
+    sHandle = {};
+  }
+
   void DefaultCBufferPerObject::Init(Errors& errors)
   {
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };

@@ -8,6 +8,7 @@ namespace Tac
   template<> HashValue Hash<>( AssetHash sv ) { return sv.mHashValue; }
 
   static Map< AssetHash, AssetPathString > sAssetHashCacheMap;
+  static bool                              sInitialized;
 
   // -----------------------------------------------------------------------------------------------
 
@@ -20,7 +21,6 @@ namespace Tac
 
   void AssetHashCache::Init( Errors& errors )
   {
-    static bool sInitialized;
     if( sInitialized )
       return;
 
@@ -36,6 +36,12 @@ namespace Tac
     }
 
     sInitialized = true;
+  }
+
+  void AssetHashCache::Uninit()
+  {
+    sAssetHashCacheMap.clear();
+    sInitialized = false;
   }
 
   auto AssetHashCache::GetPathFromHash( AssetHash assetHash ) -> AssetPathStringView
