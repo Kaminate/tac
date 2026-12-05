@@ -26,6 +26,7 @@ namespace Tac
   // tac_test_meta.cpp
   void MetaVarUnitTest();
   void MetaCompositeUnitTest();
+  void MetaFloatUnitTest();
   void MetaFnSigUnitTest();
   void MetaFnUnitTest();
 

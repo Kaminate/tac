@@ -1,6 +1,7 @@
 #include "tac_tests.h"
 
 #include "tac-std-lib/containers/tac_array.h"
+#include "tac-std-lib/dataprocess/tac_json.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/meta/tac_meta.h"
 #include "tac-std-lib/meta/tac_meta_composite.h"
@@ -66,6 +67,29 @@ void Tac::MetaCompositeUnitTest()
   TAC_ASSERT( bar.mMetaType == &GetMetaType< float >() );
   TAC_ASSERT( foo.Get( &obj ) == &obj.foo );
   TAC_ASSERT( bar.Get( &obj ) == &obj.bar );
+}
+
+void Tac::MetaFloatUnitTest()
+{
+  const MetaType& metaFloat{ GetMetaType< float >() };
+
+  // Floats survive JsonSerialize -> JsonDeserialize exactly
+  const float values[]{ 0, 0.1f, 1.0f / 3.0f, -2.5f, 1e-30f, 3e38f, 16777217.0f };
+  for( float value : values )
+  {
+    Json json;
+    metaFloat.JsonSerialize( &json, &value );
+    float roundTripped{};
+    metaFloat.JsonDeserialize( &json, &roundTripped );
+    TAC_ASSERT( roundTripped == value );
+  }
+
+  // 0.1f is written as 0.1, not as its exact value 0.10000000149011612
+  float tenth{ 0.1f };
+  Json json;
+  metaFloat.JsonSerialize( &json, &tenth );
+  TAC_ASSERT( json.Stringify() == "0.1" );
+  TAC_ASSERT( metaFloat.ToString( &tenth ) == "0.1" );
 }
 
 void Tac::MetaFnSigUnitTest()

@@ -31,6 +31,7 @@ namespace Tac
     { "Testv3",            v3UnitTest },
     { "TestMetaVar",       MetaVarUnitTest },
     { "TestMetaComposite", MetaCompositeUnitTest },
+    { "TestMetaFloat",     MetaFloatUnitTest },
     { "TestMetaFnSig",     MetaFnSigUnitTest },
     { "TestMetaFn",        MetaFnUnitTest },
     { "TestIdCollection",  IdCollectionUnitTest },

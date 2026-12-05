@@ -9,6 +9,17 @@
 
 void Tac::StringUnitTest()
 {
+  // Floating point ToString is the shortest text that parses back to the same value
+  {
+    TAC_ASSERT( ToString( 3.0 ) == "3" );
+    TAC_ASSERT( ToString( -0.5 ) == "-0.5" );
+    TAC_ASSERT( ToString( 0.1 ) == "0.1" );
+    TAC_ASSERT( ToString( 0.1f ) == "0.1" );
+    TAC_ASSERT( ToString( 0.0005 ) == "5e-04" ); // Scientific when that's shorter
+    TAC_ASSERT( ToString( 0.005 ) == "0.005" );
+    TAC_ASSERT( ToString( 1e20 ) == "1e+20" );
+  }
+
   // Too big to fit inside the sso buffer
   const String kLong{ []()
   {

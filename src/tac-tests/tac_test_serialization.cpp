@@ -111,6 +111,25 @@ void Tac::JsonUnitTest()
     TAC_ASSERT( !constJson.FindChild( "b" ) );
   }
 
+  // Numbers survive Stringify -> Parse exactly
+  {
+    const double numbers[]{ 0, -0.0, 1, -3, 0.1, 0.0005, 1e-7, 0.1234567890123, 3e9, 1e20, -1.5e300 };
+    for( const double number : numbers )
+    {
+      Json json;
+      json[ "n" ] = number;
+      Errors errors;
+      const Json parsed{ Json::Parse( json.Stringify(), errors ) };
+      TAC_ASSERT( !errors );
+      TAC_ASSERT( parsed.FindChild( "n" )->mNumber == number );
+    }
+
+    // Integers print without a decimal point
+    Json json;
+    json = 3;
+    TAC_ASSERT( json.Stringify() == "3" );
+  }
+
   // Parse errors say where they happened
   {
     Errors errors;

@@ -5,6 +5,13 @@
 #include "tac-std-lib/dataprocess/tac_text_parser.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/string/tac_codepoint.h"
+#include "tac-std-lib/preprocess/tac_preprocessor.h"
+
+#if TAC_SHOULD_IMPORT_STD()
+  import std;
+#else
+  #include <cmath> // std::isfinite
+#endif
 
 namespace Tac
 {
@@ -294,7 +301,13 @@ namespace Tac
   Json::Json( Json&& json ) noexcept          { Swap( json ); };
   Json::~Json()                               { Clear(); }
   void Json::SetNull()                        { Clear(); mType = JsonType::Null; }
-  void Json::SetNumber( JsonNumber number )   { Clear(); mType = JsonType::Number; mNumber = number; }
+  void Json::SetNumber( JsonNumber number )
+  {
+    TAC_ASSERT_MSG( std::isfinite( number ), "JSON can't represent NaN or infinity" );
+    Clear();
+    mType = JsonType::Number;
+    mNumber = number;
+  }
   void Json::SetBool( bool b )                { Clear(); mType = JsonType::Bool; mBoolean = b; }
   void Json::SetString( StringView str )
   {
@@ -327,10 +340,7 @@ namespace Tac
       } break;
       case JsonType::Number:
       {
-        if( ( ( JsonNumber )( ( int )mNumber ) ) == mNumber )
-          result = ToString( ( int )mNumber );
-        else
-          result = ToString( mNumber );
+        result = ToString( mNumber );
       } break;
       case JsonType::Null:
       {

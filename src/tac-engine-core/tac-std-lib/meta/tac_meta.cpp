@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/dataprocess/tac_json.h"
+#include "tac-std-lib/dataprocess/tac_text_parser.h"
 #include "tac-std-lib/meta/tac_meta_integral.h"
 
 namespace Tac
@@ -86,7 +87,10 @@ namespace Tac
     }
     void JsonSerialize( Json* json, const void* v ) const override
     {
-      json->SetNumber( MetaCast< JsonNumber >( v, this ) );
+      // So 0.1f is written as 0.1 rather than 0.1000000001
+      const float f{ AsFloatRef( v ) };
+      const double d{ ParseData( Tac::ToString( f ) ).EatDouble().GetValue() };
+      json->SetNumber( ( float )d == f ? d : ( double )f );
     }
     void JsonDeserialize( const Json* json, void* v ) const override
     {
