@@ -1,5 +1,4 @@
 // This file implements the JavaScript Object Notation,
-
 // which is a file format for de/serializing data
 
 #pragma once

@@ -66,8 +66,6 @@ namespace Tac
   {
     TAC_PROFILE_BLOCK;
 
-    LogApi::LogFlush();
-
     TAC_PROFILE_BLOCK_NAMED( "frame" );
 
     ImGuiBeginFrame( BeginFrameData
@@ -237,6 +235,7 @@ namespace Tac
       TAC_CALL( Platform::PlatformFrameEnd( errors ) );
       //TAC_CALL( Network::NetApi::Update( errors ) );
       TAC_CALL( sSettingsRoot.Tick( errors ) );
+      LogApi::LogUpdate();
 
       GameTimer::Tick();
       while( GameTimer::TryStep() )
@@ -284,7 +283,6 @@ namespace Tac
 
     if( Errors errors; sSettingsRoot.Flush( errors ), errors )
       LogApi::LogMessagePrintLine( errors.ToString(), LogApi::kError );
-    Errors errors;
 
     sApp.clear();
   }

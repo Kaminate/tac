@@ -25,7 +25,7 @@ namespace Tac
 #define TAC_ASSERT_UNIMPLEMENTED        TAC_ASSERT_CRITICAL( "Unimplemented!" )
 #define TAC_ASSERT_DEPRECATED           TAC_ASSERT_CRITICAL( "Deprecated!" )
 #define TAC_ASSERT_MSG( exp, msg )      do{ if( !( exp ) ) TAC_ASSERT_CRITICAL( msg ); } while( false )
-#define TAC_ASSERT_RANGE( foos )        do{ for( const auto& foo : foos ) TAC_ASSERT( foo ) } while( false )
+#define TAC_ASSERT_RANGE( foos )        do{ for( const auto& foo : foos ) TAC_ASSERT_MSG( foo, #foos ); } while( false )
 #define TAC_ASSERT_INVALID_CASE( v )    Tac::AssertFns::HandleAssertCase( #v, ( int )v, TAC_STACK_FRAME )
 #define TAC_ASSERT_INDEX( i, n )        do{                                                               \
                                           const auto ii{ ( unsigned )( i ) };                             \

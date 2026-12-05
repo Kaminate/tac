@@ -5,6 +5,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
 #include "tac-std-lib/containers/tac_fixed_vector.h"
+#include "tac-std-lib/time/tac_real_time.h"
 
 #if TAC_SHOULD_IMPORT_STD()
   import std;
@@ -245,19 +246,23 @@ namespace Tac
   struct Log
   {
     void Flush();
-    void LogMessagePrint( StringView );
-    void LogMessagePrintLine( StringView );
+    void Update();
+    void LogMessagePrint( StringView, LogApi::Severity );
+    void LogMessagePrintLine( StringView, LogApi::Severity );
     void SetPath( UTF8Path );
     void Fatal( StringView );
 
   private:
+    void OnAppend( LogApi::Severity );
 
-    String        mBuffer {};
-    UTF8Path      mPath   { "default.tac.log" };
-    std::ofstream mOfs    {};
-    bool          mTry    {};
+    String           mBuffer       {};
+    UTF8Path         mPath         { "default.tac.log" };
+    std::ofstream    mOfs          {};
+    bool             mTry          {};
+    RealTime         mLastFlush    {};
 
-    static constexpr int kAutoFlushSize{ 1024 * 1024 * 10 };
+    static constexpr int           kAutoFlushSize { 1024 * 1024 * 10 };
+    static constexpr RealTimeDelta kFlushInterval { 1.0f };
   };
 
   // -----------------------------------------------------------------------------------------------
@@ -311,24 +316,46 @@ namespace Tac
       mOfs.flush();
       mBuffer.clear();
     }
+
+    mLastFlush = RealTime::Now();
   }
 
-  void Log::LogMessagePrintLine( StringView sv )
+  void Log::Update()
   {
+    if( !mBuffer.empty() )
+      if( const RealTimeDelta sinceFlush{ RealTime::Now() - mLastFlush };
+          sinceFlush < kFlushInterval )
+        Flush();
+  }
+
+  void Log::LogMessagePrintLine( const StringView sv, const LogApi::Severity severity )
+  {
+    if( severity < LogApi::kInfo ) // kDebug goes to the sinks only
+      return;
+
     if( mTry && !mOfs.is_open() )
       return;
+
     mBuffer += sv;
     mBuffer += '\n';
-    if( mBuffer.size() > kAutoFlushSize )
-      Flush();
+    OnAppend( severity );
   }
 
-  void Log::LogMessagePrint( StringView sv )
+  void Log::LogMessagePrint( const StringView sv, const LogApi::Severity severity )
   {
+    if( severity < LogApi::kInfo ) // kDebug goes to the sinks only
+      return;
+
     if( mTry && !mOfs.is_open() )
       return;
+
     mBuffer += sv;
-    if( mBuffer.size() > kAutoFlushSize )
+    OnAppend( severity );
+  }
+
+  void Log::OnAppend( const LogApi::Severity severity )
+  {
+    if( severity >= LogApi::kWarning || mBuffer.size() > kAutoFlushSize )
       Flush();
   }
 
@@ -359,24 +386,26 @@ namespace Tac
   {
     SendToSinks( sv, severity );
     TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.LogMessagePrint( sv );
-    if( severity == kError )
-      sLog.Flush();
+    sLog.LogMessagePrint( sv, severity );
   }
 
   void LogApi::LogMessagePrintLine( const StringView sv, Severity severity )
   {
     SendToSinks( String( sv ) + '\n', severity );
     TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
-    sLog.LogMessagePrintLine( sv );
-    if( severity == kError )
-      sLog.Flush();
+    sLog.LogMessagePrintLine( sv, severity );
   }
 
   void LogApi::LogFlush()
   {
     TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.Flush();
+  }
+
+  void LogApi::LogUpdate()
+  {
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
+    sLog.Update();
   }
 
   void LogApi::LogFatal( const StringView sv )
@@ -388,7 +417,6 @@ namespace Tac
   {
     TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.SetPath( path );
-  }
-} // namespace Tac
+  }} // namespace Tac
 
 

@@ -84,7 +84,7 @@ namespace Tac
   {
     const HRESULT hr{
       obj->SetPrivateData( WKPDID_D3DDebugObjectName, ( UINT )sv.size(), sv.data() ) };
-    TAC_ASSERT( SUCCEEDED( hr ) );
+    TAC_VERIFY( SUCCEEDED( hr ) );
   }
 
   void Render::DX12NameHelper::NameObject( ID3D12Object* obj ) const

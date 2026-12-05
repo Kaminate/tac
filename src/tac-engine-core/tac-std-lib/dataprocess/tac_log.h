@@ -56,10 +56,10 @@ namespace Tac
   {
     enum Severity
     {
-      kDebug,
-      kInfo,
-      kWarning,
-      kError,
+      kDebug,   // Sinks only
+      kInfo,    // Buffered, flushed on a timer
+      kWarning, // Flushes
+      kError,   // Flushes
     };
     using Sink = void( * )( StringView, Severity );
 
@@ -67,11 +67,12 @@ namespace Tac
     void LogMessagePrint( StringView, Severity = kInfo );
     void LogMessagePrintLine( StringView, Severity = kInfo );
     void LogFlush();
+    void LogUpdate();
     void LogFatal( StringView );
     void LogSetPath( const UTF8Path& );
   }
 
 } // namespace Tac
 
-#define TAC_MEDIEVAL_DEBUG Tac::LogMessagePrintLine( TAC_STACK_FRAME.Stringify() )
+#define TAC_MEDIEVAL_DEBUG Tac::LogApi::LogMessagePrintLine( TAC_STACK_FRAME.Stringify(), Tac::LogApi::Severity::kError )
 

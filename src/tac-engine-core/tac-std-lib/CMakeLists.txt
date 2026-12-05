@@ -21,6 +21,7 @@ add_subdirectory( meta )
 add_subdirectory( mutex )
 add_subdirectory( preprocess )
 add_subdirectory( string )
+add_subdirectory( time )
 
 # -------------------------------------------------------------------------------------------------
 
