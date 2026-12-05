@@ -27,7 +27,7 @@ if( MSVC )
 
     add_compile_options( /external:W0 # disable warnings for external headers
                          /W4  # warning level 4
-                         /WX  # treat linker warnings as errors
+                         /WX  # treat compiler warnings as errors
                          /MP  # multi processor compilation
 
                          /EHsc #??? warning C4530: C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc
@@ -74,7 +74,6 @@ set( CMAKE_INCLUDE_CURRENT_DIR ON )
 enable_testing() # lets ctest find the add_test() in src/tac-tests
 
 add_subdirectory( src )
-add_subdirectory( assets )
 
 # --------------------------------------------------------------------------------------------------
 

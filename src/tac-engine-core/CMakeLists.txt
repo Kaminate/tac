@@ -14,6 +14,10 @@ target_sources( TacEngineCore PRIVATE
 # Add the shader files to the Visual Studio Solution Explorer
 if( WIN32 )
 
+  file( GLOB_RECURSE TAC_SHADERS CONFIGURE_DEPENDS
+        ${CMAKE_SOURCE_DIR}/assets/hlsl/*.hlsl
+        ${CMAKE_SOURCE_DIR}/assets/hlsl/*.hlsli )
+
   # Add to the solution explorer
   target_sources( TacEngineCore PRIVATE ${TAC_SHADERS} )
 
