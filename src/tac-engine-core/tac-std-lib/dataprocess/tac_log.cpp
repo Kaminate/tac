@@ -4,6 +4,7 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
+#include "tac-std-lib/containers/tac_fixed_vector.h"
 
 #if TAC_SHOULD_IMPORT_STD()
   import std;
@@ -11,12 +12,15 @@
   #include <fstream>
   #include <filesystem>
   #include <iostream>
+  #include <mutex>
 #endif
 
-static bool hackhackahack_stoplogging{};
+
 
 namespace Tac
 {
+
+
 #if 0
 
 
@@ -227,100 +231,104 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
+
+  static FixedVector< LogApi::Sink, 8 > sSinks;
+
+  static void SendToSinks( const StringView sv, const LogApi::Severity severity )
+  {
+    for( LogApi::Sink sink : sSinks )
+      sink( sv, severity );
+  }
+
+  // -----------------------------------------------------------------------------------------------
+
   struct Log
   {
     void Flush();
-    void EnsurePath();
-    void EnsureOpen();
     void LogMessagePrint( StringView );
     void LogMessagePrintLine( StringView );
     void SetPath( UTF8Path );
+    void Fatal( StringView );
 
   private:
 
-    String        mBuffer;
-    UTF8Path      mPath;
-    std::ofstream mOfs;
+    String        mBuffer {};
+    UTF8Path      mPath   { "default.tac.log" };
+    std::ofstream mOfs    {};
+    bool          mTry    {};
+
+    static constexpr int kAutoFlushSize{ 1024 * 1024 * 10 };
   };
 
   // -----------------------------------------------------------------------------------------------
 
-  void Log::EnsureOpen()
-  {
-    if( mOfs.is_open() )
-      return;
-
-    EnsurePath();
-    const std::ios_base::openmode mode{ std::ios::out | std::ios::trunc };
-    const std::filesystem::path stdPath{ ( char8_t* )mPath.c_str() };
-    mOfs.open( stdPath, mode );
-  }
-
+ 
   void Log::SetPath( UTF8Path path )
   {
-    TAC_ASSERT( !mOfs.is_open() );
-    mPath = path;
+    if( path != mPath )
+    {
+      mOfs = {};
+      mPath = path;
+      mTry = false;
+    }
   }
 
-  void Log::EnsurePath()
+  void Log::Fatal( const StringView sv )
   {
-    if( !mPath.empty() )
-      return;
-
-#if 0
-    if( OS::OSOpenDialog )
+    SendToSinks( sv, LogApi::kError );
+    std::cerr << String( sv ).c_str();
+    const std::ios_base::openmode mode{ std::ios::out | ( mOfs.is_open() ? std::ios::app : std::ios::trunc ) };
+    const std::filesystem::path stdPath{ ( char8_t* )mPath.c_str() };
+    if( std::ofstream ofs( stdPath, mode ); ofs.is_open() )
     {
-      Errors dialogErrors;
-      UTF8Path dialogPath{ OS::OSOpenDialog( {}, dialogErrors ) };
-      if( dialogErrors.empty() )
-      {
-        mPath = dialogPath;
-        return;
-      }
+      ofs.write( mBuffer.data(), mBuffer.size() );
+      ofs.write( sv.data(), sv.size() ) << '\n';
     }
-#endif
-      
-    mPath = "default.tac.log";
   }
 
   void Log::Flush()
   {
+    if( !mTry )
+    {
+      const std::ios_base::openmode mode{ std::ios::out | std::ios::trunc };
+      const std::filesystem::path stdPath{ ( char8_t* )mPath.c_str() };
+      mOfs.open( stdPath, mode );
+      if( !mOfs.is_open() )
+      {
+        String errMsg{ String() + "Log failed to open " + mPath.c_str() };
+        SendToSinks( errMsg, LogApi::kError );
+        std::cerr.write( errMsg.data(), errMsg.size() );
+        mBuffer.clear();
+      }
+      mTry = true;
+    }
 
-    if( hackhackahack_stoplogging )
-      return;
-
-    EnsureOpen();
-    if( !mBuffer.empty() )
+    if( !mBuffer.empty() && mOfs.is_open() )
     {
       const char* data{ mBuffer.data() };
       const int n{ mBuffer.size() };
       mOfs.write( data, n );
       mOfs.flush();
-      if( !mOfs )
-        ++asdf;
       mBuffer.clear();
     }
-
-    // Question: Should this close the file and reopen in append mode?
   }
 
   void Log::LogMessagePrintLine( StringView sv )
   {
-    if( hackhackahack_stoplogging )
+    if( mTry && !mOfs.is_open() )
       return;
-
     mBuffer += sv;
     mBuffer += '\n';
-    if( mBuffer.size() > 1024 * 1024 * 100 )
+    if( mBuffer.size() > kAutoFlushSize )
       Flush();
   }
 
   void Log::LogMessagePrint( StringView sv )
   {
-    if( hackhackahack_stoplogging )
+    if( mTry && !mOfs.is_open() )
       return;
     mBuffer += sv;
-    if( mBuffer.size() > 1024 * 1024 * 100 )
+    if( mBuffer.size() > kAutoFlushSize )
       Flush();
   }
 
@@ -328,40 +336,38 @@ namespace Tac
 
   static Log sLog;
 
+  // Guards sLog. Not recursive: asserts inside the locked region go through LogFatal, which doesn't
+  // lock. The sinks aren't guarded, they're only added at startup and must be thread-safe
+  static std::mutex sLogMutex;
+
   // -----------------------------------------------------------------------------------------------
 
   LogScope::~LogScope()
   {
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.Flush();
   }
 
   // -----------------------------------------------------------------------------------------------
 
+  void LogApi::LogAddSink(Sink sink)
+  {
+    sSinks.push_back( sink );
+  }
+
   void LogApi::LogMessagePrint( const StringView sv, Severity severity )
   {
-    if constexpr( kIsDebugMode )
-    {
-      std::cout.write( sv.data(), sv.size() );
-    }
-
+    SendToSinks( sv, severity );
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.LogMessagePrint( sv );
     if( severity == kError )
       sLog.Flush();
   }
 
-
-  void LogApi::LogHACK_HACK_HACK____STOP_LOGGING()
-  {
-    hackhackahack_stoplogging = true;
-  }
-
   void LogApi::LogMessagePrintLine( const StringView sv, Severity severity )
   {
-    if constexpr( kIsDebugMode )
-    {
-      std::cout.write( sv.data(), sv.size() ) << std::endl;
-    }
-
+    SendToSinks( String( sv ) + '\n', severity );
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.LogMessagePrintLine( sv );
     if( severity == kError )
       sLog.Flush();
@@ -369,20 +375,20 @@ namespace Tac
 
   void LogApi::LogFlush()
   {
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.Flush();
+  }
+
+  void LogApi::LogFatal( const StringView sv )
+  {
+    sLog.Fatal( sv ); // No lock
   }
 
   void LogApi::LogSetPath( const UTF8Path& path )
   {
+    TAC_SCOPE_GUARD( std::lock_guard, sLogMutex );
     sLog.SetPath( path );
   }
 } // namespace Tac
-
-void Tac::MedievalDebugAux( const StackFrame sf )
-{
-  const String msg{ sf.Stringify() };
-  LogApi::LogMessagePrintLine( msg, Tac::LogApi::Severity::kError );
-}
-
 
 

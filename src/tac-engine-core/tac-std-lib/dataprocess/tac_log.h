@@ -50,7 +50,6 @@ namespace Tac
     ~LogScope();
   };
 
-
   // The purpose of this log here is so that if this program is run outside of a debugger,
   // (for example from PIX), and something goes wrong, there is diagnostics information.
   namespace LogApi
@@ -62,18 +61,17 @@ namespace Tac
       kWarning,
       kError,
     };
+    using Sink = void( * )( StringView, Severity );
+
+    void LogAddSink( Sink );
     void LogMessagePrint( StringView, Severity = kInfo );
     void LogMessagePrintLine( StringView, Severity = kInfo );
     void LogFlush();
+    void LogFatal( StringView );
     void LogSetPath( const UTF8Path& );
-    void LogHACK_HACK_HACK____STOP_LOGGING();
   }
-
-  // -----------------------------------------------------------------------------------------------
-
-  void MedievalDebugAux( StackFrame );
 
 } // namespace Tac
 
-#define TAC_MEDIEVAL_DEBUG Tac::MedievalDebugAux( TAC_STACK_FRAME )
+#define TAC_MEDIEVAL_DEBUG Tac::LogMessagePrintLine( TAC_STACK_FRAME.Stringify() )
 

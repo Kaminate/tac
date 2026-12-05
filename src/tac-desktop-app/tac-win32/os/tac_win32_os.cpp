@@ -1,6 +1,7 @@
 
 #include "tac-engine-core/shell/tac_shell.h"
 #include "tac-engine-core/os/tac_os.h"
+#include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
@@ -161,6 +162,11 @@ namespace Tac
     return path;
   }
 
+  static void Win32DebuggerLogSink( const StringView sv, LogApi::Severity )
+  {
+    OutputDebugStringA( String( sv ).c_str() );
+  }
+
   static void Win32AssertCallback( StringView msg )
   {
     Win32OSDebugPopupBox( msg );
@@ -171,6 +177,7 @@ namespace Tac
 
 void Tac::Win32OSInit()
 {
+  LogApi::LogAddSink( Win32DebuggerLogSink );
   AssertFns::AddAssertCallback( Win32AssertCallback );
   OS::OSDebugBreak = Win32DebugBreak;
   OS::OSDebugPopupBox = Win32OSDebugPopupBox;

@@ -21,7 +21,6 @@ namespace Tac
   {
     Errors& errors{ gInitErrors };
 
-    Win32RedirectStdoutVisualStudioOutputWindow();
     Win32EnableDpiAwareness();
     Win32OSInit();
     //TAC_CALL( Win32InitWinsock( errors ) );

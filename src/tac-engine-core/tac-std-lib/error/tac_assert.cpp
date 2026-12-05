@@ -10,28 +10,32 @@ namespace Tac
 {
   static Vector< AssertFns::Callback > sCallbacks {};
 
-  static void Report( StringView kind, StringView message, StackFrame sf )
+  static auto Format( StringView kind, StringView message, StackFrame sf ) -> String
   {
-    const String str{ String()
-      + kind + " FAILED( " + message + " ) "
-      + "in " + sf.Stringify() };
-    LogApi::LogMessagePrintLine( str, LogApi::kError );
-
-    for( AssertFns::Callback cb : sCallbacks )
-      cb( str );
+    return String() + kind + " FAILED( " + message + " ) " + "in " + sf.Stringify();
   }
 
   void AssertFns::AddAssertCallback( Callback cb ) { sCallbacks.push_back( cb ); }
 
   void AssertFns::HandleAssert( StringView message, StackFrame sf )
   {
-    Report( "ASSERT", message, sf );
+    const String str{ Format( "ASSERT", message, sf ) };
+    LogApi::LogFatal( str );
+
+    for( Callback cb : sCallbacks )
+      cb( str );
+
     std::_Exit( -1 ); // Doesn't run static dtors or show dialogs like std::exit/std::abort
   }
 
   void AssertFns::HandleVerifyFailed( StringView message, StackFrame sf )
   {
-    Report( "VERIFY", message, sf );
+    // Not fatal, so it goes through the log normally
+    const String str{ Format( "VERIFY", message, sf ) };
+    LogApi::LogMessagePrintLine( str, LogApi::kError );
+
+    for( Callback cb : sCallbacks )
+      cb( str );
   }
 
   void AssertFns::HandleAssertCase( const char* name, int val, StackFrame sf )
