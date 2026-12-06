@@ -33,6 +33,23 @@ if( MSVC )
                          /EHsc #??? warning C4530: C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc
                          )
                          # /experimental:module) # modules???
+
+    # Silenced in Debug only, so half-finished code still builds.
+    # Release keeps these warnings, and /WX makes them errors there.
+    set( TAC_DEBUG_DISABLED_WARNINGS
+         /wd4100  # unused function parameter
+         /wd4189  # local variable is initialized but not referenced
+         /wd4505  # unreferenced function with internal linkage has been removed
+         /wd4702  # unreachable code. (its fucky with ranged for)
+         /wd5050  # possible incompatible module import env
+         /wd6011  # possible nullptr dereference
+         /wd6385  # buffer read overrun
+         /wd6386  # buffer overrun indexing array (no its not)
+         /wd6387  # unexpected value passed to annotated argument
+         /wd28251 # inconsistant annotation for new
+         /wd33011 # unchecked upper bound array enum index
+         )
+    add_compile_options( "$<$<CONFIG:Debug>:${TAC_DEBUG_DISABLED_WARNINGS}>" )
 else() # gcc, clang
 
     add_compile_options( -Wall

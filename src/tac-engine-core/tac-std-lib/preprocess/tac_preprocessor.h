@@ -98,24 +98,3 @@ namespace Tac
 
 // -------------------------------------------------------------------------------------------------
 
-#if defined( _MSC_VER )
-#if TAC_IS_DEBUG_MODE()
-#pragma warning( disable: 4100 ) // unused function parameter
-#pragma warning( disable: 4189 ) // local variable is initialized but not referenced
-#pragma warning( disable: 4201 ) // nameless struct/union
-#pragma warning( disable: 4505 ) // unreferenced function with internal linkage has been removed
-#pragma warning( disable: 4702 ) // unreachable code. (its fucky with ranged for)
-#pragma warning( disable: 5050 ) // possible incompatible module import env
-#pragma warning( disable: 6011 ) // possible nullptr dereference
-#pragma warning( disable: 6385 ) // buffer read overrun
-#pragma warning( disable: 6386 ) // buffer overrun indexing array (no its not)
-#pragma warning( disable: 6387 ) // unexpected value passed to annotated argument
-#pragma warning( disable: 28251 ) // inconsistant annotation for new
-#pragma warning( disable: 33011 ) // unchecked upper bound array enum index
-#else
-#pragma warning( disable: 4201 ) // nameless struct/union
-#endif // #if TAC_IS_DEBUG_MODE()
-#endif // #if defined( _MSC_VER )
-
-// -------------------------------------------------------------------------------------------------
-
