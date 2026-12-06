@@ -29,6 +29,7 @@ if( MSVC )
                          /W4  # warning level 4
                          /WX  # treat compiler warnings as errors
                          /MP  # multi processor compilation
+                         /wd4201 # nameless struct/union, used by projects in TAC_EXTRA_PROJECT_DIRS
 
                          /EHsc #??? warning C4530: C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc
                          )
