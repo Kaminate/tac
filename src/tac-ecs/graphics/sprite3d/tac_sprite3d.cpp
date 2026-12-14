@@ -36,7 +36,7 @@ namespace Tac
       {
         const v3i texSize{ TextureAssetManager::GetTextureSize( sprite->mTexturePath, sImGuiErrors ) };
         const float aspect{texSize.x / (float)texSize.y};
-        ImGuiImage( hTex.GetIndex(), v2( 100 * aspect, 100 ) );
+        ImGuiImage( hTex, v2( 100 * aspect, 100 ) );
       }
     }
   }

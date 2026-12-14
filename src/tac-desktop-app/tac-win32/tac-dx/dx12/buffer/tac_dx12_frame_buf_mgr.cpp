@@ -112,6 +112,7 @@ namespace Tac::Render
   {
     DX12TextureMgr* textureMgr{ &DX12Renderer::sRenderer.mTexMgr };
     DX12CommandQueue* commandQueue{ &DX12Renderer::sRenderer.mCommandQueue };
+    TAC_ASSERT( h.IsValid() );
     DX12SwapChain& swapChain { mSwapChains[ h.GetIndex() ] };
     if( swapChain.mSize == size )
       return;
@@ -185,6 +186,7 @@ namespace Tac::Render
 
   auto DX12SwapChainMgr::GetSwapChainParams( SwapChainHandle h ) -> const SwapChainParams&
   {
+    TAC_ASSERT( h.IsValid() );
     return mSwapChains[ h.GetIndex() ].mSwapChainParams;
   }
 

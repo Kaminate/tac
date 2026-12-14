@@ -104,7 +104,7 @@ namespace Tac::Render
     {
       const Binding binding( i );
       const IHandle handle{ mHandles[ i ] };
-      if( handle.IsValid() )
+      if( Tac::Render::IsValid( handle.GetIndex(), handle.GetGen(), mHandleType) )
         TAC_CALL( CopyDescriptor( handle, binding, errors ) );
     }
   }
@@ -138,7 +138,7 @@ namespace Tac::Render
 
     const D3D12ProgramBindType::Classification classification{
       mProgramBindType.GetClassification() };
-    const int iHandle{ h.GetIndex() };
+    const IHandle iHandle{ h };
 
     DX12Descriptor cpuDescriptor;
     DX12TransitionHelper transitionHelper;
@@ -195,7 +195,7 @@ namespace Tac::Render
   void BindlessArray::Unbind( Binding binding )
   {
     mUnusedBindings.push_back( binding );
-    mHandles[ binding.GetIndex() ] = IHandle::kInvalidIndex;
+    mHandles[ binding.GetIndex() ] = {};
   }
 
   // -----------------------------------------------------------------------------------------------

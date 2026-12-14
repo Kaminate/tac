@@ -880,7 +880,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
       const v2i windowSize{ AppWindowApi::GetSize( windowHandle ) };
       const v2 cursorPos{ ImGuiGetCursorPos() };
       ImGuiSetCursorPos( {} );
-      ImGuiImage( sTexture.GetIndex(), windowSize );
+      ImGuiImage( sTexture, windowSize );
       ImGuiSetCursorPos( cursorPos );
     }
 

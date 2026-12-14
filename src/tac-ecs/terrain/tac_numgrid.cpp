@@ -90,7 +90,7 @@ namespace Tac
       ImGuiEndGroup();
 
       ImGuiSameLine();
-      ImGuiImage( imgHandle.GetIndex(), v2( 100 * aspect, 100 ) );
+      ImGuiImage( imgHandle, v2( 100 * aspect, 100 ) );
     }
 
     numGrid->mImages.resize( lastValid + 1 );

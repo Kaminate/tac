@@ -422,7 +422,7 @@ namespace Tac
       // this line should be removed, no? it should only compute transforms recursively, if even.
       loadedModel->mWorld.Step( TAC_DT );
 
-      ImGuiImage( loadedModel->mTextureHandleColor.GetIndex(), v2( sAssetViewWidth, sAssetViewHeight ) );
+      ImGuiImage( loadedModel->mTextureHandleColor, v2( sAssetViewWidth, sAssetViewHeight ) );
       ImGuiSameLine();
       ImGuiBeginGroup();
       ImGuiText( filename );
@@ -469,7 +469,7 @@ namespace Tac
       ImGuiText( assetPath.GetFilename() );
       const Render::TextureHandle textureHandle{ TextureAssetManager::GetTexture( assetPath, sAssetViewErrors ) };
       if( textureHandle.IsValid() )
-        ImGuiImage( textureHandle.GetIndex(), v2( 50, 50 ) );
+        ImGuiImage( textureHandle, v2( 50, 50 ) );
 
       ImGuiEndChild();
       if( shownImageCount++ % 3 < 3 - 1 )

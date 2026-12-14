@@ -204,8 +204,8 @@ namespace Tac
 
   bool ImGuiSelectable( StringView , bool );
   bool ImGuiCheckbox( StringView , bool* );
-  void ImGuiImage( int hTex, const v2& size, const v4& color = { 1, 1, 1, 1 } );
-  bool ImGuiImageButton( int hTex, const v2& size, const v4& color = { 1, 1, 1, 1 } );
+  void ImGuiImage( Render::TextureHandle, const v2& size, const v4& color = { 1, 1, 1, 1 } );
+  bool ImGuiImageButton( Render::TextureHandle, const v2& size, const v4& color = { 1, 1, 1, 1 } );
   bool ImGuiCollapsingHeader( StringView, ImGuiNodeFlags = ImGuiNodeFlags_None );
   void ImGuiSameLine();
   void ImGuiSeparator();

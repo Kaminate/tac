@@ -405,6 +405,7 @@ namespace Tac::Render
                                     Errors& errors )
   {
     TAC_ASSERT( !paramSpan.empty() );
+    TAC_ASSERT( h.IsValid() );
     DX12Buffer& buffer{ mBuffers[ h.GetIndex() ] };
     //ID3D12Resource* resource{ buffer.mResource.Get() };
 

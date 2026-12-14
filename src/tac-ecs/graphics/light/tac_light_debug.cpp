@@ -158,7 +158,7 @@ void Tac::LightDebugImgui( Light* light )
   }
 
   const v2 shadowMapSize { v2( 1, 1 ) * 256 };
-  ImGuiImage( viz.GetIndex(), shadowMapSize );
+  ImGuiImage( viz, shadowMapSize );
 
 
   Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };

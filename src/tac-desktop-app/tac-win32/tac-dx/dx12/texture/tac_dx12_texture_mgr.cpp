@@ -433,11 +433,9 @@ namespace Tac::Render
                                       DX12Context* context,
                                       Errors& errors )
   {
-    DX12Texture& texture{ mTextures[ h.GetIndex() ] };
-    UploadTextureData( &texture.mResource,
-                       updateTextureParams,
-                       context,
-                       errors );
+    DX12Texture* texture{ FindTexture( h ) };
+    TAC_ASSERT( texture );
+    UploadTextureData( &texture->mResource, updateTextureParams, context, errors );
   }
 
   void DX12TextureMgr::DestroyTexture( TextureHandle h )

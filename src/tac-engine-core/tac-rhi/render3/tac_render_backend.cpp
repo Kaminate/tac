@@ -2,33 +2,90 @@
 
 #include "tac-rhi/identifier/tac_id_collection.h"
 #include "tac-std-lib/mutex/tac_mutex.h"
+#include "tac-std-lib/error/tac_assert.h"
+
+#include <limits>
+#include <atomic>
 
 namespace Tac
 {
   struct IdMgr
   {
-    auto Alloc() -> int;
-    void Free( int );
+    auto Alloc() -> Render::IHandle;
+    void Free( Render::IHandle );
+    bool IsAlive( Render::IHandle ) const;
+    bool IsAlive( Render::IHandle::Idx, Render::IHandle::Gen ) const;
+    auto GetHandleAtIndex( int ) const -> Render::IHandle;
 
   private:
-    IdCollection sCollection;
-    Mutex        sMtx;
+    static auto NextGen( Render::IHandle::Gen gen ) -> Render::IHandle::Gen
+    {
+      return gen == std::numeric_limits< Render::IHandle::Gen >::max()
+        ? ( Render::IHandle::Gen )1
+        : ( Render::IHandle::Gen )( gen + 1 );
+    }
+
+    using Generations = std::atomic< Render::IHandle::Gen >
+      [
+        std::numeric_limits< Render::IHandle::Idx >::max() + 1
+      ];
+
+    IdCollection sCollection {};
+    Mutex        sMtx        {};
+    Generations  mGens       {};
   };
 
-  auto IdMgr::Alloc() -> int
+  auto IdMgr::Alloc() -> Render::IHandle
   {
     TAC_SCOPE_GUARD( LockGuard, sMtx );
-    return sCollection.Alloc();
+    const int i{ sCollection.Alloc() };
+    TAC_ASSERT_INDEX( i, TAC_ARRAY_SIZE( mGens ) );
+    Render::IHandle::Gen gen{ mGens[ i ].load( std::memory_order_relaxed ) };
+    if( !gen )
+    {
+      gen = ( Render::IHandle::Gen )1;
+      mGens[ i ].store( gen, std::memory_order_relaxed );
+    }
+    return
+    {
+      .mIdx = ( Render::IHandle::Idx )i,
+      .mGen = ( Render::IHandle::Gen )gen
+    };
   }
 
-  void IdMgr::Free( int i )
+  void IdMgr::Free( const Render::IHandle h )
   {
+    if( !h.GetGen() )
+      return;
     TAC_SCOPE_GUARD( LockGuard, sMtx );
-    return sCollection.Free( i );
+    TAC_ASSERT_MSG( IsAlive( h ), "Freeing a handle that was already freed" );
+    const int i{ h.GetIndex() };
+    mGens[ i ].store( NextGen( h.GetGen() ), std::memory_order_relaxed );
+    sCollection.Free( i );
+  }
+
+  auto IdMgr::GetHandleAtIndex( const int i ) const -> Render::IHandle
+  {
+    return Render::IHandle
+    {
+      ( Render::IHandle::Idx )i,
+      ( Render::IHandle::Gen )mGens[ i ].load( std::memory_order_relaxed )
+    };
+  }
+
+  bool IdMgr::IsAlive( const Render::IHandle h ) const
+  {
+    return IsAlive( h.GetIndex(), h.GetGen() );
+  }
+
+  bool IdMgr::IsAlive( Render::IHandle::Idx idx, Render::IHandle::Gen gen) const
+  {
+    return gen && mGens[ idx ].load( std::memory_order_relaxed ) == gen;
   }
 
   // -----------------------------------------------------------------------------------------------
 
+  // 128KB each
   static IdMgr sIdMgrs[ ( int )Render::HandleType::kCount ];
 
   auto Render::AllocBufferHandle() -> BufferHandle       { return BufferHandle( sIdMgrs[ ( int )Render::HandleType::kBuffer ].Alloc() ); }
@@ -39,11 +96,18 @@ namespace Tac
   auto Render::AllocTextureHandle() -> TextureHandle     { return TextureHandle( sIdMgrs[ ( int )Render::HandleType::kTexture ].Alloc() ); }
   void Render::FreeHandle( ResourceHandle h ) 
   {
-    if( !h.IsValid() )
-      return;
-
     const HandleType type{ h.GetHandleType() };
-    const int i{ h.GetIndex() };
-    sIdMgrs[ ( int )type ].Free( i );
+    sIdMgrs[ ( int )type ].Free( h );
   }
+
+  auto Render::GetHandleAtIndex( const HandleType type, const int i ) -> IHandle
+  {
+    return sIdMgrs[ ( int )type ].GetHandleAtIndex( i );
+  }
+
+  bool Render::IsValid( IHandle::Idx idx, IHandle::Gen gen, HandleType type )
+  {
+    return sIdMgrs[ ( int )type ].IsAlive( idx, gen );
+  }
+
 } // namespace Tac

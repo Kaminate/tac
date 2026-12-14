@@ -32,7 +32,7 @@ namespace Tac
           : TextureAssetManager::GetTexture( imgPath, errors ) };
         const v2 cursorPos{ ImGuiGetCursorPos() };
         const v2 buttonSize{ 50, 50 };
-        if( ImGuiImageButton( imgHandle.GetIndex(), buttonSize ) )
+        if( ImGuiImageButton( imgHandle, buttonSize ) )
           return i;
         if( i == sBrushIndex) // highlight selected brush
           ImGuiGetDrawData()->AddBoxOutline(
@@ -70,7 +70,7 @@ namespace Tac
       Render::TextureHandle brushImgHandle{ brushImgPath.empty()
         ? Render::TextureHandle{}
         : TextureAssetManager::GetTexture( brushImgPath, sNumGridErrors ) };
-      ImGuiImage( brushImgHandle.GetIndex(), v2( 50, 50 ) );
+      ImGuiImage( brushImgHandle, v2( 50, 50 ) );
 
       ImGuiCheckbox( "Show All", &sShowAll );
       if( sShowAll )

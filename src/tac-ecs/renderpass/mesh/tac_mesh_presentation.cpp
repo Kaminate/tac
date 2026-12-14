@@ -453,7 +453,7 @@ namespace Tac
     ImGuiDragFloat3( "worldspace unit dir", shaderLight->mWorldSpaceUnitDirection.data() );
     ImGuiDragFloat3( "light color", shaderLight->mColorRadiance.data() );
     ImGuiDragFloat( "light radiance", &shaderLight->mColorRadiance.w );
-    ImGuiImage( -1, v2( 1, 1 ) * 50, v4( shaderLight->mColorRadiance.xyz(), 1.0f ) );
+    ImGuiImage( {}, v2( 1, 1 ) * 50, v4( shaderLight->mColorRadiance.xyz(), 1.0f ) );
     ImGuiText( ShortFixedString::Concat( "Light type: ",
                                          LightTypeToString( lightType ),
                                          "(",

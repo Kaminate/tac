@@ -11,4 +11,5 @@ namespace Tac::Render
   auto AllocSwapChainHandle() -> SwapChainHandle;
   auto AllocTextureHandle() -> TextureHandle;
   void FreeHandle( ResourceHandle );
+  auto GetHandleAtIndex( HandleType, int ) -> IHandle;
 }

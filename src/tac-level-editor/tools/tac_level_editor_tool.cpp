@@ -39,7 +39,7 @@ namespace Tac
       Render::TextureHandle textureHandle{ TextureAssetManager::GetTexture( tool->mIcon, errors ) };
       float toolIconSize{ 20.0f };
 
-      ImGuiImage( textureHandle.GetIndex(), v2( 1, 1 ) * toolIconSize );
+      ImGuiImage( textureHandle, v2( 1, 1 ) * toolIconSize );
       ImGuiSameLine();
       if( ImGuiSelectable( tool->mDisplayName, isActive ) )
       {

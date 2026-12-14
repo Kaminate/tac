@@ -1061,28 +1061,28 @@ void Tac::ImGuiDefaultColors()
   }
 }
 
-void Tac::ImGuiImage( const int hTex, const v2& size, const v4& color )
+void Tac::ImGuiImage( const Render::TextureHandle hTex, const v2& size, const v4& color )
 {
   ImGuiWindow* window{ ImGuiGlobals::mCurrentWindow };
   const v2 pos{ window->mViewportSpaceCurrCursor };
   window->ItemSize( size );
   UI2DDrawData* drawData{ window->mDrawData };
-  drawData->PushDebugGroup( ShortFixedString::Concat( "ImGuiImage(", ToString( hTex ), ")" ) );
+  drawData->PushDebugGroup( ShortFixedString::Concat( "ImGuiImage(", ToString( hTex.GetIndex() ), ")" ) );
   drawData->AddBox(
     UI2DDrawData::Box
     {
       .mMini          { pos },
       .mMaxi          { pos + size },
       .mColor         { color },
-      .mTextureHandle { Render::TextureHandle( hTex ) },
+      .mTextureHandle { hTex },
     } );
   drawData->PopDebugGroup();
 }
 
-bool Tac::ImGuiImageButton( int hTex, const v2& size, const v4& color )
+bool Tac::ImGuiImageButton( const Render::TextureHandle hTex, const v2& size, const v4& color )
 {
   ImGuiWindow* window{ ImGuiGlobals::mCurrentWindow };
-  const ImGuiID id{ window->GetID( Tac::ToString( hTex )  += "button" ) };
+  const ImGuiID id{ window->GetID( Tac::ToString( hTex.GetIndex() )  += "button" ) };
   const v2 pos{window->mViewportSpaceCurrCursor};
   const ImGuiRect clipRect{ window->Clip( ImGuiRect::FromPosSize( pos, size ) ) };
   const bool hovered{ window->IsHovered( clipRect, id ) };

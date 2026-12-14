@@ -1,20 +1,10 @@
 #pragma once
 
+#include "tac-std-lib/tac_ints.h"
+#include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 namespace Tac::Render
 {
-  struct IHandle
-  {
-    static constexpr int kInvalidIndex{ -1 };
-
-    IHandle( int i = kInvalidIndex );
-    auto GetIndex() const -> int;
-    bool IsValid() const;
-
-  private:
-    int mIndex;
-  };
-
   enum class HandleType
   {
     kUnknown = 0,
@@ -27,17 +17,48 @@ namespace Tac::Render
     kCount,
   };
 
-  auto HandleTypeToString( HandleType ) -> const char*;
+  struct IHandle
+  {
+    //using IdxType = u16;
+    //using GenType = u16;
+    //enum Idx : IdxType {};
+    //enum Gen : GenType {}; // Generation
+    enum Idx : u16 {};
+    enum Gen : u16 {}; // Generation
+    Idx mIdx {};
+    Gen mGen {};
+    bool operator == ( const IHandle& ) const = default;
 
-  struct SwapChainHandle : public IHandle { SwapChainHandle() = default; explicit SwapChainHandle ( int i  ) : IHandle{ i } {} };
-  struct PipelineHandle  : public IHandle { PipelineHandle() = default;  explicit PipelineHandle  ( int i  ) : IHandle{ i } {} };
-  struct ProgramHandle   : public IHandle { ProgramHandle() = default;   explicit ProgramHandle   ( int i  ) : IHandle{ i } {} };
-  struct BufferHandle    : public IHandle { BufferHandle() = default;    explicit BufferHandle    ( int i  ) : IHandle{ i } {} };
-  struct TextureHandle   : public IHandle { TextureHandle() = default;   explicit TextureHandle   ( int i  ) : IHandle{ i } {} };
-  struct SamplerHandle   : public IHandle { SamplerHandle() = default;   explicit SamplerHandle   ( int i  ) : IHandle{ i } {} };
+    auto GetIndex() const { return mIdx; }
+    auto GetGen() const { return mGen; }
+  };
+
+
+  auto HandleTypeToString( HandleType ) -> const char*;
+  bool IsValid( IHandle::Idx, IHandle::Gen, HandleType ); // Defined in tac_render_backend.cpp
+
+
+#define TAC_DEFINE_HANDLE( Name, Type ) struct Name : public IHandle             \
+  {                                                                              \
+    Name() = default;                                                            \
+    explicit Name( IHandle h ) : IHandle{ h }                                 {} \
+    explicit Name( IHandle::Idx idx, IHandle::Gen gen ) : IHandle{ idx, gen } {} \
+    bool IsValid() const { return Tac::Render::IsValid( mIdx, mGen, Type ); }    \
+    bool operator == ( const Name& ) const = default;                            \
+  }
+
+  struct SwapChainHandle; TAC_DEFINE_HANDLE( SwapChainHandle, Tac::Render::HandleType::kSwapChain );
+  struct PipelineHandle; TAC_DEFINE_HANDLE( PipelineHandle, Tac::Render::HandleType::kPipeline );
+  struct ProgramHandle; TAC_DEFINE_HANDLE( ProgramHandle, Tac::Render::HandleType::kProgram );
+  struct BufferHandle; TAC_DEFINE_HANDLE( BufferHandle, Tac::Render::HandleType::kBuffer );
+  struct TextureHandle; TAC_DEFINE_HANDLE( TextureHandle, Tac::Render::HandleType::kTexture );
+  struct SamplerHandle; TAC_DEFINE_HANDLE( SamplerHandle, Tac::Render::HandleType::kSampler );
+
+
+#undef TAC_DEFINE_HANDLE
 
   // Basically a variant that can hold any type of gpu resource
-  struct ResourceHandle// : public IHandle
+  struct ResourceHandle : public IHandle
   {
     ResourceHandle() = default;
     ResourceHandle( HandleType, IHandle );
@@ -53,16 +74,10 @@ namespace Tac::Render
     operator BufferHandle() const;
     operator TextureHandle() const;
     operator SamplerHandle() const;
-
-    auto GetHandle() const -> IHandle        { return mHandle; }
-    auto GetHandleType() const -> HandleType { return mHandleType;}
-    bool IsValid() const                     { return mHandle.IsValid(); }
-    auto GetIndex() const                    { return mHandle.GetIndex(); }
-    operator IHandle() const                 { return mHandle; }
-
-  private:
+    auto GetHandleType() const -> HandleType { return mHandleType; }
+    bool IsValid() const;
+    bool operator == ( const ResourceHandle& ) const = default;
     HandleType mHandleType {};
-    IHandle    mHandle     {};
   };
 
 } // namespace Tac::Render

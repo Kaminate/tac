@@ -32,7 +32,7 @@ namespace Tac::Render
 
     const D3D12ProgramBindType::Classification classification{
       mProgramBindType.GetClassification() };
-    const int iHandle{ ih.GetIndex() };
+    const IHandle iHandle{ ih };
 
     switch( classification )
     {
@@ -60,7 +60,7 @@ namespace Tac::Render
     {
       const BufferHandle bufferHandle{ iHandle };
       DX12Buffer* buffer{ bufferMgr->FindBuffer( bufferHandle ) };
-      TAC_ASSERT_MSG( buffer, "Cannot find buffer " + ToString( iHandle ) + "!" );
+      TAC_ASSERT_MSG( buffer, "Cannot find buffer " + ToString( iHandle.GetIndex() ) + "!" );
       TAC_ASSERT_MSG( buffer->mResource, bufferMgr->DEBUG_StringifyBuffer( bufferHandle ) + " missing resource!" );
       TAC_ASSERT( buffer->mResource.GetState() & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
       // [ ] Q: why the fuck is this calling a textureMgr function?
@@ -110,6 +110,15 @@ namespace Tac::Render
 
   }
 
+  static auto GetPipelineDynamicArrayHandleType(const PipelineDynamicArray& dynArray)
+  {
+    if( dynArray.mProgramBindType.IsBuffer() ) return Render::HandleType::kBuffer;
+    if( dynArray.mProgramBindType.IsTexture() ) return Render::HandleType::kTexture;
+    if( dynArray.mProgramBindType.IsSampler() ) return Render::HandleType::kSampler;
+    TAC_ASSERT_INVALID_CODE_PATH;
+    return Render::HandleType::kUnknown;
+  }
+
   auto PipelineDynamicArray::GetDescriptors(
     DX12TransitionHelper* transitionHelper ) const -> Span< DX12Descriptor >
   {
@@ -121,9 +130,11 @@ namespace Tac::Render
     DX12Descriptor* dstBegin{ ( DX12Descriptor* )FrameMemoryAllocate( sizeof( DX12Descriptor ) * nBound ) };
     DX12Descriptor* dstCur{ dstBegin };
 
+    const Render::HandleType handleType{ GetPipelineDynamicArrayHandleType( *this ) };
+
     for( const IHandle& iHandle : Span< const IHandle >( mHandleIndexes.begin(), nBound ) )
     {
-      TAC_ASSERT( iHandle.IsValid() );
+      TAC_ASSERT( Tac::Render::IsValid( iHandle.GetIndex(), iHandle.GetGen(), handleType ) );
       const DX12Descriptor descriptor{ GetDescriptor( iHandle, transitionHelper ) };
       TAC_ASSERT( descriptor.IsValid() );
       *dstCur++ = descriptor;
@@ -139,7 +150,7 @@ namespace Tac::Render
     if( i >= mHandleIndexes.size() )
       mHandleIndexes.resize( i + 5 ); // magic grow number
 
-    mHandleIndexes[ i ] = h.GetHandle();
+    mHandleIndexes[ i ] = h;
     mMaxBoundIndex = Max( mMaxBoundIndex, i );
   }
 

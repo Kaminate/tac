@@ -189,7 +189,7 @@ namespace Tac::Render
     const int n{ mPrograms.size()};
     for( int i{}; i < n; ++i )
     {
-      const ProgramHandle h{ i };
+      const ProgramHandle h{ GetHandleAtIndex( HandleType::kProgram, i ) };
       dynmc DX12Program& program{ mPrograms[ i ] };
       int updatedTimeCount{};
       for( dynmc DX12Program::HotReloadInput& hotReloadInput : program.mHotReloadInputs )

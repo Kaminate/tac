@@ -29,11 +29,11 @@ namespace Tac
       const v4& col4 { ImGuiGetColor( col ) };
       const UIStyle& style { ImGuiGetStyle() };
       const v2 size( style.fontSize, style.fontSize );
-      const int iTex{ Render::TextureHandle{}.GetIndex() };
+      const Render::TextureHandle hTex{};
 
       ImGuiText( FormatColor( col4 ) );
       ImGuiSameLine();
-      ImGuiImage( iTex, size, col4 );
+      ImGuiImage( hTex, size, col4 );
       ImGuiSameLine();
       ImGuiText( ImGuiGetColName( col ) );
     }

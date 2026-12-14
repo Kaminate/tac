@@ -225,7 +225,7 @@ namespace Tac::Render
 
   auto DX12PipelineMgr::FindPipeline( PipelineHandle h ) -> DX12Pipeline*
   {
-    return h.IsValid() ? &mPipelines[ h.GetIndex() ] : nullptr;
+    return h.IsValid() ?&mPipelines[ h.GetIndex() ] : nullptr;
   }
 
   void DX12PipelineMgr::HotReload( Span< ProgramHandle > changedPrograms, Errors& errors )
@@ -248,7 +248,7 @@ namespace Tac::Render
 
       bool programChanged{};
       for( ProgramHandle changedProgram : changedPrograms )
-        if( pipeline.mPipelineParams.mProgram.GetIndex() == changedProgram.GetIndex() )
+        if( pipeline.mPipelineParams.mProgram == changedProgram )
           programChanged = true;
 
       if( !programChanged )
@@ -259,7 +259,7 @@ namespace Tac::Render
       const int nVarsPrev{ prevVars.size() };
       const IShaderVar* pVarsPrev{ prevVars.data() };
 
-      PipelineHandle h{ i };
+      const PipelineHandle h{ GetHandleAtIndex( HandleType::kPipeline, i ) };
       PipelineBindCache prevBindCache{ pipeline.mPipelineBindCache };
       TAC_CALL( CreatePipelineAtIndex( h, pipeline.mPipelineParams, errors ) );
       pipeline.mPipelineBindCache = prevBindCache;
