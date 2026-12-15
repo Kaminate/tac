@@ -112,6 +112,7 @@ namespace Tac
     }
     bool empty() const                          { return !mTCount; }
     auto size() const -> int                    { return mTCount; }
+    auto capacity() const -> int                { return mTCapacity; }
 
     void resize( const int newSize )
     {

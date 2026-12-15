@@ -6,9 +6,20 @@
 
 #include <limits>
 #include <atomic>
+#include <type_traits>
 
 namespace Tac
 {
+  static constexpr Render::IHandle::Gen kMaxGen
+  {
+    std::numeric_limits< std::underlying_type_t< Render::IHandle::Gen >>::max()
+  };
+
+  static constexpr Render::IHandle::Idx kMaxIdx
+  {
+    std::numeric_limits< std::underlying_type_t< Render::IHandle::Idx >>::max()
+  };
+  
   struct IdMgr
   {
     auto Alloc() -> Render::IHandle;
@@ -18,16 +29,17 @@ namespace Tac
     auto GetHandleAtIndex( int ) const -> Render::IHandle;
 
   private:
+
     static auto NextGen( Render::IHandle::Gen gen ) -> Render::IHandle::Gen
     {
-      return gen == std::numeric_limits< Render::IHandle::Gen >::max()
+      return gen == kMaxGen
         ? ( Render::IHandle::Gen )1
         : ( Render::IHandle::Gen )( gen + 1 );
     }
 
     using Generations = std::atomic< Render::IHandle::Gen >
       [
-        std::numeric_limits< Render::IHandle::Idx >::max() + 1
+        kMaxIdx + 1
       ];
 
     IdCollection sCollection {};
