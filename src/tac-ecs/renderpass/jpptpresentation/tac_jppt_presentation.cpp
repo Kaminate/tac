@@ -501,8 +501,10 @@ namespace Tac
 
     //const float t{ ( float )Sin( renderParams.mGameTime.mSeconds * 2.0 ) * 0.5f + 0.5f };
 
-    const v3i threadGroupCounts( RoundUpToNearestMultiple( sTextureW, 8 ),
-                                 RoundUpToNearestMultiple( sTextureH, 8 ),
+    // Must match [numthreads(8,8,1)] in jppt.hlsl
+    const int threadGroupSize{ 8 };
+    const v3i threadGroupCounts( RoundUpToNearestMultiple( sTextureW, threadGroupSize ) / threadGroupSize,
+                                 RoundUpToNearestMultiple( sTextureH, threadGroupSize ) / threadGroupSize,
                                  1 );
 
     //renderContext->SetRenderTargets( renderTargets );
