@@ -6,6 +6,7 @@ namespace Tac
   void StringUnitTest();
 
   // tac_test_containers.cpp
+  void MemoryUnitTest();
   void ListUnitTest();
   void ForwardListUnitTest();
   void MapUnitTest();
@@ -32,4 +33,7 @@ namespace Tac
 
   // tac_test_rhi.cpp
   void IdCollectionUnitTest();
+
+  // tac_test_scene_bvh.cpp
+  void SceneBVHUnitTest();
 }
