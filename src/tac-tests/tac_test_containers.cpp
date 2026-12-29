@@ -42,6 +42,14 @@ void Tac::MemoryUnitTest()
     TAC_DELETE[] arrays[ i ];
     TAC_DELETE singles[ i ];
   }
+
+  // Everything is aligned to at least 16, like malloc, even if the type needs less
+  Vector< char > vectors[ n ];
+  for( Vector< char >& v : vectors )
+  {
+    v.resize( 1 );
+    TAC_ASSERT( !( ( UPtr )v.data() % 16 ) );
+  }
 }
 
 void Tac::ListUnitTest()

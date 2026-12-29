@@ -19,10 +19,13 @@ namespace Tac
 
 // Generally speaking, there should be no dynmaic allocations per frame
 auto Tac::Allocate( const std::size_t sz,
-                    const std::size_t alignment,
+                    dynmc std::size_t alignment,
                     const StackFrame& stackFrame ) -> void*
 {
   TAC_UNUSED_PARAMETER( stackFrame );
+
+  // At least what malloc guarantees ( 16 ), so that any memory can be used with SSE
+  alignment = Max( alignment, ( std::size_t )__STDCPP_DEFAULT_NEW_ALIGNMENT__ );
 
   const std::size_t paddedSize{ sz + alignment + sizeof( void* ) - 1 };
   void* block{ std::malloc( paddedSize ) };
