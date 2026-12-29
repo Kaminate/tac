@@ -9,6 +9,7 @@
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/math/tac_vector2.h"
 #include "tac-std-lib/math/tac_vector3.h"
+#include "tac-std-lib/math/tac_vector4.h"
 #include "tac-rhi/render3/tac_render_api.h"
 #include "tac-engine-core/assetmanagers/tac_gpu_input_layout.h"
 
@@ -33,6 +34,7 @@ namespace Tac
   };
 
 
+  // TODO: rename to GPUMeshData
   struct SubMesh
   {
     void                            ClearBuffers();
@@ -47,6 +49,7 @@ namespace Tac
   };
 
   // also used for tac_radiosity_bake_presentation.cpp
+  // TODO: rename to CPUMeshData
   struct JPPTCPUMeshData
   {
     // data for jppt
@@ -56,8 +59,8 @@ namespace Tac
     //    (they are moved into TLASInstancesBuffer[InstanceIndex].MaterialIndex;
 
     // Topology assumed to be triangle list
-    using IndexType = int;
-    Vector< v3 >        mPositions;
+    using IndexType = u32;
+    Vector< v4 >        mPositions; // w is 1
     Vector< v2 >        mTexCoords;
     Vector< v3 >        mNormals;
     Vector< v3 >        mTangents;

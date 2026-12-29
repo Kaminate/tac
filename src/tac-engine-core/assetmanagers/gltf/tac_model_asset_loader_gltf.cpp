@@ -290,9 +290,9 @@ namespace Tac
          tri < ( TriIndexes* )meshData.mIndexes.end();
          tri++ )
     {
-      const v3 v0{ meshData.mPositions[ tri->i0 ] };
-      const v3 v1{ meshData.mPositions[ tri->i1 ] };
-      const v3 v2{ meshData.mPositions[ tri->i2 ] };
+      const v3 v0{ meshData.mPositions[ tri->i0 ].xyz() };
+      const v3 v1{ meshData.mPositions[ tri->i1 ].xyz() };
+      const v3 v2{ meshData.mPositions[ tri->i2 ].xyz() };
       const v3 normal{ Normalize( Cross( v1 - v0, v2 - v0 ) ) };
       meshData.mNormals[ tri->i0 ] = normal;
       meshData.mNormals[ tri->i1 ] = normal;
@@ -305,7 +305,7 @@ namespace Tac
     if( meshData.mPositions.empty() || meshData.mTexCoords.empty() || meshData.mNormals.empty() )
       return;
 
-    Vector< v3 >& mPositions{ meshData.mPositions };
+    Vector< v4 >& mPositions{ meshData.mPositions };
     Vector< v2 >& mTexCoords{ meshData.mTexCoords };
     Vector< v3 >& mNormals{ meshData.mNormals };
     Vector< v3i > mTriangles;
@@ -313,9 +313,9 @@ namespace Tac
     {
       const v3i tri
       {
-        meshData.mIndexes[ ( i * 3 ) + 0 ],
-        meshData.mIndexes[ ( i * 3 ) + 1 ],
-        meshData.mIndexes[ ( i * 3 ) + 2 ],
+        ( int )meshData.mIndexes[ ( i * 3 ) + 0 ],
+        ( int )meshData.mIndexes[ ( i * 3 ) + 1 ],
+        ( int )meshData.mIndexes[ ( i * 3 ) + 2 ],
       };
       mTriangles.push_back( tri );
     }
@@ -378,9 +378,9 @@ namespace Tac
       int const i1{ tri[ 1 ] };
       const int i2{ tri[ 2 ] };
 
-      const v3 p0{ mPositions[ i0 ] };
-      const v3 p1{ mPositions[ i1 ] };
-      const v3 p2{ mPositions[ i2 ] };
+      const v3 p0{ mPositions[ i0 ].xyz() };
+      const v3 p1{ mPositions[ i1 ].xyz() };
+      const v3 p2{ mPositions[ i2 ].xyz() };
 
       const v2 uv0{ mTexCoords[ i0 ] };
       const v2 uv1{ mTexCoords[ i1 ] };
@@ -479,10 +479,25 @@ namespace Tac
 
   }
 
+  // gltf positions are v3, and MetaType::Cast can't convert them to v4
+  static void AppendCPUMeshPositions( dynmc Vector< v4 >& positions,
+                                      const cgltf_primitive* parsedPrim )
+  {
+    Vector< v3 > gltfPositions;
+    AppendCPUMeshAttribute( gltfPositions, parsedPrim, Render::Attribute::Position );
+
+    positions.reserve( positions.size() + gltfPositions.size() );
+    for( const v3& gltfPosition : gltfPositions )
+      positions.push_back( v4( gltfPosition, 1 ) );
+  }
+
   static void AppendCPUMeshData( dynmc JPPTCPUMeshData& jpptCPUMeshData,
                                  const cgltf_primitive* parsedPrim )
   {
-    AppendCPUMeshAttribute( jpptCPUMeshData.mPositions, parsedPrim, Render::Attribute::Position );
+    // The primitive's indices are relative to its own vertices
+    const int oldVertexCount{ jpptCPUMeshData.mPositions.size() };
+
+    AppendCPUMeshPositions( jpptCPUMeshData.mPositions, parsedPrim );
     AppendCPUMeshAttribute( jpptCPUMeshData.mTexCoords, parsedPrim, Render::Attribute::Texcoord );
     AppendCPUMeshAttribute( jpptCPUMeshData.mNormals, parsedPrim, Render::Attribute::Normal );
 
@@ -519,15 +534,15 @@ namespace Tac
         };
         jpptIndexMetaType->Cast( castParams );
 
-        jpptCPUMeshData.mIndexes[ ii + oldIndexCount ] = oldIndexCount + jpptIndex;
+        jpptCPUMeshData.mIndexes[ ii + oldIndexCount ] = oldVertexCount + jpptIndex;
       }
     }
     else
     {
-      TAC_ASSERT( jpptCPUMeshData.mPositions.size() % 3 == 0 );
-      const int oldIndexCount{ jpptCPUMeshData.mIndexes.size() };
-      for( int i{}; i < jpptCPUMeshData.mPositions.size(); ++i )
-        jpptCPUMeshData.mIndexes.push_back( oldIndexCount + i );
+      const int newVertexCount{ jpptCPUMeshData.mPositions.size() };
+      TAC_ASSERT( ( newVertexCount - oldVertexCount ) % 3 == 0 );
+      for( int i{ oldVertexCount }; i < newVertexCount; ++i )
+        jpptCPUMeshData.mIndexes.push_back( i );
     }
   }
 

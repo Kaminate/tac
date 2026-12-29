@@ -296,7 +296,7 @@ namespace Tac
         dynmc PatchPower::VtxNor triNormals{};
         for( JPPTCPUMeshData::IndexType i : jpptCPUMeshData.mIndexes )
         {
-          const v3& vertPos{ jpptCPUMeshData.mPositions[ i ] };
+          const v3& vertPos{ jpptCPUMeshData.mPositions[ i ].xyz() };
           const v3& vertNor{ jpptCPUMeshData.mNormals[ i ] };
           triVerts[ iTriVert ] = ( worldTransform * v4( vertPos, 1 ) ).xyz();
           triNormals[ iTriVert ] = ( worldTransform * v4( vertNor, 0 ) ).xyz(); // todo: inverse transpose or the other thing

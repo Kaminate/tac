@@ -17,6 +17,7 @@ namespace Tac
   static const TestCase sTests[]
   {
     { "TestString",        StringUnitTest },
+    { "TestMemory",        MemoryUnitTest },
     { "TestList",          ListUnitTest },
     { "TestForwardList",   ForwardListUnitTest },
     { "TestMap",           MapUnitTest },
@@ -35,6 +36,7 @@ namespace Tac
     { "TestMetaFnSig",     MetaFnSigUnitTest },
     { "TestMetaFn",        MetaFnUnitTest },
     { "TestIdCollection",  IdCollectionUnitTest },
+    { "TestSceneBVH",      SceneBVHUnitTest },
   };
 
   static const TestCase* sCurTest       {};

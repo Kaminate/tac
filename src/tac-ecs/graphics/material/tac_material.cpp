@@ -72,8 +72,8 @@ namespace Tac
       const int nTris { mesh->mJPPTCPUMeshData.mIndexes.size() / 3 };
 
       Vector< v3 > positions_Worldspace;
-      for( const v3& posLocal : mesh->mJPPTCPUMeshData.mPositions )
-        positions_Worldspace.push_back( ( entity->mWorldTransform * v4( posLocal, 1 ) ).xyz() );
+      for( const v4& posLocal : mesh->mJPPTCPUMeshData.mPositions )
+        positions_Worldspace.push_back( ( entity->mWorldTransform * posLocal ).xyz() );
 
       for( int iTri {}; iTri < nTris; ++iTri )
       {
