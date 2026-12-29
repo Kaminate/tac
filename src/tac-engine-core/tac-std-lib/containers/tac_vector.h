@@ -85,7 +85,7 @@ namespace Tac
       else
       {
         const int newCapacity{ CalculateGrowth( mTCount + 1 ) };
-        T* newTs{ ( T* )Allocate( sizeof( T ) * newCapacity ) };
+        T* newTs{ ( T* )Allocate( sizeof( T ) * newCapacity, alignof( T ), TAC_STACK_FRAME ) };
 
         // Construct before moving the old elements: args may refer into mTs
         // (ie: v.push_back( v[ 0 ] )), which is still alive here
@@ -145,7 +145,7 @@ namespace Tac
       if( capacity <= mTCapacity )
         return;
 
-      T* newTs{ ( T* )Allocate( sizeof( T ) * capacity ) };
+      T* newTs{ ( T* )Allocate( sizeof( T ) * capacity, alignof( T ), TAC_STACK_FRAME ) };
       for( int i{}; i < mTCount; ++i )
       {
         T& newT{ newTs[ i ] };

@@ -930,7 +930,7 @@ namespace Tac
         // https://learn.microsoft.com/en-us/windows/win32/direct3d12/uploading-resources
         // maybe
 
-        constexpr int byteCount{ RoundUpToNearestMultiple(
+        constexpr int byteCount{ RoundUpToNearestMultiple< int >(
           sizeof( MyCBufType ),
           D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT ) };
 

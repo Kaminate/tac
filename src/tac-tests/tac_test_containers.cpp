@@ -8,7 +8,41 @@
 #include "tac-std-lib/containers/tac_set.h"
 #include "tac-std-lib/containers/tac_vector.h"
 #include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/string/tac_string.h"
+#include "tac-std-lib/tac_ints.h"
+
+namespace Tac
+{
+  // Needs more alignment than malloc gives
+  struct alignas( 64 ) Aligned64
+  {
+    static bool IsAligned( const void* p ) { return !( ( UPtr )p % 64 ); }
+
+    int mVals[ 16 ]{};
+  };
+}
+
+void Tac::MemoryUnitTest()
+{
+  // Keep them all alive at once, so that they can't all be aligned by luck
+  const int n{ 20 };
+  Aligned64* arrays[ n ]{};
+  Aligned64* singles[ n ]{};
+  for( int i{}; i < n; ++i )
+  {
+    arrays[ i ] = TAC_NEW Aligned64[ 3 ];
+    singles[ i ] = TAC_NEW Aligned64;
+    TAC_ASSERT( Aligned64::IsAligned( arrays[ i ] ) );
+    TAC_ASSERT( Aligned64::IsAligned( singles[ i ] ) );
+  }
+
+  for( int i{}; i < n; ++i )
+  {
+    TAC_DELETE[] arrays[ i ];
+    TAC_DELETE singles[ i ];
+  }
+}
 
 void Tac::ListUnitTest()
 {
@@ -275,6 +309,22 @@ void Tac::SetUnitTest()
 
 void Tac::FifoQueueUnitTest()
 {
+  // Elements that need more alignment than malloc gives
+  {
+    FifoQueue< Aligned64 > queues[ 20 ];
+    for( FifoQueue< Aligned64 >& queue : queues )
+    {
+      for( int i{}; i < 10; ++i )
+      {
+        queue.push( Aligned64{ .mVals{ i } } );
+        TAC_ASSERT( Aligned64::IsAligned( queue.data() ) );
+      }
+
+      for( int i{}; i < 10; ++i, queue.pop() )
+        TAC_ASSERT( queue.front().mVals[ 0 ] == i );
+    }
+  }
+
   // Push 3 elements, pop 3 elements
   {
     FifoQueue< int > myQueue;
@@ -436,5 +486,21 @@ void Tac::VectorUnitTest()
     }
 
     TAC_ASSERT( Handle::sAlive == 0 );
+  }
+
+  // Elements that need more alignment than malloc gives
+  {
+    Vector< Vector< Aligned64 > > vectors( 20 );
+    for( Vector< Aligned64 >& v : vectors )
+    {
+      for( int i{}; i < 10; ++i )
+      {
+        v.push_back( Aligned64{ .mVals{ i } } );
+        TAC_ASSERT( Aligned64::IsAligned( v.data() ) );
+      }
+
+      for( int i{}; i < 10; ++i )
+        TAC_ASSERT( v[ i ].mVals[ 0 ] == i );
+    }
   }
 }

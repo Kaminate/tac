@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_short_fixed_string.h"
+#include "tac-std-lib/math/tac_math.h" // RoundUpToNearestMultiple
 
 #include <cstdlib>
 #include <cstring>
@@ -17,14 +18,24 @@ namespace Tac
 }
 
 // Generally speaking, there should be no dynmaic allocations per frame
-auto Tac::Allocate( const std::size_t sz ) -> void*
+auto Tac::Allocate( const std::size_t sz,
+                    const std::size_t alignment,
+                    const StackFrame& stackFrame ) -> void*
 {
-  void* result{ std::malloc( sz ) };
-  if( !result && sz )
+  TAC_UNUSED_PARAMETER( stackFrame );
+
+  const std::size_t paddedSize{ sz + alignment + sizeof( void* ) - 1 };
+  void* block{ std::malloc( paddedSize ) };
+  if( !block )
   {
     { static thread_local bool sNoRecurse; if( sNoRecurse ) std::_Exit( -1 ); sNoRecurse = true; }
     TAC_ASSERT_CRITICAL( ShortFixedString::Concat( "Allocate failed: ", ToShortFixedString( sz ), " bytes" ) );
   }
+
+  void* result{ ( void* )RoundUpToNearestMultiple< UPtr >(
+    ( UPtr )block + ( UPtr )sizeof( void* ),
+    ( UPtr )alignment ) };
+  ( ( void** )result )[ -1 ] = block;
 
   if constexpr( kIsDebugMode )
     std::memset( result, 0xCD, sz );
@@ -38,38 +49,26 @@ auto Tac::Allocate( const std::size_t sz ) -> void*
   return result;
 }
 
-auto Tac::Allocate( const std::size_t sz, const StackFrame stackFrame ) -> void*
-{
-  TAC_UNUSED_PARAMETER( stackFrame );
-  return Tac::Allocate( sz );
-}
-
-void  Tac::Deallocate( void* ptr )
+void Tac::Deallocate( void* ptr )
 {
   if( ptr )
   {
     memFreeCounter.fetch_add( 1, std::memory_order_relaxed );
     memCount.fetch_sub( 1, std::memory_order_relaxed );
-    std::free( ptr );
+    std::free( ( ( void** )ptr )[ -1 ] );
   }
 }
 
-void  Tac::SetNewStackFrame( const StackFrame& stackFrame )
-{
-  sNewStackFrame = stackFrame;
-}
-
-void  operator delete( void* ptr ) noexcept
-{
-  Tac::Deallocate( ptr );
-}
-
-void  operator delete( void* ptr, const std::size_t ) noexcept
-{
-  Tac::Deallocate( ptr );
-}
+void Tac::SetNewStackFrame( const StackFrame& stackFrame )   { sNewStackFrame = stackFrame; }
+void operator delete( void* ptr ) noexcept                   { Tac::Deallocate( ptr ); }
+void operator delete( void* ptr, std::align_val_t ) noexcept { Tac::Deallocate( ptr ); }
 
 auto operator new( const std::size_t sz ) -> void*
 {
-  return Tac::Allocate( sz, Tac::sNewStackFrame );
+  return Tac::Allocate( sz, __STDCPP_DEFAULT_NEW_ALIGNMENT__, Tac::sNewStackFrame );
+}
+
+auto operator new( const std::size_t sz, const std::align_val_t alignment ) -> void*
+{
+  return Tac::Allocate( sz, ( std::size_t )alignment, Tac::sNewStackFrame );
 }

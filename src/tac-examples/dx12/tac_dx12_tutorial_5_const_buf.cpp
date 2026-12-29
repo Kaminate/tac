@@ -990,7 +990,7 @@ namespace Tac
         // maybe
 
         constexpr int byteAlign{ D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT };
-        constexpr int byteCount{ RoundUpToNearestMultiple( sizeof( MyCBufType ), byteAlign ) };
+        constexpr int byteCount{ RoundUpToNearestMultiple<int>( sizeof( MyCBufType ), byteAlign ) };
 
         TAC_DECL( DX12ExampleGPUUploadAllocator::DynAlloc allocation{
           mUploadAllocator.Allocate( byteCount, errors ) } );

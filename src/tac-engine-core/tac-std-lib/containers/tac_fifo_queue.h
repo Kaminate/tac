@@ -85,7 +85,7 @@ namespace Tac
       if( capacity <= mTCapacity )
         return;
 
-      auto newTs{ ( T* )Tac::Allocate( sizeof( T ) * capacity ) };
+      auto newTs{ ( T* )Tac::Allocate( sizeof( T ) * capacity, alignof( T ), TAC_STACK_FRAME ) };
       for( int i{}; i < mTCount; ++i )
       {
         T& oldT{ mTs[ ( mStartIndex + i ) % mTCapacity ] };

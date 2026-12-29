@@ -11,6 +11,7 @@
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 #include <memory>
+#include <new> // std::align_val_t
 
 //#include <cstddef> // std::size_t
 
@@ -19,18 +20,20 @@ namespace Tac
   // Inform the memory manager which line of code is about to allocate memory
   void SetNewStackFrame( const StackFrame& );
 
-  auto Allocate( std::size_t, StackFrame ) -> void*;
-  auto Allocate( std::size_t ) -> void*;
+  // allocates raw memory (no ctors)
+  auto Allocate( std::size_t, std::size_t alignment, const StackFrame& ) -> void*;
   void Deallocate( void* );
 }
 
 
 // Example use: mBytes = TAC_NEW char[ byteCount ];
+// Compiler automatically picks which operator new to use
 auto operator new ( std::size_t ) -> void*;
+auto operator new ( std::size_t, std::align_val_t ) -> void*;
 
 // Each new must be paired with a delete
 void operator delete( void* ) noexcept;
-void operator delete( void*, std::size_t ) noexcept; // and a sized delete?
+void operator delete( void*, std::align_val_t ) noexcept;
 
 
 

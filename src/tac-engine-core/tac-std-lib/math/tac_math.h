@@ -46,7 +46,8 @@ namespace Tac
   // --------
   // Rounding
   // --------
-  constexpr auto RoundUpToNearestMultiple( int numToRound, int multiple )
+  template< typename T >
+  constexpr auto RoundUpToNearestMultiple( T numToRound, T multiple ) -> T
   {
     return ( ( numToRound + ( multiple - 1 ) ) / multiple ) * multiple;
   }
