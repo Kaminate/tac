@@ -307,23 +307,23 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    const CPUMesh& CPUMesh{ mesh->mCPUMesh };
+    const CPUMesh& cpuMesh{ mesh->mCPUMesh };
 
     const int ii{ sVisualizeFrameIndex };
-    if( ii < 0 || ii >= CPUMesh.mIndexes.size() )
+    if( ii < 0 || ii >= cpuMesh.mIndexes.size() )
       return;
 
-    const int i{ ( int )CPUMesh.mIndexes[ ii ] };
-    const bool validPos{ i >= 0 && i < CPUMesh.mPositions.size() };
+    const int i{ ( int )cpuMesh.mIndexes[ ii ] };
+    const bool validPos{ i >= 0 && i < cpuMesh.mPositions.size() };
     if( !validPos )
       return;
 
-    const v3 p_model{ CPUMesh.mPositions[ i ].xyz() };
+    const v3 p_model{ cpuMesh.mPositions[ i ].xyz() };
     const v3 p_world{ ( transform * v4( p_model, 1 ) ).xyz() };
 
-    if( const bool validNor{ i >= 0 && i < CPUMesh.mNormals.size() } )
+    if( const bool validNor{ i >= 0 && i < cpuMesh.mNormals.size() } )
     {
-      const v3 n_model{ CPUMesh.mNormals[ i ] };
+      const v3 n_model{ cpuMesh.mNormals[ i ] };
       const v3 n_world{ ( transform * v4( n_model, 0 ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -331,9 +331,9 @@ namespace Tac
                                                  v4( 0, 0, 1, 1 ) );
     }
 
-    if( const bool validTan{ i >= 0 && i < CPUMesh.mTangents.size() })
+    if( const bool validTan{ i >= 0 && i < cpuMesh.mTangents.size() })
     {
-      const v3 t_model{ CPUMesh.mTangents[ i ] };
+      const v3 t_model{ cpuMesh.mTangents[ i ] };
       const v3 t_world{ ( transform * v4( t_model, 0 ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -341,9 +341,9 @@ namespace Tac
                                                  v4( 1, 0, 0, 1 ) );
     }
 
-    if( const bool validBit{ i >= 0 && i < CPUMesh.mBitangents.size() } )
+    if( const bool validBit{ i >= 0 && i < cpuMesh.mBitangents.size() } )
     {
-      const v3 b_model{ CPUMesh.mBitangents[ i ] };
+      const v3 b_model{ cpuMesh.mBitangents[ i ] };
       const v3 b_world{ ( transform * v4( b_model, 0 ) ).xyz() };
       drawData->DebugDraw3DLine( p_world,
                                  p_world + b_world * sVisualizeNormalLength,

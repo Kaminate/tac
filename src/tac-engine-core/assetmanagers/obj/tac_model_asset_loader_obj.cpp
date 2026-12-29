@@ -218,11 +218,16 @@ namespace Tac
       .mName              { name },
     };
 
+    const GPUMesh gpuMesh
+    {
+      .mSubMeshes  { subMesh },
+      .mVertexDecls{ vertexDeclarations },
+    };
+
     return Mesh
     {
-      .mSubMeshes       { subMesh },
-      .mVertexDecls     { vertexDeclarations },
-      .mCPUMesh         { WavefrontObjGetCPUMeshData( wavefrontObj ) },
+      .mGPUMesh{ gpuMesh },
+      .mCPUMesh{ WavefrontObjGetCPUMeshData( wavefrontObj ) },
     };
   }
 

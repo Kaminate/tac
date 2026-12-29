@@ -95,7 +95,7 @@ namespace Tac
 
     Mesh* mesh { TAC_NEW Mesh };
     TAC_CALL_RET( *mesh = meshLoadFunction( params, errors ) );
-    TAC_ASSERT( !mesh->mVertexDecls.empty() );
+    TAC_ASSERT( !mesh->mGPUMesh.mVertexDecls.empty() );
 
     sMeshMap[ hashedValue ] = mesh;
 
@@ -114,7 +114,7 @@ namespace Tac
   {
     for( auto& [_, mesh ] : sMeshMap )
     {
-      for( GPUSubMesh& submesh : mesh->mSubMeshes )
+      for( GPUSubMesh& submesh : mesh->mGPUMesh.mSubMeshes )
       {
         submesh.ClearBuffers();
       }

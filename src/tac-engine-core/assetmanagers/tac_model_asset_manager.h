@@ -30,7 +30,7 @@ namespace Tac
     static void Init();
     static void Uninit();
 
-    // Note: IBindlessArray::Bindings are inside each Mesh's SubMesh
+    // Note: IBindlessArray::Bindings are inside each Mesh's GPUMesh
     static auto GetMesh( Params, Errors& ) -> Mesh*;
     static auto GetBindlessArray() -> Render::IBindlessArray*;
   };

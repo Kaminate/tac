@@ -285,7 +285,7 @@ namespace Tac
 
       const Mesh* mesh{ GetMesh( model ) };
       const Material* material{ Material::GetMaterial( entity ) };
-      const CPUMesh& CPUMesh{ mesh->mCPUMesh };
+      const CPUMesh& cpuMesh{ mesh->mCPUMesh };
       const m4 worldTransform{ model->mEntity->mWorldTransform };
 
       const PatchPowers patchPowers{ [ & ]()
@@ -294,10 +294,10 @@ namespace Tac
         dynmc int iTriVert{};
         dynmc PatchPower::VtxPos triVerts{};
         dynmc PatchPower::VtxNor triNormals{};
-        for( CPUMesh::IndexType i : CPUMesh.mIndexes )
+        for( CPUMesh::IndexType i : cpuMesh.mIndexes )
         {
-          const v3& vertPos{ CPUMesh.mPositions[ i ].xyz() };
-          const v3& vertNor{ CPUMesh.mNormals[ i ] };
+          const v3& vertPos{ cpuMesh.mPositions[ i ].xyz() };
+          const v3& vertNor{ cpuMesh.mNormals[ i ] };
           triVerts[ iTriVert ] = ( worldTransform * v4( vertPos, 1 ) ).xyz();
           triNormals[ iTriVert ] = ( worldTransform * v4( vertNor, 0 ) ).xyz(); // todo: inverse transpose or the other thing
           if( iTriVert == 2 )

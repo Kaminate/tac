@@ -257,7 +257,7 @@ namespace Tac
 
     TAC_CALL( UpdatePerObjConstantBuffer( renderContext, model, errors ) );
 
-    for( const GPUSubMesh& subMesh : mesh->mSubMeshes )
+    for( const GPUSubMesh& subMesh : mesh->mGPUMesh.mSubMeshes )
     {
       TAC_RENDER_GROUP_BLOCK( renderContext,  subMesh.mName );
       const Render::DrawArgs drawArgs

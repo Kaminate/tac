@@ -433,21 +433,21 @@ namespace Tac
       positions.push_back( v4( gltfPosition, 1 ) );
   }
 
-  static void AppendCPUMeshData( dynmc CPUMesh& CPUMesh,
+  static void AppendCPUMeshData( dynmc CPUMesh& cpuMesh,
                                  const cgltf_primitive* parsedPrim )
   {
     // The primitive's indices are relative to its own vertices
-    const int oldVertexCount{ CPUMesh.mPositions.size() };
+    const int oldVertexCount{ cpuMesh.mPositions.size() };
 
-    AppendCPUMeshPositions( CPUMesh.mPositions, parsedPrim );
-    AppendCPUMeshAttribute( CPUMesh.mTexCoords, parsedPrim, Render::Attribute::Texcoord );
-    AppendCPUMeshAttribute( CPUMesh.mNormals, parsedPrim, Render::Attribute::Normal );
+    AppendCPUMeshPositions( cpuMesh.mPositions, parsedPrim );
+    AppendCPUMeshAttribute( cpuMesh.mTexCoords, parsedPrim, Render::Attribute::Texcoord );
+    AppendCPUMeshAttribute( cpuMesh.mNormals, parsedPrim, Render::Attribute::Normal );
 
     if( parsedPrim->indices )
     {
       const int primIndexCount{ ( int )parsedPrim->indices->count };
-      const int oldIndexCount{ CPUMesh.mIndexes.size() };
-      CPUMesh.mIndexes.resize( oldIndexCount + primIndexCount );
+      const int oldIndexCount{ cpuMesh.mIndexes.size() };
+      cpuMesh.mIndexes.resize( oldIndexCount + primIndexCount );
 
       const MetaType* gltfIndexMetaType{ glTF_GetComponentMetaType( parsedPrim->indices->component_type ) };
       TAC_ASSERT( gltfIndexMetaType );
@@ -476,22 +476,22 @@ namespace Tac
         };
         jpptIndexMetaType->Cast( castParams );
 
-        CPUMesh.mIndexes[ ii + oldIndexCount ] = oldVertexCount + jpptIndex;
+        cpuMesh.mIndexes[ ii + oldIndexCount ] = oldVertexCount + jpptIndex;
       }
     }
     else
     {
-      const int newVertexCount{ CPUMesh.mPositions.size() };
+      const int newVertexCount{ cpuMesh.mPositions.size() };
       TAC_ASSERT( ( newVertexCount - oldVertexCount ) % 3 == 0 );
       for( int i{ oldVertexCount }; i < newVertexCount; ++i )
-        CPUMesh.mIndexes.push_back( i );
+        cpuMesh.mIndexes.push_back( i );
     }
   }
 
   static auto PopulateSubmeshes( const AssetPathStringView& path,
                                  const int specifiedMeshIndex,
                                  dynmc Render::VertexDeclarations& vtxDecls, // in/out
-                                 dynmc CPUMesh& CPUMesh, // append to
+                                 dynmc CPUMesh& cpuMesh, // append to
                                  Errors& errors ) -> Vector< GPUSubMesh >
   {
     Vector< GPUSubMesh > submeshes;
@@ -512,7 +512,7 @@ namespace Tac
       if( !parsedPrim->attributes_count )
         continue;
 
-      AppendCPUMeshData( CPUMesh, parsedPrim );
+      AppendCPUMeshData( cpuMesh, parsedPrim );
 
       if( vtxDecls.empty() )
         vtxDecls = GLTFVtxDecl( parsedPrim );
@@ -564,8 +564,8 @@ namespace Tac
       submeshes.push_back( subMesh );
     } // for each primitive
 
-    TryGenerateCPUMeshNormals( CPUMesh );
-    TryGenerateCPUMeshTangents( CPUMesh );
+    TryGenerateCPUMeshNormals( cpuMesh );
+    TryGenerateCPUMeshTangents( cpuMesh );
 
     return submeshes;
   }
@@ -573,12 +573,12 @@ namespace Tac
   static Mesh LoadMeshFromGltf( ModelAssetManager::Params params, Errors& errors )
   {
     dynmc Render::VertexDeclarations vtxDecls{ params.mOptVtxDecls };
-    dynmc CPUMesh CPUMesh;
+    dynmc CPUMesh cpuMesh;
     TAC_DECL_RET( const Vector< GPUSubMesh > submeshes{
       PopulateSubmeshes( params.mPath,
                          params.mModelIndex,
                          vtxDecls,
-                         CPUMesh,
+                         cpuMesh,
                          errors ) } );
 
     // 
@@ -594,13 +594,17 @@ namespace Tac
     Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
     TAC_DECL_RET( const Render::IBindlessArray::Binding gpuInputLayoutBinding{
       bindlessArray->Bind( gpuInputLayoutBuffer, errors ) } );
+    const GPUMesh gpuMesh
+    {
+      .mSubMeshes            { submeshes },
+      .mVertexDecls          { vtxDecls },
+      .mGPUInputLayoutBuffer { gpuInputLayoutBuffer },
+      .mGPUInputLayoutBinding{ gpuInputLayoutBinding },
+    };
     return Mesh
     {
-      .mSubMeshes             { submeshes },
-      .mVertexDecls           { vtxDecls },
-      .mGPUInputLayoutBuffer  { gpuInputLayoutBuffer },
-      .mGPUInputLayoutBinding { gpuInputLayoutBinding },
-      .mCPUMesh       { CPUMesh },
+      .mGPUMesh{ gpuMesh },
+      .mCPUMesh{ cpuMesh },
     };
   }
 

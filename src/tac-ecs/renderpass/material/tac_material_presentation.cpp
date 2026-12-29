@@ -275,7 +275,7 @@ namespace Tac
       //        in unity3d, you can only use multiple materials if
       //        a meshrenderer has multiple submeshes
 
-      const int nSubMeshes{ mesh->mSubMeshes.size() };
+      const int nSubMeshes{ mesh->mGPUMesh.mSubMeshes.size() };
       for( int iSubMesh{}; iSubMesh < nSubMeshes; ++iSubMesh )
       {
         const ShortFixedString subMeshEventName
@@ -298,7 +298,7 @@ namespace Tac
         if( !subMeshEventName.empty() )
           renderContext->DebugEventBegin( subMeshEventName );
 
-        const GPUSubMesh& subMesh { mesh->mSubMeshes[ iSubMesh ] };
+        const GPUSubMesh& subMesh { mesh->mGPUMesh.mSubMeshes[ iSubMesh ] };
         const Render::DrawArgs drawArgs
         {
           .mVertexCount { subMesh.mVertexCount },
@@ -363,8 +363,8 @@ namespace Tac
 
       static void InputLayout( const Params& params, dynmc ConstBufData_ShaderGraph* shaderGraph )
       {
-        TAC_ASSERT( params.mMesh->mGPUInputLayoutBinding.IsValid() );
-        shaderGraph->mInputLayoutIndex = ( u32 )params.mMesh->mGPUInputLayoutBinding.GetIndex();
+        TAC_ASSERT( params.mMesh->mGPUMesh.mGPUInputLayoutBinding.IsValid() );
+        shaderGraph->mInputLayoutIndex = ( u32 )params.mMesh->mGPUMesh.mGPUInputLayoutBinding.GetIndex();
       }
     };
 

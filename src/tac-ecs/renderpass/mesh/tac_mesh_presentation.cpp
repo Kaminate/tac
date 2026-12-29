@@ -271,7 +271,7 @@ namespace Tac
     //mShaderMeshLinearSampler->SetSampler( mSamplerLinear );
     mShaderMeshShadowSampler->SetResource( sSamplers.GetSampler( Render::Filter::Point ) );
 
-    for( const GPUSubMesh& subMesh : mesh->mSubMeshes )
+    for( const GPUSubMesh& subMesh : mesh->mGPUMesh.mSubMeshes )
     {
       const ShortFixedString groupName{
         ShortFixedString::Concat( model->mEntity->mName, " ", subMesh.mName ) };

@@ -226,8 +226,8 @@ namespace Tac
       .mProj{ proj },
     };
 
-    TAC_ASSERT( !boxMesh->mSubMeshes.empty() );
-    const GPUSubMesh* subMesh{ &boxMesh->mSubMeshes[ 0 ] };
+    TAC_ASSERT( !boxMesh->mGPUMesh.mSubMeshes.empty() );
+    const GPUSubMesh* subMesh{ &boxMesh->mGPUMesh.mSubMeshes[ 0 ] };
 
     const Render::UpdateBufferParams updatePerFrame
     {

@@ -27,19 +27,6 @@ namespace Tac
     };
   };
 
-  struct GPUSubMesh
-  {
-    void                            ClearBuffers();
-
-    Render::PrimitiveTopology       mPrimitiveTopology   {};
-    Render::BufferHandle            mVertexBuffer        {};
-    Render::BufferHandle            mIndexBuffer         {};
-    Render::IBindlessArray::Binding mVertexBufferBinding {};
-    int                             mIndexCount          {};
-    int                             mVertexCount         {};
-    String                          mName                {};
-  };
-
   struct CPUMesh
   {
     auto GetTriangleCount() const -> int;
@@ -57,13 +44,31 @@ namespace Tac
     Vector< IndexType > mIndexes;
   };
 
-  struct Mesh
+  struct GPUSubMesh
   {
-    Vector< GPUSubMesh >               mSubMeshes             {};
+    void                            ClearBuffers();
+
+    Render::PrimitiveTopology       mPrimitiveTopology   {};
+    Render::BufferHandle            mVertexBuffer        {};
+    Render::BufferHandle            mIndexBuffer         {};
+    Render::IBindlessArray::Binding mVertexBufferBinding {};
+    int                             mIndexCount          {};
+    int                             mVertexCount         {};
+    String                          mName                {};
+  };
+
+  struct GPUMesh
+  {
+    Vector< GPUSubMesh >            mSubMeshes             {};
     Render::VertexDeclarations      mVertexDecls           {};
     Render::BufferHandle            mGPUInputLayoutBuffer  {};
     Render::IBindlessArray::Binding mGPUInputLayoutBinding {};
-    CPUMesh                         mCPUMesh               {};
+  };
+
+  struct Mesh
+  {
+    GPUMesh mGPUMesh{};
+    CPUMesh mCPUMesh{};
   };
 
 } // namespace Tac
