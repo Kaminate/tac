@@ -5,11 +5,14 @@
 #include "tac-engine-core/graphics/debug/tac_debug_3d.h"
 #include "tac-engine-core/assetmanagers/tac_model_asset_manager.h"
 #include "tac-engine-core/graphics/color/tac_color_util.h"
+#include "tac-engine-core/os/tac_os.h"
 #include "tac-std-lib/containers/tac_optional.h"
 #include "tac-rhi/render3/tac_render_api.h"
 
 #include "tac-ecs/renderpass/jpptpresentation/tac_jppt_BVH.h"
 #include "tac-ecs/entity/tac_entity.h"
+#include "tac-ecs/graphics/material/tac_material.h"
+#include "tac-ecs/graphics/model/tac_model.h"
 
 
 #if TAC_JPPT_PRESENTATION_ENABLED()
@@ -49,7 +52,6 @@ namespace Tac
   static bool                     sEnabled{ true };
   static Render::BufferHandle     sCameraGPUBuffer;
   static UniquePtr< SceneBVH >    sSceneBvh;
-  static SceneBVHDebug            sSceneBvhDebug;
   static bool                     sShouldCreateSceneBVH;
   static bool                     sShouldRenderSceneBVHCPU;
   static bool                     sShouldRenderSceneBVHGPU;
@@ -62,6 +64,7 @@ namespace Tac
   static float                    sVisualizeNormalLength{ 1.0f };
   static bool                     sVisualizeFrame;
   static int                      sVisualizeFrameIndex;
+  static bool                     sVisualizeBVHMeshBounds;
   static const char*              sWindowName{ "JPPT" };
   static Errors                   getMeshErrors;
   static CPURayDebug              sCPURayDebug;
@@ -176,16 +179,13 @@ namespace Tac
                                      nearPlaneY_worldspace * ndcY };
     const v3 rayUnitDir_worldspace{ Normalize( pointOnFilm_worldspace - camera->mPos ) };
 
-    //const TLAS& tlas{ sSceneBvh->mTLAS };
-
-    const BVHRay bvhRay
+    const Ray bvhRay
     {
       .mOrigin    { camera->mPos },
       .mDirection { rayUnitDir_worldspace },
     };
 
-    const SceneIntersection sceneIntersection{
-      sSceneBvh->IntersectTLAS( bvhRay ) };
+    const SceneIntersection sceneIntersection{ sSceneBvh->Intersect( bvhRay ) };
 
     if( sceneIntersection.IsValid() )
     {
@@ -268,7 +268,7 @@ namespace Tac
 
     for( const int i : mesh->mJPPTCPUMeshData.mIndexes )
     {
-      const v3 p_model{ mesh->mJPPTCPUMeshData.mPositions[ i ] };
+      const v3 p_model{ mesh->mJPPTCPUMeshData.mPositions[ i ].xyz() };
       const v3 p_world{ ( transform * v4( p_model, 1.0f ) ).xyz() };
       const v3 n_model{ mesh->mJPPTCPUMeshData.mNormals[ i ] };
       const v3 n_world{ ( transform * v4( n_model, 0.0f ) ).xyz() };
@@ -313,12 +313,12 @@ namespace Tac
     if( ii < 0 || ii >= jpptCPUMeshData.mIndexes.size() )
       return;
 
-    const int i{ jpptCPUMeshData.mIndexes[ ii ] };
+    const int i{ ( int )jpptCPUMeshData.mIndexes[ ii ] };
     const bool validPos{ i >= 0 && i < jpptCPUMeshData.mPositions.size() };
     if( !validPos )
       return;
 
-    const v3 p_model{ jpptCPUMeshData.mPositions[ i ] };
+    const v3 p_model{ jpptCPUMeshData.mPositions[ i ].xyz() };
     const v3 p_world{ ( transform * v4( p_model, 1 ) ).xyz() };
 
     if( const bool validNor{ i >= 0 && i < jpptCPUMeshData.mNormals.size() } )
@@ -384,20 +384,66 @@ namespace Tac
             iTri != sVisualizeSpeficicTriangle )
           continue;
 
-
-      const int i0{ mesh->mJPPTCPUMeshData.mIndexes[ ii + 0 ] };
-      const int i1{ mesh->mJPPTCPUMeshData.mIndexes[ ii + 1 ] };
-      const int i2{ mesh->mJPPTCPUMeshData.mIndexes[ ii + 2 ] };
-      const v3 p0_model{ mesh->mJPPTCPUMeshData.mPositions[ i0 ] };
-      const v3 p1_model{ mesh->mJPPTCPUMeshData.mPositions[ i1 ] };
-      const v3 p2_model{ mesh->mJPPTCPUMeshData.mPositions[ i2 ] };
-
-      const v3 p0_world{ ( transform * v4( p0_model, 1.0f ) ).xyz() };
-      const v3 p1_world{ ( transform * v4( p1_model, 1.0f ) ).xyz() };
-      const v3 p2_world{ ( transform * v4( p2_model, 1.0f ) ).xyz() };
-
-
+      const int i0{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 0 ] };
+      const int i1{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 1 ] };
+      const int i2{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 2 ] };
+      const v4 p0_model{ mesh->mJPPTCPUMeshData.mPositions[ i0 ] };
+      const v4 p1_model{ mesh->mJPPTCPUMeshData.mPositions[ i1 ] };
+      const v4 p2_model{ mesh->mJPPTCPUMeshData.mPositions[ i2 ] };
+      const v3 p0_world{ ( transform * p0_model ).xyz() };
+      const v3 p1_world{ ( transform * p1_model ).xyz() };
+      const v3 p2_world{ ( transform * p2_model ).xyz() };
       entity->mWorld->mDebug3DDrawData->DebugDraw3DTriangle( p0_world, p1_world, p2_world );
+    }
+  }
+
+  static auto WaitForMesh( const Model* model, Errors& errors ) -> dynmc Mesh*
+  {
+    const ModelAssetManager::Params getMeshParams
+    {
+      .mPath       { model->mModelPath },
+      .mModelIndex { model->mModelIndex },
+    };
+
+    for( ;; )
+    {
+      TAC_DECL_RET( Mesh* mesh{ ModelAssetManager::GetMesh( getMeshParams, errors ) } );
+      if( mesh )
+        return mesh;
+
+      OS::OSThreadSleepMsec( 1 );
+    }
+  }
+
+  static auto CreateSceneBVH( const World* world, Errors& errors ) -> UniquePtr< SceneBVH >
+  {
+    UniquePtr< SceneBVH > sceneBVH{ TAC_NEW SceneBVH };
+    for( const Entity* entity : world->mEntities )
+    {
+      const Model* model{ Model::GetModel( entity ) };
+      if( !model )
+        continue;
+
+      TAC_DECL_RET( Mesh* mesh{ WaitForMesh( model, errors ) } );
+
+      const Material* material{ Material::GetMaterial( entity ) };
+      const v4 color{ material ? material->mColor : v4( 1, 1, 1, 1 ) };
+      sceneBVH->AddInstance( mesh, entity->mWorldTransform, color );
+    }
+
+    sceneBVH->Build();
+    return sceneBVH;
+  }
+
+  static void VisualizeBVHMeshBounds( Debug3DDrawData* drawData )
+  {
+    if( !sVisualizeBVHMeshBounds || !sSceneBvh )
+      return;
+
+    for( int i{}; i < sSceneBvh->GetInstanceCount(); ++i )
+    {
+      SceneBVH::AABB bounds{ sSceneBvh->GetInstanceBounds( i ) };
+      drawData->DebugDraw3DAABB( bounds.mMini, bounds.mMaxi );
     }
   }
 
@@ -562,7 +608,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
         v3 radiance( 0 );
         v3 weight( 1 ); // is this related to "importance" / "potential function"?
 
-        dynmc BVHRay bvhRay
+        dynmc Ray bvhRay
         {
           .mOrigin    { cameraPos_worldspace },
           .mDirection { pointOnFilm_worldspace - cameraPos_worldspace },
@@ -570,11 +616,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
 
         for( int iBounce {}; iBounce < nMaxBounces; ++iBounce )
         {
-          const TLAS& tlas{ sSceneBvh->mTLAS };
-
-
-          const SceneIntersection sceneIntersection{
-            sSceneBvh->IntersectTLAS( bvhRay ) };
+          const SceneIntersection sceneIntersection{ sSceneBvh->Intersect( bvhRay ) };
 
           if( !sceneIntersection.IsValid() )
           {
@@ -588,59 +630,26 @@ FN_DECL ray GetRay(vec2 ImageUV)
           // debug code to visualize distance
           if( sVisualizeDistance && iBounce == 0 )
           {
-            const AABB32 aabb{ tlas.Root().GetAABB() };
+            SceneBVH::AABB bounds{ sSceneBvh->GetBounds() };
             const float maxDist{
-              Distance( cameraPos_worldspace, aabb.Center() ) +
-              Length( aabb.mMax - aabb.mMin ) };
+              Distance( cameraPos_worldspace, ( bounds.mMaxi + bounds.mMini ) / 2 ) +
+              Length( bounds.mMaxi - bounds.mMini ) };
 
             radiance = v3( Clamp( sceneIntersection.mDistance / maxDist, .0f, 1.f ) );
             break;
           }
 
-          const BVHInstance& bvhInstance{
-            sSceneBvh->mInstances.GetInstance( sceneIntersection.mInstanceIndex ) };
-
-          const BVHMesh& bvhMesh{ 
-            sSceneBvh->mMeshes.GetMesh( bvhInstance.mMeshIndex ) };
-
-          const BVHTriangle& Tri{
-            bvhMesh.mTriangles.GetTriangle( sceneIntersection.mPrimitiveIndex ) };
-
-          const BVHTriangleExtraData& bvhTriExtra{
-            bvhMesh.mTrianglesExtraData.GetTriangleExtraData(
-              sceneIntersection.mPrimitiveIndex ) };
-
-          const v3 v0{ Tri.mV0 };
-          const v3 v1{ Tri.mV1 };
-          const v3 v2{ Tri.mV2 };
-
-          const v3 n0{ bvhTriExtra.mVertexExtraDatas[ 0 ].mNormal };
-          const v3 n1{ bvhTriExtra.mVertexExtraDatas[ 1 ].mNormal };
-          const v3 n2{ bvhTriExtra.mVertexExtraDatas[ 2 ].mNormal };
-
-          const float u{ sceneIntersection.mU };
-          const float v{ sceneIntersection.mV };
-          const float w{ 1 - u - v };
-
-          const v3 pos_modelspace{ v1 * u + v2 * v + v0 * w };
-          const v3 pos_worldspace{
-            ( bvhInstance.mTransform * v4( pos_modelspace, 1 ) ).xyz() };
-
-          const v3 nor_modelspace{ n1 * u + n2 * v + n0 * w };
-          const v3 nor_worldspace{
-            Normalize( ( bvhInstance.mNormalTransform * v4( nor_modelspace, 0 ) ).xyz() ) };
-
-          const v3 color{ bvhInstance.mMaterial->mColor.xyz() };
-          weight[ 0 ] *= color[ 0 ];
-          weight[ 1 ] *= color[ 1 ];
-          weight[ 2 ] *= color[ 2 ];
+          const SceneSurface surface{ sSceneBvh->GetSurface( sceneIntersection ) };
+          weight[ 0 ] *= surface.mColor[ 0 ];
+          weight[ 1 ] *= surface.mColor[ 1 ];
+          weight[ 2 ] *= surface.mColor[ 2 ];
 
           TAC_ASSERT_UNIMPLEMENTED;
           v3 incoming;
 
-          bvhRay = BVHRay
+          bvhRay = Ray
           {
-            .mOrigin    { pos_worldspace },
+            .mOrigin    { surface.mPosition_worldspace },
             .mDirection { incoming },
           };
 
@@ -842,7 +851,8 @@ FN_DECL ray GetRay(vec2 ImageUV)
 
     if( sShouldCreateSceneBVH )
     {
-      sSceneBvh = SceneBVH::CreateBVH( world, createBVHErrors );
+      createBVHErrors = {};
+      sSceneBvh = CreateSceneBVH( world, createBVHErrors );
       sShouldCreateSceneBVH = false;
     }
 
@@ -861,7 +871,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     
 
     Visualize( world );
-    sSceneBvhDebug.DebugVisualizeSceneBVH( world->mDebug3DDrawData, sSceneBvh );
+    VisualizeBVHMeshBounds( world->mDebug3DDrawData );
   }
 
   void JPPTPresentation::DebugImGui()
@@ -896,12 +906,12 @@ FN_DECL ray GetRay(vec2 ImageUV)
       sShouldRenderSceneBVHCPU |= ImGuiButton( "Render Scene (CPU)" );
       sShouldRenderSceneBVHGPU |= ImGuiButton( "Render Scene (GPU)" );
 
+      ImGuiCheckbox( "Visualize BVH Mesh Bounds", &sVisualizeBVHMeshBounds );
+
       sCPURayDebug.DebugImgui();
     }
     else
       sShouldCreateSceneBVH |= ImGuiButton( "Create Scene BVH" );
-
-    sSceneBvhDebug.DebugImguiSceneBVH( sSceneBvh );
 
     if( getMeshErrors )
     {

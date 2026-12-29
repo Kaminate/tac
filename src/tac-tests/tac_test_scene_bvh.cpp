@@ -177,12 +177,12 @@ void Tac::SceneBVHUnitTest()
     TAC_ASSERT( Abs( actual.mDistance - expected.mDistance ) < 1e-3f );
 
     const SceneSurface surface{ sceneBVH.GetSurface( actual ) };
-    TAC_ASSERT( Distance( surface.mPosition, origin + unitDir * expected.mDistance ) < 1e-3f );
+    TAC_ASSERT( Distance( surface.mPosition_worldspace, origin + unitDir * expected.mDistance ) < 1e-3f );
     TAC_ASSERT( surface.mColor.x == ( float )expected.mInstance );
 
     const Triangle tri{ GetWorldspaceTriangle( instances[ expected.mInstance ], expected.mTri ) };
     const v3 triNormal{ Normalize( Cross( tri[ 1 ] - tri[ 0 ], tri[ 2 ] - tri[ 0 ] ) ) };
-    TAC_ASSERT( Abs( Dot( surface.mNormal, triNormal ) ) > 0.999f );
+    TAC_ASSERT( Abs( Dot( surface.mUnitNormal_worldspace, triNormal ) ) > 0.999f );
   }
 
   // Make sure that this tested something
