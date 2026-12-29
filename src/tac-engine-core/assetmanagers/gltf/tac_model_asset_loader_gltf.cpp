@@ -45,64 +45,6 @@ namespace Tac
     cgltf_data* parsedData {};
   };
 
-  static auto GetMeshRaycast( const cgltf_primitive* parsedPrim ) -> MeshRaycast
-  {
-    const cgltf_attribute* posAttribute {
-      glTF_FindAttribute( parsedPrim, cgltf_attribute_type_position ) };
-    if( !posAttribute )
-      return {};
-
-    MeshRaycast tris;
-    const char* srcVtx{ ( char* )
-      posAttribute->data->buffer_view->buffer->data +
-      posAttribute->data->buffer_view->offset +
-      posAttribute->data->offset };
-
-    const char* endVtx{ ( char* )
-      posAttribute->data->buffer_view->buffer->data +
-      posAttribute->data->buffer_view->buffer->size };
-
-    Triangle tri{};
-    int iVert{};
-
-    const auto AppendVertex
-    {
-      [ & ]( int i )
-      {
-        const v3* vert { ( v3* )( srcVtx + posAttribute->data->stride * i ) };
-
-        TAC_ASSERT( ( void* )vert >= ( void* )srcVtx );
-        TAC_ASSERT( ( void* )vert < ( void* )endVtx );
-
-        tri[ iVert++ ] = *vert;
-        if( iVert == 3 )
-        {
-          iVert = 0;
-          tris.mTris.push_back( tri );
-        }
-      }
-    };
-
-    if( parsedPrim->indices )
-    {
-      for( cgltf_size ii{}; ii < parsedPrim->indices->count; ++ii )
-      {
-        const cgltf_size i{ cgltf_accessor_read_index( parsedPrim->indices, ii ) };
-        AppendVertex( (int)i );
-      }
-    }
-    else
-    {
-      for( int i {}; i < posAttribute->data->count; ++i )
-      {
-        AppendVertex( i );
-      }
-    }
-
-    return tris;
-  }
-
-
   static auto ConvertToVertexBuffer( const Render::VertexDeclarations& decls,
                                      const cgltf_primitive* parsedPrim,
                                      const StringView bufferName,
@@ -549,7 +491,6 @@ namespace Tac
   static auto PopulateSubmeshes( const AssetPathStringView& path,
                                  const int specifiedMeshIndex,
                                  dynmc Render::VertexDeclarations& vtxDecls, // in/out
-                                 dynmc MeshRaycast& meshRaycast, // appended to
                                  dynmc JPPTCPUMeshData& jpptCPUMeshData, // append to
                                  Errors& errors ) -> Vector< SubMesh >
   {
@@ -604,10 +545,6 @@ namespace Tac
       TAC_DECL_RET( const Render::BufferHandle vertexBuffer{
         ConvertToVertexBuffer( vtxDecls, parsedPrim, vtxBufName, errors ) } );
 
-      const MeshRaycast subMeshRaycast{ GetMeshRaycast( parsedPrim ) };
-      for( const Triangle& tri : subMeshRaycast.mTris )
-        meshRaycast.mTris.push_back( tri );
-
       const Render::PrimitiveTopology topology{ Render::PrimitiveTopology::TriangleList };
       const cgltf_primitive_type supportedType{ glTF_PrimitiveFromTac( topology ) };
       TAC_ASSERT( parsedPrim->type == supportedType );
@@ -636,13 +573,11 @@ namespace Tac
   static Mesh LoadMeshFromGltf( ModelAssetManager::Params params, Errors& errors )
   {
     dynmc Render::VertexDeclarations vtxDecls{ params.mOptVtxDecls };
-    dynmc MeshRaycast meshRaycast;
     dynmc JPPTCPUMeshData jpptCPUMeshData;
     TAC_DECL_RET( const Vector< SubMesh > submeshes{
       PopulateSubmeshes( params.mPath,
                          params.mModelIndex,
                          vtxDecls,
-                         meshRaycast,
                          jpptCPUMeshData,
                          errors ) } );
 
@@ -665,7 +600,6 @@ namespace Tac
       .mVertexDecls           { vtxDecls },
       .mGPUInputLayoutBuffer  { gpuInputLayoutBuffer },
       .mGPUInputLayoutBinding { gpuInputLayoutBinding },
-      .mMeshRaycast           { meshRaycast },
       .mJPPTCPUMeshData       { jpptCPUMeshData },
     };
   }

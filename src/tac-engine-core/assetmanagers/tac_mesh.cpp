@@ -9,7 +9,9 @@ namespace Tac
 
   bool MeshRaycast::Result::IsValid() const { return mT > 0; }
 
-  auto MeshRaycast::ConvertWorldToModelRay( const Ray& ray_worldspace, const m4& model_to_world ) -> Ray
+  // -----------------------------------------------------------------------------------------------
+
+  static auto ConvertWorldToModelRay( const Ray& ray_worldspace, const m4& model_to_world ) -> Ray
   {
     bool invExists{};
     const m4 world_to_model{ m4::Inverse( model_to_world, &invExists ) };
@@ -20,15 +22,30 @@ namespace Tac
     };
   }
 
-  auto MeshRaycast::Raycast_modelspace( const Ray& ray_modelspace ) const -> Result
+  auto JPPTCPUMeshData::GetTriangleCount() const -> int { return mIndexes.size() / 3; }
+
+  auto JPPTCPUMeshData::GetTriangle( const int iTri ) const -> Triangle
+  {
+    return Triangle
+    {
+      .mVertices
+      {
+        mPositions[ ( int )mIndexes[ iTri * 3 + 0 ] ].xyz(),
+        mPositions[ ( int )mIndexes[ iTri * 3 + 1 ] ].xyz(),
+        mPositions[ ( int )mIndexes[ iTri * 3 + 2 ] ].xyz(),
+      },
+    };
+  }
+
+  auto JPPTCPUMeshData::Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result
   {
     int iClosest{};
     float tClosest{};
 
-    const int triCount{ ( int )mTris.size() };
+    const int triCount{ GetTriangleCount() };
     for( int iTri{}; iTri < triCount; ++iTri )
     {
-      if( const RayTriangle rayTri( ray_modelspace, mTris[ iTri ] ); rayTri.mValid
+      if( const RayTriangle rayTri( ray_modelspace, GetTriangle( iTri ) ); rayTri.mValid
           && ( !tClosest || rayTri.mT < tClosest ) )
       {
         tClosest = rayTri.mT;
@@ -39,7 +56,7 @@ namespace Tac
     if( !tClosest )
       return {};
 
-    const Triangle closest{ mTris[ iClosest ] };
+    const Triangle closest{ GetTriangle( iClosest ) };
     const RayTriangle rayTri( ray_modelspace, closest );
     return MeshRaycast::Result
     {
@@ -50,7 +67,7 @@ namespace Tac
     };
   }
 
-  auto MeshRaycast::Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> Result
+  auto JPPTCPUMeshData::Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result
   {
     const Ray ray_modelspace{ ConvertWorldToModelRay( ray_worldspace, model_to_world ) };
     const MeshRaycast::Result result_modelspace{ Raycast_modelspace( ray_modelspace ) };

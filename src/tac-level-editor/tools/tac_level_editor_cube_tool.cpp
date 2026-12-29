@@ -63,11 +63,12 @@ namespace Tac
     if( !mesh )
       return {};
 
-    const MeshRaycast::Result raycastResult_worldspace{ mesh->mMeshRaycast.Raycast_worldspace( mouseRay_worldspace, pickedEntity->mWorldTransform ) };
+    const MeshRaycast::Result raycastResult_worldspace{
+      mesh->mJPPTCPUMeshData.Raycast_worldspace( mouseRay_worldspace, pickedEntity->mWorldTransform ) };
     if( !raycastResult_worldspace.IsValid() )
       return {};
 
-    const Triangle closest_modelspace{ mesh->mMeshRaycast.mTris[ raycastResult_worldspace.mTriIdx ] };
+    const Triangle closest_modelspace{ mesh->mJPPTCPUMeshData.GetTriangle( raycastResult_worldspace.mTriIdx ) };
     const Triangle closest_worldspace{
       .mVertices{
         ( pickedEntity->mWorldTransform * v4( closest_modelspace.mVertices[ 0 ], 1 ) ).xyz(),

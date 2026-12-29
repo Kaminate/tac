@@ -69,6 +69,35 @@ namespace Tac
     return result;
   }
 
+  // Compares raycasting against 1 mesh, like the editor does, to testing every triangle
+  static void TestMeshRaycast( const TestInstance& instance )
+  {
+    Vector< TestInstance > instances;
+    instances.push_back( instance );
+
+    int nHits{};
+    const int nRays{ 500 };
+    for( int iRay{}; iRay < nRays; ++iRay )
+    {
+      const v3 target{ ( instance.mTransform * v4( RandomPoint( 1.5f ), 1 ) ).xyz() };
+      const v3 origin{ RandomPoint( 8 ) };
+      const Ray ray{ .mOrigin{ origin }, .mDirection{ Normalize( target - origin ) } };
+      const TestHit expected{ BruteForce( instances, ray ) };
+      const MeshRaycast::Result actual{ instance.mData.Raycast_worldspace( ray, instance.mTransform ) };
+      TAC_ASSERT( actual.IsValid() == ( expected.mInstance >= 0 ) );
+      if( !actual.IsValid() )
+        continue;
+
+      ++nHits;
+      TAC_ASSERT( actual.mTriIdx == expected.mTri );
+      TAC_ASSERT( Abs( actual.mT - expected.mDistance ) < 1e-3f );
+    }
+
+    // Make sure that this tested something
+    TAC_ASSERT( nHits > nRays / 10 );
+    TAC_ASSERT( nHits < nRays * 9 / 10 );
+  }
+
   static void TestInstanceBounds( const SceneBVH& sceneBVH, const Vector< TestInstance >& instances )
   {
     TAC_ASSERT( sceneBVH.GetInstanceCount() == instances.size() );
@@ -147,6 +176,8 @@ void Tac::SceneBVHUnitTest()
   }
   sceneBVH.Build();
   TestInstanceBounds( sceneBVH, instances );
+  for( const TestInstance& instance : instances )
+    TestMeshRaycast( instance );
 
   int nHits{};
   int nInstanceHits[ 5 ]{};

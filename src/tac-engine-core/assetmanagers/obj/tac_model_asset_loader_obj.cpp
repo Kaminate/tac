@@ -84,6 +84,8 @@ namespace Tac
       if( StringView vertexString { parseData->EatWord() }; !vertexString.empty() )
         *vertex = WavefrontObjParseVertex( vertexString );
 
+    TAC_ASSERT_MSG( parseData->EatWord().empty(),
+                    "Faces > 3 vertices aren't supported yet" );
     return face;
   }
 
@@ -102,22 +104,29 @@ namespace Tac
     return { x, y, z };
   }
 
-  static auto WavefrontObjGetMeshRaycast( const WavefrontObj& wavefrontObj ) -> MeshRaycast
+  static auto WavefrontObjGetCPUMeshData( const WavefrontObj& wavefrontObj ) -> JPPTCPUMeshData
   {
-    MeshRaycast subMeshTriangles;
+    JPPTCPUMeshData meshData;
     for( const WavefrontObj::Face& face : wavefrontObj.mFaces )
     {
-      Triangle subMeshTriangle {};
-      for( int iTriVert {}; iTriVert < 3; ++iTriVert )
-      {
-        const WavefrontObj::Vertex& tri { face.mVertexes[ iTriVert ] };
-        subMeshTriangle[ iTriVert ] = wavefrontObj.mPositions[ tri.miPosition ];
-      }
+      const v3 p0{ wavefrontObj.mPositions[ face.mVertexes[ 0 ].miPosition ] };
+      const v3 p1{ wavefrontObj.mPositions[ face.mVertexes[ 1 ].miPosition ] };
+      const v3 p2{ wavefrontObj.mPositions[ face.mVertexes[ 2 ].miPosition ] };
+      const v3 faceNormal{ Normalize( Cross( p1 - p0, p2 - p0 ) ) };
 
-      subMeshTriangles.mTris.push_back( subMeshTriangle );
+      for( const WavefrontObj::Vertex& vertex : face.mVertexes )
+      {
+        meshData.mIndexes.push_back( ( JPPTCPUMeshData::IndexType )meshData.mPositions.size() );
+        meshData.mPositions.push_back( v4( wavefrontObj.mPositions[ vertex.miPosition ], 1 ) );
+        meshData.mNormals.push_back( wavefrontObj.mNormals.empty()
+                                     ? faceNormal
+                                     : wavefrontObj.mNormals[ vertex.miNormal ] );
+        if( !wavefrontObj.mTexCoords.empty() )
+          meshData.mTexCoords.push_back( wavefrontObj.mTexCoords[ vertex.miTexCoord ] );
+      }
     }
 
-    return subMeshTriangles;
+    return meshData;
   }
 
   static auto WavefrontObjConvertToMesh( const StringView& name,
@@ -130,8 +139,6 @@ namespace Tac
     Vector< char > dstVtxBytes;
     Vector< char > dstIdxBytes;
     Vector< char > vertexBytes( stride );
-
-    const MeshRaycast meshRaycast{ WavefrontObjGetMeshRaycast( wavefrontObj ) };
 
     for( const WavefrontObj::Face& face : wavefrontObj.mFaces )
     {
@@ -213,9 +220,9 @@ namespace Tac
 
     return Mesh
     {
-      .mSubMeshes   { subMesh },
-      .mVertexDecls { vertexDeclarations },
-      .mMeshRaycast { meshRaycast },
+      .mSubMeshes       { subMesh },
+      .mVertexDecls     { vertexDeclarations },
+      .mJPPTCPUMeshData { WavefrontObjGetCPUMeshData( wavefrontObj ) },
     };
   }
 
@@ -245,26 +252,21 @@ namespace Tac
     Vector< v3 >               positions;
     Vector< Face > faces;
 
-    for( ;; )
+    while( parseData.GetRemainingByteCount() )
     {
-      if( parseData.GetRemainingByteCount() == 0 )
-        break;
-
-      const StringView word{ parseData.EatWord() };
+      const StringView line{ parseData.EatRestOfLine() };
+      ParseData lineData( line.begin(), line.end() );
+      const StringView word{ lineData.EatWord() };
       if( word == StringView( "f" ) )
-        faces.push_back( WavefrontObjParseFace( &parseData ) );
+        faces.push_back( WavefrontObjParseFace( &lineData ) );
       else if( word == StringView( "vn" ) )
-        normals.push_back( EatV3( &parseData ) );
+        normals.push_back( EatV3( &lineData ) );
       else if( word == StringView( "vt" ) )
-        texcoords.push_back( EatV2( &parseData ) );
+        texcoords.push_back( EatV2( &lineData ) );
       else if( word == StringView( "v" ) )
-        positions.push_back( EatV3( &parseData ) );
-      else
-      {
-        TAC_ASSERT_UNIMPLEMENTED;
-      }
+        positions.push_back( EatV3( &lineData ) );
 
-      parseData.EatRestOfLine();
+      // Other lines are ignored ( comments, smoothing, groups, materials, ... )
     }
 
     return WavefrontObj

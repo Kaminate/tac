@@ -45,8 +45,10 @@ namespace Tac
     // Debug draw uses lines primitives, which rasterizes differently from triangle primitives.
     // 
     // I should use a real mesh triangle wireframe for picked/selected objects
-    for( const Triangle& subMeshTri : mesh->mMeshRaycast.mTris )
+    const JPPTCPUMeshData& meshData{ mesh->mJPPTCPUMeshData };
+    for( int iTri{}; iTri < meshData.GetTriangleCount(); ++iTri )
     {
+      const Triangle subMeshTri{ meshData.GetTriangle( iTri ) };
       const v3 wsTriv0{ ( model->mEntity->mWorldTransform * v4( subMeshTri[ 0 ], 1.0f ) ).xyz() };
       const v3 wsTriv1{ ( model->mEntity->mWorldTransform * v4( subMeshTri[ 1 ], 1.0f ) ).xyz() };
       const v3 wsTriv2{ ( model->mEntity->mWorldTransform * v4( subMeshTri[ 2 ], 1.0f ) ).xyz() };
@@ -55,10 +57,10 @@ namespace Tac
     }
 
     if( const MeshRaycast::Result closestResult_modelspace{
-      mesh->mMeshRaycast.Raycast_worldspace( ray_worldspace, entity->mWorldTransform ) };
+      meshData.Raycast_worldspace( ray_worldspace, entity->mWorldTransform ) };
       closestResult_modelspace.IsValid() )
     {
-      const Triangle closestTri_modelspace{ mesh->mMeshRaycast.mTris[ closestResult_modelspace.mTriIdx ] };
+      const Triangle closestTri_modelspace{ meshData.GetTriangle( closestResult_modelspace.mTriIdx ) };
       const v3 triColor{ 0, 1, 0 };
 
       v3 v0{ ( model->mEntity->mWorldTransform * v4( closestTri_modelspace[ 0 ], 1.0f ) ).xyz() };

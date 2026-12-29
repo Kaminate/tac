@@ -25,14 +25,7 @@ namespace Tac
       float mV      {};
       int   mTriIdx {};
     };
-
-    using SubMeshTriangles = Vector< Triangle >;
-    auto Raycast_modelspace( const Ray& ray_modelspace ) const -> Result;
-    auto Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> Result;
-    static auto ConvertWorldToModelRay( const Ray& ray_worldspace, const m4& model_to_world ) -> Ray;
-    SubMeshTriangles mTris {};
   };
-
 
   // TODO: rename to GPUMeshData
   struct SubMesh
@@ -52,6 +45,11 @@ namespace Tac
   // TODO: rename to CPUMeshData
   struct JPPTCPUMeshData
   {
+    auto GetTriangleCount() const -> int;
+    auto GetTriangle( int iTri ) const -> Triangle; // modelspace
+    auto Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result;
+    auto Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result;
+
     // data for jppt
     // not including vtx colors because they are
     // 1) hardcoded into https://github.com/jacquespillet/gpupt_blog/blob/Part_2/src/Scene.cpp
@@ -74,7 +72,6 @@ namespace Tac
     Render::VertexDeclarations      mVertexDecls           {};
     Render::BufferHandle            mGPUInputLayoutBuffer  {};
     Render::IBindlessArray::Binding mGPUInputLayoutBinding {};
-    MeshRaycast                     mMeshRaycast           {};
     JPPTCPUMeshData                 mJPPTCPUMeshData       {};
   };
 
