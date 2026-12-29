@@ -101,7 +101,7 @@ namespace Tac
 
   }
 
-  void ExampleFluid::Update( Errors& errors )
+  void ExampleFluid::Update( [[maybe_unused]] Errors& errors )
   {
     WindowHandle windowHandle{ ImGuiGetWindowHandle() };
 
