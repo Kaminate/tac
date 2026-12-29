@@ -69,17 +69,17 @@ namespace Tac
       TAC_RAISE_ERROR_IF_RETURN( !mesh, "No mesh" );
 
       float runningArea_Worldspace {};
-      const int nTris { mesh->mJPPTCPUMeshData.mIndexes.size() / 3 };
+      const int nTris { mesh->mCPUMesh.mIndexes.size() / 3 };
 
       Vector< v3 > positions_Worldspace;
-      for( const v4& posLocal : mesh->mJPPTCPUMeshData.mPositions )
+      for( const v4& posLocal : mesh->mCPUMesh.mPositions )
         positions_Worldspace.push_back( ( entity->mWorldTransform * posLocal ).xyz() );
 
       for( int iTri {}; iTri < nTris; ++iTri )
       {
-        const JPPTCPUMeshData::IndexType i0 { mesh->mJPPTCPUMeshData.mIndexes[ iTri * 3 + 0 ] };
-        const JPPTCPUMeshData::IndexType i1 { mesh->mJPPTCPUMeshData.mIndexes[ iTri * 3 + 1 ] };
-        const JPPTCPUMeshData::IndexType i2 { mesh->mJPPTCPUMeshData.mIndexes[ iTri * 3 + 2 ] };
+        const CPUMesh::IndexType i0 { mesh->mCPUMesh.mIndexes[ iTri * 3 + 0 ] };
+        const CPUMesh::IndexType i1 { mesh->mCPUMesh.mIndexes[ iTri * 3 + 1 ] };
+        const CPUMesh::IndexType i2 { mesh->mCPUMesh.mIndexes[ iTri * 3 + 2 ] };
         const v3 p0{ positions_Worldspace[ i0 ] };
         const v3 p1{ positions_Worldspace[ i1 ] };
         const v3 p2{ positions_Worldspace[ i2 ] };

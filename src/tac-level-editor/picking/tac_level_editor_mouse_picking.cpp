@@ -83,7 +83,7 @@ namespace Tac
     TAC_DECL_RET( const Mesh * mesh{ MeshPresentation::GetModelMesh( model, errors ) } );
     if( mesh )
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
-        mesh->mJPPTCPUMeshData.Raycast_worldspace( ray_worldspace, model->mEntity->mWorldTransform ) };
+        mesh->mCPUMesh.Raycast_worldspace( ray_worldspace, model->mEntity->mWorldTransform ) };
         meshRaycastResult_worldspace.IsValid() )
         return RaycastResult{ .mHit { true }, .mT { meshRaycastResult_worldspace.mT }, };
     return {};
@@ -141,7 +141,7 @@ namespace Tac
       const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
       const m4 gizmoWorldMatrix{ GizmoMgr::WidgetRendererGetAxisWorld( i ) };
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
-        mArrow->mJPPTCPUMeshData.Raycast_worldspace( mouseRay_worldspace, gizmoWorldMatrix ) };
+        mArrow->mCPUMesh.Raycast_worldspace( mouseRay_worldspace, gizmoWorldMatrix ) };
         meshRaycastResult_worldspace.IsValid() )
       {
         if( pickData.IsNewClosest( meshRaycastResult_worldspace.mT ) )

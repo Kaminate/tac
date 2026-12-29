@@ -266,11 +266,11 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    for( const int i : mesh->mJPPTCPUMeshData.mIndexes )
+    for( const int i : mesh->mCPUMesh.mIndexes )
     {
-      const v3 p_model{ mesh->mJPPTCPUMeshData.mPositions[ i ].xyz() };
+      const v3 p_model{ mesh->mCPUMesh.mPositions[ i ].xyz() };
       const v3 p_world{ ( transform * v4( p_model, 1.0f ) ).xyz() };
-      const v3 n_model{ mesh->mJPPTCPUMeshData.mNormals[ i ] };
+      const v3 n_model{ mesh->mCPUMesh.mNormals[ i ] };
       const v3 n_world{ ( transform * v4( n_model, 0.0f ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -307,23 +307,23 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    const JPPTCPUMeshData& jpptCPUMeshData{ mesh->mJPPTCPUMeshData };
+    const CPUMesh& CPUMesh{ mesh->mCPUMesh };
 
     const int ii{ sVisualizeFrameIndex };
-    if( ii < 0 || ii >= jpptCPUMeshData.mIndexes.size() )
+    if( ii < 0 || ii >= CPUMesh.mIndexes.size() )
       return;
 
-    const int i{ ( int )jpptCPUMeshData.mIndexes[ ii ] };
-    const bool validPos{ i >= 0 && i < jpptCPUMeshData.mPositions.size() };
+    const int i{ ( int )CPUMesh.mIndexes[ ii ] };
+    const bool validPos{ i >= 0 && i < CPUMesh.mPositions.size() };
     if( !validPos )
       return;
 
-    const v3 p_model{ jpptCPUMeshData.mPositions[ i ].xyz() };
+    const v3 p_model{ CPUMesh.mPositions[ i ].xyz() };
     const v3 p_world{ ( transform * v4( p_model, 1 ) ).xyz() };
 
-    if( const bool validNor{ i >= 0 && i < jpptCPUMeshData.mNormals.size() } )
+    if( const bool validNor{ i >= 0 && i < CPUMesh.mNormals.size() } )
     {
-      const v3 n_model{ jpptCPUMeshData.mNormals[ i ] };
+      const v3 n_model{ CPUMesh.mNormals[ i ] };
       const v3 n_world{ ( transform * v4( n_model, 0 ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -331,9 +331,9 @@ namespace Tac
                                                  v4( 0, 0, 1, 1 ) );
     }
 
-    if( const bool validTan{ i >= 0 && i < jpptCPUMeshData.mTangents.size() })
+    if( const bool validTan{ i >= 0 && i < CPUMesh.mTangents.size() })
     {
-      const v3 t_model{ jpptCPUMeshData.mTangents[ i ] };
+      const v3 t_model{ CPUMesh.mTangents[ i ] };
       const v3 t_world{ ( transform * v4( t_model, 0 ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -341,9 +341,9 @@ namespace Tac
                                                  v4( 1, 0, 0, 1 ) );
     }
 
-    if( const bool validBit{ i >= 0 && i < jpptCPUMeshData.mBitangents.size() } )
+    if( const bool validBit{ i >= 0 && i < CPUMesh.mBitangents.size() } )
     {
-      const v3 b_model{ jpptCPUMeshData.mBitangents[ i ] };
+      const v3 b_model{ CPUMesh.mBitangents[ i ] };
       const v3 b_world{ ( transform * v4( b_model, 0 ) ).xyz() };
       drawData->DebugDraw3DLine( p_world,
                                  p_world + b_world * sVisualizeNormalLength,
@@ -377,19 +377,19 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    for( int ii{}; ii <  mesh->mJPPTCPUMeshData.mIndexes.size(); ii += 3 )
+    for( int ii{}; ii <  mesh->mCPUMesh.mIndexes.size(); ii += 3 )
     {
       if( sVisualizeSpeficicTriangle >= 0 )
         if( int iTri = ii / 3;
             iTri != sVisualizeSpeficicTriangle )
           continue;
 
-      const int i0{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 0 ] };
-      const int i1{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 1 ] };
-      const int i2{ ( int )mesh->mJPPTCPUMeshData.mIndexes[ ii + 2 ] };
-      const v4 p0_model{ mesh->mJPPTCPUMeshData.mPositions[ i0 ] };
-      const v4 p1_model{ mesh->mJPPTCPUMeshData.mPositions[ i1 ] };
-      const v4 p2_model{ mesh->mJPPTCPUMeshData.mPositions[ i2 ] };
+      const int i0{ ( int )mesh->mCPUMesh.mIndexes[ ii + 0 ] };
+      const int i1{ ( int )mesh->mCPUMesh.mIndexes[ ii + 1 ] };
+      const int i2{ ( int )mesh->mCPUMesh.mIndexes[ ii + 2 ] };
+      const v4 p0_model{ mesh->mCPUMesh.mPositions[ i0 ] };
+      const v4 p1_model{ mesh->mCPUMesh.mPositions[ i1 ] };
+      const v4 p2_model{ mesh->mCPUMesh.mPositions[ i2 ] };
       const v3 p0_world{ ( transform * p0_model ).xyz() };
       const v3 p1_world{ ( transform * p1_model ).xyz() };
       const v3 p2_world{ ( transform * p2_model ).xyz() };

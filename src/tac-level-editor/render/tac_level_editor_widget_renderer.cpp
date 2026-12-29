@@ -233,7 +233,7 @@ namespace Tac
     {
       TAC_CALL( WidgetRendererUpdatePerObject( renderContext, i, errors ) );
       renderContext->CommitShaderVariables();
-      for( const SubMesh& subMesh : sArrow->mSubMeshes )
+      for( const GPUSubMesh& subMesh : sArrow->mSubMeshes )
       {
         const Render::DrawArgs drawArgs{ .mIndexCount { subMesh.mIndexCount }, };
         renderContext->SetPrimitiveTopology( subMesh.mPrimitiveTopology );

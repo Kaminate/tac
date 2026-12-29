@@ -40,7 +40,7 @@ namespace Tac
   static auto ToTinyBVH( const v3& v ) -> tinybvh::bvhvec3     { return { v.x, v.y, v.z }; }
   static auto FromTinyBVH( const tinybvh::bvhvec3& v ) -> v3   { return { v.x, v.y, v.z }; }
 
-  static auto BuildMeshBVH( const JPPTCPUMeshData& meshData ) -> UniquePtr< tinybvh::BVH >
+  static auto BuildMeshBVH( const CPUMesh& meshData ) -> UniquePtr< tinybvh::BVH >
   {
     // For the cast below
     static_assert( is_same< decltype( meshData.mPositions.data() ), const v4* >::value );
@@ -66,7 +66,7 @@ namespace Tac
     meshBLASes.push_back( MeshBLAS
       {
         .mMesh { mesh },
-        .mBVH  { BuildMeshBVH( mesh->mJPPTCPUMeshData ) },
+        .mBVH  { BuildMeshBVH( mesh->mCPUMesh ) },
       } );
     return meshBLASes.size() - 1;
   }
@@ -78,7 +78,7 @@ namespace Tac
 
   void SceneBVH::AddInstance( const Mesh* mesh, const m4& worldTransform, const v4& color )
   {
-    if( mesh->mJPPTCPUMeshData.mIndexes.size() < 3 ) // tinybvh can't build an empty BVH
+    if( mesh->mCPUMesh.mIndexes.size() < 3 ) // tinybvh can't build an empty BVH
       return;
 
     dynmc bool worldTransformInvExists{};
@@ -149,7 +149,7 @@ namespace Tac
   {
     TAC_ASSERT( intersection.IsValid() );
     const BVHInstance& instance{ mImpl->mInstances[ intersection.mInstanceIndex ] };
-    const JPPTCPUMeshData& meshData{ instance.mMesh->mJPPTCPUMeshData };
+    const CPUMesh& meshData{ instance.mMesh->mCPUMesh };
 
     const int i0{ ( int )meshData.mIndexes[ intersection.mTriangleIndex * 3 + 0 ] };
     const int i1{ ( int )meshData.mIndexes[ intersection.mTriangleIndex * 3 + 1 ] };

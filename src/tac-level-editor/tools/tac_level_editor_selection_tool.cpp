@@ -45,7 +45,7 @@ namespace Tac
     // Debug draw uses lines primitives, which rasterizes differently from triangle primitives.
     // 
     // I should use a real mesh triangle wireframe for picked/selected objects
-    const JPPTCPUMeshData& meshData{ mesh->mJPPTCPUMeshData };
+    const CPUMesh& meshData{ mesh->mCPUMesh };
     for( int iTri{}; iTri < meshData.GetTriangleCount(); ++iTri )
     {
       const Triangle subMeshTri{ meshData.GetTriangle( iTri ) };

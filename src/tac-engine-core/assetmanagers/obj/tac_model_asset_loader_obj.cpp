@@ -104,9 +104,9 @@ namespace Tac
     return { x, y, z };
   }
 
-  static auto WavefrontObjGetCPUMeshData( const WavefrontObj& wavefrontObj ) -> JPPTCPUMeshData
+  static auto WavefrontObjGetCPUMeshData( const WavefrontObj& wavefrontObj ) -> CPUMesh
   {
-    JPPTCPUMeshData meshData;
+    CPUMesh meshData;
     for( const WavefrontObj::Face& face : wavefrontObj.mFaces )
     {
       const v3 p0{ wavefrontObj.mPositions[ face.mVertexes[ 0 ].miPosition ] };
@@ -116,7 +116,7 @@ namespace Tac
 
       for( const WavefrontObj::Vertex& vertex : face.mVertexes )
       {
-        meshData.mIndexes.push_back( ( JPPTCPUMeshData::IndexType )meshData.mPositions.size() );
+        meshData.mIndexes.push_back( ( CPUMesh::IndexType )meshData.mPositions.size() );
         meshData.mPositions.push_back( v4( wavefrontObj.mPositions[ vertex.miPosition ], 1 ) );
         meshData.mNormals.push_back( wavefrontObj.mNormals.empty()
                                      ? faceNormal
@@ -210,7 +210,7 @@ namespace Tac
 
     const int vtxCount{ wavefrontObj.mFaces.size() * 3 };
 
-    const SubMesh subMesh
+    const GPUSubMesh subMesh
     {
       .mPrimitiveTopology { Render::PrimitiveTopology::TriangleList },
       .mVertexBuffer      { vertexBuffer },
@@ -222,7 +222,7 @@ namespace Tac
     {
       .mSubMeshes       { subMesh },
       .mVertexDecls     { vertexDeclarations },
-      .mJPPTCPUMeshData { WavefrontObjGetCPUMeshData( wavefrontObj ) },
+      .mCPUMesh         { WavefrontObjGetCPUMeshData( wavefrontObj ) },
     };
   }
 

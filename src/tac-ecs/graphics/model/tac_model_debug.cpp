@@ -226,7 +226,7 @@ namespace Tac
 
     ImGuiDragInt( "model index", &model->mModelIndex );
     static int iSelectedSubmesh { -1 };
-    for( const SubMesh& subMesh : mesh->mSubMeshes )
+    for( const GPUSubMesh& subMesh : mesh->mSubMeshes )
     {
       const int iSubMesh { ( int )( &subMesh - mesh->mSubMeshes.data() ) };
       const bool selected { iSubMesh == iSelectedSubmesh };
@@ -242,7 +242,7 @@ namespace Tac
 
     if( ( unsigned )iSelectedSubmesh < ( unsigned )mesh->mSubMeshes.size() )
     {
-      const SubMesh& subMesh { mesh->mSubMeshes[ iSelectedSubmesh ] };
+      const GPUSubMesh& subMesh { mesh->mSubMeshes[ iSelectedSubmesh ] };
 
       ImGuiIndent();
       ImGuiText( subMesh.mName );

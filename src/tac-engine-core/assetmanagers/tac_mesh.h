@@ -27,8 +27,7 @@ namespace Tac
     };
   };
 
-  // TODO: rename to GPUMeshData
-  struct SubMesh
+  struct GPUSubMesh
   {
     void                            ClearBuffers();
 
@@ -41,20 +40,12 @@ namespace Tac
     String                          mName                {};
   };
 
-  // also used for tac_radiosity_bake_presentation.cpp
-  // TODO: rename to CPUMeshData
-  struct JPPTCPUMeshData
+  struct CPUMesh
   {
     auto GetTriangleCount() const -> int;
     auto GetTriangle( int iTri ) const -> Triangle; // modelspace
     auto Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result;
     auto Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result;
-
-    // data for jppt
-    // not including vtx colors because they are
-    // 1) hardcoded into https://github.com/jacquespillet/gpupt_blog/blob/Part_2/src/Scene.cpp
-    // 2) removed in     https://github.com/jacquespillet/gpupt_blog/blob/Part_3/src/Scene.cpp
-    //    (they are moved into TLASInstancesBuffer[InstanceIndex].MaterialIndex;
 
     // Topology assumed to be triangle list
     using IndexType = u32;
@@ -68,11 +59,11 @@ namespace Tac
 
   struct Mesh
   {
-    Vector< SubMesh >               mSubMeshes             {};
+    Vector< GPUSubMesh >               mSubMeshes             {};
     Render::VertexDeclarations      mVertexDecls           {};
     Render::BufferHandle            mGPUInputLayoutBuffer  {};
     Render::IBindlessArray::Binding mGPUInputLayoutBinding {};
-    JPPTCPUMeshData                 mJPPTCPUMeshData       {};
+    CPUMesh                         mCPUMesh               {};
   };
 
 } // namespace Tac

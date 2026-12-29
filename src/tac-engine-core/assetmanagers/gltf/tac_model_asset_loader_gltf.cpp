@@ -210,7 +210,7 @@ namespace Tac
     }
   };
 
-  static void TryGenerateCPUMeshNormals( JPPTCPUMeshData& meshData )
+  static void TryGenerateCPUMeshNormals( CPUMesh& meshData )
   {
     if( !meshData.mNormals.empty() )
       return;
@@ -223,9 +223,9 @@ namespace Tac
     meshData.mNormals.resize( nIndexes );
     struct TriIndexes
     {
-      JPPTCPUMeshData::IndexType i0;
-      JPPTCPUMeshData::IndexType i1;
-      JPPTCPUMeshData::IndexType i2;
+      CPUMesh::IndexType i0;
+      CPUMesh::IndexType i1;
+      CPUMesh::IndexType i2;
     };
 
     for( TriIndexes* tri{ ( TriIndexes* )meshData.mIndexes.begin() };
@@ -242,7 +242,7 @@ namespace Tac
     }
   }
 
-  static void TryGenerateCPUMeshTangents( JPPTCPUMeshData& meshData )
+  static void TryGenerateCPUMeshTangents( CPUMesh& meshData )
   {
     if( meshData.mPositions.empty() || meshData.mTexCoords.empty() || meshData.mNormals.empty() )
       return;
@@ -262,7 +262,7 @@ namespace Tac
       mTriangles.push_back( tri );
     }
 
-    //static_assert( is_same<int, JPPTCPUMeshData::IndexType>::value );
+    //static_assert( is_same<int, CPUMesh::IndexType>::value );
 
     // https://learnopengl.com/Advanced-Lighting/Normal-Mapping
 
@@ -433,26 +433,26 @@ namespace Tac
       positions.push_back( v4( gltfPosition, 1 ) );
   }
 
-  static void AppendCPUMeshData( dynmc JPPTCPUMeshData& jpptCPUMeshData,
+  static void AppendCPUMeshData( dynmc CPUMesh& CPUMesh,
                                  const cgltf_primitive* parsedPrim )
   {
     // The primitive's indices are relative to its own vertices
-    const int oldVertexCount{ jpptCPUMeshData.mPositions.size() };
+    const int oldVertexCount{ CPUMesh.mPositions.size() };
 
-    AppendCPUMeshPositions( jpptCPUMeshData.mPositions, parsedPrim );
-    AppendCPUMeshAttribute( jpptCPUMeshData.mTexCoords, parsedPrim, Render::Attribute::Texcoord );
-    AppendCPUMeshAttribute( jpptCPUMeshData.mNormals, parsedPrim, Render::Attribute::Normal );
+    AppendCPUMeshPositions( CPUMesh.mPositions, parsedPrim );
+    AppendCPUMeshAttribute( CPUMesh.mTexCoords, parsedPrim, Render::Attribute::Texcoord );
+    AppendCPUMeshAttribute( CPUMesh.mNormals, parsedPrim, Render::Attribute::Normal );
 
     if( parsedPrim->indices )
     {
       const int primIndexCount{ ( int )parsedPrim->indices->count };
-      const int oldIndexCount{ jpptCPUMeshData.mIndexes.size() };
-      jpptCPUMeshData.mIndexes.resize( oldIndexCount + primIndexCount );
+      const int oldIndexCount{ CPUMesh.mIndexes.size() };
+      CPUMesh.mIndexes.resize( oldIndexCount + primIndexCount );
 
       const MetaType* gltfIndexMetaType{ glTF_GetComponentMetaType( parsedPrim->indices->component_type ) };
       TAC_ASSERT( gltfIndexMetaType );
 
-      const MetaType* jpptIndexMetaType{ &GetMetaType< JPPTCPUMeshData::IndexType >() };
+      const MetaType* jpptIndexMetaType{ &GetMetaType< CPUMesh::IndexType >() };
       TAC_ASSERT( jpptIndexMetaType );
 
       TAC_ASSERT( parsedPrim->type == cgltf_primitive_type_triangles ); // triangle list
@@ -467,7 +467,7 @@ namespace Tac
           ( parsedPrim->indices->stride * ii ) + // stride (using accessor stride, not buffer view stride)
           ( char* )parsedPrim->indices->buffer_view->buffer->data }; // buffer start
 
-        JPPTCPUMeshData::IndexType jpptIndex{};
+        CPUMesh::IndexType jpptIndex{};
         const MetaType::CastParams castParams
         {
           .mDst     { &jpptIndex },
@@ -476,25 +476,25 @@ namespace Tac
         };
         jpptIndexMetaType->Cast( castParams );
 
-        jpptCPUMeshData.mIndexes[ ii + oldIndexCount ] = oldVertexCount + jpptIndex;
+        CPUMesh.mIndexes[ ii + oldIndexCount ] = oldVertexCount + jpptIndex;
       }
     }
     else
     {
-      const int newVertexCount{ jpptCPUMeshData.mPositions.size() };
+      const int newVertexCount{ CPUMesh.mPositions.size() };
       TAC_ASSERT( ( newVertexCount - oldVertexCount ) % 3 == 0 );
       for( int i{ oldVertexCount }; i < newVertexCount; ++i )
-        jpptCPUMeshData.mIndexes.push_back( i );
+        CPUMesh.mIndexes.push_back( i );
     }
   }
 
   static auto PopulateSubmeshes( const AssetPathStringView& path,
                                  const int specifiedMeshIndex,
                                  dynmc Render::VertexDeclarations& vtxDecls, // in/out
-                                 dynmc JPPTCPUMeshData& jpptCPUMeshData, // append to
-                                 Errors& errors ) -> Vector< SubMesh >
+                                 dynmc CPUMesh& CPUMesh, // append to
+                                 Errors& errors ) -> Vector< GPUSubMesh >
   {
-    Vector< SubMesh > submeshes;
+    Vector< GPUSubMesh > submeshes;
     LoadedGltfData loadedData;
     TAC_CALL_RET( loadedData.Load( path, errors ) );
 
@@ -512,7 +512,7 @@ namespace Tac
       if( !parsedPrim->attributes_count )
         continue;
 
-      AppendCPUMeshData( jpptCPUMeshData, parsedPrim );
+      AppendCPUMeshData( CPUMesh, parsedPrim );
 
       if( vtxDecls.empty() )
         vtxDecls = GLTFVtxDecl( parsedPrim );
@@ -551,7 +551,7 @@ namespace Tac
       Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
       TAC_DECL_RET( const Render::IBindlessArray::Binding vtxBufBinding{
         bindlessArray->Bind( vertexBuffer, errors ) } );
-      const SubMesh subMesh
+      const GPUSubMesh subMesh
       {
         .mPrimitiveTopology    { topology },
         .mVertexBuffer         { vertexBuffer },
@@ -564,8 +564,8 @@ namespace Tac
       submeshes.push_back( subMesh );
     } // for each primitive
 
-    TryGenerateCPUMeshNormals( jpptCPUMeshData );
-    TryGenerateCPUMeshTangents( jpptCPUMeshData );
+    TryGenerateCPUMeshNormals( CPUMesh );
+    TryGenerateCPUMeshTangents( CPUMesh );
 
     return submeshes;
   }
@@ -573,12 +573,12 @@ namespace Tac
   static Mesh LoadMeshFromGltf( ModelAssetManager::Params params, Errors& errors )
   {
     dynmc Render::VertexDeclarations vtxDecls{ params.mOptVtxDecls };
-    dynmc JPPTCPUMeshData jpptCPUMeshData;
-    TAC_DECL_RET( const Vector< SubMesh > submeshes{
+    dynmc CPUMesh CPUMesh;
+    TAC_DECL_RET( const Vector< GPUSubMesh > submeshes{
       PopulateSubmeshes( params.mPath,
                          params.mModelIndex,
                          vtxDecls,
-                         jpptCPUMeshData,
+                         CPUMesh,
                          errors ) } );
 
     // 
@@ -600,7 +600,7 @@ namespace Tac
       .mVertexDecls           { vtxDecls },
       .mGPUInputLayoutBuffer  { gpuInputLayoutBuffer },
       .mGPUInputLayoutBinding { gpuInputLayoutBinding },
-      .mJPPTCPUMeshData       { jpptCPUMeshData },
+      .mCPUMesh       { CPUMesh },
     };
   }
 

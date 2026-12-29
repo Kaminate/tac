@@ -22,9 +22,9 @@ namespace Tac
     };
   }
 
-  auto JPPTCPUMeshData::GetTriangleCount() const -> int { return mIndexes.size() / 3; }
+  auto CPUMesh::GetTriangleCount() const -> int { return mIndexes.size() / 3; }
 
-  auto JPPTCPUMeshData::GetTriangle( const int iTri ) const -> Triangle
+  auto CPUMesh::GetTriangle( const int iTri ) const -> Triangle
   {
     return Triangle
     {
@@ -37,7 +37,7 @@ namespace Tac
     };
   }
 
-  auto JPPTCPUMeshData::Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result
+  auto CPUMesh::Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result
   {
     int iClosest{};
     float tClosest{};
@@ -67,7 +67,7 @@ namespace Tac
     };
   }
 
-  auto JPPTCPUMeshData::Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result
+  auto CPUMesh::Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result
   {
     const Ray ray_modelspace{ ConvertWorldToModelRay( ray_worldspace, model_to_world ) };
     const MeshRaycast::Result result_modelspace{ Raycast_modelspace( ray_modelspace ) };
@@ -83,7 +83,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void SubMesh::ClearBuffers()
+  void GPUSubMesh::ClearBuffers()
   {
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
     renderDevice->DestroyBuffer( mIndexBuffer );

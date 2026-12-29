@@ -17,7 +17,7 @@ namespace Tac
 
   struct TestInstance
   {
-    JPPTCPUMeshData mData      {};
+    CPUMesh mData      {};
     m4              mTransform {};
   };
 
@@ -28,9 +28,9 @@ namespace Tac
              RandomFloatBetween( -radius, radius ) };
   }
 
-  static auto MakeTriangleSoup( int nTris ) -> JPPTCPUMeshData
+  static auto MakeTriangleSoup( int nTris ) -> CPUMesh
   {
-    JPPTCPUMeshData meshData;
+    CPUMesh meshData;
     for( int iTri{}; iTri < nTris; ++iTri )
     {
       const v3 center{ RandomPoint( 1 ) };
@@ -161,7 +161,7 @@ void Tac::SceneBVHUnitTest()
   const int nMeshes{ 3 };
   Mesh meshes[ nMeshes ]; // pointed to by sceneBVH
   for( Mesh& mesh : meshes )
-    mesh.mJPPTCPUMeshData = MakeTriangleSoup( 50 );
+    mesh.mCPUMesh = MakeTriangleSoup( 50 );
 
   SceneBVH sceneBVH;
   sceneBVH.AddInstance( &emptyMesh, m4::Identity(), v4( -1, 0, 0, 1 ) ); // gets skipped
@@ -172,7 +172,7 @@ void Tac::SceneBVHUnitTest()
     const int iInstance{ instances.size() };
     const Mesh& mesh{ meshes[ iInstance % nMeshes ] };
     sceneBVH.AddInstance( &mesh, transform, v4( ( float )iInstance, 0, 0, 1 ) );
-    instances.push_back( TestInstance{ .mData{ mesh.mJPPTCPUMeshData }, .mTransform{ transform } } );
+    instances.push_back( TestInstance{ .mData{ mesh.mCPUMesh }, .mTransform{ transform } } );
   }
   sceneBVH.Build();
   TestInstanceBounds( sceneBVH, instances );

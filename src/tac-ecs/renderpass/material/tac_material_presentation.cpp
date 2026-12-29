@@ -51,7 +51,7 @@ namespace Tac
       const Entity*                 mEntity         {};
       const Model*                  mModel          {};
       const Mesh*                   mMesh           {};
-      const SubMesh*                mSubMesh        {};
+      const GPUSubMesh*                mSubMesh        {};
       const Material*               mMaterial       {};
       const Render::RenderMaterial* mRenderMaterial {};
     };
@@ -298,7 +298,7 @@ namespace Tac
         if( !subMeshEventName.empty() )
           renderContext->DebugEventBegin( subMeshEventName );
 
-        const SubMesh& subMesh { mesh->mSubMeshes[ iSubMesh ] };
+        const GPUSubMesh& subMesh { mesh->mSubMeshes[ iSubMesh ] };
         const Render::DrawArgs drawArgs
         {
           .mVertexCount { subMesh.mVertexCount },
