@@ -17,8 +17,8 @@ namespace Tac
 
   struct TestInstance
   {
-    CPUMesh mData      {};
-    m4              mTransform {};
+    const CPUMesh* mCPUMesh   {}; // not owned
+    m4             mTransform {};
   };
 
   static auto RandomPoint( float radius ) -> v3
@@ -40,7 +40,8 @@ namespace Tac
         meshData.mPositions.push_back( v4( center + RandomPoint( 0.4f ), 1 ) );
       }
     }
-    return meshData;
+    meshData.BuildBVH();
+    return meshData; // the BVH must still work after being moved
   }
 
   static auto GetWorldspaceTriangle( const TestInstance& instance, int iTri ) -> Triangle
@@ -48,7 +49,8 @@ namespace Tac
     Triangle triangle;
     for( int iVert{}; iVert < 3; ++iVert )
     {
-      const v4 p{ instance.mData.mPositions[ instance.mData.mIndexes[ iTri * 3 + iVert ] ] };
+      const CPUMesh& cpuMesh{ *instance.mCPUMesh };
+      const v4 p{ cpuMesh.mPositions[ cpuMesh.mIndexes[ iTri * 3 + iVert ] ] };
       triangle[ iVert ] = ( instance.mTransform * p ).xyz();
     }
     return triangle;
@@ -59,7 +61,7 @@ namespace Tac
     TestHit result;
     for( int iInstance{}; iInstance < instances.size(); ++iInstance )
     {
-      for( int iTri{}; iTri < instances[ iInstance ].mData.mIndexes.size() / 3; ++iTri )
+      for( int iTri{}; iTri < instances[ iInstance ].mCPUMesh->GetTriangleCount(); ++iTri )
       {
         const RayTriangle hit( ray, GetWorldspaceTriangle( instances[ iInstance ], iTri ) );
         if( hit.mValid && ( result.mInstance < 0 || hit.mT < result.mDistance ) )
@@ -83,7 +85,7 @@ namespace Tac
       const v3 origin{ RandomPoint( 8 ) };
       const Ray ray{ .mOrigin{ origin }, .mDirection{ Normalize( target - origin ) } };
       const TestHit expected{ BruteForce( instances, ray ) };
-      const MeshRaycast::Result actual{ instance.mData.Raycast_worldspace( ray, instance.mTransform ) };
+      const MeshRaycast::Result actual{ instance.mCPUMesh->Raycast_worldspace( ray, instance.mTransform ) };
       TAC_ASSERT( actual.IsValid() == ( expected.mInstance >= 0 ) );
       if( !actual.IsValid() )
         continue;
@@ -107,7 +109,7 @@ namespace Tac
 
       dynmc v3 expectedMini( 1e10f );
       dynmc v3 expectedMaxi( -1e10f );
-      for( const v4& p : instance.mData.mPositions )
+      for( const v4& p : instance.mCPUMesh->mPositions )
       {
         const v3 p_world{ ( instance.mTransform * p ).xyz() };
         for( int iAxis{}; iAxis < 3; ++iAxis )
@@ -146,6 +148,7 @@ void Tac::SceneBVHUnitTest()
     sceneBVH.Build();
     TAC_ASSERT( !sceneBVH.GetInstanceCount() );
     TAC_ASSERT( !sceneBVH.Intersect( Ray{ .mDirection{ 0, 0, 1 } } ).IsValid() );
+    TAC_ASSERT( !emptyMesh.mCPUMesh.Raycast_modelspace( Ray{ .mDirection{ 0, 0, 1 } } ).IsValid() );
   }
 
   const m4 transforms[]
@@ -172,7 +175,7 @@ void Tac::SceneBVHUnitTest()
     const int iInstance{ instances.size() };
     const Mesh& mesh{ meshes[ iInstance % nMeshes ] };
     sceneBVH.AddInstance( &mesh, transform, v4( ( float )iInstance, 0, 0, 1 ) );
-    instances.push_back( TestInstance{ .mData{ mesh.mCPUMesh }, .mTransform{ transform } } );
+    instances.push_back( TestInstance{ .mCPUMesh{ &mesh.mCPUMesh }, .mTransform{ transform } } );
   }
   sceneBVH.Build();
   TestInstanceBounds( sceneBVH, instances );

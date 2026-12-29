@@ -10,8 +10,11 @@
 #include "tac-std-lib/math/tac_vector2.h"
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/math/tac_vector4.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-rhi/render3/tac_render_api.h"
 #include "tac-engine-core/assetmanagers/tac_gpu_input_layout.h"
+
+namespace tinybvh::impl { class BVH; }
 
 namespace Tac
 {
@@ -27,8 +30,16 @@ namespace Tac
     };
   };
 
+  // Modelspace, mBVH points into mPositions/mIndexes
   struct CPUMesh
   {
+    CPUMesh();
+    CPUMesh( CPUMesh&& ) noexcept;
+    ~CPUMesh();
+    auto operator = ( CPUMesh&& ) noexcept -> CPUMesh&;
+
+    void BuildBVH();
+
     auto GetTriangleCount() const -> int;
     auto GetTriangle( int iTri ) const -> Triangle; // modelspace
     auto Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result;
@@ -42,6 +53,8 @@ namespace Tac
     Vector< v3 >        mTangents;
     Vector< v3 >        mBitangents;
     Vector< IndexType > mIndexes;
+
+    UniquePtr< tinybvh::impl::BVH > mBVH;
   };
 
   struct GPUSubMesh

@@ -604,7 +604,7 @@ namespace Tac
     return Mesh
     {
       .mGPUMesh{ gpuMesh },
-      .mCPUMesh{ cpuMesh },
+      .mCPUMesh{ move( cpuMesh ) },
     };
   }
 

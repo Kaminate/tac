@@ -36,11 +36,7 @@ namespace Tac
     SceneBVH( const SceneBVH& ) = delete;
     ~SceneBVH();
 
-    // Add an instance for every place that a mesh appears, then Build once, before using the
-    // functions below.
-    // Builds a BVH for each unique Mesh, which points to the Mesh's positions and indexes, so the Mesh
-    // can't be moved, changed, or freed before the SceneBVH.
-    void AddInstance( const Mesh*, const m4& worldTransform, const v4& color ); // skips empty meshes
+    void AddInstance( const Mesh*, const m4& worldTransform, const v4& color );
     void Build();
 
     auto Intersect( const Ray& worldspace ) const -> SceneIntersection;

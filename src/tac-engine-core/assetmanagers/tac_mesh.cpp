@@ -1,4 +1,5 @@
 #include "tac-engine-core/assetmanagers/tac_mesh.h"
+#include "tac-engine-core/thirdparty/tiny_bvh/tac_tiny_bvh.h"
 #include "tac-std-lib/math/tac_vector4.h"
 
 namespace Tac
@@ -22,6 +23,27 @@ namespace Tac
     };
   }
 
+  CPUMesh::CPUMesh() = default;
+  CPUMesh::CPUMesh( CPUMesh&& ) noexcept = default;
+  CPUMesh::~CPUMesh() = default;
+  auto CPUMesh::operator = ( CPUMesh&& ) noexcept -> CPUMesh& = default;
+
+  void CPUMesh::BuildBVH()
+  {
+    mBVH.clear();
+    if( !GetTriangleCount() ) // tinybvh can't build an empty BVH
+      return;
+
+    for( const IndexType index : mIndexes )
+      TAC_ASSERT_INDEX( index, mPositions.size() );
+
+    static_assert( sizeof( *mPositions.data() ) == sizeof( tinybvh::bvhvec4 ) );
+    mBVH = TAC_NEW tinybvh::BVH;
+    mBVH->Build( ( const tinybvh::bvhvec4* )mPositions.data(),
+                 mIndexes.data(),
+                 ( u32 )GetTriangleCount() );
+  }
+
   auto CPUMesh::GetTriangleCount() const -> int { return mIndexes.size() / 3; }
 
   auto CPUMesh::GetTriangle( const int iTri ) const -> Triangle
@@ -39,31 +61,24 @@ namespace Tac
 
   auto CPUMesh::Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result
   {
-    int iClosest{};
-    float tClosest{};
-
-    const int triCount{ GetTriangleCount() };
-    for( int iTri{}; iTri < triCount; ++iTri )
-    {
-      if( const RayTriangle rayTri( ray_modelspace, GetTriangle( iTri ) ); rayTri.mValid
-          && ( !tClosest || rayTri.mT < tClosest ) )
-      {
-        tClosest = rayTri.mT;
-        iClosest = iTri;
-      }
-    }
-
-    if( !tClosest )
+    if( !GetTriangleCount() )
       return {};
 
-    const Triangle closest{ GetTriangle( iClosest ) };
-    const RayTriangle rayTri( ray_modelspace, closest );
+    TAC_ASSERT_MSG( mBVH, "Call BuildBVH first" );
+
+    const v3& o{ ray_modelspace.mOrigin };
+    const v3& d{ ray_modelspace.mDirection };
+    tinybvh::Ray ray( { o.x, o.y, o.z }, { d.x, d.y, d.z } );
+    mBVH->Intersect( ray );
+    if( ray.hit.t >= BVH_FAR )
+      return {};
+
     return MeshRaycast::Result
     {
-      .mT      { rayTri.mT },
-      .mU      { rayTri.mU },
-      .mV      { rayTri.mV },
-      .mTriIdx { iClosest },
+      .mT      { ray.hit.t },
+      .mU      { ray.hit.u },
+      .mV      { ray.hit.v },
+      .mTriIdx { ( int )ray.hit.prim },
     };
   }
 

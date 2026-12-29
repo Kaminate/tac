@@ -96,6 +96,7 @@ namespace Tac
     Mesh* mesh { TAC_NEW Mesh };
     TAC_CALL_RET( *mesh = meshLoadFunction( params, errors ) );
     TAC_ASSERT( !mesh->mGPUMesh.mVertexDecls.empty() );
+    mesh->mCPUMesh.BuildBVH();
 
     sMeshMap[ hashedValue ] = mesh;
 
