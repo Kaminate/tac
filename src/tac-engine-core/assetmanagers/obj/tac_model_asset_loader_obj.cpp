@@ -77,16 +77,16 @@ namespace Tac
     return vertex;
   }
 
-  static auto WavefrontObjParseFace( ParseData* parseData ) -> WavefrontObj::Face
+  // Splits faces with > 3 vertices into a triangle fan ( assumes the face is convex )
+  static void WavefrontObjParseFace( ParseData* parseData, Vector< WavefrontObj::Face >& faces )
   {
-    WavefrontObj::Face face  {};
-    for( WavefrontObj::Vertex* vertex { face.mVertexes }; vertex < face.mVertexes + 3; ++vertex )
-      if( StringView vertexString { parseData->EatWord() }; !vertexString.empty() )
-        *vertex = WavefrontObjParseVertex( vertexString );
+    Vector< WavefrontObj::Vertex > vertexes;
+    for( StringView word{ parseData->EatWord() }; !word.empty(); word = parseData->EatWord() )
+      vertexes.push_back( WavefrontObjParseVertex( word ) );
 
-    TAC_ASSERT_MSG( parseData->EatWord().empty(),
-                    "Faces > 3 vertices aren't supported yet" );
-    return face;
+    TAC_ASSERT_MSG( vertexes.size() >= 3, "Faces need at least 3 vertices" );
+    for( int i{ 2 }; i < vertexes.size(); ++i )
+      faces.push_back( WavefrontObj::Face{ { vertexes[ 0 ], vertexes[ i - 1 ], vertexes[ i ] } } );
   }
 
   static auto EatV2( ParseData* parseData ) -> v2
@@ -263,7 +263,7 @@ namespace Tac
       ParseData lineData( line.begin(), line.end() );
       const StringView word{ lineData.EatWord() };
       if( word == StringView( "f" ) )
-        faces.push_back( WavefrontObjParseFace( &lineData ) );
+        WavefrontObjParseFace( &lineData, faces );
       else if( word == StringView( "vn" ) )
         normals.push_back( EatV3( &lineData ) );
       else if( word == StringView( "vt" ) )
