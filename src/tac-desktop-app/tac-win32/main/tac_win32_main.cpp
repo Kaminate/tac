@@ -6,8 +6,6 @@
 #include "tac-std-lib/dataprocess/tac_log.h"                          // LogApi
 #include "tac-win32/desktopwindow/tac_win32_desktop_window_manager.h" // Win32WindowManagerInit
 #include "tac-win32/input/tac_xinput.h"                               // XInputInit
-#include "tac-win32/input/tac_win32_mouse_edge.h"                     // Win32MouseEdgeInit
-#include "tac-win32/main/tac_win32_platform.h"                        // Win32Platform
 #include "tac-win32/net/tac_net_winsock.h"                            // NetWinsockInit
 
 namespace Tac

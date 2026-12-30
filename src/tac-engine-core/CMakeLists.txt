@@ -7,8 +7,6 @@ set_target_properties( TacEngineCore PROPERTIES FOLDER "Engine/Core" )
 target_sources( TacEngineCore PRIVATE
   tac_engine_core.natvis
   tac_engine_core.natstepfilter
-  tac_engine_core.h
-  tac_engine_core_pch.h
 )
 
 # Add the shader files to the Visual Studio Solution Explorer
@@ -74,11 +72,4 @@ endif()
 
 target_include_directories( TacEngineCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../ )
 
-# This does weird things where sometimes after rebuilding ( without cleaning ) the program will immediately exit
-# without hitting main
-#
-# Given the list of input files (just tac_precompiled_header.h atm),
-# cmake precompiles them into cmake_pch.cxx and force includes them (/FI MSVC) into each of the target (TacEngineCore)
-# source files.
-target_precompile_headers( TacEngineCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tac_engine_core_pch.h)
 

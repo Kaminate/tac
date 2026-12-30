@@ -485,8 +485,6 @@ namespace Tac
   void Platform::PlatformFrameEnd( Errors& errors ) 
   {
     TAC_UNUSED_PARAMETER( errors );
-    //Win32MouseEdgeUpdate();
-    //const WindowHandle windowHandle{Win32MouseEdgeGetCursorHovered()};
     const WindowHandle windowHandle{ sMouseHoveredWindow };
     DesktopEventApi::QueueEvent( DesktopEventApi::CursorUnobscuredEvent{ .mWindowHandle{ windowHandle } } );
   }
