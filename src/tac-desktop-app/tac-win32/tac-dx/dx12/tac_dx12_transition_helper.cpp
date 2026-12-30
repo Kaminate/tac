@@ -29,6 +29,10 @@ namespace Tac::Render
     if( StateBefore == StateAfter )
       return;
 
+    TAC_ASSERT_MSG( StateBefore != D3D12_RESOURCE_STATE_GENERIC_READ,
+                    "Upload heap resources can't be transitioned "
+                    "and should stay as D3D12_RESOURCE_STATE_GENERIC_READ" );
+
     dx12Resource->SetState( StateAfter );
 
     ID3D12Resource* resource{ dx12Resource->Get() };
