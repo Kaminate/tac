@@ -204,39 +204,27 @@ namespace Tac::Render
     const D3D12_RESOURCE_DESC textureResourceDesc{ GetImageResourceDesc( params ) };
     ID3D12Device* mDevice{ DX12Renderer::sRenderer.mDevice };
 
-    const D3D12_HEAP_TYPE heapType{ params.mUsage == Usage::Staging
-        ? D3D12_HEAP_TYPE_UPLOAD
-        : D3D12_HEAP_TYPE_DEFAULT };
-
-    const D3D12_RESOURCE_STATES intialResourceStates{
-      [ & ]()
-      {
-        if( heapType == D3D12_HEAP_TYPE_UPLOAD )
-          return D3D12_RESOURCE_STATE_GENERIC_READ;
-
-        if( hasImageBytes )
-          return D3D12_RESOURCE_STATE_COPY_DEST;
-
-        return D3D12_RESOURCE_STATE_COMMON;
-      }( ) };
+    const D3D12_RESOURCE_STATES intialResourceStates{ hasImageBytes
+        ? D3D12_RESOURCE_STATE_COPY_DEST
+        : D3D12_RESOURCE_STATE_COMMON };
 
     DX12Resource dx12Resource;
 
     if( params.mUsage == Usage::Default ||
         params.mUsage == Usage::Static )
     {
-        const D3D12_HEAP_PROPERTIES heapProps{ .Type { heapType } };
+        const D3D12_HEAP_PROPERTIES heapProps{ .Type { D3D12_HEAP_TYPE_DEFAULT } };
         const DX12ClearValue clearValue( params );
 
         PCom< ID3D12Resource > resource;
-        mDevice->CreateCommittedResource(
+        TAC_DX12_CALL_RET( mDevice->CreateCommittedResource(
           &heapProps,
           D3D12_HEAP_FLAG_NONE,
           &textureResourceDesc,
           intialResourceStates,
           clearValue.mClearValuePointer,
           resource.iid(),
-          resource.ppv() );
+          resource.ppv() ) );
 
         dx12Resource = DX12Resource( resource, textureResourceDesc, intialResourceStates );
     }
@@ -263,7 +251,12 @@ namespace Tac::Render
     if( const bool isSingleBinding{ IsPowerOfTwo( ( u32 )params.mBinding ) } )
     {
       DX12TransitionHelper transitionHelper;
-      TransitionResource( &dx12Resource, params.mBinding, &transitionHelper );
+      transitionHelper.Append(
+        DX12TransitionHelper::Params
+        {
+          .mResource   { &dx12Resource },
+          .mStateAfter { GetBindingResourceState( params.mBinding ) },
+        } );
       transitionHelper.ResourceBarrier( commandList );
     }
 
@@ -470,23 +463,16 @@ namespace Tac::Render
     return h.IsValid() ? &mTextures[ h.GetIndex() ] : nullptr;
   }
 
-  void DX12TextureMgr::TransitionResource( DX12Resource* dx12Resource,
-                                           Binding binding,
-                                           DX12TransitionHelper* transitionHelper )
+  void DX12TextureMgr::RequireState( DX12Texture* texture,
+                                     D3D12_RESOURCE_STATES state,
+                                     DX12TransitionHelper* transitionHelper )
   {
-    const D3D12_RESOURCE_STATES usageFromBinding{ GetBindingResourceState( binding ) };
-    const DX12TransitionHelper::Params transitionParams
-    {
-      .mResource    { dx12Resource },
-      .mStateAfter  { usageFromBinding },
-    };
-    transitionHelper->Append( transitionParams );
-  }
-
-  void DX12TextureMgr::TransitionTexture( TextureHandle h, DX12TransitionHelper* transitionHelper )
-  {
-    DX12Texture* texture{ FindTexture( h ) };
-    TransitionResource( &texture->mResource,  texture->mBinding, transitionHelper );
+    transitionHelper->Append(
+      DX12TransitionHelper::Params
+      {
+        .mResource   { &texture->mResource },
+        .mStateAfter { state },
+      } );
   }
 
   void DX12TextureMgr::SetName( TextureHandle h, StringView s )
