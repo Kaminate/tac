@@ -37,6 +37,7 @@ namespace Tac
     { "TestMetaFn",        MetaFnUnitTest },
     { "TestIdCollection",  IdCollectionUnitTest },
     { "TestSceneBVH",      SceneBVHUnitTest },
+    { "TestWavefrontObj",  WavefrontObjUnitTest },
   };
 
   static const TestCase* sCurTest       {};

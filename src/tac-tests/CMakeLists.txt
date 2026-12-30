@@ -8,6 +8,7 @@ add_executable( TacTests
   tac_test_scene_bvh.cpp
   tac_test_serialization.cpp
   tac_test_string.cpp
+  tac_test_wavefront_obj.cpp
 )
 set_target_properties( TacTests PROPERTIES FOLDER "Tests" )
 target_link_libraries( TacTests PRIVATE TacStdLib TacRHI TacECS )
