@@ -21,7 +21,7 @@ namespace Tac
     void Cast( CastParams ) const  override                                                  { TAC_ASSERT_UNIMPLEMENTED; }
 
     void JsonSerialize( Json* json, const void* v ) const override                           { json->SetString( ToRef( v ) ); }
-    void JsonDeserialize( const Json* json, void* v ) const override                         { ToRef( v ) = json->mString; }
+    void JsonDeserialize( const Json* json, void* v ) const override                         { ToRef( v ) = AssetPathString( json->mString ); }
 
     void Read( ReadStream* , dynmc void* ) const override                                    { TAC_ASSERT_UNIMPLEMENTED; }
     void Write( WriteStream* , const void* ) const override                                  { TAC_ASSERT_UNIMPLEMENTED; }
@@ -41,51 +41,6 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-#if TAC_IS_DEBUG_MODE()
-  static bool IsValid( const char c )
-  {
-    return IsAlpha( c )
-      || IsDigit( c )
-      || c == '.'
-      || c == '_'
-      || c == '-'
-      || c == ' '
-      || c == sAssetPathSeperator;
-  }
-
-  static bool IsValid( const StringView s )
-  {
-    if( s.empty() )
-      return true;
-
-    if( !s.starts_with( sAssetPathRootFolderName ) )
-      return false;
-
-    for( char c : s )
-      if( !IsValid( c ) )
-        return false;
-
-    if( s.back() == sAssetPathSeperator )
-      return false;
-
-    return true;
-  }
-#endif
-
-  static void Validate( const StringView s )
-  {
-#if TAC_IS_DEBUG_MODE()
-      if( !IsValid( s ) )
-      {
-        const char quote{ '\"' };
-        String msg{ String() + "Invalid Asset path " + quote + s + quote };
-        TAC_ASSERT_CRITICAL( msg );
-      }
-#else
-    TAC_UNUSED_PARAMETER( s );
-#endif
-  }
-
   static auto AssetToFSIterateType( AssetIterateType t ) -> UTF8Path::IterateType
   {
     switch( t )
@@ -96,14 +51,21 @@ namespace Tac
     }
   }
 
+  static void AssertValidAssetPath( const StringView& s )
+  {
+    Errors errors;
+    AssetPathString::Validate( s, errors );
+    TAC_ASSERT_MSG( !errors, "Invalid asset path: " + s + "\n" + errors.ToString() );
+  }
+
   // -----------------------------------------------------------------------------------------------
 
   // AssetPathStringView
 
-  AssetPathStringView::AssetPathStringView( const char* s ) : StringView( s )                       { Validate( s ); }
-  AssetPathStringView::AssetPathStringView( const String& s ) : StringView( s )                     { Validate( s ); }
+  AssetPathStringView::AssetPathStringView( const char* s ) : StringView( s )                       { AssertValidAssetPath( s ); }
+  AssetPathStringView::AssetPathStringView( const String& s ) : StringView( s )                     { AssertValidAssetPath( s ); }
   AssetPathStringView::AssetPathStringView( const AssetPathString& s ) : StringView( s )            {} // already validated
-  AssetPathStringView::AssetPathStringView( const StringView s ) : StringView( s )                  { Validate( s ); };
+  AssetPathStringView::AssetPathStringView( const StringView s ) : StringView( s )                  { AssertValidAssetPath( s ); };
 
   auto AssetPathStringView::GetDirectory() const -> AssetPathStringView
   {
@@ -124,14 +86,7 @@ namespace Tac
 
   bool AssetPathStringView::IsFile() const
   {
-    if( empty() )
-      return false;
-
-    const int lastSlash { find_last_of( sAssetPathSeperator ) };
-    const int lastDot { find_last_of( '.' ) };
-    TAC_ASSERT( lastSlash != StringView::npos );
-    TAC_ASSERT( lastDot != StringView::npos );
-    return lastDot > lastSlash;
+    return find_last_of( '.' ) > find_last_of( sAssetPathSeperator );
   }
 
   bool AssetPathStringView::IsDirectory() const
@@ -143,12 +98,31 @@ namespace Tac
 
   // AssetPathString
 
-  AssetPathString::AssetPathString( const AssetPathStringView& s ) : String( s ) {}
+  AssetPathString::AssetPathString( const AssetPathStringView& s ) : String( s ) {} // already validated
+  AssetPathString::AssetPathString( const String& s ) : String( s )              { AssertValidAssetPath( s ); }
+  AssetPathString::AssetPathString( const char* s ) : String( s )                { AssertValidAssetPath( s ); }
 
-  void AssetPathString::operator = ( const String& s )
+  void AssetPathString::Validate( StringView s, Errors& errors )
   {
-    assign( s );
-    Validate( s );
+    if( s.empty() || s == sAssetPathRootFolderName )
+      return;
+
+    TAC_RAISE_ERROR_IF(
+      !s.starts_with( String() + sAssetPathRootFolderName + sAssetPathSeperator ),
+      s + " does not start with " + sAssetPathRootFolderName + sAssetPathSeperator );
+
+    for( char c : s )
+      TAC_RAISE_ERROR_IF( !(
+        IsAlpha( c )
+        || IsDigit( c )
+        || c == '.'
+        || c == '_'
+        || c == '-'
+        || c == ' '
+        || c == sAssetPathSeperator ),
+        s + " contains invalid character " + c );
+
+    TAC_RAISE_ERROR_IF( s.back() == sAssetPathSeperator, s + " is a directory, not a file" );
   }
 
   static auto StripLeadingSlashes( const StringView path ) -> String

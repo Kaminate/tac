@@ -7,29 +7,51 @@
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
 #include "tac-engine-core/shell/tac_shell_time.h"
 #include "tac-std-lib/error/tac_error_handling.h"
+#include "tac-std-lib/filesystem/tac_filesystem.h"
 #include "tac-std-lib/math/tac_math.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/string/tac_short_fixed_string.h"
 
 namespace Tac
 {
-  static bool IsModelPath( const AssetPathStringView& path )
+  static const char* sModelExts[]
   {
-    const char* exts[]
-    {
-      "glb",
-      "gltf",
-      "obj",
-    };
-    for( const char* ext : exts )
+    ".glb",
+    ".gltf",
+    ".obj",
+  };
+  static bool IsModelPath( const StringView path )
+  {
+    for( const char* ext : sModelExts )
       if( path.ends_with( ext ) )
         return true;
 
     return false;
   }
 
+  static void CheckModelPath( const StringView path, Errors& errors )
+  {
+    if( path.empty() )
+      return;
+
+    TAC_CALL( AssetPathString::Validate( path, errors ) );
+
+    TAC_RAISE_ERROR_IF( !IsModelPath( path ), []() {
+      String errMsg{"Model path must end with "};
+      String sep{ ", " };
+      for( const char* ext : sModelExts )
+        errMsg += String() + ext + sep;
+      return errMsg.substr( 0, errMsg.size() - sep.size() );
+    }() );
+
+    TAC_RAISE_ERROR_IF( !UTF8Path( path ).Exists(), String() + "File doesn't exist: " + path );
+  }
+
   void ModelDebugImguiChangeModel( Model* model )
   {
+    PushID( ToString( model ) );
+    TAC_ON_DESTRUCT( PopID() );
+
     if( ImGuiCollapsingHeader( "Change model" ) || model->mModelPath.empty() )
     {
       ImGuiIndent();
@@ -78,7 +100,23 @@ namespace Tac
       }
     }
 
-    ImGuiInputText( "Model", model->mModelPath );
+    static Errors pathErrors;
+    static Model* lastModel{};
+    if( model != lastModel )
+    {
+      lastModel = model;
+      pathErrors.clear();
+    }
+    String path{ model->mModelPath };
+    const bool pathChanged{ ImGuiInputText( "Model", path ) };
+    if( pathChanged )
+    {
+      pathErrors.clear();
+      if( CheckModelPath( path, pathErrors ), !pathErrors )
+        model->mModelPath = AssetPathString( path );
+    }
+    if( pathErrors )
+      ImGuiText( pathErrors.GetMessage() );
 
 
     //auto assetManager = mEntity->mWorld->mGameInterface->mAssetManager;

@@ -17,17 +17,16 @@ namespace Tac
   // - uses ascii encoding (no utf16)
   // - is easily convertable to a StringID
   // - Only uses forward slash '/', does not use '\\'
-  // - As a directory, does not end with a slash <-- under debate
+  // - As a directory, does not end with a slash
   // - As a file, always has an extension
-  //
-  // Because an asset path can be initialized from a c-string literal (hardcoded)
-  // or loaded from a file (data driven), this class inherits from StringView
 
   struct AssetPathString : public String
   {
     AssetPathString() = default;
     AssetPathString( const AssetPathStringView& );
-    void operator = ( const String& );
+    AssetPathString( const String& );
+    AssetPathString( const char* );
+    static void Validate( StringView, Errors& );
   };
 
   using AssetPathStrings = Vector< AssetPathString >;
