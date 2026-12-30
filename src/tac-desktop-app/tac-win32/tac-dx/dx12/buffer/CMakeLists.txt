@@ -1,5 +1,5 @@
 target_sources( TacDX PRIVATE
-  "tac_dx12_dyn_buf.h"
+  "tac_dx12_buffer.h"
   "tac_dx12_buffer_mgr.cpp"
   "tac_dx12_buffer_mgr.h"
   "tac_dx12_frame_buf.h"

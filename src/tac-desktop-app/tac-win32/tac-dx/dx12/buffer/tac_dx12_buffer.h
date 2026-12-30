@@ -16,6 +16,9 @@ namespace Tac::Render
     using SRV = Optional< DX12Descriptor >;
     using UAV = Optional< DX12Descriptor >;
 
+    // Upload heap resources are always readable, and can't be transitioned
+    bool IsUploadHeap() const { return mCreateParams.mUsage == Usage::Dynamic; }
+
     DX12Resource              mResource       {};
     D3D12_GPU_VIRTUAL_ADDRESS mGPUVirtualAddr {}; // used in D3D12_VERTEX_BUFFER_VIEW
     SRV                       mSRV            {};
