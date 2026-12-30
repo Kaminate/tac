@@ -7,8 +7,7 @@
 
 #include <d3d12.h>
 
-namespace Tac         { struct Errors; }
-namespace Tac::Render { struct DX12DescriptorHeap; struct DX12TextureMgr; }
+namespace Tac{ struct Errors; }
 
 namespace Tac::Render
 {
@@ -16,9 +15,9 @@ namespace Tac::Render
   struct DX12SwapChainMgr
   {
     auto CreateSwapChain( SwapChainParams, Errors& ) -> SwapChainHandle;
-    void            ResizeSwapChain( SwapChainHandle, v2i, Errors& );
-    auto            GetSwapChainParams( SwapChainHandle ) -> const SwapChainParams&;
-    void            DestroySwapChain( SwapChainHandle );
+    void ResizeSwapChain( SwapChainHandle, v2i, Errors& );
+    auto GetSwapChainParams( SwapChainHandle ) -> const SwapChainParams&;
+    void DestroySwapChain( SwapChainHandle );
     auto FindSwapChain( SwapChainHandle ) -> DX12SwapChain*;
     auto GetSwapChainCurrentColor( SwapChainHandle ) -> TextureHandle;
     auto GetSwapChainDepth( SwapChainHandle ) -> TextureHandle;
