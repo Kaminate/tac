@@ -72,9 +72,10 @@ namespace Tac::Render
     LogApi::LogMessagePrint( "\n" );
   }
 
-  auto DX12BufferMgr::CreateBindings( ID3D12Resource* resource,
-                                      CreateBufferParams params ) -> DescriptorBindings
+  auto DX12BufferMgr::CreateBindings( BindingsParams bindingsParams ) -> DescriptorBindings
   {
+    ID3D12Resource* resource{ bindingsParams.mResource };
+    const CreateBufferParams& params{ bindingsParams.mCreateParams };
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     DX12DescriptorHeapMgr& heapMgr{ renderer.mDescriptorHeapMgr };
     DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
@@ -87,13 +88,14 @@ namespace Tac::Render
       TAC_ASSERT( params.mStride );
     }
 
-    Optional< DX12Descriptor > srv;
-    Optional< DX12Descriptor > uav;
+    Optional< DX12Descriptor > srv{ bindingsParams.mOldBindings.mSRV };
+    Optional< DX12Descriptor > uav{ bindingsParams.mOldBindings.mUAV };
 
     if( binding & Binding::ShaderResource )
     {
-      const DX12Descriptor allocation{ heap.GetCPURegionMgr()->Allocate( params.mOptionalName + " srv") };
-      const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ allocation.GetCPUHandle() };
+      if( !srv.HasValue() )
+        srv = heap.GetCPURegionMgr()->Allocate( params.mOptionalName + " srv" );
+      const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ srv.GetValue().GetCPUHandle() };
 
       TAC_ASSERT( params.mGpuBufferMode != GpuBufferMode::kUndefined );
 
@@ -102,10 +104,18 @@ namespace Tac::Render
         ? D3D12_BUFFER_SRV_FLAG_RAW
         : D3D12_BUFFER_SRV_FLAG_NONE };
 
-      const UINT NumElements{
+      const int elementByteCount{
         params.mGpuBufferMode == GpuBufferMode::kByteAddress
-        ? ( UINT )params.mByteCount / 4 // due to DXGI_FORMAT_R32_TYPELESS
-        : ( UINT )params.mByteCount / ( UINT )params.mStride };
+        ? 4 // due to DXGI_FORMAT_R32_TYPELESS
+        : params.mStride };
+      TAC_ASSERT( elementByteCount > 0 );
+      TAC_ASSERT( bindingsParams.mByteOffset % elementByteCount == 0 ); // alignment
+
+      // The D3D12_BUFFER_SRV api pretends the whole resource contains only one type of element,
+      // so it offsets by index instead of bytes (because microsoft is stupid).
+      const UINT64 FirstElement{ ( UINT64 )( bindingsParams.mByteOffset / elementByteCount ) };
+
+      const UINT NumElements{ ( UINT )( bindingsParams.mByteCount / elementByteCount ) };
 
       const UINT StructureByteStride{
         params.mGpuBufferMode == GpuBufferMode::kStructured
@@ -114,7 +124,7 @@ namespace Tac::Render
 
       const D3D12_BUFFER_SRV Buffer
       {
-        .FirstElement        {},
+        .FirstElement        { FirstElement },
         .NumElements         { NumElements },
         .StructureByteStride { StructureByteStride },
         .Flags               { Flags },
@@ -131,15 +141,14 @@ namespace Tac::Render
       };
 
       mDevice->CreateShaderResourceView( resource, &Desc, DestDescriptor );
-      srv = allocation;
     }
 
     if( binding & Binding::UnorderedAccess )
     {
-      const DX12Descriptor allocation{ heap.GetCPURegionMgr()->Allocate( params.mOptionalName + "uav" ) };
-      const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ allocation.GetCPUHandle() };
+      if( !uav.HasValue() )
+        uav = heap.GetCPURegionMgr()->Allocate( params.mOptionalName + "uav" );
+      const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ uav.GetValue().GetCPUHandle() };
       mDevice->CreateUnorderedAccessView( resource, nullptr, nullptr, DestDescriptor );
-      uav = allocation;
     }
 
     return DescriptorBindings
@@ -170,13 +179,10 @@ namespace Tac::Render
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     ID3D12Device* mDevice{ renderer.mDevice };
     DX12ContextManager* contextManager{ &renderer.mContextManager };
-    D3D12_HEAP_TYPE heapType{ D3D12_HEAP_TYPE_DEFAULT };
-    if( params.mUsage == Usage::Staging )
-      heapType = D3D12_HEAP_TYPE_UPLOAD;
 
     const D3D12_HEAP_PROPERTIES HeapProps
     {
-      .Type                 { heapType },
+      .Type                 { D3D12_HEAP_TYPE_DEFAULT },
       .CPUPageProperty      { D3D12_CPU_PAGE_PROPERTY_UNKNOWN },
       .MemoryPoolPreference { D3D12_MEMORY_POOL_UNKNOWN },
       .CreationNodeMask     { 1 },
@@ -205,22 +211,11 @@ namespace Tac::Render
       .Flags            { ResourceFlags },
     };
 
-    const D3D12_RESOURCE_STATES initialResourceStates{
-      [ & ]()
-      {
-        if( heapType == D3D12_HEAP_TYPE_UPLOAD )
-          return D3D12_RESOURCE_STATE_GENERIC_READ;
-
-        // | Reason for commenting out:
-        // | Warning: ID3D12Device::CreateCommittedResource2: Ignoring InitialState
-        // | D3D12_RESOURCE_STATE_COPY_DEST. Buffers are effectively created in state
-        // | D3D12_RESOURCE_STATE_COMMON.
-        // v
-        //if( params.mBytes )
-        //  return D3D12_RESOURCE_STATE_COPY_DEST;
-
-        return D3D12_RESOURCE_STATE_COMMON;
-      }( ) };
+    // | Warning: ID3D12Device::CreateCommittedResource2: Ignoring InitialState
+    // | D3D12_RESOURCE_STATE_COPY_DEST. Buffers are effectively created in state
+    // | D3D12_RESOURCE_STATE_COMMON.
+    // v Not COPY_DEST, even if there are params.mBytes to copy
+    const D3D12_RESOURCE_STATES initialResourceStates{ D3D12_RESOURCE_STATE_COMMON };
 
     ID3D12Device* device{ mDevice };
 
@@ -238,47 +233,42 @@ namespace Tac::Render
 
     ID3D12Resource* resource{ buffer.Get() };
 
-    void* mappedCPUAddr{};
-    if( heapType == D3D12_HEAP_TYPE_UPLOAD )
-        resource->Map( 0, nullptr, &mappedCPUAddr );
-
     DX12Context* context{ contextManager->GetContext( errors ) };
     IContext::Scope contextScope{ context };
     ID3D12GraphicsCommandList* commandList{ context->GetCommandList() };
 
     if( params.mBytes )
     {
-      if( mappedCPUAddr )
-      {
-        MemCpy( mappedCPUAddr, params.mBytes, params.mByteCount );
-      }
-      else
-      {
-        DX12TransitionHelper transitionHelper;
-        transitionHelper.Append(
-          DX12TransitionHelper::Params
-          {
-            .mResource    { &buffer },
-            .mStateAfter  { D3D12_RESOURCE_STATE_COPY_DEST },
-          } );
-        transitionHelper.ResourceBarrier( commandList );
+      DX12TransitionHelper transitionHelper;
+      transitionHelper.Append(
+        DX12TransitionHelper::Params
+        {
+          .mResource    { &buffer },
+          .mStateAfter  { D3D12_RESOURCE_STATE_COPY_DEST },
+        } );
+      transitionHelper.ResourceBarrier( commandList );
 
-        DX12UploadAllocator::DynAlloc allocation{
-          context->mGPUUploadAllocator.Allocate( byteCount, errors ) };
+      DX12UploadAllocator::DynAlloc allocation{
+        context->mGPUUploadAllocator.Allocate( byteCount, errors ) };
 
-        void* dst{ ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest };
-        MemCpy( dst, params.mBytes, params.mByteCount );
+      void* dst{ ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest };
+      MemCpy( dst, params.mBytes, params.mByteCount );
 
-        const UINT64 dstResourceOffset{};
-        commandList->CopyBufferRegion( resource,
-                                       dstResourceOffset,
-                                       allocation.GetResource().Get(), //allocation.mResource,
-                                       allocation.mResourceOffest,
-                                       params.mByteCount );
-      }
+      const UINT64 dstResourceOffset{};
+      commandList->CopyBufferRegion( resource,
+                                     dstResourceOffset,
+                                     allocation.GetResource().Get(), //allocation.mResource,
+                                     allocation.mResourceOffest,
+                                     params.mByteCount );
     }
 
-    const DescriptorBindings descriptorBindings{ CreateBindings( resource, params ) };
+    const DescriptorBindings descriptorBindings{ CreateBindings(
+      BindingsParams
+      {
+        .mResource     { resource },
+        .mByteCount    { byteCount },
+        .mCreateParams { params },
+      } ) };
 
     const BufferHandle h{ AllocBufferHandle() };
     const int i { h.GetIndex() };
@@ -302,7 +292,6 @@ namespace Tac::Render
       .mGPUVirtualAddr { buffer->GetGPUVirtualAddress() },
       .mSRV            { descriptorBindings.mSRV },
       .mUAV            { descriptorBindings.mUAV },
-      .mMappedCPUAddr  { mappedCPUAddr },
       .mCreateParams   { params },
     };
 
@@ -321,6 +310,25 @@ namespace Tac::Render
   auto DX12BufferMgr::FindBuffer( BufferHandle h ) -> DX12Buffer*
   {
     return h.IsValid() ? &mBuffers[ h.GetIndex() ] : nullptr;
+  }
+
+  void DX12BufferMgr::RequireState( DX12Buffer* buffer,
+                                    D3D12_RESOURCE_STATES state,
+                                    DX12TransitionHelper* transitionHelper )
+  {
+    if( buffer->IsUploadHeap() )
+    {
+      TAC_ASSERT_MSG( ( D3D12_RESOURCE_STATE_GENERIC_READ & state ) == state,
+                      "Upload heap buffers must stay in GENERIC_READ" );
+      return;
+    }
+
+    transitionHelper->Append(
+      DX12TransitionHelper::Params
+      {
+        .mResource   { &buffer->mResource },
+        .mStateAfter { state },
+      } );
   }
 
   void DX12BufferMgr::TransitionBuffer( Binding binding,
@@ -423,6 +431,7 @@ namespace Tac::Render
         for( const UpdateBufferParams& param : paramSpan )
           byteCount = Max( byteCount, param.mDstByteOffset + param.mSrcByteCount );
 
+      const int unalignedByteCount{ byteCount };
       byteCount = RoundUpToNearestMultiple( byteCount, D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT );
       TAC_ASSERT( byteCount );
 
@@ -440,15 +449,18 @@ namespace Tac::Render
 #endif
 
 
-#if 1 // TEST
-    const DescriptorBindings descriptorBindings{ CreateBindings( buffer.mResource, buffer.mCreateParams ) };
-    buffer.mSRV = descriptorBindings.mSRV;
-    buffer.mUAV = descriptorBindings.mUAV;
-#endif
-
-      // uhh so like if the allocation could be used for other things, then
-      // Do i even want descriptor bindings? isnt that only useful if the buffer is sent through
-      // a descriptor table? but i think dynamic buffers may be used through root parameters only
+      // The old descriptors can be overwritten, because committing shader variables copies them
+      const DescriptorBindings descriptorBindings{ CreateBindings(
+        BindingsParams
+        {
+          .mResource     { buffer.mResource },
+          .mByteOffset   { ( int )allocation.mResourceOffest },
+          .mByteCount    { unalignedByteCount },
+          .mCreateParams { buffer.mCreateParams },
+          .mOldBindings  { .mSRV{ buffer.mSRV }, .mUAV{ buffer.mUAV } },
+        } ) };
+      buffer.mSRV = descriptorBindings.mSRV;
+      buffer.mUAV = descriptorBindings.mUAV;
     }
 
     for( const UpdateBufferParams& params : paramSpan )

@@ -221,6 +221,20 @@ namespace Tac
         .mOptionalName  { "numgrid_cbuf"},
         .mStackFrame    { TAC_STACK_FRAME },
       }, errors ) };
+
+    // Shared by every grid, since each UpdateBuffer gets its own memory
+    static Render::BufferHandle dataHandle{ renderDevice->CreateBuffer(
+      Render::CreateBufferParams
+      {
+        .mStride        { sizeof( u32 ) },
+        .mUsage         { Render::Usage::Dynamic },
+        .mBinding       { Render::Binding::ShaderResource },
+        .mCpuAccess     { Render::CPUAccess::Write },
+        .mGpuBufferMode { Render::GpuBufferMode::kFormatted },
+        .mGpuBufferFmt  { Render::TexFmt::kR32_uint },
+        .mOptionalName  { "numgrid_data" },
+        .mStackFrame    { TAC_STACK_FRAME },
+      }, errors ) };
     renderContext->SetPrimitiveTopology( Render::PrimitiveTopology::TriangleList );
     renderContext->SetPipeline( pipeline );
 
@@ -240,6 +254,7 @@ namespace Tac
     Render::IBindlessArray* allTextures{ TextureAssetManager::GetBindlessArray() };
 
     cbufShaderVar->SetResource( cbufhandle );
+    textureIndicesShaderVar->SetResource( dataHandle );
     texturesShaderVar->SetBindlessArray( allTextures );
     samplerShaderVar->SetResource( sampler );
 
@@ -280,28 +295,6 @@ namespace Tac
         }
       }
 
-
-      const Render::Usage gridDataUsage
-#if 0
-          { Render::Usage::Dynamic };
-#else
-          { Render::Usage::Default };
-#endif
-
-      const Render::BufferHandle gridDataHandle{ renderDevice->CreateBuffer(
-        Render::CreateBufferParams
-        {
-          .mByteCount     { cpuTextureIndicesByteCount },
-          .mBytes         { cpuTextureIndices },
-          .mStride        { sizeof( u32 ) },
-          .mUsage         { gridDataUsage },
-          .mBinding       { Render::Binding::ShaderResource },
-          .mCpuAccess     { Render::CPUAccess::None },
-          .mGpuBufferMode { Render::GpuBufferMode::kFormatted },
-          .mGpuBufferFmt  { Render::TexFmt::kR32_uint },
-          .mOptionalName  { "numgrid_data" },
-          .mStackFrame    { TAC_STACK_FRAME },
-        }, errors ) };
       const m4& worldFromModel{ numGrid->mEntity->mWorldTransform };
       const m4 clipFromModel{ clipFromWorld * worldFromModel };
       const NumGridCBufData cbufData
@@ -311,24 +304,19 @@ namespace Tac
         .mHeight        { ( u32 )numGrid->mHeight },
       };
 
-      textureIndicesShaderVar->SetResource( gridDataHandle );
       renderContext->UpdateBufferSimple( cbufhandle, cbufData, errors );
-      if constexpr( gridDataUsage == Render::Usage::Dynamic )
-        renderContext->UpdateBufferSimple(
-          gridDataHandle,
-          Render::UpdateBufferParams
-          {
-            .mSrcBytes{ cpuTextureIndices },
-            .mSrcByteCount{ cpuTextureIndicesByteCount },
-          },
-          errors );
+      const Render::UpdateBufferParams updateData
+      {
+        .mSrcBytes     { cpuTextureIndices },
+        .mSrcByteCount { cpuTextureIndicesByteCount },
+      };
+      renderContext->UpdateBuffer( dataHandle, updateData, errors );
       renderContext->CommitShaderVariables();
       renderContext->Draw(
         Render::DrawArgs
         {
           .mVertexCount { 6 * numGrid->mWidth * numGrid->mHeight }, // 6 = 2 * 3 tri verts
         } );
-      renderDevice->DestroyBuffer( gridDataHandle );
     }
 
     renderContext->DebugEventEnd();
