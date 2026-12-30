@@ -147,13 +147,13 @@ namespace Tac
       for( int i{}; i < n; ++i )
       {
         TextBlockDef& def{ sPresentationDef.mTextBlockDefs[ i ] };
-        PushID( ToString( i ) );
+        ImGuiPushID( ToString( i ) );
 
         if( ImGuiSelectable( def.mLaTeX, iSelectedTextBlock == i ) )
           iSelectedTextBlock = i;
 
 
-        PopID();
+        ImGuiPopID();
       }
     }
 

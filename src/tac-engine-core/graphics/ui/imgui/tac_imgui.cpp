@@ -390,19 +390,19 @@ void Tac::ImGuiSetNextWindowSize( v2 size, ImGuiCondition cond )
 }
 void Tac::ImGuiSetNextWindowDisableBG() { ImGuiNextWindow::gNextWindow.mEnableBG = false; }
 
-auto Tac::GetID( StringView label ) -> Tac::ImGuiID
+auto Tac::ImGuiGetID( StringView label ) -> Tac::ImGuiID
 {
   return ImGuiGlobals::mCurrentWindow->GetID( label );
 }
 
-void Tac::PushID( StringView str )
+void Tac::ImGuiPushID( StringView str )
 {
   ImGuiWindow* window{ ImGuiGlobals::mCurrentWindow };
   const ImGuiID id{ window->GetID( str ) };
   window->mIDStack.push_back( id );
 }
 
-void Tac::PopID()
+void Tac::ImGuiPopID()
 {
   ImGuiGlobals::mCurrentWindow->mIDStack.pop_back();
 }

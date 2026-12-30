@@ -232,7 +232,7 @@ namespace Tac
     UI2DDrawData* drawData { window->mDrawData };
     drawData->PushDebugGroup( ShortFixedString::Concat( "ImGuiDragTypeN(", str, ")" ) );
 
-    PushID( str );
+    ImGuiPushID( str );
 
     TAC_ASSERT( n <= 4 );
     const char* ids[]{ "x", "y", "z", "w" };
@@ -240,16 +240,16 @@ namespace Tac
     bool changed {};
     for( int i{}; i < n; ++i )
     {
-      PushID( ids[ i ] );
+      ImGuiPushID( ids[ i ] );
 
       void* value { ( char* )values + ( std::ptrdiff_t )( i * sizeOfT ) };
       changed |= ImguiDragValNoLabel( dragW, value, sizeOfT, getter, setter, mouseHandler );
       ImGuiSameLine();
 
-      PopID();
+      ImGuiPopID();
     }
 
-    PopID();
+    ImGuiPopID();
 
     ImGuiText( str );
     drawData->PopDebugGroup();

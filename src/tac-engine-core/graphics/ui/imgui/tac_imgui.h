@@ -186,9 +186,9 @@ namespace Tac
   void ImGuiSetNextWindowDisableBG();
 
   // TODO: prefix with ImGui
-  auto GetID( StringView ) -> ImGuiID;
-  void PushID( StringView );
-  void PopID();
+  auto ImGuiGetID( StringView ) -> ImGuiID;
+  void ImGuiPushID( StringView );
+  void ImGuiPopID();
 
   //   ImGuiText
 

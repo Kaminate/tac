@@ -49,8 +49,8 @@ namespace Tac
 
   void ModelDebugImguiChangeModel( Model* model )
   {
-    PushID( ToString( model ) );
-    TAC_ON_DESTRUCT( PopID() );
+    ImGuiPushID( ToString( model ) );
+    TAC_ON_DESTRUCT( ImGuiPopID() );
 
     if( ImGuiCollapsingHeader( "Change model" ) || model->mModelPath.empty() )
     {
