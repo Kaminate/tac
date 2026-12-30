@@ -230,8 +230,6 @@ namespace Tac::Render
 
     // D3D11_USAGE_DYNAMIC / GL_STREAM_DRAW / Upload Heap ( D3D12 )
     Dynamic,
-
-    Staging,
   };
 
   enum class CPUAccess
