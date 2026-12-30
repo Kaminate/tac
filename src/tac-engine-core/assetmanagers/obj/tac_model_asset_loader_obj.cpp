@@ -236,7 +236,7 @@ namespace Tac
     const AssetPathStringView assetPath{ params.mPath };
     dynmc Render::VertexDeclarations vertexDeclarations{ params.mOptVtxDecls };
     const StringView name { assetPath.GetFilename() };
-    const String bytes { LoadAssetPath( assetPath, errors ) };
+    TAC_DECL_RET( const String bytes{ LoadAssetPath( assetPath, errors ) } );
     const WavefrontObj wavefrontObj { WavefrontObj::Load( bytes.data(), bytes.size() ) };
     if( vertexDeclarations.empty() )
       vertexDeclarations = WavefrontObjVtxDeclCreator::Create( wavefrontObj );

@@ -220,7 +220,7 @@ namespace Tac
 
     const int nIndexes{ meshData.mIndexes.size() };
     TAC_ASSERT( nIndexes % 3 == 0 );
-    meshData.mNormals.resize( nIndexes );
+    meshData.mNormals.resize( meshData.mPositions.size() );
     struct TriIndexes
     {
       CPUMesh::IndexType i0;
