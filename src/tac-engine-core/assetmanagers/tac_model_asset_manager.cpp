@@ -93,9 +93,10 @@ namespace Tac
     TAC_RAISE_ERROR_IF_RETURN( !meshLoadFunction,
                                String() + "Unknown model file type " + pathExt + " ( " + params.mPath + " )" );
 
-    Mesh* mesh { TAC_NEW Mesh };
-    TAC_CALL_RET( *mesh = meshLoadFunction( params, errors ) );
-    TAC_ASSERT( !mesh->mGPUMesh.mVertexDecls.empty() );
+    TAC_DECL_RET( dynmc Mesh loadedMesh{ meshLoadFunction( params, errors ) } );
+    TAC_ASSERT( !loadedMesh.mGPUMesh.mVertexDecls.empty() );
+
+    Mesh* mesh{ TAC_NEW Mesh( Tac::move( loadedMesh ) ) };
     mesh->mCPUMesh.BuildBVH();
 
     sMeshMap[ hashedValue ] = mesh;
