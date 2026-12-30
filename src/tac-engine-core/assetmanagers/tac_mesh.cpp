@@ -107,6 +107,16 @@ namespace Tac
     mVertexBuffer = {};
   }
 
+  void GPUMesh::ClearBuffers()
+  {
+    for( GPUSubMesh& subMesh : mSubMeshes )
+      subMesh.ClearBuffers();
+
+    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+    renderDevice->DestroyBuffer( mGPUInputLayoutBuffer );
+    mGPUInputLayoutBuffer = {};
+  }
+
   // -----------------------------------------------------------------------------------------------
 
 

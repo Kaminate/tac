@@ -59,7 +59,7 @@ namespace Tac
 
   struct GPUSubMesh
   {
-    void                            ClearBuffers();
+    void ClearBuffers();
 
     Render::PrimitiveTopology       mPrimitiveTopology   {};
     Render::BufferHandle            mVertexBuffer        {};
@@ -72,6 +72,8 @@ namespace Tac
 
   struct GPUMesh
   {
+    void ClearBuffers();
+
     Vector< GPUSubMesh >            mSubMeshes             {};
     Render::VertexDeclarations      mVertexDecls           {};
     Render::BufferHandle            mGPUInputLayoutBuffer  {};

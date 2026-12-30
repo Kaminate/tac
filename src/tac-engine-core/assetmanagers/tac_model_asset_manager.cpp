@@ -115,11 +115,7 @@ namespace Tac
   {
     for( auto& [_, mesh ] : sMeshMap )
     {
-      for( GPUSubMesh& submesh : mesh->mGPUMesh.mSubMeshes )
-      {
-        submesh.ClearBuffers();
-      }
-
+      mesh->mGPUMesh.ClearBuffers();
       TAC_DELETE mesh;
     }
 
