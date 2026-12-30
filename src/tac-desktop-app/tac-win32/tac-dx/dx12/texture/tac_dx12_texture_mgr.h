@@ -25,9 +25,8 @@ namespace Tac::Render
     void UpdateTexture( TextureHandle, UpdateTextureParams, DX12Context*, Errors& );
     void DestroyTexture( TextureHandle );
     auto FindTexture( TextureHandle ) -> DX12Texture*;
-    void TransitionTexture( TextureHandle, DX12TransitionHelper* );
     void SetName( TextureHandle, StringView );
-    void TransitionResource( DX12Resource*, Binding, DX12TransitionHelper* );
+    void RequireState( DX12Texture*, D3D12_RESOURCE_STATES, DX12TransitionHelper* );
 
   private:
     using DX12Textures = Array< DX12Texture, 100 >;
