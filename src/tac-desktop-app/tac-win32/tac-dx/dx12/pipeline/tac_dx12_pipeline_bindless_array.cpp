@@ -150,12 +150,7 @@ namespace Tac::Render
       const TextureHandle textureHandle{ iHandle };
       DX12Texture* texture{ textureMgr->FindTexture( textureHandle ) };
       TAC_ASSERT( texture );
-      const DX12TransitionHelper::Params transitionParams
-      {
-        .mResource    { &texture->mResource },
-        .mStateAfter  { D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE },
-      };
-      transitionHelper.Append( transitionParams );
+      textureMgr->RequireState( texture, D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE, &transitionHelper );
       cpuDescriptor = texture->mSRV.GetValue();
     } break;
 
@@ -163,12 +158,7 @@ namespace Tac::Render
     {
       DX12Buffer* buffer{ bufferMgr->FindBuffer( BufferHandle{ iHandle } ) };
       TAC_ASSERT( buffer );
-      const DX12TransitionHelper::Params transitionParams
-      {
-        .mResource    { &buffer->mResource },
-        .mStateAfter  { D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE },
-      };
-      transitionHelper.Append( transitionParams );
+      bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE, &transitionHelper );
       cpuDescriptor = buffer->mSRV.GetValue();
     } break;
     default: TAC_ASSERT_INVALID_CASE( classification ); break;
