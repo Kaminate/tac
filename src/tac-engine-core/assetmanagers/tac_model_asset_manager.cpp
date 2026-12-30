@@ -90,8 +90,8 @@ namespace Tac
 
     const StringView pathExt{ params.mPath.GetFileExtension() };
     const MeshLoadFunction meshLoadFunction { ModelLoadFunctionFind( pathExt ) };
-    if( !meshLoadFunction )
-      return nullptr;
+    TAC_RAISE_ERROR_IF_RETURN( !meshLoadFunction,
+                               String() + "Unknown model file type " + pathExt + " ( " + params.mPath + " )" );
 
     Mesh* mesh { TAC_NEW Mesh };
     TAC_CALL_RET( *mesh = meshLoadFunction( params, errors ) );
