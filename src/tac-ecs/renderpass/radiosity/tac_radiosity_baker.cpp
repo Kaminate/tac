@@ -230,19 +230,14 @@ namespace Tac
 
   auto PreBakeScene::GetMesh(const Model* model) -> const Mesh*
   {
-    Mesh* mesh{};
-    while( !mesh )
+    Errors errors;
+    const ModelAssetManager::Params getMeshParams
     {
-      Errors errors;
-      const ModelAssetManager::Params getMeshParams
-      {
-        .mPath       { model->mModelPath },
-        .mModelIndex { model->mModelIndex },
-      };
-      mesh = ModelAssetManager::GetMesh( getMeshParams, errors );
-      TAC_ASSERT( !errors );
-      OS::OSThreadSleepMsec( 1 ); // wait for it to load
-    }
+      .mPath       { model->mModelPath },
+      .mModelIndex { model->mModelIndex },
+    };
+    const Mesh* mesh{ ModelAssetManager::GetMesh( getMeshParams, errors ) };
+    TAC_ASSERT( !errors );
     return mesh;
   }
 
@@ -284,6 +279,9 @@ namespace Tac
         continue;
 
       const Mesh* mesh{ GetMesh( model ) };
+      if( !mesh )
+        continue;
+
       const Material* material{ Material::GetMaterial( entity ) };
       const CPUMesh& cpuMesh{ mesh->mCPUMesh };
       const m4 worldTransform{ model->mEntity->mWorldTransform };

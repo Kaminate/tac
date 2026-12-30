@@ -5,7 +5,6 @@
 #include "tac-engine-core/graphics/debug/tac_debug_3d.h"
 #include "tac-engine-core/assetmanagers/tac_model_asset_manager.h"
 #include "tac-engine-core/graphics/color/tac_color_util.h"
-#include "tac-engine-core/os/tac_os.h"
 #include "tac-std-lib/containers/tac_optional.h"
 #include "tac-rhi/render3/tac_render_api.h"
 
@@ -397,24 +396,6 @@ namespace Tac
     }
   }
 
-  static auto WaitForMesh( const Model* model, Errors& errors ) -> dynmc Mesh*
-  {
-    const ModelAssetManager::Params getMeshParams
-    {
-      .mPath       { model->mModelPath },
-      .mModelIndex { model->mModelIndex },
-    };
-
-    for( ;; )
-    {
-      TAC_DECL_RET( Mesh* mesh{ ModelAssetManager::GetMesh( getMeshParams, errors ) } );
-      if( mesh )
-        return mesh;
-
-      OS::OSThreadSleepMsec( 1 );
-    }
-  }
-
   static auto CreateSceneBVH( const World* world, Errors& errors ) -> UniquePtr< SceneBVH >
   {
     UniquePtr< SceneBVH > sceneBVH{ TAC_NEW SceneBVH };
@@ -424,7 +405,14 @@ namespace Tac
       if( !model )
         continue;
 
-      TAC_DECL_RET( Mesh* mesh{ WaitForMesh( model, errors ) } );
+      const ModelAssetManager::Params getMeshParams
+      {
+        .mPath       { model->mModelPath },
+        .mModelIndex { model->mModelIndex },
+      };
+      TAC_DECL_RET( const Mesh* mesh{ ModelAssetManager::GetMesh( getMeshParams, errors ) } );
+      if( !mesh )
+        continue;
 
       const Material* material{ Material::GetMaterial( entity ) };
       const v4 color{ material ? material->mColor : v4( 1, 1, 1, 1 ) };
