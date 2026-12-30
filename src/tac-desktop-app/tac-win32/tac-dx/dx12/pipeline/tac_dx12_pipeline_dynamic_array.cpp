@@ -41,7 +41,7 @@ namespace Tac::Render
       const TextureHandle textureHandle{ iHandle };
       DX12Texture* texture{ textureMgr->FindTexture( textureHandle ) };
       TAC_ASSERT( texture );
-      textureMgr->TransitionResource( &texture->mResource, Binding::ShaderResource, transitionHelper );
+      textureMgr->RequireState( texture, D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE, transitionHelper );
       return texture->mSRV.GetValue();
     }
 
@@ -50,7 +50,7 @@ namespace Tac::Render
       const TextureHandle textureHandle{ iHandle };
       DX12Texture* texture{ textureMgr->FindTexture( textureHandle ) };
       TAC_ASSERT( texture );
-      textureMgr->TransitionResource( &texture->mResource, Binding::UnorderedAccess, transitionHelper );
+      textureMgr->RequireState( texture, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, transitionHelper );
       TAC_ASSERT( texture->mUAV.HasValue() );
       TAC_ASSERT( texture->mResource.GetState() & D3D12_RESOURCE_STATE_UNORDERED_ACCESS );
       return texture->mUAV.GetValue();
@@ -63,9 +63,7 @@ namespace Tac::Render
       TAC_ASSERT_MSG( buffer, "Cannot find buffer " + ToString( iHandle.GetIndex() ) + "!" );
       TAC_ASSERT_MSG( buffer->mResource, bufferMgr->DEBUG_StringifyBuffer( bufferHandle ) + " missing resource!" );
       TAC_ASSERT( buffer->mResource.GetState() & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
-      // [ ] Q: why the fuck is this calling a textureMgr function?
-      //        arent we in the buffermgr?
-      textureMgr->TransitionResource( &buffer->mResource, Binding::ShaderResource, transitionHelper );
+      bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE, transitionHelper );
       return buffer->mSRV.GetValue();
     }
 
@@ -75,9 +73,7 @@ namespace Tac::Render
       const D3D12_RESOURCE_STATES stateBefore{ buffer->mResource.GetState() };
       TAC_ASSERT( buffer );
       TAC_ASSERT( stateBefore & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
-      // [ ] Q: why the fuck is this calling a textureMgr function?
-      //        arent we in the buffermgr?
-      textureMgr->TransitionResource( &buffer->mResource, Binding::UnorderedAccess, transitionHelper );
+      bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, transitionHelper );
       const D3D12_RESOURCE_STATES stateAfter{ buffer->mResource.GetState() };
       TAC_ASSERT( stateAfter & D3D12_RESOURCE_STATE_UNORDERED_ACCESS );
       return buffer->mUAV.GetValue();
@@ -89,9 +85,7 @@ namespace Tac::Render
       TAC_ASSERT( buffer );
       const D3D12_RESOURCE_STATES stateBefore{ buffer->mResource.GetState() };
       TAC_ASSERT( stateBefore & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
-      // [ ] Q: why the fuck is this calling a textureMgr function?
-      //        arent we in the buffermgr?
-      textureMgr->TransitionResource( &buffer->mResource, Binding::ConstantBuffer, transitionHelper );
+      bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, transitionHelper );
       const D3D12_RESOURCE_STATES stateAfter{ buffer->mResource.GetState() };
       TAC_ASSERT( stateAfter & D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER );
       TAC_ASSERT_UNIMPLEMENTED; // ???
