@@ -17,10 +17,7 @@ namespace Tac
 
   static auto GetModelHash( const ModelAssetManager::Params& params ) -> HashValue
   {
-    Hasher hasher;
-    hasher.Eat( Hash( ( StringView )params.mPath ) );
-    hasher.Eat( ( HashValue )params.mModelIndex );
-    return hasher;
+    return Hash( Hash( ( StringView )params.mPath ), ( HashValue )params.mModelIndex );
   }
 
   static void BindlessModelArrayInit()

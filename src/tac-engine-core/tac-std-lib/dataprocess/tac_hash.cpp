@@ -3,26 +3,6 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 
-namespace Tac
-{
-  static auto HashCombine( HashValue a, HashValue b ) -> HashValue
-  {
-    return 37 * a + b;
-  }
-
-  void Hasher::Eat( HashValue v )
-  {
-    mHashValue = HashCombine( mHashValue, v );
-  }
-
-  Hasher::operator HashValue() const
-  {
-    return mHashValue;
-  }
-}
-
-// -----------------------------------------------------------------------------------------------
-
 auto Tac::Hashu32( u32 val ) -> Tac::HashValue
 {
   return 37 * val;
@@ -30,9 +10,7 @@ auto Tac::Hashu32( u32 val ) -> Tac::HashValue
 
 auto Tac::Hashu64( u64 val ) -> Tac::HashValue
 {
-  const HashValue h0{ ( HashValue )( val >> 4 ) };
-  const HashValue h1{ ( HashValue )( val & 0xff ) };
-  return Hash( h0, h1 );
+  return ( HashValue )( ( val * 0x9E3779B97F4A7C15 ) >> 32 ); // Fibonacci hash
 }
 
 auto Tac::Hash( int val ) -> Tac::HashValue
@@ -45,19 +23,13 @@ auto Tac::Hash( u64 val ) -> Tac::HashValue
   return Hashu64( val );
 }
 
-auto Tac::Hash( const char* s ) -> Tac::HashValue
-{
-  Hasher h;
-  while( char c = *s++ )
-    h.Eat( c );
-  return h;
-}
+auto Tac::Hash( const char* s ) -> Tac::HashValue { return Hash( StringView( s ) ); }
 
 auto Tac::Hash( const char* s, int n) -> Tac::HashValue
 {
-  Hasher h;
+  HashValue h{ 2166136261u }; // FNV-1a
   for( int i{}; i < n; ++i )
-    h.Eat( s[ i ] );
+    h = ( h ^ ( u8 )s[ i ] ) * 16777619u;
   return h;
 }
 
@@ -65,56 +37,8 @@ auto Tac::Hash( const StringView s) -> Tac::HashValue { return Hash( s.data(), s
 
 auto Tac::Hash( const String& s) -> Tac::HashValue { return Hash( s.data(), s.size() ); }
 
-auto Tac::Hash( HashValue* v, int n) -> Tac::HashValue
-{
-  Hasher h;
-  for( int i{}; i < n; ++i )
-    h.Eat( v[i] );
-  return h;
-}
-
-auto Tac::Hash( HashValue a ) -> Tac::HashValue
-{
-  // you know, if our input is already hashed, there's no point in hashing it further.
-  // but if our input is just a normal u32, then we should hash it, right?
-  //
-  // so maybe HashValue should be a struct{ u32 } instead of a typedef, so that we can
-  // differentiate hashed vs unhashed u32s.
-  return a;
-}
-
 auto Tac::Hash( HashValue a, HashValue b) -> Tac::HashValue
 {
-  return HashCombine( a, b );
+  const HashValue values[]{ a, b };
+  return Hash( ( const char* )values, sizeof( values ) );
 }
-
-auto Tac::Hash( HashValue a, HashValue b, HashValue c ) -> Tac::HashValue
-{
-  Hasher h;
-  h.Eat( a );
-  h.Eat( b );
-  h.Eat( c );
-  return h;
-}
-
-auto Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d ) -> Tac::HashValue
-{
-  Hasher h;
-  h.Eat( a );
-  h.Eat( b );
-  h.Eat( c );
-  h.Eat( d );
-  return h;
-}
-
-auto Tac::Hash( HashValue a, HashValue b, HashValue c, HashValue d, HashValue e) -> Tac::HashValue
-{
-  Hasher h;
-  h.Eat( a );
-  h.Eat( b );
-  h.Eat( c );
-  h.Eat( d );
-  h.Eat( e );
-  return h;
-}
-

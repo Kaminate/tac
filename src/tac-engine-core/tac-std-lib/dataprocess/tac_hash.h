@@ -33,19 +33,6 @@ namespace Tac
     //return Hashu64( ( u64 )t );
   }
 
-  auto Hash( HashValue*, int ) -> HashValue;
-  auto Hash( HashValue ) -> HashValue;
   auto Hash( HashValue, HashValue ) -> HashValue;
-  auto Hash( HashValue, HashValue, HashValue ) -> HashValue;
-  auto Hash( HashValue, HashValue, HashValue, HashValue ) -> HashValue;
-  auto Hash( HashValue, HashValue, HashValue, HashValue, HashValue ) -> HashValue;
-
-
-  struct Hasher
-  {
-    void Eat( HashValue );
-    operator HashValue() const;
-    HashValue mHashValue {};
-  };
 
 } // namespace Tac

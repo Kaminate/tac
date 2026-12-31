@@ -669,7 +669,7 @@ namespace Tac
     if( sFailedTextures.Contains( textureFilepath ) )
       return LoadState::kFailed;
 
-    return FindLoadingTexture( id ) ? LoadState::kLoading : LoadState::kNotRequested;
+    return FindLoadingTexture( textureFilepath ) ? LoadState::kLoading : LoadState::kNotRequested;
   }
 
   // -----------------------------------------------------------------------------------------------

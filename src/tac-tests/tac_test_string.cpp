@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/algorithm/tac_algorithm.h"
 #include "tac-std-lib/containers/tac_vector.h"
+#include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
@@ -19,6 +20,16 @@ void Tac::StringUnitTest()
     TAC_ASSERT( ToString( 0.0005 ) == "5e-04" ); // Scientific when that's shorter
     TAC_ASSERT( ToString( 0.005 ) == "0.005" );
     TAC_ASSERT( ToString( 1e20 ) == "1e+20" );
+  }
+
+  // Strings are hashed with FNV-1a
+  {
+    TAC_ASSERT( Hash( "a" ) == 0xe40c292c );
+    TAC_ASSERT( Hash( "foobar" ) == 0xbf9cf968 );
+    TAC_ASSERT( Hash( StringView( "foobar" ) ) == Hash( "foobar" ) );
+    TAC_ASSERT( Hash( "texaz.png" ) != Hash( "texc0.png" ) );
+    TAC_ASSERT( Hash( ( HashValue )1, ( HashValue )2 ) != Hash( ( HashValue )2, ( HashValue )1 ) );
+    TAC_ASSERT( Hash( ( u64 )1 << 40 ) != Hash( ( u64 )1 << 41 ) );
   }
 
   // ToShortFixedString matches ToString, without allocating

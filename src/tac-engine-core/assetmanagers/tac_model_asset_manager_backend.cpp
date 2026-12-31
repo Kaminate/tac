@@ -18,10 +18,7 @@ namespace Tac
 
   static auto ModelExtensionHash( MeshFileExt ext ) -> HashValue
   {
-    Hasher hasher;
-    for( char c : ext )
-      hasher.Eat( ToLower( c ) );
-    return hasher;
+    return Hash( ToLower( ext ) );
   }
 }
 

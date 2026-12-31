@@ -47,7 +47,7 @@ namespace Tac
 
   void StringID::Init( const StringView s ) const
   {
-    TAC_ASSERT( !empty() );
+    TAC_ASSERT( !s.empty() );
     DebugSetStringLookup( *this, s );
   }
 
@@ -61,7 +61,7 @@ bool Tac::operator == ( StringID a, StringID b ) { return ( HashValue )a == ( Ha
 auto Tac::StringIDDebugLookup( const StringID stringID ) -> StringView
 {
   if constexpr( kIsDebugMode )
+    return gStringLookup[ stringID % kMaxStringDictionaryEntries ];
+  else
     return "";
-
-  return gStringLookup[ stringID % kMaxStringDictionaryEntries ];
 }
