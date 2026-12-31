@@ -401,40 +401,11 @@ namespace Tac::Render
     int mStartIndex    {};
   };
 
-  struct IBindlessArray
-  {
-    struct Params
-    {
-      HandleType      mHandleType {};
-      Render::Binding mBinding    {};
-    };
-
-    struct Binding
-    {
-      Binding() = default;
-      Binding( int );
-      bool IsValid() const;
-      auto GetIndex() const -> int;
-    private:
-      int mIndex{ -1 };
-    };
-
-    IBindlessArray( Params );
-    virtual ~IBindlessArray() = default;
-    virtual auto Bind( ResourceHandle, Errors& ) -> Binding= 0;
-    virtual void Unbind( Binding ) = 0;
-
-  protected:
-    HandleType      mHandleType {};
-    Render::Binding mBinding    {};
-  };
-
   struct IShaderVar
   {
     virtual ~IShaderVar() = default;
     virtual void SetResource( ResourceHandle )             = 0;
     virtual void SetResourceAtIndex( ResourceHandle, int ) = 0;
-    virtual void SetBindlessArray( IBindlessArray* )       = 0;
   };
 
   struct CreateSamplerParams
@@ -582,8 +553,6 @@ namespace Tac::Render
     virtual auto ReadTextureSync( ReadTextureParams, Errors& ) -> ReadTextureOutput = 0;
     virtual auto GetBindlessIndex( ResourceHandle ) -> int                        = 0;
     virtual auto CreateRenderContext( Errors& ) -> IContext::Scope                = 0;
-    virtual auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray* = 0;
-    virtual void DestroyBindlessArray( IBindlessArray* )                          = 0;
   };
 }
 

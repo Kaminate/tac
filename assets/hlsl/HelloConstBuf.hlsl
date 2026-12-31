@@ -41,7 +41,6 @@ struct MyCBufType
   uint   mVertexBufferIndex;
 };
 
-ByteAddressBuffer            BufferTable[] : register( t0, space0 );
 ConstantBuffer< MyCBufType > MyCBufInst    : register( b0 );
 
 VSOutput VSMain( uint vertexID : SV_VertexID )
@@ -50,7 +49,8 @@ VSOutput VSMain( uint vertexID : SV_VertexID )
   const uint   mVertexBufferIndex = MyCBufInst.mVertexBufferIndex;
 
   const uint byteOffset = sizeof( Vertex ) * vertexID;
-  const Vertex vertex = BufferTable[ mVertexBufferIndex ].Load < Vertex >( byteOffset );
+  ByteAddressBuffer vertexBuffer = ResourceDescriptorHeap[ mVertexBufferIndex ];
+  const Vertex vertex = vertexBuffer.Load < Vertex >( byteOffset );
 
   VSOutput result;
   result.mVSPosition = NDCSpacePosition4( mul( world, float4( vertex.mPosition, 1 ) ) );

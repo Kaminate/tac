@@ -6,8 +6,6 @@
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-engine-core/window/tac_app_window_api.h"
 
-#define TAC_HELLO_BINDLESS() 1
-
 namespace Tac
 {
   // -----------------------------------------------------------------------------------------------
@@ -104,32 +102,8 @@ namespace Tac
     };
     mPipeline = renderDevice->CreatePipeline( pipelineParams, errors );
 
-
-
-    const Render::IBindlessArray::Params bindlessArrayParams
-    {
-      .mHandleType { Render::HandleType::kBuffer },
-      .mBinding    { Render::Binding::ShaderResource },
-    };
-
-    mShaderVtxBufs = renderDevice->GetShaderVariable( mPipeline, "BufferTable" );
-#if TAC_HELLO_BINDLESS()
-    mBindlessArray = renderDevice->CreateBindlessArray( bindlessArrayParams );
-    mShaderVtxBufs->SetBindlessArray( mBindlessArray );
-    TAC_CALL( mBindlessVtxBufBinding = mBindlessArray->Bind( mVtxBuf, errors ) );
-#else
-    mShaderVtxBufs->SetResourceAtIndex( mVtxBuf, 0 );
-#endif
-
     mShaderConstantBuffer = renderDevice->GetShaderVariable( mPipeline, "MyCBufInst" );
     mShaderConstantBuffer->SetResource( mConstantBuf );
-  }
-
-  void HelloConstBuf::Uninit()
-  {
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    renderDevice->DestroyBindlessArray( mBindlessArray );
-    mBindlessArray = nullptr;
   }
 
   void HelloConstBuf::Render( RenderParams renderParams, Errors& errors )
@@ -149,21 +123,12 @@ namespace Tac
     const v4 clearColor{ 0.5f, 0.8f, 1, 0 };
     const Render::DrawArgs drawArgs { .mVertexCount { mVtxCount }, };
 
-#if TAC_HELLO_BINDLESS()
-    TAC_ASSERT( mBindlessVtxBufBinding.IsValid() );
-#endif
-
     const float translateX{ ( float )Sin( renderParams.mGameTime.mSeconds / 2.0f ) / 2.0f };
     const m4 world{ m4::Translate( v3( translateX, 0, 0 ) ) };
     const MyCBufType cbuf
     {
       .mWorld             { world },
-
-#if TAC_HELLO_BINDLESS()
-      .mVertexBufferIndex { ( u32 )mBindlessVtxBufBinding.GetIndex() },
-#else
-      .mVertexBufferIndex {},
-#endif
+      .mVertexBufferIndex { ( u32 )renderDevice->GetBindlessIndex( mVtxBuf ) },
     };
 
     TAC_DECL( Render::IContext::Scope renderContext{

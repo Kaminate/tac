@@ -363,16 +363,6 @@ namespace Tac::Render
     return { context };
   }
 
-  auto DX12Device::CreateBindlessArray( IBindlessArray::Params params ) -> IBindlessArray*
-  {
-    return TAC_NEW BindlessArray(params);
-  }
-
-  void DX12Device::DestroyBindlessArray( IBindlessArray* bindlessArray )
-  {
-    TAC_DELETE bindlessArray;
-  }
-
   auto DX12Device::CreateTexture( CreateTextureParams params, Errors& errors ) -> TextureHandle
   {
     return DX12Renderer::sRenderer.mTexMgr.CreateTexture( params, errors );

@@ -23,7 +23,6 @@ namespace Tac::Render
     {
       void SetResource( ResourceHandle ) override;
       void SetResourceAtIndex( ResourceHandle, int ) override;
-      void SetBindlessArray( IBindlessArray* ) override;
       auto GetName() const -> StringView;
       auto GetRootParameterBinding() const -> RootParameterBinding*;
       int            mRootParameterIndex;

@@ -44,34 +44,12 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  void RootParameterBinding::SetFence( FenceSignal fenceSignal )
-  {
-    // | commented out because now its part of dx12descriptorcache
-    // |
-    // v
-    //if( mType == Type::kDynamicArray )
-    //{
-    //  mPipelineDynamicArray.SetFence( fenceSignal );
-    //}
-    if( mType == Type::kBindlessArray )
-    {
-      // todo: cleanup
-      BindlessArray* bindlessArray{ ( BindlessArray* )mBindlessArray };
-      bindlessArray->SetFenceSignal( fenceSignal );
-      return;
-    }
-  }
-
   void RootParameterBinding::CommitAsDescriptorTable( CommitParams commitParams)
   {
     switch( mType )
     {
     case Type::kDynamicArray:
       mPipelineDynamicArray.Commit( commitParams );
-      break;
-    case Type::kBindlessArray :
-      // gross gross gross gross gross gross gross gross 
-      ( ( BindlessArray* )mBindlessArray )->Commit( commitParams );
       break;
     default:
       TAC_ASSERT_INVALID_CASE( mType );

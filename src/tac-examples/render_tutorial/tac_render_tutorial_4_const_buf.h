@@ -12,7 +12,6 @@ namespace Tac
 
   protected:
     void Init( Errors& ) override;
-    void Uninit() override;
     void Render( RenderParams, Errors& ) override;
 
     WindowHandle                    mWindowHandle          {};
@@ -22,10 +21,7 @@ namespace Tac
     Render::PipelineHandle          mPipeline              {};
     Render::TexFmt                  mColorFormat           {};
     Render::TexFmt                  mDepthFormat           {};
-    Render::IShaderVar*             mShaderVtxBufs         {};
     Render::IShaderVar*             mShaderConstantBuffer  {};
-    Render::IBindlessArray*         mBindlessArray         {};
-    Render::IBindlessArray::Binding mBindlessVtxBufBinding {};
     int                             mVtxCount              {};
   };
 } // namespace Tac

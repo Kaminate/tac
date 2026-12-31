@@ -49,17 +49,6 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  IBindlessArray::IBindlessArray( Params params )
-    : mHandleType{ params.mHandleType }
-    , mBinding{ params.mBinding }
-  {
-  }
-  IBindlessArray::Binding::Binding( int index ) : mIndex{ index } {}
-  bool IBindlessArray::Binding::IsValid() const         { return mIndex != Binding{}.mIndex; }
-  auto IBindlessArray::Binding::GetIndex() const -> int { return mIndex; }
-
-  // -----------------------------------------------------------------------------------------------
-
   void RenderApi::Init( InitParams params, Errors& errors )
   {
     TAC_UNUSED_PARAMETER( errors );

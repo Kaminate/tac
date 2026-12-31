@@ -97,13 +97,6 @@ namespace Tac::Render
 
     mState.mDescriptorCache.SetFence( fenceSignal );
 
-    DX12PipelineMgr* pipelineMgr{ &renderer->mPipelineMgr };
-    TAC_ASSERT( pipelineMgr );
-    for( PipelineHandle pipelineHandle : mState.mPipelinesTouched )
-      if( DX12Pipeline* pipeline{ pipelineMgr->FindPipeline( pipelineHandle ) } )
-        for( RootParameterBinding& binding : pipeline->mPipelineBindCache )
-          binding.SetFence( fenceSignal );
-
     commandAllocatorPool->Retire( mCommandAllocator, fenceSignal );
     mCommandAllocator = {};
     mGPUUploadAllocator.FreeAll( fenceSignal );
@@ -292,7 +285,6 @@ namespace Tac::Render
                         : &CmdList::SetGraphicsRootSignature ) )( rootSignature );
     mState.mPipeline = h;
     mState.mIsCompute = pipeline->mIsCompute;
-    mState.mPipelinesTouched.push_back( h );
   }
 
   void DX12Context::ClearColor( TextureHandle h, v4 values )
