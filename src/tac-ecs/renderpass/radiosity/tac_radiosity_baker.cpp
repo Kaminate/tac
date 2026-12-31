@@ -283,7 +283,7 @@ namespace Tac
         continue;
 
       const Material* material{ Material::GetMaterial( entity ) };
-      const CPUMesh& cpuMesh{ mesh->mCPUMesh };
+      const CPUMesh& cpuMesh{ *mesh->GetCPUMesh() };
       const m4 worldTransform{ model->mEntity->mWorldTransform };
 
       const PatchPowers patchPowers{ [ & ]()

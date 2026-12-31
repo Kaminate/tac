@@ -176,7 +176,6 @@ namespace Tac
     {
       .mPath        { model->mModelPath },
       .mModelIndex  { model->mModelIndex },
-      .mOptVtxDecls { m3DVertexFormatDecls },
     };
     return ModelAssetManager::GetMesh( meshParams, errors );
   }
@@ -224,9 +223,11 @@ namespace Tac
                                           Errors& errors )
   {
     TAC_UNUSED_PARAMETER( viewId );
-    TAC_DECL( const Mesh* mesh{ LoadModel( model, errors ) } );
+    TAC_DECL( Mesh* mesh{ LoadModel( model, errors ) } );
     if( !mesh )
       return;
+
+    TAC_DECL( const GPUMesh* gpuMesh{ mesh->GetGPUMesh( m3DVertexFormatDecls, errors ) } );
 
     FixedVector< Render::TextureHandle, Render::CBufferLights::TAC_MAX_SHADER_LIGHTS > shadowMaps;
     Render::CBufferLights cBufferLights;
@@ -271,7 +272,7 @@ namespace Tac
     //mShaderMeshLinearSampler->SetSampler( mSamplerLinear );
     mShaderMeshShadowSampler->SetResource( sSamplers.GetSampler( Render::Filter::Point ) );
 
-    for( const GPUSubMesh& subMesh : mesh->mGPUMesh.mSubMeshes )
+    for( const GPUSubMesh& subMesh : gpuMesh->mSubMeshes )
     {
       const ShortFixedString groupName{
         ShortFixedString::Concat( model->mEntity->mName, " ", subMesh.mName ) };

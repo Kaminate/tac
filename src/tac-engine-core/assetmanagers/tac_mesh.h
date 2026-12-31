@@ -30,37 +30,54 @@ namespace Tac
     };
   };
 
+  struct CPUSubMesh
+  {
+    String mName        {};
+    int    mFirstVertex {};
+    int    mVertexCount {};
+    int    mFirstIndex  {};
+    int    mIndexCount  {};
+  };
+
   // Modelspace, mBVH points into mPositions/mIndexes
   struct CPUMesh
   {
+    using IndexType = u32;
+
     CPUMesh();
     CPUMesh( CPUMesh&& ) noexcept;
     ~CPUMesh();
-    auto operator = ( CPUMesh&& ) noexcept -> CPUMesh&;
 
     void BuildBVH();
 
     auto GetTriangleCount() const -> int;
-    auto GetTriangle( int iTri ) const -> Triangle; // modelspace
+    auto GetTriangle( int iTri ) const -> Triangle;
     auto Raycast_modelspace( const Ray& ray_modelspace ) const -> MeshRaycast::Result;
     auto Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result;
 
-    // Topology assumed to be triangle list
-    using IndexType = u32;
-    Vector< v4 >        mPositions; // w is 1
-    Vector< v2 >        mTexCoords;
-    Vector< v3 >        mNormals;
-    Vector< v3 >        mTangents;
-    Vector< v3 >        mBitangents;
-    Vector< IndexType > mIndexes;
+    // Attributes that this mesh doesn't have are set to 0
+    auto PackVertices( const CPUSubMesh&, const Render::VertexDeclarations& ) const -> Vector< char >;
 
+    // Relative to the submesh's first vertex
+    auto PackIndexes( const CPUSubMesh& ) const -> Vector< IndexType >;
+
+    auto operator = ( CPUMesh&& ) noexcept -> CPUMesh&;
+
+    static const Render::PrimitiveTopology sTopology{ Render::PrimitiveTopology::TriangleList };
+
+    Vector< v4 >                    mPositions; // (x, y, z, 1)
+    Vector< v2 >                    mTexCoords;
+    Vector< v3 >                    mNormals;
+    Vector< v3 >                    mTangents;
+    Vector< v3 >                    mBitangents;
+    Vector< v4 >                    mColors;
+    Vector< IndexType >             mIndexes;
+    Vector< CPUSubMesh >            mSubMeshes;
     UniquePtr< tinybvh::impl::BVH > mBVH;
   };
 
   struct GPUSubMesh
   {
-    void ClearBuffers();
-
     Render::PrimitiveTopology       mPrimitiveTopology   {};
     Render::BufferHandle            mVertexBuffer        {};
     Render::BufferHandle            mIndexBuffer         {};
@@ -82,8 +99,24 @@ namespace Tac
 
   struct Mesh
   {
-    GPUMesh mGPUMesh{};
-    CPUMesh mCPUMesh{};
+    Mesh() = default;
+    explicit Mesh( CPUMesh&& );
+
+    auto GetCPUMesh() const -> const CPUMesh* { return &mCPUMesh; }
+
+    // Returns a GPUMesh contining lazy-init gpu bufs of the given vtx decl.
+    // If non are provided, uses all available mesh attributes
+    auto GetGPUMesh( Render::VertexDeclarations, Errors& ) -> const GPUMesh*;
+
+    void ClearBuffers();
+
+  private:
+    auto CreateGPUMesh( const Render::VertexDeclarations&, Errors& ) const -> GPUMesh;
+
+    using GPUMeshes = FixedVector< GPUMesh, 8 >;
+
+    CPUMesh   mCPUMesh;
+    GPUMeshes mGPUMeshes; // 1 GPUMesh per vtx decl
   };
 
 } // namespace Tac

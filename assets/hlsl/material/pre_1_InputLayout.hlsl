@@ -9,6 +9,7 @@ enum class Attribute
   Color,
   BoneIndex,
   BoneWeight,
+  Tangent,
   Coeffs,
   Count
 };

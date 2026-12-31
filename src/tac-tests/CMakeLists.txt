@@ -3,6 +3,7 @@ add_executable( TacTests
   tac_tests_main.cpp
   tac_test_containers.cpp
   tac_test_math.cpp
+  tac_test_mesh.cpp
   tac_test_meta.cpp
   tac_test_rhi.cpp
   tac_test_scene_bvh.cpp

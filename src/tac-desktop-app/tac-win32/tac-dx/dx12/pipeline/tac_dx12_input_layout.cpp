@@ -18,6 +18,7 @@ namespace Tac::Render
     case Attribute::Color:      return "COLOR";
     case Attribute::BoneIndex:  return "BONEINDEX";
     case Attribute::BoneWeight: return "BONEWEIGHT";
+    case Attribute::Tangent:    return "TANGENT";
     case Attribute::Coeffs:     return "COEFFS";
     default: TAC_ASSERT_INVALID_CASE( attribType ); return nullptr;
     }

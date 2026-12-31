@@ -105,6 +105,8 @@ namespace Tac::Render
     BoneWeight,
     Tangent,
     Coeffs,
+    First = Position,
+    Last = Coeffs,
   };
 
   // Must mirror the enum in inputlayout.hlsl
@@ -135,6 +137,7 @@ namespace Tac::Render
     static auto GetVector2() -> VertexAttributeFormat;
     static auto GetVector3() -> VertexAttributeFormat;
     static auto GetVector4() -> VertexAttributeFormat;
+    bool operator == ( const VertexAttributeFormat& ) const = default;
 
     int           mElementCount        {};
     int           mPerElementByteCount {};
@@ -143,6 +146,8 @@ namespace Tac::Render
 
   struct VertexDeclaration
   {
+    bool operator == ( const VertexDeclaration& ) const = default;
+
     Attribute             mAttribute         { Attribute::Unknown };
     VertexAttributeFormat mFormat            {};
 

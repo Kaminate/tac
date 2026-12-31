@@ -264,9 +264,9 @@ namespace Tac
 
     ImGuiDragInt( "model index", &model->mModelIndex );
     static int iSelectedSubmesh { -1 };
-    for( const GPUSubMesh& subMesh : mesh->mGPUMesh.mSubMeshes )
+    for( const CPUSubMesh& subMesh : mesh->GetCPUMesh()->mSubMeshes )
     {
-      const int iSubMesh { ( int )( &subMesh - mesh->mGPUMesh.mSubMeshes.data() ) };
+      const int iSubMesh { ( int )( &subMesh - mesh->GetCPUMesh()->mSubMeshes.data() ) };
       const bool selected { iSubMesh == iSelectedSubmesh };
 
       const ShortFixedString str{ ShortFixedString::Concat( "submesh ",
@@ -278,9 +278,9 @@ namespace Tac
         iSelectedSubmesh = iSubMesh;
     }
 
-    if( ( unsigned )iSelectedSubmesh < ( unsigned )mesh->mGPUMesh.mSubMeshes.size() )
+    if( ( unsigned )iSelectedSubmesh < ( unsigned )mesh->GetCPUMesh()->mSubMeshes.size() )
     {
-      const GPUSubMesh& subMesh { mesh->mGPUMesh.mSubMeshes[ iSelectedSubmesh ] };
+      const CPUSubMesh& subMesh { mesh->GetCPUMesh()->mSubMeshes[ iSelectedSubmesh ] };
 
       ImGuiIndent();
       ImGuiText( subMesh.mName );

@@ -38,10 +38,10 @@ namespace Tac
 
   void SceneBVH::AddInstance( const Mesh* mesh, const m4& worldTransform, const v4& color )
   {
-    if( !mesh->mCPUMesh.GetTriangleCount() )
+    if( !mesh->GetCPUMesh()->GetTriangleCount() )
       return;
 
-    TAC_ASSERT( mesh->mCPUMesh.mBVH );
+    TAC_ASSERT( mesh->GetCPUMesh()->mBVH );
 
     dynmc bool worldTransformInvExists{};
     const m4 worldTransformInv{ m4::Inverse( worldTransform, &worldTransformInvExists ) };
@@ -71,7 +71,7 @@ namespace Tac
       blasInstance.blasIdx = ( u32 )i;
 
       // const_cast< sigh >
-      mImpl->mBLASes[ i ] = const_cast< tinybvh::BVH* >( instance.mMesh->mCPUMesh.mBVH.Get() );
+      mImpl->mBLASes[ i ] = const_cast< tinybvh::BVH* >( instance.mMesh->GetCPUMesh()->mBVH.Get() );
 
       // same layout (no transpose needed)
       MemCpy( &blasInstance.transform, &instance.mTransform, sizeof( m4 ) );
@@ -110,7 +110,7 @@ namespace Tac
   {
     TAC_ASSERT( intersection.IsValid() );
     const BVHInstance& instance{ mImpl->mInstances[ intersection.mInstanceIndex ] };
-    const CPUMesh& meshData{ instance.mMesh->mCPUMesh };
+    const CPUMesh& meshData{ *instance.mMesh->GetCPUMesh() };
 
     const int i0{ ( int )meshData.mIndexes[ intersection.mTriangleIndex * 3 + 0 ] };
     const int i1{ ( int )meshData.mIndexes[ intersection.mTriangleIndex * 3 + 1 ] };

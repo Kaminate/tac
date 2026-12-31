@@ -36,7 +36,7 @@ namespace Tac
   static Render::BufferHandle          sBufferPerObj             {};
   static Render::IShaderVar*           sShaderPerFrame           {};
   static Render::IShaderVar*           sShaderPerObj             {};
-  static Mesh*                         sArrow                    {};
+  static const GPUMesh*                sArrow                    {};
 
   static auto GetProj( WindowHandle viewHandle, const Camera* camera ) -> m4
   {
@@ -233,7 +233,7 @@ namespace Tac
     {
       TAC_CALL( WidgetRendererUpdatePerObject( renderContext, i, errors ) );
       renderContext->CommitShaderVariables();
-      for( const GPUSubMesh& subMesh : sArrow->mGPUMesh.mSubMeshes )
+      for( const GPUSubMesh& subMesh : sArrow->mSubMeshes )
       {
         const Render::DrawArgs drawArgs{ .mIndexCount { subMesh.mIndexCount }, };
         renderContext->SetPrimitiveTopology( subMesh.mPrimitiveTopology );
@@ -249,13 +249,9 @@ namespace Tac
     Render::IDevice* renderDevice { Render::RenderApi::GetRenderDevice() };
     TAC_CALL( s3DShader = renderDevice->CreateProgram( GetProgramParams3DTest(), errors ) );
     TAC_CALL( s3DPipeline = renderDevice->CreatePipeline( WidgetRendererGetPipelineParams(), errors ) );
-    const Render::VertexDeclarations m3DvertexFormatDecls{ GetVtxDecls3D() };
-    TAC_CALL( sArrow = ModelAssetManager::GetMesh(
-      ModelAssetManager::Params
-      {
-        .mPath        { "assets/editor/arrow.gltf" },
-        .mOptVtxDecls { m3DvertexFormatDecls },
-      }, errors ) );
+    const ModelAssetManager::Params arrowParams{ .mPath{ "assets/editor/arrow.gltf" } };
+    TAC_DECL( Mesh* arrowMesh{ ModelAssetManager::GetMesh( arrowParams, errors ) } );
+    TAC_CALL( sArrow = arrowMesh->GetGPUMesh( GetVtxDecls3D(), errors ) );
     TAC_CALL( sBufferPerFrame = renderDevice->CreateBuffer( GetPerFrameParams(), errors ) );
     TAC_CALL( sBufferPerObj = renderDevice->CreateBuffer( GetPerObjParams(), errors ) );
     sShaderPerFrame = renderDevice->GetShaderVariable( s3DPipeline, "perFrame" );

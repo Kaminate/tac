@@ -36,6 +36,7 @@ namespace Tac
 
   // tac_test_wavefront_obj.cpp
   void WavefrontObjUnitTest();
+  void MeshUnitTest();
 
   // tac_test_scene_bvh.cpp
   void SceneBVHUnitTest();

@@ -51,19 +51,6 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  // Only need the position for picking
-  static auto GetPosOnlyVtxDecls() -> Render::VertexDeclarations
-  {
-    const Render::VertexDeclaration posDecl
-    {
-      .mAttribute         { Render::Attribute::Position },
-      .mFormat            { Render::VertexAttributeFormat::GetVector3() },
-    };
-    Render::VertexDeclarations m3DvertexFormatDecls;
-    m3DvertexFormatDecls.push_back( posDecl );
-    return m3DvertexFormatDecls;
-  }
-
   static auto MousePickingEntityLight( const Light* light ) -> RaycastResult
   {
     const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
@@ -83,7 +70,7 @@ namespace Tac
     TAC_DECL_RET( const Mesh * mesh{ MeshPresentation::GetModelMesh( model, errors ) } );
     if( mesh )
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
-        mesh->mCPUMesh.Raycast_worldspace( ray_worldspace, model->mEntity->mWorldTransform ) };
+        mesh->GetCPUMesh()->Raycast_worldspace( ray_worldspace, model->mEntity->mWorldTransform ) };
         meshRaycastResult_worldspace.IsValid() )
         return RaycastResult{ .mHit { true }, .mT { meshRaycastResult_worldspace.mT }, };
     return {};
@@ -141,7 +128,7 @@ namespace Tac
       const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
       const m4 gizmoWorldMatrix{ GizmoMgr::WidgetRendererGetAxisWorld( i ) };
       if( const MeshRaycast::Result meshRaycastResult_worldspace{
-        mArrow->mCPUMesh.Raycast_worldspace( mouseRay_worldspace, gizmoWorldMatrix ) };
+        mArrow->GetCPUMesh()->Raycast_worldspace( mouseRay_worldspace, gizmoWorldMatrix ) };
         meshRaycastResult_worldspace.IsValid() )
       {
         if( pickData.IsNewClosest( meshRaycastResult_worldspace.mT ) )
@@ -220,12 +207,7 @@ namespace Tac
 
   void CreationMousePicking::Init( Errors& errors )
   {
-    const Render::VertexDeclarations m3DvertexFormatDecls{ GetPosOnlyVtxDecls() };
-    const ModelAssetManager::Params meshParams
-    {
-      .mPath        { "assets/editor/arrow.gltf" },
-      .mOptVtxDecls { m3DvertexFormatDecls },
-    };
+    const ModelAssetManager::Params meshParams{ .mPath{ "assets/editor/arrow.gltf" } };
     TAC_CALL( mArrow = ModelAssetManager::GetMesh( meshParams, errors ) );
   }
 

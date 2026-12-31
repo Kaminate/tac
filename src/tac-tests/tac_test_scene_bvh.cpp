@@ -40,8 +40,7 @@ namespace Tac
         meshData.mPositions.push_back( v4( center + RandomPoint( 0.4f ), 1 ) );
       }
     }
-    meshData.BuildBVH();
-    return meshData; // the BVH must still work after being moved
+    return meshData;
   }
 
   static auto GetWorldspaceTriangle( const TestInstance& instance, int iTri ) -> Triangle
@@ -148,7 +147,7 @@ void Tac::SceneBVHUnitTest()
     sceneBVH.Build();
     TAC_ASSERT( !sceneBVH.GetInstanceCount() );
     TAC_ASSERT( !sceneBVH.Intersect( Ray{ .mDirection{ 0, 0, 1 } } ).IsValid() );
-    TAC_ASSERT( !emptyMesh.mCPUMesh.Raycast_modelspace( Ray{ .mDirection{ 0, 0, 1 } } ).IsValid() );
+    TAC_ASSERT( !emptyMesh.GetCPUMesh()->Raycast_modelspace( Ray{ .mDirection{ 0, 0, 1 } } ).IsValid() );
   }
 
   const m4 transforms[]
@@ -164,7 +163,7 @@ void Tac::SceneBVHUnitTest()
   const int nMeshes{ 3 };
   Mesh meshes[ nMeshes ]; // pointed to by sceneBVH
   for( Mesh& mesh : meshes )
-    mesh.mCPUMesh = MakeTriangleSoup( 50 );
+    mesh = Mesh( MakeTriangleSoup( 50 ) ); // the BVH must still work after being moved
 
   SceneBVH sceneBVH;
   sceneBVH.AddInstance( &emptyMesh, m4::Identity(), v4( -1, 0, 0, 1 ) ); // gets skipped
@@ -175,7 +174,7 @@ void Tac::SceneBVHUnitTest()
     const int iInstance{ instances.size() };
     const Mesh& mesh{ meshes[ iInstance % nMeshes ] };
     sceneBVH.AddInstance( &mesh, transform, v4( ( float )iInstance, 0, 0, 1 ) );
-    instances.push_back( TestInstance{ .mCPUMesh{ &mesh.mCPUMesh }, .mTransform{ transform } } );
+    instances.push_back( TestInstance{ .mCPUMesh{ mesh.GetCPUMesh() }, .mTransform{ transform } } );
   }
   sceneBVH.Build();
   TestInstanceBounds( sceneBVH, instances );

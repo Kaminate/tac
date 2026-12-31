@@ -265,11 +265,11 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    for( const int i : mesh->mCPUMesh.mIndexes )
+    for( const int i : mesh->GetCPUMesh()->mIndexes )
     {
-      const v3 p_model{ mesh->mCPUMesh.mPositions[ i ].xyz() };
+      const v3 p_model{ mesh->GetCPUMesh()->mPositions[ i ].xyz() };
       const v3 p_world{ ( transform * v4( p_model, 1.0f ) ).xyz() };
-      const v3 n_model{ mesh->mCPUMesh.mNormals[ i ] };
+      const v3 n_model{ mesh->GetCPUMesh()->mNormals[ i ] };
       const v3 n_world{ ( transform * v4( n_model, 0.0f ) ).xyz() };
 
       drawData->DebugDraw3DLine( p_world,
@@ -306,7 +306,7 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    const CPUMesh& cpuMesh{ mesh->mCPUMesh };
+    const CPUMesh& cpuMesh{ *mesh->GetCPUMesh() };
 
     const int ii{ sVisualizeFrameIndex };
     if( ii < 0 || ii >= cpuMesh.mIndexes.size() )
@@ -376,19 +376,19 @@ namespace Tac
 
     const m4 transform{ sVisualizeModelSpace ? m4::Identity() : model->mEntity->mWorldTransform };
 
-    for( int ii{}; ii <  mesh->mCPUMesh.mIndexes.size(); ii += 3 )
+    for( int ii{}; ii <  mesh->GetCPUMesh()->mIndexes.size(); ii += 3 )
     {
       if( sVisualizeSpeficicTriangle >= 0 )
         if( int iTri = ii / 3;
             iTri != sVisualizeSpeficicTriangle )
           continue;
 
-      const int i0{ ( int )mesh->mCPUMesh.mIndexes[ ii + 0 ] };
-      const int i1{ ( int )mesh->mCPUMesh.mIndexes[ ii + 1 ] };
-      const int i2{ ( int )mesh->mCPUMesh.mIndexes[ ii + 2 ] };
-      const v4 p0_model{ mesh->mCPUMesh.mPositions[ i0 ] };
-      const v4 p1_model{ mesh->mCPUMesh.mPositions[ i1 ] };
-      const v4 p2_model{ mesh->mCPUMesh.mPositions[ i2 ] };
+      const int i0{ ( int )mesh->GetCPUMesh()->mIndexes[ ii + 0 ] };
+      const int i1{ ( int )mesh->GetCPUMesh()->mIndexes[ ii + 1 ] };
+      const int i2{ ( int )mesh->GetCPUMesh()->mIndexes[ ii + 2 ] };
+      const v4 p0_model{ mesh->GetCPUMesh()->mPositions[ i0 ] };
+      const v4 p1_model{ mesh->GetCPUMesh()->mPositions[ i1 ] };
+      const v4 p2_model{ mesh->GetCPUMesh()->mPositions[ i2 ] };
       const v3 p0_world{ ( transform * p0_model ).xyz() };
       const v3 p1_world{ ( transform * p1_model ).xyz() };
       const v3 p2_world{ ( transform * p2_model ).xyz() };

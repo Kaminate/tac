@@ -190,13 +190,14 @@ namespace Tac
 
     const ModelAssetManager::Params meshParams
     {
-      .mPath        { "assets/editor/Box.gltf"},
-      .mOptVtxDecls { mVertexDecls},
+      .mPath { "assets/editor/Box.gltf" },
     };
 
     TAC_DECL( Mesh * boxMesh{ ModelAssetManager::GetMesh( meshParams, errors ) } );
     if( !boxMesh )
       return;
+
+    TAC_DECL( const GPUMesh* boxGPUMesh{ boxMesh->GetGPUMesh( mVertexDecls, errors ) } );
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
     const Render::IDevice::Info renderDeviceInfo{ renderDevice->GetInfo() };
@@ -226,8 +227,8 @@ namespace Tac
       .mProj{ proj },
     };
 
-    TAC_ASSERT( !boxMesh->mGPUMesh.mSubMeshes.empty() );
-    const GPUSubMesh* subMesh{ &boxMesh->mGPUMesh.mSubMeshes[ 0 ] };
+    TAC_ASSERT( !boxGPUMesh->mSubMeshes.empty() );
+    const GPUSubMesh* subMesh{ &boxGPUMesh->mSubMeshes[ 0 ] };
 
     const Render::UpdateBufferParams updatePerFrame
     {

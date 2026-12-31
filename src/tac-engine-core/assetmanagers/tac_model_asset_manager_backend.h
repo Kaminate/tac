@@ -6,7 +6,7 @@
 
 namespace Tac
 {
-  using MeshLoadFunction = Mesh( * )( ModelAssetManager::Params, Errors& );
+  using MeshLoadFunction = CPUMesh( * )( ModelAssetManager::Params, Errors& );
   using MeshFileExt = StringView;
 
   void ModelLoadFunctionRegister( MeshLoadFunction, MeshFileExt );

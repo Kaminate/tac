@@ -246,18 +246,19 @@ namespace Tac
     Errors& errors{ mErrors };
     const ModelAssetManager::Params meshParams
     {
-      .mPath         { model->mModelPath },
-      .mModelIndex   { model->mModelIndex },
-      .mOptVtxDecls  { mVertexDeclarations },
+      .mPath       { model->mModelPath },
+      .mModelIndex { model->mModelIndex },
     };
 
     Mesh* mesh{ ModelAssetManager::GetMesh( meshParams, errors ) };
     if( !mesh )
       return;
 
+    TAC_DECL( const GPUMesh* gpuMesh{ mesh->GetGPUMesh( mVertexDeclarations, errors ) } );
+
     TAC_CALL( UpdatePerObjConstantBuffer( renderContext, model, errors ) );
 
-    for( const GPUSubMesh& subMesh : mesh->mGPUMesh.mSubMeshes )
+    for( const GPUSubMesh& subMesh : gpuMesh->mSubMeshes )
     {
       TAC_RENDER_GROUP_BLOCK( renderContext,  subMesh.mName );
       const Render::DrawArgs drawArgs

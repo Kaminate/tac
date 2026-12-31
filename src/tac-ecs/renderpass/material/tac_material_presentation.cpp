@@ -50,8 +50,8 @@ namespace Tac
     {
       const Entity*                 mEntity         {};
       const Model*                  mModel          {};
-      const Mesh*                   mMesh           {};
-      const GPUSubMesh*                mSubMesh        {};
+      const GPUMesh*                mGPUMesh        {};
+      const GPUSubMesh*             mSubMesh        {};
       const Material*               mMaterial       {};
       const Render::RenderMaterial* mRenderMaterial {};
     };
@@ -243,7 +243,7 @@ namespace Tac
       if( !material->mRenderEnabled )
         continue;
 
-      TAC_DECL( const Mesh * mesh{
+      TAC_DECL( Mesh* mesh{
         ModelAssetManager::GetMesh(
           ModelAssetManager::Params
           {
@@ -253,6 +253,8 @@ namespace Tac
           errors ) } );
       if( !mesh )
         return;
+
+      TAC_DECL( const GPUMesh* gpuMesh{ mesh->GetGPUMesh( {}, errors ) } );
 
       TAC_RENDER_GROUP_BLOCK( renderContext, model->mEntity->mName );
 
@@ -275,7 +277,7 @@ namespace Tac
       //        in unity3d, you can only use multiple materials if
       //        a meshrenderer has multiple submeshes
 
-      const int nSubMeshes{ mesh->mGPUMesh.mSubMeshes.size() };
+      const int nSubMeshes{ gpuMesh->mSubMeshes.size() };
       for( int iSubMesh{}; iSubMesh < nSubMeshes; ++iSubMesh )
       {
         const ShortFixedString subMeshEventName
@@ -298,7 +300,7 @@ namespace Tac
         if( !subMeshEventName.empty() )
           renderContext->DebugEventBegin( subMeshEventName );
 
-        const GPUSubMesh& subMesh { mesh->mGPUMesh.mSubMeshes[ iSubMesh ] };
+        const GPUSubMesh& subMesh { gpuMesh->mSubMeshes[ iSubMesh ] };
         const Render::DrawArgs drawArgs
         {
           .mVertexCount { subMesh.mVertexCount },
@@ -311,7 +313,7 @@ namespace Tac
             {
               .mEntity         { entity },
               .mModel          { model },
-              .mMesh           { mesh },
+              .mGPUMesh        { gpuMesh },
               .mSubMesh        { &subMesh },
               .mMaterial       { material },
               .mRenderMaterial { renderMaterial },
@@ -363,8 +365,8 @@ namespace Tac
 
       static void InputLayout( const Params& params, dynmc ConstBufData_ShaderGraph* shaderGraph )
       {
-        TAC_ASSERT( params.mMesh->mGPUMesh.mGPUInputLayoutBinding.IsValid() );
-        shaderGraph->mInputLayoutIndex = ( u32 )params.mMesh->mGPUMesh.mGPUInputLayoutBinding.GetIndex();
+        TAC_ASSERT( params.mGPUMesh->mGPUInputLayoutBinding.IsValid() );
+        shaderGraph->mInputLayoutIndex = ( u32 )params.mGPUMesh->mGPUInputLayoutBinding.GetIndex();
       }
     };
 
