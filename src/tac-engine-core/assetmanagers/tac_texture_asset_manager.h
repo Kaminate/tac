@@ -10,6 +10,7 @@ namespace Tac
 {
   struct TextureAssetManager
   {
+    static void Init( Errors& );
     static auto GetTextureSize( AssetPathStringView, Errors& ) -> v3i;
     static auto GetTexture( AssetPathStringView, Errors& ) -> Render::TextureHandle;
     static auto GetBindlessIndex( AssetPathStringView, Errors& ) -> int; // Can return -1

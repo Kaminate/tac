@@ -75,8 +75,6 @@ namespace Tac
     TextureLoadJob( Params );
     auto CreateTexture( Errors& ) -> Render::TextureHandle;
     auto GetTextureSize() const -> v3i;
-
-  protected:
     void Execute( Errors& ) override;
 
   private:
@@ -617,6 +615,21 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
+  void TextureAssetManager::Init( Errors& errors )
+  {
+    // Loaded before any other texture or buffer exists, so that it gets bindless index 0
+    const AssetPathStringView path{ "assets/unknown.png" };
+    TextureLoadJob job( TextureLoadJob::Params{ .mFilepath { path } } );
+    TAC_CALL( job.Execute( errors ) );
+    TAC_DECL( const Render::TextureHandle texture{ job.CreateTexture( errors ) } );
+    TAC_ASSERT( Render::RenderApi::GetRenderDevice()->GetBindlessIndex( texture ) == 0 );
+    mLoadedTextures[ path ] = LoadedTexture
+    {
+      .mTextureHandle { texture },
+      .mSize          { job.GetTextureSize() },
+    };
+  }
+
   auto TextureAssetManager::GetTextureSize( AssetPathStringView path, Errors& errors ) -> v3i
   {
     if( const LoadedTexture* loadedTexture{ mLoadedTextures.FindLoadedTexture( path ) };
@@ -641,6 +654,9 @@ namespace Tac
 
   auto TextureAssetManager::GetBindlessIndex( const AssetPathStringView textureFilepath, Errors& errors ) -> int
   {
+    if( textureFilepath.empty() )
+      return -1;
+
     const Render::TextureHandle texture{ GetTexture( textureFilepath, errors ) };
     return texture.IsValid() ? Render::RenderApi::GetRenderDevice()->GetBindlessIndex( texture ) : -1;
   }
