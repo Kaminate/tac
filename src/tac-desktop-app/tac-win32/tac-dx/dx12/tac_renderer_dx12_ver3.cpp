@@ -375,7 +375,7 @@ namespace Tac::Render
 
   auto DX12Device::CreateTexture( CreateTextureParams params, Errors& errors ) -> TextureHandle
   {
-    return  DX12Renderer::sRenderer.mTexMgr.CreateTexture( params, errors );
+    return DX12Renderer::sRenderer.mTexMgr.CreateTexture( params, errors );
   }
 
   void DX12Device::DestroyTexture( TextureHandle h )

@@ -229,9 +229,9 @@ namespace Tac
 
   auto m3::Transpose( const m3& m ) -> m3
   {
-    return  { m.m00, m.m10, m.m20,
-              m.m01, m.m11, m.m21,
-              m.m02, m.m12, m.m22 };
+    return { m.m00, m.m10, m.m20,
+             m.m01, m.m11, m.m21,
+             m.m02, m.m12, m.m22 };
   }
 
   auto m3::FromColumns( const v3& c0, const v3& c1, const v3& c2 ) -> m3
