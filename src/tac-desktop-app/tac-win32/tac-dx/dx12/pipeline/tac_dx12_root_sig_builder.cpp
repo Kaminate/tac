@@ -187,7 +187,15 @@ namespace Tac::Render
     //   Omit this flag if the Input Assembler is not required, though the optimization is minor.
     //   This flat opts in to using the input assembler, which requires an input layout that
     //   defines a set of vertex buffer bindings.
-    D3D12_ROOT_SIGNATURE_FLAGS rootSigFlags{ D3D12_ROOT_SIGNATURE_FLAG_NONE };
+    //
+    // D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED
+    //    Lets shaders use ResourceDescriptorHeap[ i ]
+    //
+    // D3D12_ROOT_SIGNATURE_FLAG_SAMPLER_HEAP_DIRECTLY_INDEXED
+    //   Lets shaders use SamplerDescriptorHeap[ i ]
+    D3D12_ROOT_SIGNATURE_FLAGS rootSigFlags{
+      D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED |
+      D3D12_ROOT_SIGNATURE_FLAG_SAMPLER_HEAP_DIRECTLY_INDEXED };
     if( mHasInputLayout )
       rootSigFlags |= D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 

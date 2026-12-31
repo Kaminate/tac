@@ -31,7 +31,6 @@ namespace Tac::Render
   void DX12Context::CommitShaderVariables()
   {
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
-    DX12DescriptorHeapMgr& heapMgr{ renderer.mDescriptorHeapMgr };
     DX12PipelineMgr* pipelineMgr{ &renderer.mPipelineMgr };
     TAC_ASSERT( pipelineMgr );
     DX12Pipeline* pipeline{ pipelineMgr->FindPipeline( mState.mPipeline ) };
@@ -39,7 +38,6 @@ namespace Tac::Render
       return;
 
     ID3D12GraphicsCommandList* commandList{ GetCommandList() };
-    heapMgr.Bind( commandList );
     for( RootParameterBinding& binding : pipeline->mPipelineBindCache )
       binding.Commit(
         CommitParams
@@ -150,6 +148,9 @@ namespace Tac::Render
     //   you can submit a cmd list, reset it, and reuse the allocated memory for another cmd list
     ID3D12GraphicsCommandList* dxCommandList { GetCommandList() };
     TAC_DX12_CALL( dxCommandList->Reset( dxCommandAllocator, nullptr ) );
+
+    // Must happen before setting a root signature that directly indexes the heaps
+    renderer->mDescriptorHeapMgr.Bind( dxCommandList );
 
     mState = {};
   }
