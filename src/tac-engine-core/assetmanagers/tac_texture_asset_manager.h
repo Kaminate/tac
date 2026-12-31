@@ -10,10 +10,13 @@ namespace Tac
 {
   struct TextureAssetManager
   {
+    enum class LoadState { kNotRequested, kLoading, kLoaded, kFailed };
+
     static void Init( Errors& );
     static auto GetTextureSize( AssetPathStringView, Errors& ) -> v3i;
     static auto GetTexture( AssetPathStringView, Errors& ) -> Render::TextureHandle;
-    static auto GetBindlessIndex( AssetPathStringView, Errors& ) -> int; // Can return -1
+    static auto GetBindlessIndex( AssetPathStringView, Errors& ) -> int; // 0 is unknown.png
+    static auto GetLoadState( AssetPathStringView ) -> LoadState;
   };
 }
 

@@ -249,8 +249,6 @@ namespace Tac
           .mName{ "numgrid_sampler" },
         } ) };
 
-    const int unknownIndex{ TextureAssetManager::GetBindlessIndex( "assets/unknown.png", errors ) };
-
     cbufShaderVar->SetResource( cbufhandle );
     textureIndicesShaderVar->SetResource( dataHandle );
     samplerShaderVar->SetResource( sampler );
@@ -268,14 +266,8 @@ namespace Tac
         continue;
 
       int bindlessIndexes[ 256 ] {};
-      for( int& bindlessIndex : bindlessIndexes )
-        bindlessIndex = unknownIndex;
-
       for( int i{}; i < numGrid->mImages.size(); ++i )
-        if( const int bindlessIndex{
-            TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors ) };
-            bindlessIndex != -1 )
-          bindlessIndexes[ i ] = bindlessIndex;
+        bindlessIndexes[ i ] = TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors );
 
       TAC_ASSERT( numGrid->mData.size() == numGrid->mWidth * numGrid->mHeight );
 

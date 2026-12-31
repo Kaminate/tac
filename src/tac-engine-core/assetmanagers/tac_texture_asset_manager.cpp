@@ -655,10 +655,21 @@ namespace Tac
   auto TextureAssetManager::GetBindlessIndex( const AssetPathStringView textureFilepath, Errors& errors ) -> int
   {
     if( textureFilepath.empty() )
-      return -1;
+      return 0;
 
     const Render::TextureHandle texture{ GetTexture( textureFilepath, errors ) };
-    return texture.IsValid() ? Render::RenderApi::GetRenderDevice()->GetBindlessIndex( texture ) : -1;
+    return texture.IsValid() ? Render::RenderApi::GetRenderDevice()->GetBindlessIndex( texture ) : 0;
+  }
+
+  auto TextureAssetManager::GetLoadState( const AssetPathStringView textureFilepath ) -> LoadState
+  {
+    if( mLoadedTextures.FindLoadedTexture( textureFilepath ) )
+      return LoadState::kLoaded;
+
+    if( sFailedTextures.Contains( textureFilepath ) )
+      return LoadState::kFailed;
+
+    return FindLoadingTexture( id ) ? LoadState::kLoading : LoadState::kNotRequested;
   }
 
   // -----------------------------------------------------------------------------------------------
