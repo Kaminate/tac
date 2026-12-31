@@ -29,6 +29,13 @@ void Tac::StringUnitTest()
     TAC_ASSERT( Hash( StringView( "foobar" ) ) == Hash( "foobar" ) );
     TAC_ASSERT( Hash( "texaz.png" ) != Hash( "texc0.png" ) );
     TAC_ASSERT( Hash( ( HashValue )1, ( HashValue )2 ) != Hash( ( HashValue )2, ( HashValue )1 ) );
+    TAC_ASSERT( Hash( 5 ) == Hash( 5u ) );
+
+    enum class SmallEnum { kFive = 5 };
+    enum class BigEnum : u64 { kBig = ( u64 )1 << 40 };
+    TAC_ASSERT( Hash( SmallEnum::kFive ) == Hash( 5 ) );
+    TAC_ASSERT( Hash( BigEnum::kBig ) == Hash( ( u64 )1 << 40 ) );
+
     TAC_ASSERT( Hash( ( u64 )1 << 40 ) != Hash( ( u64 )1 << 41 ) );
   }
 

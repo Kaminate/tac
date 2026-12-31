@@ -5,8 +5,6 @@
 
 namespace Tac
 {
-  template<> HashValue Hash<>( AssetHash sv ) { return sv.mHashValue; }
-
   static Map< AssetHash, AssetPathString > sAssetHashCacheMap;
   static bool                              sInitialized;
 

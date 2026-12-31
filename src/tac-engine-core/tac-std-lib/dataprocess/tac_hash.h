@@ -2,16 +2,16 @@
 
 #include "tac-std-lib/tac_ints.h"
 
+#include <type_traits> // std::underlying_type_t
+
 namespace Tac { struct StringView; struct String; }// struct AssetPathString; }
 
 namespace Tac
 {
   using HashValue = u32;
 
-
-  auto Hashu32( u32 ) -> HashValue;
-  auto Hashu64( u64 ) -> HashValue;
-  auto Hash( int ) -> HashValue;
+  auto Hash( i32 ) -> HashValue;
+  auto Hash( u32 ) -> HashValue;
   auto Hash( u64 ) -> HashValue;
   auto Hash( const char* ) -> HashValue;
   auto Hash( const char*, int ) -> HashValue;
@@ -28,9 +28,7 @@ namespace Tac
   template< typename T >
   auto Hash( T t ) -> HashValue
   {
-     //Cast if possible, ie from `int` or `enum`
-    return Hashu32( ( HashValue )t );
-    //return Hashu64( ( u64 )t );
+    return Hash( ( std::underlying_type_t< T > )t ); // enums
   }
 
   auto Hash( HashValue, HashValue ) -> HashValue;

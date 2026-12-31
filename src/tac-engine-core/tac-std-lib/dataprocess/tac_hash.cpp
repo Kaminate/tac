@@ -3,24 +3,16 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 
-auto Tac::Hashu32( u32 val ) -> Tac::HashValue
+auto Tac::Hash( i32 val ) -> Tac::HashValue { return Hash( ( u32 )val ); }
+
+auto Tac::Hash( u32 val ) -> Tac::HashValue
 {
   return 37 * val;
 }
 
-auto Tac::Hashu64( u64 val ) -> Tac::HashValue
-{
-  return ( HashValue )( ( val * 0x9E3779B97F4A7C15 ) >> 32 ); // Fibonacci hash
-}
-
-auto Tac::Hash( int val ) -> Tac::HashValue
-{
-  return ( HashValue )( 37 * val );
-}
-
 auto Tac::Hash( u64 val ) -> Tac::HashValue
 {
-  return Hashu64( val );
+  return ( HashValue )( ( val * 0x9E3779B97F4A7C15 ) >> 32 ); // Fibonacci hash
 }
 
 auto Tac::Hash( const char* s ) -> Tac::HashValue { return Hash( StringView( s ) ); }
