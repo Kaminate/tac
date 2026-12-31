@@ -174,9 +174,9 @@ namespace Tac::Render
     const Span< DX12Descriptor > srcDescriptors{ GetDescriptors( &transitionHelper ) };
     transitionHelper.ResourceBarrier( commandList );
     dynmc DX12DescriptorHeap& heap{ renderer.mDescriptorHeapMgr.mGPUHeaps[ heapType ] };
-    dynmc DX12DescriptorAllocator* descriptorAllocator{ heap.GetGPURegionMgr() };
+    dynmc DX12DescriptorRegionAllocator* regionAllocator{ heap.GetRegionAllocator() };
     const int nDescriptors{ srcDescriptors.size() };
-    DX12DescriptorRegion dstDescriptors { descriptorAllocator->Alloc( nDescriptors ) };
+    DX12DescriptorRegion dstDescriptors { regionAllocator->Alloc( nDescriptors ) };
     for( int iDescriptor{}; iDescriptor < nDescriptors; ++iDescriptor )
     {
       const DX12Descriptor cpuDescriptor { srcDescriptors[ iDescriptor ] };

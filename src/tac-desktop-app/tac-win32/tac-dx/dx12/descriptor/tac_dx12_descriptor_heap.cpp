@@ -48,13 +48,13 @@ namespace Tac::Render
     mDesc = desc;
     mName = params.mName;
 
-    mGPURegionMgr = TAC_NEW DX12DescriptorAllocator;
-    mGPURegionMgr->Init(
-      DX12DescriptorAllocator::Params
+    mRegionAllocator = TAC_NEW DX12DescriptorRegionAllocator;
+    mRegionAllocator->Init(
+      DX12DescriptorRegionAllocator::Params
       {
         .mDescriptorHeap { this },
       } );
-    mCPURegionMgr.Init( this, desc.NumDescriptors );
+    mSlotAllocator.Init( this, desc.NumDescriptors );
   }
 
   auto DX12DescriptorHeap::GetDescriptorCount() const -> UINT
@@ -101,9 +101,9 @@ namespace Tac::Render
     return mName;
   }
 
-  auto DX12DescriptorHeap::GetGPURegionMgr() -> DX12DescriptorAllocator* { return mGPURegionMgr; }
+  auto DX12DescriptorHeap::GetRegionAllocator() -> DX12DescriptorRegionAllocator* { return mRegionAllocator; }
 
-  auto DX12DescriptorHeap::GetCPURegionMgr() -> DX12CPUDescriptorAllocator* { return &mCPURegionMgr; }
+  auto DX12DescriptorHeap::GetSlotAllocator() -> DX12DescriptorSlotAllocator* { return &mSlotAllocator; }
 
   // -----------------------------------------------------------------------------------------------
 
@@ -213,14 +213,14 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  void DX12CPUDescriptorAllocator::Init( DX12DescriptorHeap* owner, UINT numDescriptors )
+  void DX12DescriptorSlotAllocator::Init( DX12DescriptorHeap* owner, UINT numDescriptors )
   {
     mOwner = owner;
     mNumDescriptors = numDescriptors;
     mDebugNames.resize( numDescriptors );
   }
 
-  auto DX12CPUDescriptorAllocator::Allocate( StringView debugName ) -> DX12Descriptor
+  auto DX12DescriptorSlotAllocator::Allocate( StringView debugName ) -> DX12Descriptor
   {
     TAC_ASSERT( !debugName.empty() && debugName[ 0 ] != ' ' );
     dynmc int i{};
@@ -244,7 +244,7 @@ namespace Tac::Render
     };
   }
 
-  void DX12CPUDescriptorAllocator::Free( DX12Descriptor allocation )
+  void DX12DescriptorSlotAllocator::Free( DX12Descriptor allocation )
   {
     TAC_ASSERT( allocation.mCount == 1 );
     TAC_ASSERT( allocation.mOwner == mOwner );

@@ -13,7 +13,7 @@
 namespace Tac::Render
 {
 
-  auto DX12DescriptorAllocator::RegionDesc::StateToString( State state ) -> StringView
+  auto DX12DescriptorRegionAllocator::RegionDesc::StateToString( State state ) -> StringView
   {
     switch( state )
     {
@@ -28,11 +28,11 @@ namespace Tac::Render
   // -----------------------------------------------------------------------------------------------
 
   DX12DescriptorRegion::DX12DescriptorRegion( DX12Descriptor desc,
-                                              DX12DescriptorAllocator* mgr,
-                                              DX12DescriptorAllocator::RegionIndex regionIndex )
+                                              DX12DescriptorRegionAllocator* mgr,
+                                              DX12DescriptorRegionAllocator::RegionIndex regionIndex )
   {
     ( DX12Descriptor& )( *this ) = desc;
-    mRegionManager = mgr;
+    mRegionAllocator = mgr;
     mRegionIndex = regionIndex;
   }
 
@@ -44,10 +44,10 @@ namespace Tac::Render
 
   //void DX12DescriptorRegion::operator = ( const DX12DescriptorRegion& other )
   //{
-  //  TAC_ASSERT( !mRegionManager );
-  //  TAC_ASSERT( mRegionIndex == DX12DescriptorAllocator::RegionIndex::kNull );
-  //  TAC_ASSERT( !other.mRegionManager );
-  //  TAC_ASSERT( other.mRegionIndex == DX12DescriptorAllocator::RegionIndex::kNull );
+  //  TAC_ASSERT( !mRegionAllocator );
+  //  TAC_ASSERT( mRegionIndex == DX12DescriptorRegionAllocator::RegionIndex::kNull );
+  //  TAC_ASSERT( !other.mRegionAllocator );
+  //  TAC_ASSERT( other.mRegionIndex == DX12DescriptorRegionAllocator::RegionIndex::kNull );
   //}
 
   DX12DescriptorRegion::DX12DescriptorRegion( DX12DescriptorRegion&& other ) noexcept
@@ -57,19 +57,19 @@ namespace Tac::Render
 
   DX12DescriptorRegion::~DX12DescriptorRegion()
   {
-    if( mRegionManager )
+    if( mRegionAllocator )
     {
-      if( DX12DescriptorAllocator::RegionDesc* regionDesc{
-        mRegionManager->GetRegionAtIndex( mRegionIndex ) } )
+      if( DX12DescriptorRegionAllocator::RegionDesc* regionDesc{
+        mRegionAllocator->GetRegionAtIndex( mRegionIndex ) } )
       {
-        if( regionDesc->mState == DX12DescriptorAllocator::RegionDesc::kAllocated )
+        if( regionDesc->mState == DX12DescriptorRegionAllocator::RegionDesc::kAllocated )
         {
           // What is this code path doing?
           //   Freeing a descriptor region that was not used in a draw call?
           //
           // Should there be a warning?
 
-          mRegionManager->Free( regionDesc );
+          mRegionAllocator->Free( regionDesc );
         }
       }
     }
@@ -78,14 +78,14 @@ namespace Tac::Render
   void DX12DescriptorRegion::SwapWith( DX12DescriptorRegion&& other )
   {
     TAC_ASSERT( !DX12Descriptor::IsValid() );
-    TAC_ASSERT( !mRegionManager );
-    TAC_ASSERT( mRegionIndex == DX12DescriptorAllocator::RegionIndex::kNull );
+    TAC_ASSERT( !mRegionAllocator );
+    TAC_ASSERT( mRegionIndex == DX12DescriptorRegionAllocator::RegionIndex::kNull );
     Swap( ( DX12Descriptor& )( *this ), ( DX12Descriptor& )other );
     Swap( mRegionIndex, other.mRegionIndex );
-    Swap( mRegionManager, other.mRegionManager );
+    Swap( mRegionAllocator, other.mRegionAllocator );
   }
 
-  //DX12DescriptorAllocator::RegionIndex DX12DescriptorRegion::GetRegionIndex() const
+  //DX12DescriptorRegionAllocator::RegionIndex DX12DescriptorRegion::GetRegionIndex() const
   //{
   //  return mRegionIndex;
   //}
@@ -98,40 +98,40 @@ namespace Tac::Render
                             "region " + ToString( ( int )mRegionIndex ) + ", "
                             "fence " + ToString( fenceSignal.GetValue() ) + " )" };
 
-    mRegionManager->DebugTitleBegin( dbgTitle );
+    mRegionAllocator->DebugTitleBegin( dbgTitle );
 #endif
 
-    dynmc DX12DescriptorAllocator::RegionDesc* regionDesc{
-      mRegionManager->GetRegionAtIndex( mRegionIndex ) };
+    dynmc DX12DescriptorRegionAllocator::RegionDesc* regionDesc{
+      mRegionAllocator->GetRegionAtIndex( mRegionIndex ) };
 
-    TAC_ASSERT( regionDesc->mState == DX12DescriptorAllocator::RegionDesc::kAllocated );
-    regionDesc->mState = DX12DescriptorAllocator::RegionDesc::kPendingFree;
+    TAC_ASSERT( regionDesc->mState == DX12DescriptorRegionAllocator::RegionDesc::kAllocated );
+    regionDesc->mState = DX12DescriptorRegionAllocator::RegionDesc::kPendingFree;
     regionDesc->mFence = fenceSignal;
 
     //------------------
     if( true )
     {
-      auto iToAdd{ mRegionManager->GetIndex( regionDesc ) };
-      for( auto iExisting : mRegionManager->mPendingFreeNodes )
+      auto iToAdd{ mRegionAllocator->GetIndex( regionDesc ) };
+      for( auto iExisting : mRegionAllocator->mPendingFreeNodes )
       {
         TAC_ASSERT( iToAdd != iExisting );
       }
     }
     //------------------
 
-    mRegionManager->mPendingFreeNodes.push_back( mRegionManager->GetIndex( regionDesc ) );
-    mRegionIndex = DX12DescriptorAllocator::RegionIndex::kNull;
+    mRegionAllocator->mPendingFreeNodes.push_back( mRegionAllocator->GetIndex( regionDesc ) );
+    mRegionIndex = DX12DescriptorRegionAllocator::RegionIndex::kNull;
 
 #if TAC_GPU_REGION_DEBUG()
     if( mOwner->GetType() == TAC_GPU_REGION_DEBUG_TYPE )
     {
-      mRegionManager->DebugPrint();
+      mRegionAllocator->DebugPrint();
     }
 
-    mRegionManager->DebugTitleEnd( dbgTitle );
+    mRegionAllocator->DebugTitleEnd( dbgTitle );
 #endif
 
-    mRegionManager = nullptr;
+    mRegionAllocator = nullptr;
 
     mOwner = {};
     mIndex = {};
@@ -140,8 +140,8 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  void DX12DescriptorAllocator::RegionDesc::PosInsertAfter( RegionDesc* left,
-                                                                DX12DescriptorAllocator* mgr )
+  void DX12DescriptorRegionAllocator::RegionDesc::PosInsertAfter( RegionDesc* left,
+                                                                  DX12DescriptorRegionAllocator* mgr )
   {
     const RegionIndex iMiddle{ mgr->GetIndex( this ) };
     const RegionIndex iRight{ left->mRightIndex };
@@ -156,7 +156,7 @@ namespace Tac::Render
     mRightIndex = iRight;
   }
 
-  void DX12DescriptorAllocator::RegionDesc::PosRemove(  DX12DescriptorAllocator* mgr )
+  void DX12DescriptorRegionAllocator::RegionDesc::PosRemove(  DX12DescriptorRegionAllocator* mgr )
   {
     if( RegionDesc * left{ mgr->GetRegionAtIndex( mLeftIndex ) } )
     {
@@ -168,15 +168,15 @@ namespace Tac::Render
       right->mLeftIndex = mLeftIndex;
     }
 
-    mLeftIndex = DX12DescriptorAllocator::RegionIndex::kNull;
-    mRightIndex = DX12DescriptorAllocator::RegionIndex::kNull;
+    mLeftIndex = DX12DescriptorRegionAllocator::RegionIndex::kNull;
+    mRightIndex = DX12DescriptorRegionAllocator::RegionIndex::kNull;
   }
 
 
   // -----------------------------------------------------------------------------------------------
 
 
-  void DX12DescriptorAllocator::Init( Params params )
+  void DX12DescriptorRegionAllocator::Init( Params params )
   {
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     mOwner = params.mDescriptorHeap; 
@@ -201,12 +201,12 @@ namespace Tac::Render
     mFreeNodes.push_back( ( RegionIndex )0 );
   }
 
-  auto DX12DescriptorAllocator::GetIndex( RegionDesc* region ) const -> RegionIndex
+  auto DX12DescriptorRegionAllocator::GetIndex( RegionDesc* region ) const -> RegionIndex
   {
     return RegionIndex( region - mRegions.data() );
   }
 
-  void DX12DescriptorAllocator::DebugTitleBegin( StringView title )
+  void DX12DescriptorRegionAllocator::DebugTitleBegin( StringView title )
   {
 #if TAC_GPU_REGION_DEBUG()
     if( mOwner->GetType() == TAC_GPU_REGION_DEBUG_TYPE )
@@ -221,7 +221,7 @@ namespace Tac::Render
 #endif
   }
 
-  void DX12DescriptorAllocator::DebugTitleEnd( StringView title )
+  void DX12DescriptorRegionAllocator::DebugTitleEnd( StringView title )
   {
 #if TAC_GPU_REGION_DEBUG()
     if( mOwner->GetType() == TAC_GPU_REGION_DEBUG_TYPE )
@@ -236,7 +236,7 @@ namespace Tac::Render
 #endif
   }
 
-  auto DX12DescriptorAllocator::Alloc( const int descriptorCount ) -> DX12DescriptorRegion
+  auto DX12DescriptorRegionAllocator::Alloc( const int descriptorCount ) -> DX12DescriptorRegion
   {
 #if !TAC_DELETE_ME()
 
@@ -344,7 +344,7 @@ namespace Tac::Render
     return { descriptor, this, iAlloc };
   }
 
-  auto DX12DescriptorAllocator::DebugPendingFreeListString() -> String
+  auto DX12DescriptorRegionAllocator::DebugPendingFreeListString() -> String
   {
     const FenceSignal lastCompleted{ mCommandQueue->GetLastCompletedFenceValue() };
     const int nPendingFree{ mPendingFreeNodes.size() };
@@ -374,7 +374,7 @@ namespace Tac::Render
     return str;
   }
 
-  auto DX12DescriptorAllocator::DebugFreeListString() -> String
+  auto DX12DescriptorRegionAllocator::DebugFreeListString() -> String
   {
     String str;
     str += "( free list: ";
@@ -393,7 +393,7 @@ namespace Tac::Render
     return str;
   }
 
-  void DX12DescriptorAllocator::DebugPrint()
+  void DX12DescriptorRegionAllocator::DebugPrint()
   {
     String str;
     for( int i{}; i < 100; ++i)
@@ -446,7 +446,7 @@ namespace Tac::Render
     LogApi::LogMessagePrintLine("");
   }
 
-  void DX12DescriptorAllocator::PumpFreeQueue()
+  void DX12DescriptorRegionAllocator::PumpFreeQueue()
   {
 #if TAC_GPU_REGION_DEBUG()
     if( mOwner->GetType() == TAC_GPU_REGION_DEBUG_TYPE )
@@ -486,12 +486,12 @@ namespace Tac::Render
 #endif
   }
 
-  auto DX12DescriptorAllocator::GetRegionAtIndex( RegionIndex index ) -> RegionDesc*
+  auto DX12DescriptorRegionAllocator::GetRegionAtIndex( RegionIndex index ) -> RegionDesc*
   {
     return index == RegionIndex::kNull ? nullptr : &mRegions[ ( int )index ];
   }
 
-  void DX12DescriptorAllocator::Free( RegionDesc* region )
+  void DX12DescriptorRegionAllocator::Free( RegionDesc* region )
   {
 #if TAC_GPU_REGION_DEBUG()
     const RegionIndex index{ GetIndex( region ) };
@@ -557,7 +557,7 @@ namespace Tac::Render
 #endif
   }
 
-  void DX12DescriptorAllocator::RemoveFromFreeList( RegionDesc* toRemove )
+  void DX12DescriptorRegionAllocator::RemoveFromFreeList( RegionDesc* toRemove )
   {
     const RegionIndex iToRemove{ GetIndex( toRemove ) };
     const int n { mFreeNodes.size() };

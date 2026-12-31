@@ -89,17 +89,17 @@ namespace Tac::Render
     for( int i{}; i < addedCount; ++i )
       mUnusedBindings.push_back( Binding{ newSize - i - 1 } );
 
-    const D3D12_DESCRIPTOR_HEAP_TYPE heapType { GetHeapType( mProgramBindType ) };
-    DX12Renderer& renderer                    { DX12Renderer::sRenderer };
-    DX12DescriptorHeapMgr& heapMgr            { renderer.mDescriptorHeapMgr };
-    DX12DescriptorHeap& heap                  { heapMgr.mGPUHeaps[ heapType ] };
-    DX12DescriptorAllocator* regionMgr        { heap.GetGPURegionMgr() };
+    const D3D12_DESCRIPTOR_HEAP_TYPE heapType      { GetHeapType( mProgramBindType ) };
+    DX12Renderer& renderer                         { DX12Renderer::sRenderer };
+    DX12DescriptorHeapMgr& heapMgr                 { renderer.mDescriptorHeapMgr };
+    DX12DescriptorHeap& heap                       { heapMgr.mGPUHeaps[ heapType ] };
+    DX12DescriptorRegionAllocator* regionAllocator { heap.GetRegionAllocator() };
 
     if( mDescriptorRegion.IsValid() )
       mPendingFrees.push_back( move( mDescriptorRegion ) );
 
     TAC_ASSERT( !mDescriptorRegion.IsValid() );
-    mDescriptorRegion = regionMgr->Alloc( newSize );
+    mDescriptorRegion = regionAllocator->Alloc( newSize );
     for( int i{}; i < mHandles.size(); ++i )
     {
       const Binding binding( i );

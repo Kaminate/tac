@@ -1,13 +1,13 @@
-// The DX12DescriptorAllocator manages the descriptor heaps of a DX12DescriptorHeap by
+// The DX12DescriptorRegionAllocator manages the descriptor heaps of a DX12DescriptorHeap by
 // implementing a memory manangement system of a heap.
 //
-// Memory is allocated in the form of DX12DescriptorAllocator, which is a DX12DescriptorRegion that
-// works with the DX12DescriptorAllocator.
+// Memory is allocated in the form of DX12DescriptorRegionAllocator, which is a DX12DescriptorRegion that
+// works with the DX12DescriptorRegionAllocator.
 // 
 // When a DX12DescriptorRegion SetFence() is called, the memory region is marked as pending free,
 // and only becomes truly free when the command queue signals the fence.
 //
-// Regions of contiguous descriptors are referred to as DX12DescriptorAllocator::RegionDesc,
+// Regions of contiguous descriptors are referred to as DX12DescriptorRegionAllocator::RegionDesc,
 // and when a region is freed, it merges with adjacent free regions
 //
 // tl;dr: This file implements a heap for gpu-visible descriptor indexes
@@ -21,9 +21,9 @@ namespace Tac::Render
 {
   // Fwd decl for types defined in this file
   struct DX12DescriptorRegion;
-  struct DX12DescriptorAllocator;
+  struct DX12DescriptorRegionAllocator;
 
-  struct DX12DescriptorAllocator
+  struct DX12DescriptorRegionAllocator
   {
     struct Params
     {
@@ -56,8 +56,8 @@ namespace Tac::Render
       State       mState            { kUnknown };
       FenceSignal mFence            {};
 
-      void PosInsertAfter( RegionDesc*, DX12DescriptorAllocator* );
-      void PosRemove( DX12DescriptorAllocator* );
+      void PosInsertAfter( RegionDesc*, DX12DescriptorRegionAllocator* );
+      void PosRemove( DX12DescriptorRegionAllocator* );
 
       static auto StateToString( State ) -> StringView;
     };
@@ -85,8 +85,8 @@ namespace Tac::Render
   {
     DX12DescriptorRegion() = default;
     DX12DescriptorRegion( DX12Descriptor,
-                          DX12DescriptorAllocator*,
-                          DX12DescriptorAllocator::RegionIndex );
+                          DX12DescriptorRegionAllocator*,
+                          DX12DescriptorRegionAllocator::RegionIndex );
     DX12DescriptorRegion( DX12DescriptorRegion&& ) noexcept;
     ~DX12DescriptorRegion();
 
@@ -97,8 +97,8 @@ namespace Tac::Render
 
   private:
     void SwapWith( DX12DescriptorRegion&& );
-    DX12DescriptorAllocator*             mRegionManager {};
-    DX12DescriptorAllocator::RegionIndex mRegionIndex   { DX12DescriptorAllocator::RegionIndex::kNull };
+    DX12DescriptorRegionAllocator*             mRegionAllocator {};
+    DX12DescriptorRegionAllocator::RegionIndex mRegionIndex     { DX12DescriptorRegionAllocator::RegionIndex::kNull };
   };
 
 } // namespace Tac::Render

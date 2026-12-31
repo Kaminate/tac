@@ -157,7 +157,7 @@ namespace Tac::Render
     if( binding & Binding::RenderTarget )
     {
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_RTV ] };
-      mRTV = heap.GetCPURegionMgr()->Allocate( name + " rtv");
+      mRTV = heap.GetSlotAllocator()->Allocate( name + " rtv");
       const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mRTV->GetCPUHandle() };
       const D3D12_RENDER_TARGET_VIEW_DESC* pRTVDesc{};
       mDevice->CreateRenderTargetView( pResource, pRTVDesc, descDescriptor );
@@ -166,7 +166,7 @@ namespace Tac::Render
     if( binding & Binding::DepthStencil )
     {
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_DSV ] };
-      mDSV = heap.GetCPURegionMgr()->Allocate( name + " dsv" );
+      mDSV = heap.GetSlotAllocator()->Allocate( name + " dsv" );
       const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mDSV->GetCPUHandle() };
       const D3D12_DEPTH_STENCIL_VIEW_DESC* pDSVDesc{};
       mDevice->CreateDepthStencilView( pResource, pDSVDesc, descDescriptor );
@@ -175,7 +175,7 @@ namespace Tac::Render
     if( binding & Binding::ShaderResource )
     {
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
-      mSRV = heap.GetCPURegionMgr()->Allocate( name + " srv");
+      mSRV = heap.GetSlotAllocator()->Allocate( name + " srv");
       const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mSRV->GetCPUHandle() };
       const D3D12_SHADER_RESOURCE_VIEW_DESC* pSRVDesc{};
       mDevice->CreateShaderResourceView( pResource, pSRVDesc, descDescriptor );
@@ -184,7 +184,7 @@ namespace Tac::Render
     if( binding & Binding::UnorderedAccess )
     {
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
-      mUAV = heap.GetCPURegionMgr()->Allocate( name + " uav");
+      mUAV = heap.GetSlotAllocator()->Allocate( name + " uav");
       const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mUAV->GetCPUHandle() };
       const D3D12_UNORDERED_ACCESS_VIEW_DESC* pUAVDesc{};
       ID3D12Resource* pCounterResource{ nullptr };
@@ -402,7 +402,7 @@ namespace Tac::Render
     DX12Texture* texture{ FindTexture( h ) };
     TAC_ASSERT( texture );
 
-    const DX12Descriptor allocation{ heap.GetCPURegionMgr()->Allocate( params.mName + " rtcolor " + ToString(idx) ) };
+    const DX12Descriptor allocation{ heap.GetSlotAllocator()->Allocate( params.mName + " rtcolor " + ToString(idx) ) };
     const D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{ allocation.GetCPUHandle() };
 
     ID3D12Resource* pResource{ resource.Get() };
@@ -447,7 +447,7 @@ namespace Tac::Render
         if( optDesc.HasValue() )
         {
           DX12Descriptor desc{ optDesc.GetValue() };
-          desc.mOwner->GetCPURegionMgr()->Free( desc );
+          desc.mOwner->GetSlotAllocator()->Free( desc );
         }
       }
 

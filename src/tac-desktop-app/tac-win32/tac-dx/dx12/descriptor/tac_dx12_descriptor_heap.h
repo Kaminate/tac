@@ -15,10 +15,10 @@ namespace Tac { struct Errors; }
 
 namespace Tac::Render
 {
-  struct DX12DescriptorAllocator;
+  struct DX12DescriptorRegionAllocator;
   struct DX12CommandQueue;
 
-  struct DX12CPUDescriptorAllocator
+  struct DX12DescriptorSlotAllocator
   {
     void Init( DX12DescriptorHeap*, UINT );
     auto Allocate( StringView debugName ) -> DX12Descriptor;
@@ -46,20 +46,20 @@ namespace Tac::Render
     auto IndexCPUDescriptorHandle( int ) const -> D3D12_CPU_DESCRIPTOR_HANDLE;
     auto IndexGPUDescriptorHandle( int ) const -> D3D12_GPU_DESCRIPTOR_HANDLE;
     auto GetDescriptorSize() const -> UINT;
-    auto GetGPURegionMgr() -> DX12DescriptorAllocator*;
-    auto GetCPURegionMgr() -> DX12CPUDescriptorAllocator*;
+    auto GetRegionAllocator() -> DX12DescriptorRegionAllocator*;
+    auto GetSlotAllocator() -> DX12DescriptorSlotAllocator*;
     auto GetName() -> StringView;
 
   private:
 
-    String                               mName           {};
-    DX12CPUDescriptorAllocator           mCPURegionMgr   {};
-    UniquePtr< DX12DescriptorAllocator > mGPURegionMgr   {}; // for temporary gpu allocations
-    PCom< ID3D12DescriptorHeap >         mHeap           {};
-    D3D12_CPU_DESCRIPTOR_HANDLE          mHeapStartCPU   {};
-    D3D12_GPU_DESCRIPTOR_HANDLE          mHeapStartGPU   {};
-    D3D12_DESCRIPTOR_HEAP_DESC           mDesc           {};
-    UINT                                 mDescriptorSize {};
+    String                                     mName            {};
+    DX12DescriptorSlotAllocator                mSlotAllocator   {};
+    UniquePtr< DX12DescriptorRegionAllocator > mRegionAllocator {}; // for temporary gpu allocations
+    PCom< ID3D12DescriptorHeap >               mHeap            {};
+    D3D12_CPU_DESCRIPTOR_HANDLE                mHeapStartCPU    {};
+    D3D12_GPU_DESCRIPTOR_HANDLE                mHeapStartGPU    {};
+    D3D12_DESCRIPTOR_HEAP_DESC                 mDesc            {};
+    UINT                                       mDescriptorSize  {};
   };
 
   struct DX12DescriptorHeapMgr

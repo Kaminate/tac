@@ -33,7 +33,7 @@ namespace Tac::Render
       DX12Renderer::sRenderer
         .mDescriptorHeapMgr
         .mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER ]
-        .GetCPURegionMgr()->Free( sampler->mDescriptor );
+        .GetSlotAllocator()->Free( sampler->mDescriptor );
       FreeHandle( h );
       *sampler = {};
     }
@@ -57,7 +57,7 @@ namespace Tac::Render
       .MinLOD         {},
       .MaxLOD         { D3D12_FLOAT32_MAX },
     };
-    const DX12Descriptor descriptor{ heap.GetCPURegionMgr()->Allocate( params.mName ) };
+    const DX12Descriptor descriptor{ heap.GetSlotAllocator()->Allocate( params.mName ) };
     const D3D12_CPU_DESCRIPTOR_HANDLE descriptorHandle { descriptor.GetCPUHandle() };
     const SamplerHandle h{ AllocSamplerHandle() };
     device->CreateSampler( &Desc, descriptorHandle );

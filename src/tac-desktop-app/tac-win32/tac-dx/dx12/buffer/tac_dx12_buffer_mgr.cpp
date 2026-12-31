@@ -94,7 +94,7 @@ namespace Tac::Render
     if( binding & Binding::ShaderResource )
     {
       if( !srv.HasValue() )
-        srv = heap.GetCPURegionMgr()->Allocate( params.mOptionalName + " srv" );
+        srv = heap.GetSlotAllocator()->Allocate( params.mOptionalName + " srv" );
       const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ srv.GetValue().GetCPUHandle() };
 
       TAC_ASSERT( params.mGpuBufferMode != GpuBufferMode::kUndefined );
@@ -146,7 +146,7 @@ namespace Tac::Render
     if( binding & Binding::UnorderedAccess )
     {
       if( !uav.HasValue() )
-        uav = heap.GetCPURegionMgr()->Allocate( params.mOptionalName + "uav" );
+        uav = heap.GetSlotAllocator()->Allocate( params.mOptionalName + "uav" );
       const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ uav.GetValue().GetCPUHandle() };
       mDevice->CreateUnorderedAccessView( resource, nullptr, nullptr, DestDescriptor );
     }
@@ -487,10 +487,10 @@ namespace Tac::Render
     if( DX12Buffer* buffer{ FindBuffer( h ) })
     {
       if( buffer->mSRV.HasValue() )
-        heap.GetCPURegionMgr()->Free( buffer->mSRV.GetValue() );
+        heap.GetSlotAllocator()->Free( buffer->mSRV.GetValue() );
 
       if( buffer->mUAV.HasValue() )
-        heap.GetCPURegionMgr()->Free( buffer->mUAV.GetValue() );
+        heap.GetSlotAllocator()->Free( buffer->mUAV.GetValue() );
 
       LogBufferAux( kDestroyBufferAction, h, buffer );
       FreeHandle( h );
