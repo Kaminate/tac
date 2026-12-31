@@ -198,7 +198,6 @@ namespace Tac
         .mShaderOutputPath { Shell::sShellPrefPath },
       }, errors ) );
     Job::JobQueueInit();
-    TextureAssetManager::Init();
     ModelAssetManager::Init();
     TAC_CALL( LocalizationLoad( "assets/localization.txt", errors ) );
     TAC_CALL( Render::DefaultCBufferPerFrame::Init( errors ) );
@@ -273,7 +272,6 @@ namespace Tac
     LocalizationUnload();
 
     ModelAssetManager::Uninit();
-    TextureAssetManager::Uninit();
     Render::RenderApi::Uninit();
     AssetHashCache::Uninit();
 

@@ -118,10 +118,10 @@ namespace Tac
     flags.Set( MaterialFlags::kIsGLTF_PBR_SpecularGlossiness,
                material->mIsGlTF_PBR_SpecularGlossiness );
 
-    TAC_DECL_RET( Render::IBindlessArray::Binding diffuse{
+    TAC_DECL_RET( const int diffuse{
       TextureAssetManager::GetBindlessIndex( material->mTextureDiffuse, errors ) } );
 
-    TAC_DECL_RET( Render::IBindlessArray::Binding specular{
+    TAC_DECL_RET( const int specular{
       TextureAssetManager::GetBindlessIndex( material->mTextureSpecular, errors ) } );
 
     /*
@@ -146,8 +146,8 @@ namespace Tac
       .mColor              { material->mColor },
       .mEmissive           { material->mEmissive, 1 },
       .mFlags              { flags },
-      .mDiffuseTextureIdx  { ( u32 )diffuse.GetIndex() },
-      .mSpecularTextureIdx { ( u32 )specular.GetIndex() },
+      .mDiffuseTextureIdx  { ( u32 )diffuse },
+      .mSpecularTextureIdx { ( u32 )specular },
     };
   }
 

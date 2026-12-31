@@ -239,7 +239,6 @@ namespace Tac
     renderContext->SetPipeline( pipeline );
 
     static Render::IShaderVar* cbufShaderVar{ renderDevice->GetShaderVariable( pipeline, "sNumGrid" ) };
-    static Render::IShaderVar* texturesShaderVar{ renderDevice->GetShaderVariable( pipeline, "sTextures" ) };
     static Render::IShaderVar* textureIndicesShaderVar{ renderDevice->GetShaderVariable( pipeline, "sTextureIndices" ) };
     static Render::IShaderVar* samplerShaderVar{ renderDevice->GetShaderVariable( pipeline, "sSampler" ) };
     static Render::SamplerHandle sampler{
@@ -250,12 +249,10 @@ namespace Tac
           .mName{ "numgrid_sampler" },
         } ) };
 
-    Render::IBindlessArray::Binding unknownBinding{ TextureAssetManager::GetBindlessIndex( "assets/unknown.png", errors ) };
-    Render::IBindlessArray* allTextures{ TextureAssetManager::GetBindlessArray() };
+    const int unknownIndex{ TextureAssetManager::GetBindlessIndex( "assets/unknown.png", errors ) };
 
     cbufShaderVar->SetResource( cbufhandle );
     textureIndicesShaderVar->SetResource( dataHandle );
-    texturesShaderVar->SetBindlessArray( allTextures );
     samplerShaderVar->SetResource( sampler );
 
     const float aspect{ ( float )renderParams.mViewSize.x / ( float )renderParams.mViewSize.y };
@@ -270,15 +267,15 @@ namespace Tac
       if( numGrid->mData.empty() )
         continue;
 
-      Render::IBindlessArray::Binding texBindings[ 256 ] {};
-      for( Render::IBindlessArray::Binding& binding : texBindings )
-        binding = unknownBinding;
+      int bindlessIndexes[ 256 ] {};
+      for( int& bindlessIndex : bindlessIndexes )
+        bindlessIndex = unknownIndex;
 
       for( int i{}; i < numGrid->mImages.size(); ++i )
-        if( Render::IBindlessArray::Binding binding =
-            TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors );
-            binding.IsValid() )
-          texBindings[ i ] = binding;
+        if( const int bindlessIndex{
+            TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors ) };
+            bindlessIndex != -1 )
+          bindlessIndexes[ i ] = bindlessIndex;
 
       TAC_ASSERT( numGrid->mData.size() == numGrid->mWidth * numGrid->mHeight );
 
@@ -290,8 +287,7 @@ namespace Tac
         {
           const int i{ numGrid->mWidth * r + c };
           const u8 data{ numGrid->mData[ i ] };
-          const Render::IBindlessArray::Binding binding{ texBindings[ data ] };
-          cpuTextureIndices[ i ] = (u32)binding.GetIndex();
+          cpuTextureIndices[ i ] = ( u32 )bindlessIndexes[ data ];
         }
       }
 

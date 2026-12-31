@@ -114,14 +114,12 @@ namespace Tac
   struct LoadedTexture
   {
     Render::TextureHandle           mTextureHandle {};
-    Render::IBindlessArray::Binding mBinding       {};
     v3i                             mSize          {};
   };
 
   struct LoadedTextureMap : public Map< StringID, LoadedTexture >
   {
     auto FindLoadedTexture( AssetPathStringView ) const -> const LoadedTexture*;
-    auto GetBindlessArray() const -> Render::IBindlessArray*;
   };
 
   using LoadingTextureMap = Map< StringID, TextureLoadJob* >;
@@ -129,7 +127,6 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
   static LoadingTextureMap       mLoadingTextures;
-  static Render::IBindlessArray* sBindlessArray;
   static LoadedTextureMap        mLoadedTextures;
 
   // Textures whose load failed. Their error is raised once, and they aren't loaded again
@@ -588,14 +585,10 @@ namespace Tac
     TAC_ON_DESTRUCT( if( errors ) sFailedTextures.insert( id ) );
     TAC_RAISE_ERROR_IF( asyncTexture->mErrors, asyncTexture->mErrors.ToString() );
     TAC_DECL( const Render::TextureHandle texture{ asyncTexture->CreateTexture( errors ) } );
-    TAC_ASSERT( sBindlessArray );
-    TAC_DECL( const Render::IBindlessArray::Binding binding{
-      sBindlessArray->Bind( texture, errors ) } );
 
     const LoadedTexture loadedTexture
     {
       .mTextureHandle { texture },
-      .mBinding       { binding },
       .mSize          { asyncTexture->GetTextureSize() },
     };
     mLoadedTextures[ id ] = loadedTexture;
@@ -624,26 +617,6 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void TextureAssetManager::Init()
-  {
-    TAC_ASSERT( !sBindlessArray );
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    const Render::IBindlessArray::Params bindlessArrayParams
-    {
-      .mHandleType { Render::HandleType::kTexture },
-      .mBinding    { Render::Binding::ShaderResource },
-    };
-    sBindlessArray = renderDevice->CreateBindlessArray( bindlessArrayParams );
-    TAC_ASSERT( sBindlessArray );
-  }
-
-  void TextureAssetManager::Uninit()
-  {
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    renderDevice->DestroyBindlessArray( sBindlessArray );
-    sBindlessArray = nullptr;
-  }
-
   auto TextureAssetManager::GetTextureSize( AssetPathStringView path, Errors& errors ) -> v3i
   {
     if( const LoadedTexture* loadedTexture{ mLoadedTextures.FindLoadedTexture( path ) };
@@ -666,21 +639,11 @@ namespace Tac
     return {};
   }
 
-  auto TextureAssetManager::GetBindlessIndex( const AssetPathStringView textureFilepath, Errors& errors ) -> Render::IBindlessArray::Binding
+  auto TextureAssetManager::GetBindlessIndex( const AssetPathStringView textureFilepath, Errors& errors ) -> int
   {
-    if( textureFilepath.empty() )
-      return {};
-
-    if( const LoadedTexture * loadedTexture{ mLoadedTextures.FindLoadedTexture( textureFilepath ) } )
-      if( loadedTexture->mBinding.IsValid() )
-        return loadedTexture->mBinding;
-
-    const TextureLoadJob::Params params { .mFilepath { textureFilepath }, };
-    LoadTextureAux( params, errors );
-    return {};
+    const Render::TextureHandle texture{ GetTexture( textureFilepath, errors ) };
+    return texture.IsValid() ? Render::RenderApi::GetRenderDevice()->GetBindlessIndex( texture ) : -1;
   }
-
-  auto TextureAssetManager::GetBindlessArray() -> Render::IBindlessArray* { return sBindlessArray; }
 
   // -----------------------------------------------------------------------------------------------
    
@@ -692,8 +655,6 @@ namespace Tac
     auto& [_, texture] { *it};
     return &texture;
   }
-
-  auto LoadedTextureMap::GetBindlessArray() const -> Render::IBindlessArray* { return sBindlessArray; }
 
   // -----------------------------------------------------------------------------------------------
 } // namespace Tac
