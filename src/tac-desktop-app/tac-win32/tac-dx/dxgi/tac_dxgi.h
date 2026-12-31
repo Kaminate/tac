@@ -12,6 +12,7 @@ namespace Tac::Render
   void DXGIInit( Errors& );
   void DXGIUninit();
   auto DXGIFormatFromTexFmt( TexFmt ) -> DXGI_FORMAT;
+  auto DXGIFormatToTexFmt( DXGI_FORMAT ) -> TexFmt;
   auto DXGIFormatFromVertexAttributeFormat( VertexAttributeFormat ) -> DXGI_FORMAT;
   void DXGISetObjectName( IDXGIObject*, StringView );
   auto DXGIGetObjectName( IDXGIObject* ) -> String;

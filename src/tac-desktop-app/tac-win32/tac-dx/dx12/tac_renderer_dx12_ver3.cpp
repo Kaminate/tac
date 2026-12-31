@@ -383,5 +383,10 @@ namespace Tac::Render
       DX12Renderer::sRenderer.mDeletionQueue.Push( h );
   }
 
+  auto DX12Device::ReadTextureSync( ReadTextureParams params, Errors& errors ) -> ReadTextureOutput
+  {
+    return DX12Renderer::sRenderer.mTexMgr.ReadTextureSync( params, errors );
+  }
+
 } // namespace Tac::Render
 

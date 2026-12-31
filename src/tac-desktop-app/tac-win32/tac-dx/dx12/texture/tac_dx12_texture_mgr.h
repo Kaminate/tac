@@ -24,6 +24,7 @@ namespace Tac::Render
     void CreateRenderTargetColor( TextureHandle, PCom< ID3D12Resource >, SwapChainParams, int, Errors& );
     void UpdateTexture( TextureHandle, UpdateTextureParams, DX12Context*, Errors& );
     void DestroyTexture( TextureHandle );
+    auto ReadTextureSync( ReadTextureParams, Errors& ) -> ReadTextureOutput;
     auto FindTexture( TextureHandle ) -> DX12Texture*;
     void SetName( TextureHandle, StringView );
     void RequireState( DX12Texture*, D3D12_RESOURCE_STATES, DX12TransitionHelper* );

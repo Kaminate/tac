@@ -389,6 +389,22 @@ namespace Tac
     }
   }
 
+  auto Render::DXGIFormatToTexFmt( DXGI_FORMAT fmt ) -> TexFmt
+  {
+    switch( fmt )
+    {
+    case DXGI_FORMAT_UNKNOWN:                return Tac::Render::TexFmt::kUnknown;
+    case DXGI_FORMAT_D24_UNORM_S8_UINT:      return Tac::Render::TexFmt::kD24S8;
+    case DXGI_FORMAT_R16G16B16A16_FLOAT:     return Tac::Render::TexFmt::kRGBA16F;
+    case DXGI_FORMAT_R8_UNORM:               return Tac::Render::TexFmt::kR8_unorm;
+    case DXGI_FORMAT_R16_UINT:               return Tac::Render::TexFmt::kR16_uint;
+    case DXGI_FORMAT_R32_UINT:               return Tac::Render::TexFmt::kR32_uint;
+    case DXGI_FORMAT_R8G8B8A8_UNORM:         return Tac::Render::TexFmt::kRGBA8_unorm;
+    case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:    return Tac::Render::TexFmt::kRGBA8_unorm_srgb;
+    default: TAC_ASSERT_INVALID_CASE( fmt ); return Tac::Render::TexFmt::kUnknown;
+    }
+  }
+
 
 #if 0
   auto Render::GetFormat( const DXGI_FORMAT format ) -> Format

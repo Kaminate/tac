@@ -458,6 +458,106 @@ namespace Tac::Render
     }
   }
 
+  auto DX12TextureMgr::ReadTextureSync( ReadTextureParams params, Errors& errors ) -> ReadTextureOutput
+  {
+    DX12Renderer& renderer{ DX12Renderer::sRenderer };
+    ID3D12Device* device{ renderer.mDevice };
+    DX12Texture* texture{ FindTexture( params.mTexture ) };
+    TAC_ASSERT( texture && texture->mResource.Get() );
+
+    const D3D12_RESOURCE_DESC textureDesc{ texture->mResource->GetDesc() };
+
+    const UINT mip{ ( UINT )params.mMip };
+    TAC_RAISE_ERROR_IF_RETURN( mip >= textureDesc.MipLevels, "Texture doesn't have that mip" );
+
+    D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};
+    UINT rowCount{};
+    UINT64 rowByteCount{};
+    UINT64 totalByteCount{};
+    device->GetCopyableFootprints(
+      &textureDesc,
+      mip,
+      1,
+      0,
+      &footprint,
+      &rowCount,
+      &rowByteCount,
+      &totalByteCount );
+
+    const D3D12_HEAP_PROPERTIES heapProps{ .Type { D3D12_HEAP_TYPE_READBACK } };
+    const D3D12_RESOURCE_DESC bufferDesc
+    {
+      .Dimension        { D3D12_RESOURCE_DIMENSION_BUFFER },
+      .Width            { totalByteCount },
+      .Height           { 1 },
+      .DepthOrArraySize { 1 },
+      .MipLevels        { 1 },
+      .SampleDesc       { .Count { 1 } },
+      .Layout           { D3D12_TEXTURE_LAYOUT_ROW_MAJOR },
+    };
+    PCom< ID3D12Resource > buffer;
+    TAC_DX12_CALL_RET( device->CreateCommittedResource( &heapProps,
+                                                        D3D12_HEAP_FLAG_NONE,
+                                                        &bufferDesc,
+                                                        D3D12_RESOURCE_STATE_COPY_DEST,
+                                                        nullptr,
+                                                        buffer.iid(),
+                                                        buffer.ppv() ) );
+
+    // Copy the texture to the buffer
+    {
+      TAC_DECL_RET( DX12Context* context{ renderer.mContextManager.GetContext( errors ) } );
+      IContext::Scope contextScope{ context };
+      ID3D12GraphicsCommandList* commandList{ context->GetCommandList() };
+      const D3D12_RESOURCE_STATES oldState{ texture->mResource.GetState() };
+
+      DX12TransitionHelper transitionHelper;
+      RequireState( texture, D3D12_RESOURCE_STATE_COPY_SOURCE, &transitionHelper );
+      transitionHelper.ResourceBarrier( commandList );
+
+      const D3D12_TEXTURE_COPY_LOCATION dst
+      {
+        .pResource       { buffer.Get() },
+        .Type            { D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT },
+        .PlacedFootprint { footprint },
+      };
+      const D3D12_TEXTURE_COPY_LOCATION src
+      {
+        .pResource        { texture->mResource.Get() },
+        .Type             { D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX },
+        .SubresourceIndex { mip },
+      };
+      commandList->CopyTextureRegion( &dst, 0, 0, 0, &src, nullptr );
+
+      RequireState( texture, oldState, &transitionHelper );
+      transitionHelper.ResourceBarrier( commandList );
+
+      context->SetSynchronous();
+      TAC_CALL_RET( context->Execute( errors ) );
+    }
+
+    ReadTextureOutput output
+    {
+      .mImage
+      {
+        .mWidth  { ( int )footprint.Footprint.Width },
+        .mHeight { ( int )footprint.Footprint.Height },
+        .mDepth  { 1 },
+        .mFormat { DXGIFormatToTexFmt( textureDesc.Format ) },
+      },
+    };
+    output.mBytes.resize( ( int )( rowByteCount * rowCount ) );
+
+    void* mapped{};
+    TAC_DX12_CALL_RET( buffer->Map( 0, nullptr, &mapped ) );
+    for( UINT iRow{}; iRow < rowCount; ++iRow )
+      MemCpy( output.mBytes.data() + iRow * rowByteCount,
+              ( const u8* )mapped + iRow * footprint.Footprint.RowPitch,
+              ( int )rowByteCount );
+
+    return output;
+  }
+
   auto DX12TextureMgr::FindTexture( TextureHandle h ) -> DX12Texture*
   {
     return h.IsValid() ? &mTextures[ h.GetIndex() ] : nullptr;

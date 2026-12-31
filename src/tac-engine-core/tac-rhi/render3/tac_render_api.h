@@ -298,6 +298,18 @@ namespace Tac::Render
     StackFrame   mStackFrame             {};
   };
 
+  struct ReadTextureParams
+  {
+    TextureHandle mTexture {};
+    int           mMip     {};
+  };
+
+  struct ReadTextureOutput
+  {
+    Image        mImage {};
+    Vector< u8 > mBytes {};
+  };
+
   enum class GpuBufferMode
   {
     kUndefined = 0,
@@ -567,6 +579,7 @@ namespace Tac::Render
     virtual void DestroyBuffer( BufferHandle )                                    = 0;
     virtual auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle   = 0;
     virtual void DestroyTexture( TextureHandle )                                  = 0;
+    virtual auto ReadTextureSync( ReadTextureParams, Errors& ) -> ReadTextureOutput = 0;
     virtual auto CreateRenderContext( Errors& ) -> IContext::Scope                = 0;
     virtual auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray* = 0;
     virtual void DestroyBindlessArray( IBindlessArray* )                          = 0;
