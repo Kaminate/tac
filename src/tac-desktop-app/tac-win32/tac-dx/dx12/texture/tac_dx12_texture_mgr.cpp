@@ -61,14 +61,11 @@ namespace Tac::Render
     case Binding::None:            return D3D12_RESOURCE_STATE_COMMON;
     case Binding::ShaderResource:  return D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE;
     case Binding::UnorderedAccess: return D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+    case Binding::RenderTarget:    return D3D12_RESOURCE_STATE_RENDER_TARGET;
     case Binding::DepthStencil:    return D3D12_RESOURCE_STATE_DEPTH_WRITE;
     default:
-    {
-      TAC_ASSERT_CRITICAL( "It is ambiguous what state you want to transition to."
-                           "(Your binding has multiple values, but we can only "
-                           "transition to 1 state)" );
+      TAC_ASSERT_CRITICAL( "Not a texture binding" );
       return D3D12_RESOURCE_STATE_COMMON;
-    }
     }
   };
 
