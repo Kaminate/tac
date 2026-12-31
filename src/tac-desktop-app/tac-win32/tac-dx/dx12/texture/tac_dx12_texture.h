@@ -12,13 +12,14 @@ namespace Tac::Render
 {
   struct DX12Texture
   {
-    DX12Resource                mResource {};
-    Binding                     mBinding  { Binding::None };
-    String                      mName     {}; // for debugging
-    Optional< DX12Descriptor >  mRTV      {};
-    Optional< DX12Descriptor >  mDSV      {};
-    Optional< DX12Descriptor >  mSRV      {};
-    Optional< DX12Descriptor >  mUAV      {};
+    DX12Resource                mResource    {};
+    Binding                     mBinding     { Binding::None };
+    String                      mName        {}; // for debugging
+    Optional< DX12Descriptor >  mRTV         {};
+    Optional< DX12Descriptor >  mDSV         {};
+    Optional< DX12Descriptor >  mSRV         {};
+    Optional< DX12Descriptor >  mUAV         {};
+    Optional< DX12Descriptor >  mBindlessSRV {};
   };
 
 } // namespace Tac::Render

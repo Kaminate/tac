@@ -388,5 +388,17 @@ namespace Tac::Render
     return DX12Renderer::sRenderer.mTexMgr.ReadTextureSync( params, errors );
   }
 
+  auto DX12Device::GetBindlessIndex( ResourceHandle h ) -> int
+  {
+    DX12Renderer& renderer{ DX12Renderer::sRenderer };
+    TAC_ASSERT( h.IsValid() );
+    switch( h.GetHandleType() )
+    {
+    case HandleType::kTexture: return renderer.mTexMgr.FindTexture( h )->mBindlessSRV.GetValue().mIndex;
+    case HandleType::kBuffer:  return renderer.mBufMgr.FindBuffer( h )->mBindlessSRV.GetValue().mIndex;
+    default: TAC_ASSERT_INVALID_CASE( h.GetHandleType() ); return -1;
+    }
+  }
+
 } // namespace Tac::Render
 

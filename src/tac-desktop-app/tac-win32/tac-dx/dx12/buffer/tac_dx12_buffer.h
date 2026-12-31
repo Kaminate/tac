@@ -23,6 +23,7 @@ namespace Tac::Render
     D3D12_GPU_VIRTUAL_ADDRESS mGPUVirtualAddr {}; // used in D3D12_VERTEX_BUFFER_VIEW
     SRV                       mSRV            {};
     UAV                       mUAV            {};
+    SRV                       mBindlessSRV    {}; // not for dynamic buffers, their memory moves
     void*                     mMappedCPUAddr  {};
     CreateBufferParams        mCreateParams   {};
   };

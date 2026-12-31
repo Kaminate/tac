@@ -580,6 +580,7 @@ namespace Tac::Render
     virtual auto CreateTexture( CreateTextureParams, Errors& ) -> TextureHandle   = 0;
     virtual void DestroyTexture( TextureHandle )                                  = 0;
     virtual auto ReadTextureSync( ReadTextureParams, Errors& ) -> ReadTextureOutput = 0;
+    virtual auto GetBindlessIndex( ResourceHandle ) -> int                        = 0;
     virtual auto CreateRenderContext( Errors& ) -> IContext::Scope                = 0;
     virtual auto CreateBindlessArray( IBindlessArray::Params ) -> IBindlessArray* = 0;
     virtual void DestroyBindlessArray( IBindlessArray* )                          = 0;

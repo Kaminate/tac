@@ -40,6 +40,7 @@ namespace Tac::Render
       Optional< DX12Descriptor > mDSV;
       Optional< DX12Descriptor > mSRV;
       Optional< DX12Descriptor > mUAV;
+      Optional< DX12Descriptor > mBindlessSRV;
     };
 
     void UploadTextureData( DX12Resource*, UpdateTextureParams, DX12Context*, Errors& );

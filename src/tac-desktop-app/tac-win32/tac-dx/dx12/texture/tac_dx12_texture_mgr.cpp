@@ -174,11 +174,15 @@ namespace Tac::Render
 
     if( binding & Binding::ShaderResource )
     {
+      const D3D12_SHADER_RESOURCE_VIEW_DESC* pSRVDesc{};
+
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
       mSRV = heap.GetSlotAllocator()->Allocate( name + " srv");
-      const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mSRV->GetCPUHandle() };
-      const D3D12_SHADER_RESOURCE_VIEW_DESC* pSRVDesc{};
-      mDevice->CreateShaderResourceView( pResource, pSRVDesc, descDescriptor );
+      mDevice->CreateShaderResourceView( pResource, pSRVDesc, mSRV->GetCPUHandle() );
+
+      DX12DescriptorHeap& gpuHeap{ heapMgr.mGPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
+      mBindlessSRV = gpuHeap.GetSlotAllocator()->Allocate( name + " bindless srv" );
+      mDevice->CreateShaderResourceView( pResource, pSRVDesc, mBindlessSRV->GetCPUHandle() );
     }
 
     if( binding & Binding::UnorderedAccess )
@@ -281,6 +285,7 @@ namespace Tac::Render
       .mDSV               { bindings.mDSV },
       .mSRV               { bindings.mSRV },
       .mUAV               { bindings.mUAV },
+      .mBindlessSRV       { bindings.mBindlessSRV },
     };
     return h;
   }
@@ -440,6 +445,7 @@ namespace Tac::Render
         texture->mDSV,
         texture->mUAV,
         texture->mSRV,
+        texture->mBindlessSRV,
       };
 
       for( const Optional< DX12Descriptor >& optDesc : optDescs )

@@ -90,6 +90,7 @@ namespace Tac::Render
 
     Optional< DX12Descriptor > srv{ bindingsParams.mOldBindings.mSRV };
     Optional< DX12Descriptor > uav{ bindingsParams.mOldBindings.mUAV };
+    Optional< DX12Descriptor > bindlessSRV;
 
     if( binding & Binding::ShaderResource )
     {
@@ -141,6 +142,13 @@ namespace Tac::Render
       };
 
       mDevice->CreateShaderResourceView( resource, &Desc, DestDescriptor );
+
+      if( params.mUsage != Usage::Dynamic )
+      {
+        DX12DescriptorHeap& gpuHeap{ heapMgr.mGPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
+        bindlessSRV = gpuHeap.GetSlotAllocator()->Allocate( params.mOptionalName + " bindless srv" );
+        mDevice->CreateShaderResourceView( resource, &Desc, bindlessSRV->GetCPUHandle() );
+      }
     }
 
     if( binding & Binding::UnorderedAccess )
@@ -153,8 +161,9 @@ namespace Tac::Render
 
     return DescriptorBindings
     {
-      .mSRV { srv },
-      .mUAV { uav },
+      .mSRV         { srv },
+      .mUAV         { uav },
+      .mBindlessSRV { bindlessSRV },
     };
   }
 
@@ -292,6 +301,7 @@ namespace Tac::Render
       .mGPUVirtualAddr { buffer->GetGPUVirtualAddress() },
       .mSRV            { descriptorBindings.mSRV },
       .mUAV            { descriptorBindings.mUAV },
+      .mBindlessSRV    { descriptorBindings.mBindlessSRV },
       .mCreateParams   { params },
     };
 
@@ -481,16 +491,11 @@ namespace Tac::Render
 
   void DX12BufferMgr::DestroyBuffer( BufferHandle h )
   {
-    DX12Renderer& renderer{ DX12Renderer::sRenderer };
-    DX12DescriptorHeapMgr& heapMgr{ renderer.mDescriptorHeapMgr };
-    DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
     if( DX12Buffer* buffer{ FindBuffer( h ) })
     {
-      if( buffer->mSRV.HasValue() )
-        heap.GetSlotAllocator()->Free( buffer->mSRV.GetValue() );
-
-      if( buffer->mUAV.HasValue() )
-        heap.GetSlotAllocator()->Free( buffer->mUAV.GetValue() );
+      for( const Optional< DX12Descriptor >& optDesc : { buffer->mSRV, buffer->mUAV, buffer->mBindlessSRV } )
+        if( optDesc.HasValue() )
+          optDesc->mOwner->GetSlotAllocator()->Free( optDesc.GetValue() );
 
       LogBufferAux( kDestroyBufferAction, h, buffer );
       FreeHandle( h );

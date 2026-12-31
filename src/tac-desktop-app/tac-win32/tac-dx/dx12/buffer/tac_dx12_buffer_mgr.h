@@ -36,6 +36,7 @@ namespace Tac::Render
     {
       Optional< DX12Descriptor > mSRV;
       Optional< DX12Descriptor > mUAV;
+      Optional< DX12Descriptor > mBindlessSRV;
     };
 
     struct BindingsParams
