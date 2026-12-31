@@ -18,7 +18,7 @@ namespace Tac::Render
     {
       StringView        mEntryPoint;
       StringView        mTargetProfile;
-      StringView        mFilename;
+      StringView        mName;
       UTF8Path mPDBDir;
       PCom< IDxcUtils > mUtils;
     };
@@ -27,7 +27,7 @@ namespace Tac::Render
 
     void SetEntryPoint( StringView s );
     void SetTargetProfile( StringView s );
-    void SetFilename( StringView );
+    void SetStem( StringView );
     void SetHLSLVersion( StringView ver = "2021" );
     void DefineMacro( StringView s );
     void ColPackMtxs();
@@ -48,7 +48,6 @@ namespace Tac::Render
 
   private:
     PCom< IDxcCompilerArgs > mArgs;
-    String                   mFilename;
     String                   mStem;
   };
 } // namespace Tac::Render

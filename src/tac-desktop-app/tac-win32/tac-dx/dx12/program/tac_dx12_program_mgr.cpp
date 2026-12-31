@@ -42,15 +42,8 @@ namespace Tac::Render
     return lowestDefined;
   }
 
-  static auto Compile( ProgramParams programParams, Errors& errors ) -> DXCCompileOutput
+  static auto PreprocessInputs( const ProgramParams& programParams, Errors& errors ) -> String
   {
-    TAC_RAISE_ERROR_IF_RETURN( programParams.mInputs.empty(), "Missing shader sources" );
-
-    if( programParams.mName.empty() && programParams.mInputs.size() == 1 )
-      programParams.mName = programParams.mInputs[ 0 ];
-
-    TAC_RAISE_ERROR_IF_RETURN( programParams.mName.empty(), "Missing shader name" );
-
 #if 0
     if( programParams.mInputs.size() > 1 )
     {
@@ -82,23 +75,35 @@ namespace Tac::Render
         }
       }
     };
-    const IDevice* device{ Render::RenderApi::GetRenderDevice() };
-    const IDevice::Info info{ device->GetInfo() };
-    const ProgramAttribs programAttribs{ info.mProgramAttribs };
-    const StringView shaderExt{ programAttribs.mExt };
-    const PreprocessorInput assetPaths( programParams );
-    TAC_DECL_RET( const String preprocessedShader{
-      HLSLPreprocessor::Process( assetPaths, errors ) } );
-    const UTF8Path outputDir{ RenderApi::GetShaderOutputPath() };
-    const String fileName{ programParams.mName + shaderExt };
-    return DXCCompile(
+    return HLSLPreprocessor::ProcessFiles( PreprocessorInput( programParams ), errors );
+  }
+
+  static auto CompileProgram( StringView name,
+                              const UTF8Path& outputDir,
+                              StringView preprocessedShader,
+                              Errors& errors ) -> DX12Program
+  {
+    TAC_DECL_RET( const DXCCompileOutput output{ DXCCompile(
       DXCCompileParams
       {
-        .mFileName           { fileName },
+        .mName               { name },
         .mOutputDir          { outputDir },
         .mPreprocessedShader { preprocessedShader },
         .mShaderModel        { sShaderModel },
-      }, errors );
+      }, errors ) } );
+    const D3D12ProgramBindDescs programBindDescs( output.mReflInfo.mReflBindings );
+    const DX12Program::Inputs programInputs( output.mReflInfo.mInputs );
+    return DX12Program
+    {
+      .mVSBlob           { output.mVSBlob },
+      .mPSBlob           { output.mPSBlob },
+      .mCSBlob           { output.mCSBlob },
+      .mVSBytecode       { output.GetVSBytecode() },
+      .mPSBytecode       { output.GetPSBytecode() },
+      .mCSBytecode       { output.GetCSBytecode() },
+      .mProgramBindDescs { programBindDescs },
+      .mInputs           { programInputs },
+    };
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -129,36 +134,42 @@ namespace Tac::Render
     }
   }
 
-  void DX12ProgramMgr::CreateProgramAtIndex( ProgramHandle h, ProgramParams params, Errors& errors )
+  auto DX12ProgramMgr::CreateProgramAtIndex( ProgramParams params, Errors& errors ) -> DX12Program
   {
     if( params.mName.empty() && params.mInputs.size() == 1 )
       params.mName = params.mInputs[ 0 ];
 
-    TAC_RAISE_ERROR_IF( params.mInputs.empty(), "Missing shader sources" );
-    TAC_RAISE_ERROR_IF( params.mName.empty(), "Missing shader name" );
-    TAC_DECL( const DXCCompileOutput output{ Compile( params, errors ) } );
-    const D3D12ProgramBindDescs programBindDescs( output.mReflInfo.mReflBindings );
-    const DX12Program::Inputs programInputs( output.mReflInfo.mInputs );
-    TAC_DECL( const DX12Program::HotReloadInputs hotReloadInputs( params, errors ) );
-    mPrograms[ h.GetIndex() ] = DX12Program
-    {
-      .mVSBlob           { output.mVSBlob },
-      .mPSBlob           { output.mPSBlob },
-      .mCSBlob           { output.mCSBlob },
-      .mVSBytecode       { output.GetVSBytecode() },
-      .mPSBytecode       { output.GetPSBytecode() },
-      .mCSBytecode       { output.GetCSBytecode() },
-      .mProgramBindDescs { programBindDescs },
-      .mProgramParams    { params },
-      .mInputs           { programInputs },
-      .mHotReloadInputs  { hotReloadInputs },
-    };
+    TAC_RAISE_ERROR_IF_RETURN( params.mInputs.empty(), "Missing shader sources" );
+    TAC_RAISE_ERROR_IF_RETURN( params.mName.empty(), "Missing shader name" );
+    TAC_DECL_RET( const String preprocessedShader{ PreprocessInputs( params, errors ) } );
+    const IDevice* device{ Render::RenderApi::GetRenderDevice() };
+    const ProgramAttribs programAttribs{ device->GetInfo().mProgramAttribs };
+    const String fileName{ params.mName + programAttribs.mExt };
+    const UTF8Path outputDir{ RenderApi::GetShaderOutputPath() };
+    TAC_DECL_RET( dynmc DX12Program program{
+      CompileProgram( fileName, outputDir, preprocessedShader, errors ) } );
+    TAC_DECL_RET( const DX12Program::HotReloadInputs hotReloadInputs( params, errors ) );
+    program.mProgramParams = params;
+    program.mHotReloadInputs = hotReloadInputs;
+    return program;
   }
 
   auto DX12ProgramMgr::CreateProgram( ProgramParams params, Errors& errors ) -> ProgramHandle
   {
+    TAC_DECL_RET( const DX12Program program{ CreateProgramAtIndex( params, errors ) } );
     const ProgramHandle h{ AllocProgramHandle() };
-    CreateProgramAtIndex( h, params, errors );
+    mPrograms[ h.GetIndex() ] = program;
+    return h;
+  }
+
+  auto DX12ProgramMgr::CreateProgramFromInlineHlsl( StringView hlsl, Errors& errors ) -> ProgramHandle
+  {
+    TAC_DECL_RET( const String preprocessedShader{
+      HLSLPreprocessor::ProcessInlineHlsl( hlsl, errors ) } );
+    TAC_DECL_RET( const DX12Program program{
+      CompileProgram( "<inline hlsl>", {}, preprocessedShader, errors ) } );
+    const ProgramHandle h{ AllocProgramHandle() };
+    mPrograms[ h.GetIndex() ] = program;
     return h;
   }
 
@@ -208,7 +219,7 @@ namespace Tac::Render
       Errors reloadErrors;
       for( ;; )
       {
-        CreateProgramAtIndex( h, program.mProgramParams, reloadErrors );
+        const DX12Program reloaded{ CreateProgramAtIndex( program.mProgramParams, reloadErrors ) };
         if( reloadErrors )
         {
           const String errorStr{ reloadErrors.ToString() };
@@ -221,6 +232,7 @@ namespace Tac::Render
         }
         else
         {
+          program = reloaded;
           break;
         }
       }

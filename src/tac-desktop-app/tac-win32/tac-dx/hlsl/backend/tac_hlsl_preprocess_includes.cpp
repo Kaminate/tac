@@ -13,7 +13,7 @@ namespace Tac::Render
     if( IsIncluded( path ) )
       return {};
 
-    mIncluded.push_back( path );
+    MarkIncluded( path );
 
     TAC_DECL_RET( const String includeSource { LoadAssetPath( path, errors ) } );
 
@@ -22,6 +22,16 @@ namespace Tac::Render
     result += includeSource;
     result += "\n//===----- (end include " + path + ") -----===//\n";
     return result;
+  }
+
+  void HLSLLinePreprocessorIncludes::MarkIncluded( AssetPathStringView path )
+  {
+    mIncluded.push_back( path );
+  }
+
+  void HLSLLinePreprocessorIncludes::SetIncludeDir( StringView dir )
+  {
+    mIncludeDir = dir;
   }
 
   bool HLSLLinePreprocessorIncludes::IsIncluded( AssetPathString s ) const
@@ -34,11 +44,6 @@ namespace Tac::Render
 
   auto HLSLLinePreprocessorIncludes::Preprocess( Input input, Errors& errors ) -> Optional< String >
   {
-    if( !IsIncluded( input.mFile ) )
-    {
-      mIncluded.push_back( input.mFile );
-    }
-
     const StringView line{ input.mLine };
     ParseData lineParseData( line.data(), line.size() );
     lineParseData.EatWhitespace();
@@ -54,10 +59,7 @@ namespace Tac::Render
     lineParseData.EatUntilCharIsNext( '\"' );
     const char* includeEnd { lineParseData.GetPos() };
     const StringView includeName( includeBegin, includeEnd );
-    const AssetPathString assetDir {
-      AssetPathStringView( input.mFile ).GetDirectory() };
-    const AssetPathString assetPath {
-      AssetPathStringView( ( String )assetDir + '/' + includeName ) };
+    const AssetPathString assetPath { String() + mIncludeDir + includeName };
 
     TAC_ASSERT( Exists( assetPath ) );
 

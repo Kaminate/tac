@@ -19,10 +19,10 @@ namespace Tac::Render
 
   DXCArgHelper::DXCArgHelper( Params setup )
   {
-    TAC_ASSERT( !setup.mFilename.empty() );
+    TAC_ASSERT( !setup.mName.empty() );
 
     const HRESULT hr{ setup.mUtils->BuildArguments(
-      ToWStr( setup.mFilename ).data(),
+      ToWStr( setup.mName ).data(),
       ToWStr( setup.mEntryPoint ).data(),
       ToWStr( setup.mTargetProfile ).data(),
       nullptr,
@@ -35,13 +35,15 @@ namespace Tac::Render
 
     //SetTargetProfile(setup.mTargetProfile);
     //SetEntryPoint( setup.mEntryPoint );
-    SetFilename( setup.mFilename );
-
     StripBytecodeDebug();
 
-    SaveReflection();
-    SaveBytecode();
-    SaveDebug( setup.mPDBDir );
+    if( !setup.mPDBDir.empty() )
+    {
+      SetStem( UTF8Path( setup.mName ).stem() );
+      SaveReflection();
+      SaveBytecode();
+      SaveDebug( setup.mPDBDir );
+    }
 
     SetHLSLVersion();
 
@@ -84,19 +86,12 @@ namespace Tac::Render
     TAC_ASSERT( SUCCEEDED( hr ) );
   }
 
-  void DXCArgHelper::SetFilename( StringView s )
+  void DXCArgHelper::SetStem( StringView s )
   {
-    const UTF8Path fsPath{ s };
-    const UTF8Path ext{ fsPath.extension() };
-    TAC_ASSERT( fsPath.has_extension() && ext == ".hlsl" );
-    TAC_ASSERT( !fsPath.has_parent_path() );
-    TAC_ASSERT( fsPath.has_stem() );
-    TAC_ASSERT( mFilename.empty() && mStem.empty() );
-
-    mFilename = s;
-    mStem = fsPath.stem();
-    TAC_ASSERT( IsAscii( mStem ) );
-    TAC_ASSERT( !mStem.empty() );
+    TAC_ASSERT( mStem.empty() );
+    TAC_ASSERT( !s.empty() );
+    TAC_ASSERT( IsAscii( s ) );
+    mStem = s;
   }
 
   void DXCArgHelper::SetHLSLVersion( StringView ver )  { AddArgs( "-HV", ver ); }

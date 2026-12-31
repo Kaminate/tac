@@ -9,7 +9,8 @@ namespace Tac::Render
 {
   struct HLSLPreprocessor
   {
-    static auto Process( Vector< AssetPathString >, Errors& ) -> String;
+    static auto ProcessFiles( Vector< AssetPathString >, Errors& ) -> String;
+    static auto ProcessInlineHlsl( StringView, Errors& ) -> String;
   };
 } // namespace Tac::Render
 

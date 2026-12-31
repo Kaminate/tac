@@ -109,7 +109,7 @@ namespace Tac::Render
 
     TAC_RAISE_ERROR_IF_RETURN(
       line.contains( "cbuffer" ),
-      String() + input.mFile + ":" + ToString( input.mLineNumber ) + ": " + input.mLine + "\n"
+      String() + input.mName + ":" + ToString( input.mLineNumber ) + ": " + input.mLine + "\n"
       "Don't use cbuffer. Instead use:\n"
       "  struct Foo { ... };\n"
       "  typedef ConstantBuffer< Foo > FooBuf;\n"
@@ -127,7 +127,7 @@ namespace Tac::Render
     const char letter { GetResourceLetter( line ) };
     TAC_ASSERT_MSG( letter, String()
                     + "Cant figure out TAC_AUTO_REGISTER in "
-                    + input.mFile + ":" + ToString( input.mLineNumber )
+                    + input.mName + ":" + ToString( input.mLineNumber )
                     + "\n" + input.mLine + "\n"  );
 
     const int iResource { Add( letter, regCount ) };

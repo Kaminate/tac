@@ -11,6 +11,7 @@ namespace Tac::Render
   {
     void Init( Errors& );
     auto CreateProgram( ProgramParams, Errors& ) -> ProgramHandle;
+    auto CreateProgramFromInlineHlsl( StringView, Errors& ) -> ProgramHandle;
     auto GetProgramBindings_TEST( ProgramHandle ) -> String;
     void DestroyProgram( ProgramHandle );
     auto FindProgram( ProgramHandle ) -> DX12Program*;
@@ -18,7 +19,7 @@ namespace Tac::Render
 
   private:
 
-    void CreateProgramAtIndex( ProgramHandle, ProgramParams, Errors& );
+    auto CreateProgramAtIndex( ProgramParams, Errors& ) -> DX12Program;
 
     Array< DX12Program, 100 > mPrograms    {};
     ID3D12Device*             mDevice      {};

@@ -1,6 +1,4 @@
 target_sources( TacDX PRIVATE
-  "tac_hlsl_preprocess_comment.cpp"
-  "tac_hlsl_preprocess_comment.h"
   "tac_hlsl_preprocess_backend.cpp"
   "tac_hlsl_preprocess_backend.h"
   "tac_hlsl_preprocess_bitfield.cpp"
@@ -9,6 +7,7 @@ target_sources( TacDX PRIVATE
   "tac_hlsl_preprocess_fx.h"
   "tac_hlsl_preprocess_includes.cpp"
   "tac_hlsl_preprocess_includes.h"
+  "tac_hlsl_preprocess_line_preprocessors.h"
   "tac_hlsl_preprocess_padding.cpp"
   "tac_hlsl_preprocess_padding.h"
   "tac_hlsl_preprocess_register.cpp"

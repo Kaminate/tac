@@ -366,7 +366,6 @@ namespace Tac::Render
     DXCReflInfo* reflInfo{ inputs.mReflInfo };
     //bool                    reflectShaderInputs{ inputs.reflectShaderInputs };
 
-    TAC_ASSERT( !input.mOutputDir.empty() );
     TAC_ASSERT_MSG(
       input.mShaderModel >= D3D_SHADER_MODEL_6_0,
       "Specifically using dxc instead of d3dcompiler to support a newer shader model" );
@@ -411,7 +410,7 @@ namespace Tac::Render
     {
       .mEntryPoint    { entryPoint },
       .mTargetProfile { target },
-      .mFilename      { input.mFileName },
+      .mName          { input.mName },
       .mPDBDir        { input.mOutputDir },
       .mUtils         { pUtils },
     };
@@ -448,16 +447,19 @@ namespace Tac::Render
                        pShader.ppv(),
                        pShaderName.CreateAddress() ) );
     TAC_RAISE_ERROR_IF_RETURN( !pShader, "No shader dxil" );
-    const String outputShaderName { GetBlob16AsUTF8( pShaderName.Get(), pUtils.Get() ) };
-    const UTF8Path dxilShaderPath { input.mOutputDir / outputShaderName };
-    TAC_CALL_RET( SaveBlobToFile( pShader, dxilShaderPath, errors ) );
+    if( !input.mOutputDir.empty() )
+    {
+      const String outputShaderName { GetBlob16AsUTF8( pShaderName.Get(), pUtils.Get() ) };
+      const UTF8Path dxilShaderPath { input.mOutputDir / outputShaderName };
+      TAC_CALL_RET( SaveBlobToFile( pShader, dxilShaderPath, errors ) );
 
-    SavePDB( pUtils.Get(),
-             pdbUtils.Get(),
-             pResults.Get(),
-             pShader.Get(),
-             input.mOutputDir,
-             errors );
+      SavePDB( pUtils.Get(),
+               pdbUtils.Get(),
+               pResults.Get(),
+               pShader.Get(),
+               input.mOutputDir,
+               errors );
+    }
 
     return pShader;
   }
@@ -480,8 +482,9 @@ namespace Tac
       .mCompileParams       { &input },
     };
 
-    const StringView fileName{ input.mFileName };
+    const StringView fileName{ input.mName };
 
+    if( !input.mOutputDir.empty() )
     {
       TAC_ASSERT( !fileName.contains( '/' ) );
       TAC_ASSERT( !fileName.contains( '\\' ) );

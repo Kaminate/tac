@@ -14,10 +14,11 @@ namespace Tac::Render
   // Does not contain the input source file(s), only what the compiler needs
   struct DXCCompileParams
   {
-    String           mFileName            {}; // ie: "foo.hlsl"
+    String           mName                {}; // ie: "foo.hlsl", "<inline hlsl>"
 
     // ie: "C:/Users/Nate/AppData/Roaming/Sleeping Studio/DX12 Hello Triangle"
     // Used to have shader source and pdb in a gpu debugger
+    // If empty, nothing is saved
     UTF8Path         mOutputDir           {};
 
     StringView       mPreprocessedShader  {};

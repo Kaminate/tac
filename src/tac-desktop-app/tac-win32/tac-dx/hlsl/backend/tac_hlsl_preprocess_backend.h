@@ -12,27 +12,18 @@ namespace Tac::Render
   {
     struct Input
     {
-      StringView          mLine;
-      AssetPathStringView mFile;
-      int                 mLineNumber;
+      StringView mLine       {};
+      int        mLineNumber {};
+      StringView mName       {}; // for error messages
     };
 
     virtual auto Preprocess( Input, Errors& ) -> Optional< String > = 0;
   };
 
-  struct HLSLFilePreprocessor
-  {
-    void Add( HLSLLinePreprocessor* );
-    auto PreprocessFile( AssetPathStringView, Errors& ) -> String;
-    auto PreprocessSource( StringView, Errors& ) -> String;
+  struct HLSLLinePreprocessors;
 
-  private:
-    auto PreprocessLine( HLSLLinePreprocessor::Input, Errors& ) -> Optional< String >;
-    //auto PreprocessSourceChunk( StringView, Errors& ) -> String;
-
-    Vector< HLSLLinePreprocessor* > mProcessors;
-    AssetPathString                 mAssetPath;
-  };
+  auto PreprocessFile( HLSLLinePreprocessors&, AssetPathStringView, Errors& ) -> String;
+  auto PreprocessSource( HLSLLinePreprocessors&, StringView name, StringView source, Errors& ) -> String;
 
 } // namespace Tac::Render
 
