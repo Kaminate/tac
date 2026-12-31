@@ -81,7 +81,6 @@ namespace Tac
     Render::PrimitiveTopology       mPrimitiveTopology   {};
     Render::BufferHandle            mVertexBuffer        {};
     Render::BufferHandle            mIndexBuffer         {};
-    Render::IBindlessArray::Binding mVertexBufferBinding {};
     int                             mIndexCount          {};
     int                             mVertexCount         {};
     String                          mName                {};
@@ -94,7 +93,6 @@ namespace Tac
     Vector< GPUSubMesh >            mSubMeshes             {};
     Render::VertexDeclarations      mVertexDecls           {};
     Render::BufferHandle            mGPUInputLayoutBuffer  {};
-    Render::IBindlessArray::Binding mGPUInputLayoutBinding {};
   };
 
   struct Mesh

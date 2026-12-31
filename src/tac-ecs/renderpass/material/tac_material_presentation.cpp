@@ -359,14 +359,14 @@ namespace Tac
 
       static void VertexBuffer( const Params& params, dynmc ConstBufData_ShaderGraph* shaderGraph )
       {
-        TAC_ASSERT( params.mSubMesh->mVertexBufferBinding.IsValid() );
-        shaderGraph->mVertexBufferIndex = ( u32 )params.mSubMesh->mVertexBufferBinding.GetIndex();
+        Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+        shaderGraph->mVertexBufferIndex = ( u32 )renderDevice->GetBindlessIndex( params.mSubMesh->mVertexBuffer );
       }
 
       static void InputLayout( const Params& params, dynmc ConstBufData_ShaderGraph* shaderGraph )
       {
-        TAC_ASSERT( params.mGPUMesh->mGPUInputLayoutBinding.IsValid() );
-        shaderGraph->mInputLayoutIndex = ( u32 )params.mGPUMesh->mGPUInputLayoutBinding.GetIndex();
+        Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+        shaderGraph->mInputLayoutIndex = ( u32 )renderDevice->GetBindlessIndex( params.mGPUMesh->mGPUInputLayoutBuffer );
       }
     };
 

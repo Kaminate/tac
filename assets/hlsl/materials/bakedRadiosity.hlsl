@@ -18,7 +18,8 @@ float4 GetPosClipspace( uint iVtx )
   if( inputLayoutIdx == ( uint )-1 )
     return float4(0,0,0,0);
 
-  const InputLayout inputLayout = sBuffers[ inputLayoutIdx ].Load< InputLayout >( 0 );
+  ByteAddressBuffer inputLayoutBuffer = ResourceDescriptorHeap[ inputLayoutIdx ];
+  const InputLayout inputLayout = inputLayoutBuffer.Load< InputLayout >( 0 );
   if( inputLayout.GetElementCount( Attribute::Position ) < 3 )
     return float4(0,0,0,0);
 
@@ -27,7 +28,8 @@ float4 GetPosClipspace( uint iVtx )
 
   uint posOffset = inputLayout.GetByteOffset( Attribute::Position );
 
-  float3 pos3_objectspace = sBuffers[ vtxBufIdx ].Load< float3 >( inputLayout.mStride * iVtx + posOffset );
+  ByteAddressBuffer vtxBuffer = ResourceDescriptorHeap[ vtxBufIdx ];
+  float3 pos3_objectspace = vtxBuffer.Load< float3 >( inputLayout.mStride * iVtx + posOffset );
   float4 pos4_objectspace = float4( pos3_objectspace, 1 );
 
   const matrix worldToClip = sPerFrameParams.mWorldToClip;
@@ -47,7 +49,8 @@ float3 GetVertexColor( uint iVtx )
   if( inputLayoutIdx == ( uint )-1 )
     return float3(0,0,0);
 
-  const InputLayout inputLayout = sBuffers[ inputLayoutIdx ].Load< InputLayout >( 0 );
+  ByteAddressBuffer inputLayoutBuffer = ResourceDescriptorHeap[ inputLayoutIdx ];
+  const InputLayout inputLayout = inputLayoutBuffer.Load< InputLayout >( 0 );
   if( inputLayout.GetElementCount( Attribute::Color ) < 3 )
     return float3(0,0,0);
 
@@ -56,7 +59,8 @@ float3 GetVertexColor( uint iVtx )
 
   uint offset = inputLayout.GetByteOffset( Attribute::Color );
 
-  float3 vertexColor = sBuffers[ vtxBufIdx ].Load< float3 >( inputLayout.mStride * iVtx + offset );
+  ByteAddressBuffer vtxBuffer = ResourceDescriptorHeap[ vtxBufIdx ];
+  float3 vertexColor = vtxBuffer.Load< float3 >( inputLayout.mStride * iVtx + offset );
   return vertexColor;
 }
 

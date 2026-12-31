@@ -1,5 +1,4 @@
 #include "tac-engine-core/assetmanagers/tac_mesh.h"
-#include "tac-engine-core/assetmanagers/tac_model_asset_manager.h"
 #include "tac-engine-core/thirdparty/tiny_bvh/tac_tiny_bvh.h"
 #include "tac-std-lib/math/tac_vector4.h"
 
@@ -292,8 +291,6 @@ namespace Tac
 
   auto Mesh::CreateGPUMesh( const Render::VertexDeclarations& vtxDecls, Errors& errors ) const -> GPUMesh
   {
-    Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
-
     GPUMesh gpuMesh{ .mVertexDecls{ vtxDecls } };
     for( const CPUSubMesh& cpuSubMesh : mCPUMesh.mSubMeshes )
     {
@@ -301,15 +298,12 @@ namespace Tac
         CreateVertexBuffer( mCPUMesh, cpuSubMesh, vtxDecls, errors ) } );
       TAC_DECL_RET( const Render::BufferHandle indexBuffer{
         CreateIndexBuffer( mCPUMesh, cpuSubMesh, errors ) } );
-      TAC_DECL_RET( const Render::IBindlessArray::Binding vertexBufferBinding{
-        bindlessArray->Bind( vertexBuffer, errors ) } );
       gpuMesh.mSubMeshes.push_back(
         GPUSubMesh
         {
           .mPrimitiveTopology   { Render::PrimitiveTopology::TriangleList },
           .mVertexBuffer        { vertexBuffer },
           .mIndexBuffer         { indexBuffer },
-          .mVertexBufferBinding { vertexBufferBinding },
           .mIndexCount          { cpuSubMesh.mIndexCount },
           .mVertexCount         { cpuSubMesh.mVertexCount },
           .mName                { cpuSubMesh.mName },
@@ -319,8 +313,6 @@ namespace Tac
     const String inputLayoutName{ mCPUMesh.mSubMeshes[ 0 ].mName + " input layout" };
     TAC_CALL_RET( gpuMesh.mGPUInputLayoutBuffer =
       CreateInputLayoutBuffer( vtxDecls, inputLayoutName, errors ) );
-    TAC_CALL_RET( gpuMesh.mGPUInputLayoutBinding =
-      bindlessArray->Bind( gpuMesh.mGPUInputLayoutBuffer, errors ) );
     return gpuMesh;
   }
 

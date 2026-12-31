@@ -3,7 +3,6 @@
 #include "tac-std-lib/error/tac_error_handling.h" // Errors
 #include "tac-engine-core/asset/tac_asset.h" // AssetPathStringView
 #include "tac-engine-core/assetmanagers/tac_mesh.h" // Mesh
-#include "tac-rhi/render3/tac_render_api.h" // IBindlessArray
 
 namespace Tac
 {
@@ -23,9 +22,7 @@ namespace Tac
     static void Init();
     static void Uninit();
 
-    // Note: IBindlessArray::Bindings are inside each GPUMesh
     static auto GetMesh( Params, Errors& ) -> Mesh*;
-    static auto GetBindlessArray() -> Render::IBindlessArray*;
   };
 
 } // namespace Tac

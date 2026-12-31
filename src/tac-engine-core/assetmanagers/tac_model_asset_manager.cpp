@@ -5,7 +5,6 @@
 #include "tac-engine-core/asset/tac_asset.h"
 #include "tac-engine-core/assetmanagers/tac_mesh.h"
 #include "tac-engine-core/assetmanagers/tac_model_asset_manager_backend.h"
-#include "tac-rhi/render3/tac_render_api.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/containers/tac_map.h"
 
@@ -13,28 +12,10 @@
 namespace Tac
 {
   static Map< HashValue, Mesh* >   sMeshMap;
-  static Render::IBindlessArray*   sModelBindlessArray;
 
   static auto GetModelHash( const ModelAssetManager::Params& params ) -> HashValue
   {
     return Hash( Hash( ( StringView )params.mPath ), ( HashValue )params.mModelIndex );
-  }
-
-  static void BindlessModelArrayInit()
-  {
-    const Render::IBindlessArray::Params bindlessArrayParams
-    {
-      .mHandleType { Render::HandleType::kBuffer },
-      .mBinding    { Render::Binding::ShaderResource },
-    };
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    sModelBindlessArray = renderDevice->CreateBindlessArray( bindlessArrayParams );
-  }
-
-  static void FileFormatLoadersInit()
-  {
-    WavefrontObj::Init();
-    GltfLoaderInit();
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -65,12 +46,10 @@ namespace Tac
     return mesh;
   }
 
-  auto ModelAssetManager::GetBindlessArray() -> Render::IBindlessArray* { return sModelBindlessArray; }
-
   void ModelAssetManager::Init()
   {
-    FileFormatLoadersInit();
-    BindlessModelArrayInit();
+    WavefrontObj::Init();
+    GltfLoaderInit();
   }
 
   void ModelAssetManager::Uninit()
@@ -82,10 +61,6 @@ namespace Tac
     }
 
     sMeshMap = {};
-
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    renderDevice->DestroyBindlessArray( sModelBindlessArray );
-    sModelBindlessArray = nullptr;
   }
 
 

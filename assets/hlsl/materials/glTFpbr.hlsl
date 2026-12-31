@@ -20,13 +20,15 @@ Optional<float4> GetPosition_objectspace( uint iVtx )
   const uint inputLayoutIdx = sShaderGraphParams.mInputLayoutIndex;
   if( inputLayoutIdx == ( uint )-1 ) { return (Optional<float4>)0; }
 
-  const InputLayout inputLayout = sBuffers[ inputLayoutIdx ].Load< InputLayout >( 0 );
+  ByteAddressBuffer inputLayoutBuffer = ResourceDescriptorHeap[ inputLayoutIdx ];
+  const InputLayout inputLayout = inputLayoutBuffer.Load< InputLayout >( 0 );
   if( inputLayout.GetElementCount( Attribute::Position ) < 3 ) { return (Optional<float4>)0; }
   if( inputLayout.GetGraphicsType( Attribute::Position ) != GraphicsType::kReal ) { return (Optional<float4>)0; }
 
   uint posOffset = inputLayout.GetByteOffset( Attribute::Position );
 
-  float3 pos3_objectspace = sBuffers[ vtxBufIdx ].Load< float3 >( inputLayout.mStride * iVtx + posOffset );
+  ByteAddressBuffer vtxBuffer = ResourceDescriptorHeap[ vtxBufIdx ];
+  float3 pos3_objectspace = vtxBuffer.Load< float3 >( inputLayout.mStride * iVtx + posOffset );
 
   Optional<float4> result;
   result.mHasValue = true;

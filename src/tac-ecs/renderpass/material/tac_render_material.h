@@ -26,7 +26,6 @@ namespace Tac::Render
     Render::IShaderVar*           mShaderVar_cbuf_PerFrame    {};
     Render::IShaderVar*           mShaderVar_cbuf_Material    {};
     Render::IShaderVar*           mShaderVar_cbuf_ShaderGraph {};
-    Render::IShaderVar*           mShaderVar_Buffers          {};
   };
 
   // The instance data of RenderMaterial.

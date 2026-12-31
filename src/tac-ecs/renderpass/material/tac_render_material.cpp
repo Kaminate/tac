@@ -1,7 +1,6 @@
 #include "tac_render_material.h" // self-inc
 
 #include "tac_render_material_cache.h"
-#include "tac-engine-core/assetmanagers/tac_model_asset_manager.h"
 #include "tac-ecs/renderpass/material/tac_material_presentation.h"
 
 namespace Tac::Render
@@ -145,9 +144,6 @@ namespace Tac::Render
     Render::IShaderVar* svShaderGraph{
       renderDevice->GetShaderVariable( meshPipeline, "sShaderGraphParams" ) };
 
-    Render::IShaderVar* svBuffers{
-      renderDevice->GetShaderVariable( meshPipeline, "sBuffers" ) };
-
 
     TAC_ASSERT( MaterialPresentation::sConstBufHandle_PerFrame.IsValid() );
     svPerFrame->SetResource( MaterialPresentation::sConstBufHandle_PerFrame );
@@ -157,10 +153,6 @@ namespace Tac::Render
 
     TAC_ASSERT( MaterialPresentation::sConstBufHandle_ShaderGraph.IsValid() );
     svShaderGraph->SetResource( MaterialPresentation::sConstBufHandle_ShaderGraph );
-
-    Render::IBindlessArray* bindlessArray{ ModelAssetManager::GetBindlessArray() };
-    TAC_ASSERT( bindlessArray );
-    svBuffers->SetBindlessArray( bindlessArray );
 
     const RenderMaterial renderMaterial
     {
@@ -172,7 +164,6 @@ namespace Tac::Render
       .mShaderVar_cbuf_PerFrame    { svPerFrame },
       .mShaderVar_cbuf_Material    { svMaterial },
       .mShaderVar_cbuf_ShaderGraph { svShaderGraph },
-      .mShaderVar_Buffers          { svBuffers },
     };
 
     return &( sRenderMaterialCache.mRenderMaterials.emplace_back() = renderMaterial );
