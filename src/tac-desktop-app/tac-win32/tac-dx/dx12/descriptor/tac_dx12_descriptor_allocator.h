@@ -27,7 +27,9 @@ namespace Tac::Render
   {
     struct Params
     {
-      DX12DescriptorHeap* mDescriptorHeap {};
+      DX12DescriptorHeap* mDescriptorHeap  {};
+      int                 mFirstDescriptor {};
+      int                 mDescriptorCount {};
     };
 
     void Init( Params );

@@ -184,16 +184,15 @@ namespace Tac::Render
     TAC_ASSERT( mOwner );
     TAC_ASSERT( mCommandQueue );
 
-    const int descriptorCount{ ( int )mOwner->GetDescriptorCount() };
-    TAC_ASSERT( descriptorCount );
+    TAC_ASSERT( params.mDescriptorCount );
 
     mRegions.resize( 1 );
     mRegions[ 0 ] = RegionDesc
     {
       .mLeftIndex       { RegionIndex::kNull },
       .mRightIndex      { RegionIndex::kNull },
-      .mDescriptorIndex {},
-      .mDescriptorCount { descriptorCount },
+      .mDescriptorIndex { params.mFirstDescriptor },
+      .mDescriptorCount { params.mDescriptorCount },
       .mState           { RegionDesc::kFree },
       .mFence           {}
     };

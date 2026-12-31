@@ -7,12 +7,14 @@ namespace Tac::Render
 {
   // -----------------------------------------------------------------------------------------------
 
-  static const int kMaxCPUDescriptorsRTV         { 25 };
-  static const int kMaxCPUDescriptorsDSV         { 25 };
-  static const int kMaxCPUDescriptorsCBV_SRV_UAV { 1000 };
-  static const int kMaxCPUDescriptorsSampler     { 20 };
-  static const int kMaxGPUDescriptorsCBV_SRV_UAV { 1000 };
-  static const int kMaxGPUDescriptorsSampler     { 1000 };
+  static const int kMaxCPUDescriptorsRTV               { 25 };
+  static const int kMaxCPUDescriptorsDSV               { 25 };
+  static const int kMaxCPUDescriptorsCBV_SRV_UAV       { 1000 };
+  static const int kMaxCPUDescriptorsSampler           { 20 };
+  static const int kMaxGPUSlotDescriptorsCBV_SRV_UAV   { 10000 };
+  static const int kMaxGPURegionDescriptorsCBV_SRV_UAV { 10000 };
+  static const int kMaxGPUSlotDescriptorsSampler       { 0 };
+  static const int kMaxGPURegionDescriptorsSampler     { 1000 };
 
   // -----------------------------------------------------------------------------------------------
 
@@ -24,6 +26,8 @@ namespace Tac::Render
     const D3D12_DESCRIPTOR_HEAP_DESC& desc{ params.mHeapDesc };
     ID3D12Device* device{ renderer.mDevice };
     const StringView name{ params.mName };
+    TAC_ASSERT( params.mSlotAllocatorDescriptorCount +
+                params.mRegionAllocatorDescriptorCount == ( int )desc.NumDescriptors );
 
     // https://learn.microsoft.com/en-us/windows/win32/direct3d12/descriptors
     // Descriptors are the primary unit of binding for a single resource in D3D12.
@@ -48,13 +52,18 @@ namespace Tac::Render
     mDesc = desc;
     mName = params.mName;
 
-    mRegionAllocator = TAC_NEW DX12DescriptorRegionAllocator;
-    mRegionAllocator->Init(
-      DX12DescriptorRegionAllocator::Params
-      {
-        .mDescriptorHeap { this },
-      } );
-    mSlotAllocator.Init( this, desc.NumDescriptors );
+    mSlotAllocator.Init( this, params.mSlotAllocatorDescriptorCount );
+    if( params.mRegionAllocatorDescriptorCount )
+    {
+      mRegionAllocator = TAC_NEW DX12DescriptorRegionAllocator;
+      mRegionAllocator->Init(
+        DX12DescriptorRegionAllocator::Params
+        {
+          .mDescriptorHeap  { this },
+          .mFirstDescriptor { params.mSlotAllocatorDescriptorCount },
+          .mDescriptorCount { params.mRegionAllocatorDescriptorCount },
+        } );
+    }
   }
 
   auto DX12DescriptorHeap::GetDescriptorCount() const -> UINT
@@ -121,29 +130,33 @@ namespace Tac::Render
     };
     const DX12DescriptorHeap::Params params
     {
-      .mHeapDesc     { desc },
-      .mName         { name },
+      .mHeapDesc                     { desc },
+      .mSlotAllocatorDescriptorCount { descriptorCount },
+      .mName                         { name },
     };
     DX12DescriptorHeap& heap{ mCPUHeaps[ type ] };
     TAC_CALL( heap.Init( params, errors ) );
   }
 
   void DX12DescriptorHeapMgr::InitGPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE type,
-                                           int descriptorCount,
+                                           int slotAllocatorDescriptorCount,
+                                           int regionAllocatorDescriptorCount,
                                            StringView name,
                                            Errors& errors )
   {
     const D3D12_DESCRIPTOR_HEAP_DESC desc
     {
       .Type           { type },
-      .NumDescriptors { ( UINT )descriptorCount },
+      .NumDescriptors { ( UINT )( slotAllocatorDescriptorCount + regionAllocatorDescriptorCount ) },
       .Flags          { D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE },
       .NodeMask       {},
     };
     const DX12DescriptorHeap::Params params
     {
-      .mHeapDesc     { desc },
-      .mName         { name },
+      .mHeapDesc                       { desc },
+      .mSlotAllocatorDescriptorCount   { slotAllocatorDescriptorCount },
+      .mRegionAllocatorDescriptorCount { regionAllocatorDescriptorCount },
+      .mName                           { name },
     };
     DX12DescriptorHeap& heap{ mGPUHeaps[ type ] };
     TAC_CALL( heap.Init( params, errors ) );
@@ -181,12 +194,14 @@ namespace Tac::Render
     //DX12Renderer& renderer{ DX12Renderer::sRenderer };
     //ID3D12Device* device{ renderer.mDevice };
     TAC_CALL( InitGPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
-                           kMaxGPUDescriptorsCBV_SRV_UAV,
+                           kMaxGPUSlotDescriptorsCBV_SRV_UAV,
+                           kMaxGPURegionDescriptorsCBV_SRV_UAV,
                            "gpu_resources",
                            errors ) );
 
     TAC_CALL( InitGPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER,
-                           kMaxGPUDescriptorsSampler,
+                           kMaxGPUSlotDescriptorsSampler,
+                           kMaxGPURegionDescriptorsSampler,
                            "gpu_samplers",
                            errors ) );
   }

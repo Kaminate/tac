@@ -35,8 +35,10 @@ namespace Tac::Render
   {
     struct Params
     {
-      D3D12_DESCRIPTOR_HEAP_DESC mHeapDesc     {};
-      StringView                 mName         {};
+      D3D12_DESCRIPTOR_HEAP_DESC mHeapDesc                       {};
+      int                        mSlotAllocatorDescriptorCount   {};
+      int                        mRegionAllocatorDescriptorCount {};
+      StringView                 mName                           {};
     };
     ~DX12DescriptorHeap();
     void Init( Params, Errors& );
@@ -79,7 +81,11 @@ namespace Tac::Render
     void InitCPUHeaps( Errors& );
     void InitGPUHeaps( Errors& );
     void InitCPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE, int, StringView, Errors& );
-    void InitGPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE, int, StringView, Errors& );
+    void InitGPUHeap( D3D12_DESCRIPTOR_HEAP_TYPE,
+                      int slotAllocatorDescriptorCount,
+                      int regionAllocatorDescriptorCount,
+                      StringView,
+                      Errors& );
   };
 } // namespace Tac::Render
 
