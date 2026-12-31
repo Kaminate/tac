@@ -21,8 +21,7 @@ namespace Tac::Render
     //   bool D3D12ProgramBindDesc::BindsAsDescriptorTable() const
     struct Variable : public IShaderVar
     {
-      void SetResource( ResourceHandle ) override;
-      void SetResourceAtIndex( ResourceHandle, int ) override;
+      void SetResource( ResourceHandle, int ) override;
       auto GetName() const -> StringView;
       auto GetRootParameterBinding() const -> RootParameterBinding*;
       int            mRootParameterIndex;

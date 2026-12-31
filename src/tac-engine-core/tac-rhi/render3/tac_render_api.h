@@ -404,8 +404,7 @@ namespace Tac::Render
   struct IShaderVar
   {
     virtual ~IShaderVar() = default;
-    virtual void SetResource( ResourceHandle )             = 0;
-    virtual void SetResourceAtIndex( ResourceHandle, int ) = 0;
+    virtual void SetResource( ResourceHandle, int index = 0 ) = 0;
   };
 
   struct CreateSamplerParams

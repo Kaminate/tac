@@ -141,9 +141,7 @@ namespace Tac::Render
   {
     CheckType( h );
 
-    if( i >= mHandleIndexes.size() )
-      mHandleIndexes.resize( i + 5 ); // magic grow number
-
+    TAC_ASSERT( i < mHandleIndexes.size() );
     mHandleIndexes[ i ] = h;
     mMaxBoundIndex = Max( mMaxBoundIndex, i );
   }
@@ -161,11 +159,10 @@ namespace Tac::Render
     }
   }
 
-  void PipelineDynamicArray::Commit( CommitParams commitParams )
+  void PipelineDynamicArray::Commit( CommitParams commitParams, UINT rootParameterIndex )
   {
     ID3D12GraphicsCommandList* commandList{ commitParams.mCommandList };
     const bool isCompute{ commitParams.mIsCompute };
-    const UINT rootParameterIndex{ commitParams.mRootParameterIndex };
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     ID3D12Device* device{ renderer.mDevice };
 

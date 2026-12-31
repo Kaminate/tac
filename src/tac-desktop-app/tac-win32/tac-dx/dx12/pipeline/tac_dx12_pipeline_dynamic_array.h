@@ -18,7 +18,7 @@ namespace Tac::Render
   {
     auto GetDescriptors( DX12TransitionHelper* ) const -> Span< DX12Descriptor >;
     void BindAtIndex( ResourceHandle, int );
-    void Commit( CommitParams );
+    void Commit( CommitParams, UINT rootParameterIndex );
     void CheckType( ResourceHandle );
     auto GetDescriptor( IHandle, DX12TransitionHelper* ) const -> DX12Descriptor;
 

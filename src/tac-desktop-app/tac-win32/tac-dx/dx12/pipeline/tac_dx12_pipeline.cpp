@@ -5,27 +5,9 @@
 
 namespace Tac::Render
 {
-  void DX12Pipeline::Variable::SetResource( ResourceHandle h ) 
+  void DX12Pipeline::Variable::SetResource( ResourceHandle h, int i )
   {
-    RootParameterBinding* rootParameterBinding{ GetRootParameterBinding() };
-
-    if( rootParameterBinding->mProgramBindDesc.BindsAsDescriptorTable() )
-    {
-      SetResourceAtIndex( h, 0 );
-    }
-    else
-    {
-      TAC_ASSERT( rootParameterBinding->mType == RootParameterBinding::Type::kResourceHandle );
-      TAC_ASSERT( !rootParameterBinding->mProgramBindDesc.BindsAsDescriptorTable() );
-      rootParameterBinding->mResourceHandle = h;
-    }
-  }
-
-  void DX12Pipeline::Variable::SetResourceAtIndex( ResourceHandle h, int i )
-  {
-    RootParameterBinding* rootParameterBinding{ GetRootParameterBinding() };
-    TAC_ASSERT( rootParameterBinding->mType == RootParameterBinding::Type::kDynamicArray );
-    rootParameterBinding->mPipelineDynamicArray.BindAtIndex( h, i );
+    GetRootParameterBinding()->SetResource( h, i );
   }
 
   auto DX12Pipeline::Variable::GetRootParameterBinding() const -> RootParameterBinding*
@@ -39,8 +21,7 @@ namespace Tac::Render
 
   auto DX12Pipeline::Variable::GetName() const -> StringView
   {
-    RootParameterBinding* rootParameterBinding{ GetRootParameterBinding() };
-    return rootParameterBinding->mProgramBindDesc.mName;
+    return GetRootParameterBinding()->GetName();
   }
 
   // -----------------------------------------------------------------------------------------------

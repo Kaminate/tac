@@ -93,6 +93,7 @@ namespace Tac
     const Render::CreateSamplerParams samplerParams
     {
       .mFilter{mFilter},
+      .mName{ "tutorial-sampler" },
     };
     mSampler = renderDevice->CreateSampler( samplerParams );
 
@@ -104,12 +105,12 @@ namespace Tac
     };
     mPipeline = renderDevice->CreatePipeline( pipelineParams, errors );
 
-    mShaderVtxBufs = renderDevice->GetShaderVariable( mPipeline, "BufferTable" );
-    mShaderSamplers = renderDevice->GetShaderVariable( mPipeline, "Samplers" );
-    mShaderTextures = renderDevice->GetShaderVariable( mPipeline, "Textures" );
+    mShaderVtxBuf = renderDevice->GetShaderVariable( mPipeline, "VertexBuffer" );
+    mShaderSampler = renderDevice->GetShaderVariable( mPipeline, "Sampler" );
+    mShaderTexture = renderDevice->GetShaderVariable( mPipeline, "Texture" );
 
-    mShaderVtxBufs->SetResourceAtIndex( mVtxBuf, 0 );
-    mShaderSamplers->SetResourceAtIndex( mSampler, 0 );
+    mShaderVtxBuf->SetResource( mVtxBuf );
+    mShaderSampler->SetResource( mSampler );
 
     // kickoff async loading
     TAC_CALL( TextureAssetManager::GetTexture( mTexPath, errors ) );
@@ -128,7 +129,7 @@ namespace Tac
       if( !mTexture.IsValid() )
         return;
 
-      mShaderTextures->SetResourceAtIndex( mTexture, 0 );
+      mShaderTexture->SetResource( mTexture );
     }
 
 

@@ -259,12 +259,12 @@ namespace Tac
 
     const int nShadowMaps{ shadowMaps.size() };
     for( int i{}; i < nShadowMaps; ++i )
-      mShaderMeshShadowMaps->SetResourceAtIndex( shadowMaps[ i ], i );
+      mShaderMeshShadowMaps->SetResource( shadowMaps[ i ], i );
 
     for( int i{ nShadowMaps }; i < Render::CBufferLights::TAC_MAX_SHADER_LIGHTS; ++i )
     {
       // hack, currently every element needs to be bound
-      mShaderMeshShadowMaps->SetResourceAtIndex( s1x1White, i );
+      mShaderMeshShadowMaps->SetResource( s1x1White, i );
     }
 
     mDebugCBufferLights = cBufferLights;

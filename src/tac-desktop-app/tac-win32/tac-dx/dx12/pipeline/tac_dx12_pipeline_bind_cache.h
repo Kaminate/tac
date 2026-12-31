@@ -17,27 +17,20 @@ namespace Tac::Render
 
   struct RootParameterBinding
   {
-    enum class Type
-    {
-      kUnknown = 0,
-      kDynamicArray,
-      kResourceHandle,
-    };
+    RootParameterBinding( const D3D12ProgramBindDesc&, UINT rootParameterIndex );
+    void SetResource( ResourceHandle, int );
     void Commit( CommitParams );
+    auto GetName() const -> StringView;
+
   private:
-    void CommitAsDescriptorTable( CommitParams );
-    void CommitAsResource( CommitParams );
-  public:
+    void CommitRootConstantBuffer( CommitParams );
 
-
-    // Resources can be bound in an array, or as a handle, depending
-    // on the resource type
+    // Only one of these is used, depending on BindsAsDescriptorTable()
     PipelineDynamicArray  mPipelineDynamicArray {};
-    ResourceHandle        mResourceHandle       {};
+    BufferHandle          mRootConstantBuffer   {};
 
     D3D12ProgramBindDesc  mProgramBindDesc      {};
     UINT                  mRootParameterIndex   {};
-    Type                  mType                 {};
   };
 
   struct PipelineBindCache : public Vector< RootParameterBinding >

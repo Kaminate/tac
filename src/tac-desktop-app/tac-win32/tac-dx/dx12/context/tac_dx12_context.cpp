@@ -45,7 +45,6 @@ namespace Tac::Render
             .mCommandList        { commandList },
             .mDescriptorCache    { &mState.mDescriptorCache },
             .mIsCompute          { mState.mIsCompute },
-            .mRootParameterIndex { binding.mRootParameterIndex },
         } );
   }
 

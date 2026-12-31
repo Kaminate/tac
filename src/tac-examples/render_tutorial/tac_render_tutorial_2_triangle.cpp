@@ -64,10 +64,10 @@ namespace Tac
   void HelloTriangle::InitShader( Errors& errors )
   {
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    const Render::ProgramParams paramsBindless    { .mInputs { "HelloTriangleBindless" }, };
+    const Render::ProgramParams paramsPulling     { .mInputs { "HelloTriangleVertexPulling" }, };
     const Render::ProgramParams paramsInputLayout { .mInputs { "HelloTriangleInputLayout" }, };
     TAC_CALL( mShaderInputLayout = renderDevice->CreateProgram( paramsInputLayout, errors ) );
-    TAC_CALL( mShaderBindless = renderDevice->CreateProgram( paramsBindless, errors ) );
+    TAC_CALL( mShaderPulling = renderDevice->CreateProgram( paramsPulling, errors ) );
   }
 
   void HelloTriangle::InitVertexBuffer( Errors& errors )
@@ -111,9 +111,9 @@ namespace Tac
 
     const Render::VertexDeclarations vtxDecls{ GetVertexDeclarations() };
 
-    const Render::PipelineParams paramsBindless
+    const Render::PipelineParams paramsPulling
     {
-      .mProgram      { mShaderBindless },
+      .mProgram      { mShaderPulling },
       .mRTVColorFmts { mColorFormat },
       .mDSVDepthFmt  { mDepthFormat },
     };
@@ -126,14 +126,14 @@ namespace Tac
       .mVtxDecls     { vtxDecls },
     };
 
-    mPipelineBindless = renderDevice->CreatePipeline( paramsBindless, errors );
+    mPipelinePulling = renderDevice->CreatePipeline( paramsPulling, errors );
     mPipelineInputLayout = renderDevice->CreatePipeline( paramsInputLayout, errors );
   }
 
   void HelloTriangle::Render( RenderParams , Errors& errors )
   {
-    // Test bindless vs not bindless by flipping it every frame
-    mBindless = !mBindless;
+    // Test vertex pulling vs input layout by flipping it every frame
+    mVertexPulling = !mVertexPulling;
 
     
     const v2i windowSize{ AppWindowApi::GetSize( mWindowHandle ) };
@@ -148,8 +148,8 @@ namespace Tac
 
     renderContext->SetRenderTargets( renderTargets );
 
-    if( mBindless )
-      renderContext->SetPipeline( mPipelineBindless );
+    if( mVertexPulling )
+      renderContext->SetPipeline( mPipelinePulling );
     else
       renderContext->SetPipeline( mPipelineInputLayout );
 
@@ -159,11 +159,11 @@ namespace Tac
     renderContext->ClearColor( swapChainColor, clearColor );
     renderContext->ClearDepth( swapChainDepth, 1 );
 
-    if( mBindless )
+    if( mVertexPulling )
     {
       Render::IShaderVar* shaderVar {
-        renderDevice->GetShaderVariable( mPipelineBindless, "BufferTable" ) };
-      shaderVar->SetResourceAtIndex( mVtxBuf, 0 );
+        renderDevice->GetShaderVariable( mPipelinePulling, "VertexBuffer" ) };
+      shaderVar->SetResource( mVtxBuf );
       renderContext->CommitShaderVariables();
     }
     else

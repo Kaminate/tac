@@ -27,13 +27,13 @@ namespace Tac
 
     WindowHandle           mWindowHandle        {};
     Render::BufferHandle   mVtxBuf              {};
-    Render::ProgramHandle  mShaderBindless      {};
+    Render::ProgramHandle  mShaderPulling       {};
     Render::ProgramHandle  mShaderInputLayout   {};
-    Render::PipelineHandle mPipelineBindless    {};
+    Render::PipelineHandle mPipelinePulling     {};
     Render::PipelineHandle mPipelineInputLayout {};
     Render::TexFmt         mColorFormat         {};
     Render::TexFmt         mDepthFormat         {};
-    bool                   mBindless            { true };
+    bool                   mVertexPulling       { true };
   };
 
 } // namespace Tac

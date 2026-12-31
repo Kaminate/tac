@@ -31,9 +31,9 @@ namespace Tac
     Render::TexFmt         mDepthFormat    {};
     Render::SamplerHandle  mSampler        {};
     Render::TextureHandle  mTexture        {};
-    Render::IShaderVar*    mShaderVtxBufs  {};
-    Render::IShaderVar*    mShaderSamplers {};
-    Render::IShaderVar*    mShaderTextures {};
+    Render::IShaderVar*    mShaderVtxBuf   {};
+    Render::IShaderVar*    mShaderSampler  {};
+    Render::IShaderVar*    mShaderTexture  {};
     int                    mVtxCount       {};
 #if 1
     const char*            mTexPath        { "assets/essential/are_ya_winnin_son.png" };

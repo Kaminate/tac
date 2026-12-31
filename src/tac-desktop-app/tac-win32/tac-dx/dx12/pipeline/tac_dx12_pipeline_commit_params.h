@@ -11,7 +11,6 @@ namespace Tac::Render
     ID3D12GraphicsCommandList* mCommandList        {};
     DX12DescriptorCache*       mDescriptorCache    {};
     bool                       mIsCompute          {};
-    UINT                       mRootParameterIndex {};
   };
 
 } // namespace Tac::Render

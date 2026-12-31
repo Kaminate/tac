@@ -20,18 +20,14 @@ struct VSOutput
 
 typedef VSOutput PSInput;
 
-ByteAddressBuffer BufferTable[] : register( t0, space0 );
-#if 0 // bindless!
-Texture2D         Textures[]    : register( t0, space1 );
-#else // can see texture in PIX debugger
-Texture2D         Textures[1]    : register( t0, space1 );
-#endif
-SamplerState      Samplers[]    : register( s0, space0 );
+ByteAddressBuffer VertexBuffer : register( t0, space0 );
+Texture2D         Texture      : register( t0, space1 );
+SamplerState      Sampler      : register( s0, space0 );
 
 VSOutput VSMain( uint iVtx : SV_VertexID )
 {
   const uint byteOffset = sizeof( Vertex ) * iVtx;
-  const Vertex input = BufferTable[ 0 ].Load < Vertex >( byteOffset );
+  const Vertex input = VertexBuffer.Load < Vertex >( byteOffset );
 
   VSOutput result;
   result.mPosition = ClipSpacePosition4( float4( input.mPosition.mFloat3, 1.0 ) );
@@ -41,11 +37,8 @@ VSOutput VSMain( uint iVtx : SV_VertexID )
 
 LinearColor4 PSMain( PSInput input ) : SV_TARGET
 {
-  Texture2D texture = Textures[ 0 ];
-  SamplerState samplerState = Samplers[ 0 ];
-
   // Because the texture format is SRGB (DXGI_FORMAT_R8G8B8A8_UNORM_SRGB),
   // the sample operation converts it to linear.
-  const float4 textureSample = texture.Sample( samplerState , input.mTexCoords.mFloat2 );
+  const float4 textureSample = Texture.Sample( Sampler, input.mTexCoords.mFloat2 );
   return LinearColor4( textureSample );
 }
