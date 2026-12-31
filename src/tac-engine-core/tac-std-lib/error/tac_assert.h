@@ -7,7 +7,13 @@ namespace Tac
 {
   struct AssertFns
   {
-    using Callback = void( * )( StringView );
+    struct CallbackParams
+    {
+      StringView mMsg     {};
+      bool       mIsFatal {};
+    };
+
+    using Callback = void( * )( CallbackParams );
     static void HandleAssert( StringView, StackFrame );
     static void HandleAssertCase( const char*, int, StackFrame );
     static void HandleAssertIndex( unsigned, unsigned, StackFrame );

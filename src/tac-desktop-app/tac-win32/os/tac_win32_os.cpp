@@ -1,6 +1,7 @@
 
 #include "tac-engine-core/shell/tac_shell.h"
 #include "tac-engine-core/os/tac_os.h"
+#include "tac-std-lib/containers/tac_set.h"
 #include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
@@ -10,6 +11,7 @@
 
 #include <filesystem>
 #include <cstdio> // snprintf
+#include <mutex>
 
 #include <Shlobj.h> // SHGetKnownFolderPath
 
@@ -116,12 +118,14 @@ namespace Tac
     TAC_RAISE_ERROR_IF( shellExecuteResult <= 32, Win32GetLastErrorString() );
   }
 
-  static void Win32OSDebugPopupBox( StringView s )
+  static bool Win32OSTryAlertUser( StringView s )
   {
-    if constexpr( kIsDebugMode )
-    {
-      MessageBox( nullptr, s.data(), nullptr, MB_OK );
-    }
+    // If unattended, nobody is there to click ok
+    if( OS::CmdLineIsFlagPresent( "unattended" ) )
+      return false;
+
+    MessageBox( nullptr, s.data(), nullptr, MB_OK | MB_TASKMODAL | MB_SETFOREGROUND );
+    return true;
   }
 
   static auto GetRoamingAppDataUTF8Path( Errors& errors ) -> UTF8Path
@@ -155,9 +159,20 @@ namespace Tac
     OutputDebugStringA( String( sv ).c_str() );
   }
 
-  static void Win32AssertCallback( StringView msg )
+  static void Win32AssertCallback( AssertFns::CallbackParams params )
   {
-    Win32OSDebugPopupBox( msg );
+    if( !params.mIsFatal )
+    {
+      static std::mutex sMutex;
+      static Set< String > sAlerted;
+      const std::lock_guard lock( sMutex );
+      if( !kIsDebugMode || sAlerted.contains( params.mMsg ) )
+        return;
+
+      sAlerted.insert( params.mMsg );
+    }
+
+    Win32OSTryAlertUser( params.mMsg );
     Win32DebugBreak();
   }
 
@@ -251,7 +266,7 @@ void Tac::Win32OSInit()
   sPrevExceptionFilter = SetUnhandledExceptionFilter( Win32UnhandledExceptionFilter );
 
   OS::OSDebugBreak = Win32DebugBreak;
-  OS::OSDebugPopupBox = Win32OSDebugPopupBox;
+  OS::OSTryAlertUser = Win32OSTryAlertUser;
   OS::OSGetApplicationDataPath = Win32OSGetApplicationDataPath;
   OS::OSSaveDialog = Win32FileDialogSave;
   OS::OSOpenDialog = Win32FileDialogOpen;

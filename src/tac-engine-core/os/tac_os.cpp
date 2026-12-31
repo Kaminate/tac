@@ -15,7 +15,7 @@ namespace Tac::OS
 #define TAC_INIT_PTR( ptr ) decltype( ptr ) ptr {}
 
   TAC_INIT_PTR( OSDebugBreak );
-  TAC_INIT_PTR( OSDebugPopupBox );
+  TAC_INIT_PTR( OSTryAlertUser );
   TAC_INIT_PTR( OSGetApplicationDataPath );
   TAC_INIT_PTR( OSSaveDialog );
   TAC_INIT_PTR( OSOpenDialog );

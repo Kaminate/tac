@@ -37,7 +37,8 @@ namespace Tac::OS
   void                OSDebugPrintLine( StringView );
   void                OSDebugPrint( StringView );
 #endif
-  extern void      ( *OSDebugPopupBox )( StringView );
+
+  extern bool      ( *OSTryAlertUser )( StringView ); // Returns false if no user (--unattended)
   extern auto      ( *OSGetApplicationDataPath )( Errors& )-> UTF8Path; // save files & user configs go here
   extern auto      ( *OSSaveDialog )( const SaveParams&, Errors& ) -> UTF8Path;
   extern auto      ( *OSOpenDialog )( const OpenParams&, Errors& ) -> UTF8Path;

@@ -23,7 +23,7 @@ namespace Tac
     LogApi::LogFatal( str );
 
     for( Callback cb : sCallbacks )
-      cb( str );
+      cb( CallbackParams{ .mMsg { str }, .mIsFatal { true } } );
 
     std::_Exit( -1 ); // Doesn't run static dtors or show dialogs like std::exit/std::abort
   }
@@ -35,7 +35,7 @@ namespace Tac
     LogApi::LogMessagePrintLine( str, LogApi::kError );
 
     for( Callback cb : sCallbacks )
-      cb( str );
+      cb( CallbackParams{ .mMsg { str }, .mIsFatal { false } } );
   }
 
   void AssertFns::HandleAssertCase( const char* name, int val, StackFrame sf )

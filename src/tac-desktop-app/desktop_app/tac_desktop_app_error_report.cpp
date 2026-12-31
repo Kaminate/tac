@@ -72,7 +72,7 @@ namespace Tac
     if( !combinedErrorStr.empty() )
     {
       LogApi::LogMessagePrintLine( combinedErrorStr, LogApi::kError );
-      OS::OSDebugPopupBox( combinedErrorStr );
+      OS::OSTryAlertUser( combinedErrorStr );
     }
   }
 

@@ -213,7 +213,10 @@ namespace Tac::Render
         {
           const String errorStr{ reloadErrors.ToString() };
           LogApi::LogMessagePrintLine( errorStr );
-          OS::OSDebugPopupBox( errorStr );
+
+          // The user gets a chance to fix the shader, then it retries
+          const bool userWasAlerted{ OS::OSTryAlertUser( errorStr ) };
+          TAC_RAISE_ERROR_IF( !userWasAlerted, errorStr );
           reloadErrors = {};
         }
         else

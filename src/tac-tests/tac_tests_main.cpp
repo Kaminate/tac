@@ -45,11 +45,11 @@ namespace Tac
   static bool            sCurTestFailed {};
   static bool            sAnyTestFailed {};
 
-  static void OnFailure( StringView msg )
+  static void OnFailure( AssertFns::CallbackParams params )
   {
     if( sCurTest )
     {
-      std::printf( "[FAIL] %s\n       %.*s\n", sCurTest->mName, msg.size(), msg.data() );
+      std::printf( "[FAIL] %s\n       %.*s\n", sCurTest->mName, params.mMsg.size(), params.mMsg.data() );
       std::fflush( stdout );
       sCurTestFailed = true;
       sAnyTestFailed = true;
