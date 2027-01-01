@@ -1,14 +1,44 @@
 #include "tac_tests.h"
 
 #include "tac-std-lib/containers/tac_array.h"
+#include "tac-std-lib/containers/tac_vector_meta.h"
 #include "tac-std-lib/dataprocess/tac_json.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/meta/tac_meta.h"
 #include "tac-std-lib/meta/tac_meta_composite.h"
+#include "tac-std-lib/meta/tac_meta_enum.h"
 #include "tac-std-lib/meta/tac_meta_fn.h"
 #include "tac-std-lib/meta/tac_meta_fn_sig.h"
 #include "tac-std-lib/meta/tac_meta_var.h"
 #include "tac-std-lib/string/tac_string_view.h"
+
+// The meta macros work outside of namespace Tac, on nested types, and on types that contain themselves
+namespace MetaTestNamespace
+{
+  struct Outer
+  {
+    enum Type { kA, kB };
+    struct Inner { int mX {}; };
+    Type                 mType     {};
+    Inner                mInner    {};
+    Tac::Vector< Outer > mChildren {};
+  };
+
+  TAC_META_REGISTER_ENUM_BEGIN( Outer::Type );
+  TAC_META_REGISTER_ENUM_VALUE( kA );
+  TAC_META_REGISTER_ENUM_VALUE( kB );
+  TAC_META_REGISTER_ENUM_END( Outer::Type );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Outer::Inner );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mX );
+  TAC_META_REGISTER_COMPOSITE_END( Outer::Inner );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Outer );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mType );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mInner );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mChildren );
+  TAC_META_REGISTER_COMPOSITE_END( Outer );
+}
 
 namespace Tac
 {
@@ -67,6 +97,24 @@ void Tac::MetaCompositeUnitTest()
   TAC_ASSERT( bar.mMetaType == &GetMetaType< float >() );
   TAC_ASSERT( foo.Get( &obj ) == &obj.foo );
   TAC_ASSERT( bar.Get( &obj ) == &obj.bar );
+
+  using MetaTestNamespace::Outer;
+  const MetaCompositeType& metaOuter{ ( const MetaCompositeType& )GetMetaType< Outer >() };
+  TAC_ASSERT( StringView( GetMetaType< Outer::Inner >().GetName() ) == StringView( "Outer::Inner" ) );
+  TAC_ASSERT( StringView( metaOuter.FindMember( "mChildren" )->mMetaType->GetName() )
+              == StringView( "Vector<Outer>" ) );
+
+  Outer src;
+  src.mChildren.resize( 1 );
+  src.mChildren[ 0 ].mType = Outer::kB;
+  src.mChildren[ 0 ].mInner.mX = 7;
+  Json json;
+  metaOuter.JsonSerialize( &json, &src );
+  Outer dst;
+  metaOuter.JsonDeserialize( &json, &dst );
+  TAC_ASSERT( dst.mChildren.size() == 1 );
+  TAC_ASSERT( dst.mChildren[ 0 ].mType == Outer::kB );
+  TAC_ASSERT( dst.mChildren[ 0 ].mInner.mX == 7 );
 }
 
 void Tac::MetaFloatUnitTest()

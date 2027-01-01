@@ -39,6 +39,7 @@ namespace Tac
     { "TestSceneBVH",      SceneBVHUnitTest },
     { "TestWavefrontObj",  WavefrontObjUnitTest },
     { "TestMesh",          MeshUnitTest },
+    { "TestPrefab",        PrefabUnitTest },
   };
 
   static const TestCase* sCurTest       {};

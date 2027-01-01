@@ -5,6 +5,7 @@ add_executable( TacTests
   tac_test_math.cpp
   tac_test_mesh.cpp
   tac_test_meta.cpp
+  tac_test_prefab.cpp
   tac_test_rhi.cpp
   tac_test_scene_bvh.cpp
   tac_test_serialization.cpp
@@ -13,6 +14,10 @@ add_executable( TacTests
 )
 set_target_properties( TacTests PROPERTIES FOLDER "Tests" )
 target_link_libraries( TacTests PRIVATE TacStdLib TacRHI TacECS )
+if( WIN32 )
+  target_link_libraries( TacTests PRIVATE TacWin32 TacDesktopApp ) # TacECS needs a platform implementation
+endif()
+target_compile_definitions( TacTests PRIVATE TAC_TESTS_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets" )
 
 set( tacTestsExeFile ${CMAKE_CURRENT_BINARY_DIR}/TacTests_exe )
 file( GENERATE
