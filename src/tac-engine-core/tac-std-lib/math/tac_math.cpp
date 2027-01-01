@@ -278,6 +278,17 @@ auto Tac::Clamp( float x, float xMin, float xMax ) -> float
   return x;
 }
 
+// ------
+// Angles
+// ------
+
+auto Tac::DegreesToRadians( float d ) -> float   { return d * ( kPi / 180.0f ); }
+auto Tac::DegreesToRadians( double d ) -> double { return d * ( kPiV< double > / 180.0 ); }
+auto Tac::DegreesToRadians( v3 d ) -> v3         { return d * ( kPi / 180.0f ); }
+auto Tac::RadiansToDegrees( float r ) -> float   { return r * ( 180.0f / kPi ); }
+auto Tac::RadiansToDegrees( double r ) -> double { return r * ( 180.0 / kPiV< double > ); }
+auto Tac::RadiansToDegrees( v3 r ) -> v3         { return r * ( 180.0f / kPi ); }
+
 // ------------
 // Trigonometry
 // ------------
