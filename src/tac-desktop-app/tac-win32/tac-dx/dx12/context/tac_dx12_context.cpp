@@ -255,12 +255,12 @@ namespace Tac::Render
 
   void DX12Context::SetPrimitiveTopology( PrimitiveTopology primitiveTopology )
   {
-    D3D12_PRIMITIVE_TOPOLOGY topoligies[ ( int )PrimitiveTopology::Count ];
-    topoligies[ ( int )PrimitiveTopology::TriangleList ] = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-    topoligies[ ( int )PrimitiveTopology::PointList ] = D3D_PRIMITIVE_TOPOLOGY_POINTLIST;
-    topoligies[ ( int )PrimitiveTopology::LineList ] = D3D_PRIMITIVE_TOPOLOGY_LINELIST;
+    D3D12_PRIMITIVE_TOPOLOGY topologies[ ( int )PrimitiveTopology::Count ]{};
+    topologies[ ( int )PrimitiveTopology::TriangleList ] = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    topologies[ ( int )PrimitiveTopology::PointList ] = D3D_PRIMITIVE_TOPOLOGY_POINTLIST;
+    topologies[ ( int )PrimitiveTopology::LineList ] = D3D_PRIMITIVE_TOPOLOGY_LINELIST;
 
-    const D3D12_PRIMITIVE_TOPOLOGY dx12Topology{ topoligies[ ( int )primitiveTopology ] };
+    const D3D12_PRIMITIVE_TOPOLOGY dx12Topology{ topologies[ ( int )primitiveTopology ] };
     TAC_ASSERT( primitiveTopology != PrimitiveTopology::Unknown ||
                 dx12Topology == D3D_PRIMITIVE_TOPOLOGY_UNDEFINED );
 
