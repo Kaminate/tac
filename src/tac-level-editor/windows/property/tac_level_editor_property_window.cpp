@@ -118,38 +118,30 @@ namespace Tac
       }
     }
 
-    static String filter;
-    Vector< Entity* > potentialParents;
-    for( Entity* potentialParent : entity->mWorld->mEntities )
+    const auto isBelowEntity{ [ entity ]( const Entity* candidate )
     {
-      if( potentialParent == entity )
-        continue;
+      for( const Entity* above{ candidate->mParent }; above; above = above->mParent )
+        if( above == entity )
+          return true;
+      return false;
+    } };
 
-      if( entity->mParent == potentialParent ) // already parented
-        continue;
-
-      if( const bool isAncestor{ [ & ] // true if entity is an ancestor of potentialParent
-      {
-        for( Entity* ancester{ potentialParent }; ancester; ancester = ancester->mParent )
-          if( ancester == entity )
-            return true;
-        return false;
-      }( ) } )
-        break;
-
-      if( !filter.empty() && !potentialParent->mName.contains( filter ) )
-        continue;
-      
-      potentialParents.push_back( potentialParent );
-    }
+    Vector< Entity* > potentialParents; // Entities that we could re-parent this entity to
+    for( Entity* candidate : entity->mWorld->mEntities )
+      if( candidate != entity && candidate != entity->mParent && !isBelowEntity( candidate ) )
+        potentialParents.push_back( candidate );
 
     if( !potentialParents.empty() && ImGuiCollapsingHeader( "Set Parent" ) )
     {
       TAC_IMGUI_INDENT_BLOCK;
 
+      static String filter;
       ImGuiInputText( "Filter: ", filter );
       for( Entity* potentialParent : potentialParents )
       {
+        if( !filter.empty() && !potentialParent->mName.contains( filter ) )
+          continue;
+
         if( ImGuiButton( potentialParent->mName ) )
         {
           entity->Unparent();
