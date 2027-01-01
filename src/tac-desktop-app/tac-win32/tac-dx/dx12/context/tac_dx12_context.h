@@ -36,6 +36,7 @@ namespace Tac::Render
 
     auto GetCommandList() -> ID3D12GraphicsCommandList*;
     auto GetCommandAllocator() -> ID3D12CommandAllocator*;
+    auto GetUploadAllocator() -> DX12UploadAllocator*;
 
     DX12Context() = default;
     void Init( Params );
@@ -64,6 +65,7 @@ namespace Tac::Render
     void CommitShaderVariables() override;
     void Retire() override;
 
+  private:
     struct State
     {
       using RenderTargetColors = FixedVector< D3D12_CPU_DESCRIPTOR_HANDLE, 10 >;

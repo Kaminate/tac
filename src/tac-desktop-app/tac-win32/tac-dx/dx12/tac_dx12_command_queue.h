@@ -28,6 +28,7 @@ namespace Tac::Render
     void WaitForIdle( Errors& );
     auto IncrementFence( Errors& ) -> FenceSignal;
     auto GetLastCompletedFenceValue() -> FenceSignal;
+    auto GetNextFenceValue() const -> FenceSignal; // Not signaled yet
     auto GetCommandQueue() -> ID3D12CommandQueue*;
     
   private:

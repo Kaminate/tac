@@ -354,7 +354,7 @@ namespace Tac::Render
       uploadCalculator.GetTotalSize() + D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT };
 
     TAC_DECL( const DX12UploadAllocator::DynAlloc upload{
-      context->mGPUUploadAllocator.Allocate( ( int )uploadBytes, errors ) } );
+      context->GetUploadAllocator()->Allocate( ( int )uploadBytes, errors ) } );
 
     MemSet( ( char* )upload.mPageCPUAddr + upload.mResourceOffest, 0, upload.mByteCount );
 

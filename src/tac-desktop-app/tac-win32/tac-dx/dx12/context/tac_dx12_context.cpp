@@ -104,6 +104,7 @@ namespace Tac::Render
 
   auto DX12Context::GetCommandList() -> ID3D12GraphicsCommandList* { return mCommandList.Get(); }
   auto DX12Context::GetCommandAllocator() -> ID3D12CommandAllocator* { return mCommandAllocator.Get(); }
+  auto DX12Context::GetUploadAllocator() -> DX12UploadAllocator* { return &mGPUUploadAllocator; }
 
   void DX12Context::Reset( Errors& errors )
   {

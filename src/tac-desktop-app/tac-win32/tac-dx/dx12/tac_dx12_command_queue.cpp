@@ -27,6 +27,8 @@ namespace Tac::Render
     return val;
   }
 
+  auto DX12CommandQueue::GetNextFenceValue() const -> FenceSignal { return mNextFenceValue; }
+
   auto DX12CommandQueue::GetCommandQueue() -> ID3D12CommandQueue* { return m_commandQueue.Get(); }
 
   auto DX12CommandQueue::IncrementFence( Errors& errors ) -> FenceSignal

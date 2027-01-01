@@ -294,7 +294,7 @@ namespace Tac::Render
       transitionHelper.ResourceBarrier( commandList );
 
       TAC_DECL_RET( const DX12UploadAllocator::DynAlloc allocation{
-        context->mGPUUploadAllocator.Allocate( byteCount, errors ) } );
+        context->GetUploadAllocator()->Allocate( byteCount, errors ) } );
 
       void* dst{ ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest };
       MemCpy( dst, params.mBytes, params.mByteCount );
@@ -474,7 +474,7 @@ namespace Tac::Render
       TAC_ASSERT( params.mDstByteOffset + params.mSrcByteCount <= buffer.mCreateParams.mByteCount );
 
       TAC_DECL( const DX12UploadAllocator::DynAlloc allocation{
-        context->mGPUUploadAllocator.Allocate( params.mSrcByteCount, errors ) } );
+        context->GetUploadAllocator()->Allocate( params.mSrcByteCount, errors ) } );
 
       MemCpy( ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest,
               params.mSrcBytes,
@@ -505,7 +505,7 @@ namespace Tac::Render
     byteCount = RoundUpToNearestMultiple( byteCount, D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT );
     TAC_ASSERT( byteCount );
 
-    dynmc DX12UploadAllocator* uploadAllocator{ &context->mGPUUploadAllocator };
+    dynmc DX12UploadAllocator* uploadAllocator{ context->GetUploadAllocator() };
     TAC_DECL( const DX12UploadAllocator::DynAlloc allocation{
       uploadAllocator->Allocate( byteCount, errors ) } );
 
