@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tac-std-lib/math/tac_math.h" // DegreesToRadians
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/math/tac_matrix4.h"
 
@@ -31,7 +32,7 @@ namespace Tac
     float mNearPlane   { 0.1f };
 
     // Used by perspective camera
-    float mFovyrad     { 60.0f * ( 3.14f / 180.0f ) }; // Entire vertical fov (not half of it)
+    float mFovyrad     { DegreesToRadians( 60.0f ) }; // Entire vertical fov (not half of it)
 
     // Used by orthographic camera
     float mOrthoHeight { 10 };

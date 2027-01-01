@@ -47,13 +47,13 @@ namespace Tac
         && ImGuiCollapsingHeader( String() + lightTypeStr + " light parameters" ) )
     {
       TAC_IMGUI_INDENT_BLOCK;
-      float fovDeg { light->mSpotHalfFOVRadians * ( 180.0f / 3.14f ) };
+      float fovDeg { RadiansToDegrees( light->mSpotHalfFOVRadians ) };
       if( ImGuiDragFloat( "half fov deg", &fovDeg ) )
       {
         const float eps { 1.0f };
         fovDeg = Max( fovDeg, eps );
         fovDeg = Min( fovDeg, 90.0f - eps );
-        light->mSpotHalfFOVRadians = fovDeg * ( 3.14f / 180.0f );
+        light->mSpotHalfFOVRadians = DegreesToRadians( fovDeg );
       }
     }
 

@@ -288,7 +288,7 @@ namespace Tac
         mouseDeltaPos != v2( 0, 0 ) )
     {
       const float pixelsPerDeg { 400.0f / 90.0f };
-      const float radiansPerPixel { ( 1.0f / pixelsPerDeg ) * ( 3.14f / 180.0f ) };
+      const float radiansPerPixel { DegreesToRadians( 1.0f / pixelsPerDeg ) };
       const v2 angleRadians { mouseDeltaPos * radiansPerPixel };
 
       if( angleRadians.x != 0 )

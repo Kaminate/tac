@@ -437,7 +437,7 @@ namespace Tac
 
               PatchPower& jPatchPower{ inst.mPatchPowers[ jPatch ] };
               float angleRad{ Acos(Dot(patchPower.mUnitNormal, jPatchPower.mUnitNormal)) };
-              float angleDeg{ angleRad * 180.0f / 3.14f };
+              float angleDeg{ RadiansToDegrees( angleRad ) };
               if( angleDeg > 10 )
                 continue;
 
