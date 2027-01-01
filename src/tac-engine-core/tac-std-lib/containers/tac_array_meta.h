@@ -46,16 +46,6 @@ namespace Tac
       Array< T, N >* dst{ ( Array< T, N >* )params.mDst };
       Array< T, N >* src{ ( Array< T, N >* )params.mSrc };
       *dst = *src;
-      //for( int i{}; i < N; ++i )
-      //  dst[ i ] = src[ i ];
-      //const MetaType& metaT{ GetMetaType< T >() };
-      //for( int i{}; i < N; ++i )
-      //  metaT.Copy(
-      //    CopyParams
-      //    {
-      //      .mDst{ (char*)params.mDst + i * sizeof(N) },
-      //      .mSrc{ (char*)params.mSrc + i * sizeof(N) }
-      //    } );
     }
 
     static auto Instance() -> MetaArrayT<T, N>&

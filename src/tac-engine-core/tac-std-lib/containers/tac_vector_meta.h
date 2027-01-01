@@ -11,14 +11,11 @@ namespace Tac
   template< typename T >
   struct MetaVectorT : public MetaType
   {
-    String mName;
-
-    MetaVectorT()
+    auto GetName() const -> const char* override
     {
-      const MetaType& metaT{ GetMetaType< T >() };
-      mName = String() + "Vector<" + metaT.GetName() + ">";
+      static const String sName{ String() + "Vector<" + GetMetaType< T >().GetName() + ">" };
+      return sName.c_str();
     }
-    auto GetName() const -> const char* override               { return mName.c_str(); }
     auto GetSizeOf() const -> int override                     { return sizeof( Vector< T > ); }
     auto ToString( const void* ) const -> String override      { TAC_ASSERT_INVALID_CODE_PATH; return ""; }
     auto ToNumber( const void* ) const -> float override       { TAC_ASSERT_INVALID_CODE_PATH; return 0; }
@@ -46,14 +43,6 @@ namespace Tac
       Vector< T >* dst{ ( Vector< T >* )params.mDst };
       Vector< T >* src{ ( Vector< T >* )params.mSrc };
       *dst = *src;
-      //const MetaType& metaT{ GetMetaType< T >() };
-      //for( int i{}; i < N; ++i )
-      //  metaT.Copy(
-      //    CopyParams
-      //    {
-      //      .mDst{ (char*)params.mDst + i * sizeof(N) },
-      //      .mSrc{ (char*)params.mSrc + i * sizeof(N) }
-      //    } );
     }
 
     static auto Instance() -> MetaVectorT<T>&
