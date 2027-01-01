@@ -16,8 +16,8 @@ namespace Tac
 
   static WindowHandle::Idx         sHandleCounter        {};
   static Vector< WindowHandle >    sFreedHandles         {};
-  static Render::TexFmt            sSwapChainColorFormat { Render::TexFmt::kRGBA16F };
-  static Render::TexFmt            sSwapChainDepthFormat { Render::TexFmt::kD24S8 };
+  static Render::TexFmt            sSwapChainColorFormat { Render::TexFmt::kRGBA16_float };
+  static Render::TexFmt            sSwapChainDepthFormat { Render::TexFmt::kD24_unorm_S8_uint };
   static WindowStates              sAppCurr              {};
 
   bool          AppWindowApiBackend::sCreatesSwapChain   { true };

@@ -8,7 +8,7 @@ namespace Tac
   {
     switch( fmt )
     {
-    case TexFmt::kRGBA16F:                   return 8;
+    case TexFmt::kRGBA16_float:              return 8;
     case TexFmt::kR8_unorm:                  return 1;
     case TexFmt::kR16_uint:                  return 2;
     case TexFmt::kR32_uint:                  return 4;

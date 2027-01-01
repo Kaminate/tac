@@ -295,7 +295,7 @@ namespace Tac
       .mImage        { Render::Image {
         .mWidth      { sAssetViewWidth },
         .mHeight     { sAssetViewHeight },
-        .mFormat     { Render::TexFmt::kRGBA16F }, } },
+        .mFormat     { Render::TexFmt::kRGBA16_float }, } },
       .mMipCount     { 1 },
       .mBinding      { Render::Binding::ShaderResource | Render::Binding::RenderTarget },
       .mOptionalName { colorParamsName },
@@ -310,7 +310,7 @@ namespace Tac
       .mImage        { Render::Image{
         .mWidth      { sAssetViewWidth },
         .mHeight     { sAssetViewHeight },
-        .mFormat     { Render::TexFmt::kD24S8 } } },
+        .mFormat     { Render::TexFmt::kD24_unorm_S8_uint } } },
       .mMipCount     { 1 },
       .mBinding      { Render::Binding::DepthStencil },
       .mOptionalName { depthParamsName },

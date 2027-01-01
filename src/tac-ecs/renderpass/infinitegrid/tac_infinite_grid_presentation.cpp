@@ -80,8 +80,8 @@ namespace Tac
               .mMultisample           {},
             }
         },
-        .mRTVColorFmts      { Render::TexFmt::kRGBA16F },
-        .mDSVDepthFmt       { Render::TexFmt::kD24S8 },
+        .mRTVColorFmts      { Render::TexFmt::kRGBA16_float },
+        .mDSVDepthFmt       { Render::TexFmt::kD24_unorm_S8_uint },
         .mPrimitiveTopology { Render::PrimitiveTopology::TriangleList },
         .mName              { "infinite-grid-pso" },
       }, errors ) );

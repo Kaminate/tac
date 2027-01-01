@@ -164,7 +164,7 @@ namespace Tac
 
     DXGISwapChainWrapper               m_swapChain              {};
     DXGI_SWAP_CHAIN_DESC1              m_swapChainDesc          {};
-    Render::TexFmt                     mRTVFmt                  { Render::TexFmt::kRGBA16F };
+    Render::TexFmt                     mRTVFmt                  { Render::TexFmt::kRGBA16_float };
  
     // ---------------------------------------------------------------------------------------------
 

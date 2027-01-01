@@ -378,9 +378,9 @@ namespace Tac
     switch( fmt )
     {
     case Tac::Render::TexFmt::kUnknown:           return DXGI_FORMAT_UNKNOWN;
-    case Tac::Render::TexFmt::kD24S8:             return DXGI_FORMAT_D24_UNORM_S8_UINT;
+    case Tac::Render::TexFmt::kD24_unorm_S8_uint: return DXGI_FORMAT_D24_UNORM_S8_UINT;
     case Tac::Render::TexFmt::kD32_float:         return DXGI_FORMAT_D32_FLOAT;
-    case Tac::Render::TexFmt::kRGBA16F:           return DXGI_FORMAT_R16G16B16A16_FLOAT;
+    case Tac::Render::TexFmt::kRGBA16_float:      return DXGI_FORMAT_R16G16B16A16_FLOAT;
     case Tac::Render::TexFmt::kR8_unorm:          return DXGI_FORMAT_R8_UNORM;
     case Tac::Render::TexFmt::kR16_uint:          return DXGI_FORMAT_R16_UINT;
     case Tac::Render::TexFmt::kR32_uint:          return DXGI_FORMAT_R32_UINT;
@@ -395,7 +395,7 @@ namespace Tac
   {
     switch( fmt )
     {
-    case TexFmt::kD24S8:                     return DXGI_FORMAT_R24G8_TYPELESS;
+    case TexFmt::kD24_unorm_S8_uint:         return DXGI_FORMAT_R24G8_TYPELESS;
     case TexFmt::kD32_float:                 return DXGI_FORMAT_R32_TYPELESS;
     default: TAC_ASSERT_INVALID_CASE( fmt ); return DXGI_FORMAT_UNKNOWN;
     }
@@ -405,7 +405,7 @@ namespace Tac
   {
     switch( fmt )
     {
-    case TexFmt::kD24S8:                     return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+    case TexFmt::kD24_unorm_S8_uint:         return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
     case TexFmt::kD32_float:                 return DXGI_FORMAT_R32_FLOAT;
     default: TAC_ASSERT_INVALID_CASE( fmt ); return DXGI_FORMAT_UNKNOWN;
     }

@@ -23,9 +23,9 @@ namespace Tac::Render
   enum class TexFmt
   {
     kUnknown = 0,
-    kD24S8,
+    kD24_unorm_S8_uint,
     kD32_float,
-    kRGBA16F,
+    kRGBA16_float,
     kR8_unorm,
     kR16_uint,
     kR32_uint,
