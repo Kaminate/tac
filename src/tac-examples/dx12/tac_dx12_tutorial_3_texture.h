@@ -114,7 +114,6 @@ namespace Tac
 
     PCom< ID3D12Debug3 >               m_debug                   {};
     bool                               m_debugLayerEnabled       { false };
-    PCom<ID3D12DebugDevice2>           m_debugDevice             {};
 
     // samplers
     PCom< ID3D12DescriptorHeap >       m_samplerHeap             {};

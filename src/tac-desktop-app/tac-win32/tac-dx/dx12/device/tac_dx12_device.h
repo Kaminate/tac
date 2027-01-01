@@ -19,7 +19,6 @@ namespace Tac::Render
     void Init( const DX12DebugLayer&, Errors& );
 
     PCom< ID3D12Device >              mDevice;
-    PCom< ID3D12DebugDevice >         mDebugDevice;
   };
 
 } // namespace Tac::Render

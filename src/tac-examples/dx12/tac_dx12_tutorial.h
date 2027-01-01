@@ -34,7 +34,6 @@ namespace Tac::Render
     void Init( const DX12ExampleDebugLayer&, Errors& );
 
     PCom< ID3D12Device >      mDevice      {};
-    PCom< ID3D12DebugDevice > mDebugDevice {};
   };
 
   struct DX12ExampleInfoQueue

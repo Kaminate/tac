@@ -132,11 +132,6 @@ namespace Tac
     TAC_DX12_CALL( device.QueryInterface( m_device ) );
     DX12SetName( m_device, "Device" );
 
-    if constexpr( kIsDebugMode )
-    {
-      TAC_DX12_CALL( m_device.QueryInterface( m_debugDevice ) );
-    }
-
     InitDescriptorSizes();
   }
 

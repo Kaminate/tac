@@ -156,11 +156,6 @@ namespace Tac
     ID3D12Device* pDevice{ device.Get() };
     DX12SetName( pDevice, "Device" );
 
-    if constexpr( kIsDebugMode )
-    {
-      TAC_DX12_CALL( mDevice.QueryInterface( m_debugDevice ) );
-    }
-
     InitDescriptorSizes();
   }
 

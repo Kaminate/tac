@@ -1022,8 +1022,6 @@ namespace Tac
 
     m_device0 = deviceInitializer.mDevice;
     TAC_DX12_CALL( m_device0.QueryInterface( m_device ) );
-    m_debugDevice0 = deviceInitializer.mDebugDevice;
-    m_debugDevice = m_debugDevice0.QueryInterface<ID3D12DebugDevice2 >();
 
     DX12ExampleInfoQueue infoQueue;
     TAC_CALL( infoQueue.Init( debugLayer, m_device.Get(), errors ) );

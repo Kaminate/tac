@@ -78,10 +78,6 @@ namespace Tac::Render
 
     ID3D12Device* pDevice{ mDevice.Get() };
     DX12SetName( pDevice, "Device" );
-    if constexpr( kIsDebugMode )
-    {
-      TAC_DX12_CALL( mDevice.QueryInterface( mDebugDevice ) );
-    }
   }
 
   void DX12ExampleInfoQueue::Init( const DX12ExampleDebugLayer& debugLayer,
