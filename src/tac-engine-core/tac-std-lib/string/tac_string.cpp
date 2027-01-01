@@ -95,6 +95,9 @@ namespace Tac
 
   void String::replace( StringView a, StringView b )
   {
+    if( a.empty() )
+      return;
+
     String result;
     StringView remainder { *this };
     for( ;; )
