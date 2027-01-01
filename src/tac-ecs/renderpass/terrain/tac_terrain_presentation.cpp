@@ -297,12 +297,7 @@ namespace Tac
       .mProj  { proj },
     };
 
-    const Render::UpdateBufferParams updateBufferParams
-    {
-      .mSrcBytes     { &terrainConstBuf },
-      .mSrcByteCount { sizeof( TerrainConstBuf ) },
-    };
-    TAC_CALL( renderContext->UpdateBuffer( mTerrainConstBuf, updateBufferParams, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( mTerrainConstBuf, terrainConstBuf, errors ) );
 
     renderContext->SetPipeline( mTerrainPipeline );
     const Physics* physics{ Physics::GetSystem( world ) };

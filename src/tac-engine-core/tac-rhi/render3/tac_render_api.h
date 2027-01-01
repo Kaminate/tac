@@ -10,9 +10,10 @@
 #include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/tac_ints.h"
-#include "tac-std-lib/tac_type_traits.h"
 #include "tac-rhi/render3/tac_render_handle.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
+
+#include <type_traits>
 
 namespace Tac::Render
 {
@@ -448,28 +449,27 @@ namespace Tac::Render
     virtual void SetVertexBuffer( BufferHandle ) = 0;
     virtual void SetIndexBuffer( BufferHandle ) = 0;
 
-    //                                       | hack?/todo? this makes it so that i allocate the dyn buffer
-    //                                       | once per frame in this function, but then i have to group all
-    //                                       | the updates together in a span.
-    //                                       |
-    //                                       | it would be nicer to just if(first call this frame){allocate buf}
-    //                                       v then i can call updatebuffer from multiple places.
-    virtual void UpdateBuffer( BufferHandle, Span< const UpdateBufferParams >, Errors& ) = 0;
+    virtual void UpdateBufferRegions( BufferHandle, Span< const UpdateBufferParams >, Errors& ) = 0;
 
-#if 1
     template< typename T >
-    void UpdateBufferSimple( BufferHandle h, const T& t, Errors& errors )
+    void UpdateBuffer( BufferHandle h, const T& t, Errors& errors )
     {
-      static_assert( !kIsPointer< T > );
-      const UpdateBufferParams params
-      { 
-        .mSrcBytes     { &t },
-        .mSrcByteCount { sizeof( T ) },
-      };
-      Span< const UpdateBufferParams > span{ params };
-      UpdateBuffer( h, span, errors ); 
+      UpdateBuffer( h, Span< const T >( &t, 1 ), errors );
     }
-#endif
+
+    template< typename T >
+    void UpdateBuffer( BufferHandle h, Span< T > ts, Errors& errors )
+    {
+      static_assert( !std::is_pointer_v< T > );
+      static_assert( std::is_trivially_copyable_v< T >, "Pass a Vector's contents as a Span" );
+      static_assert( !std::is_same_v< const T, const UpdateBufferParams >, "Use UpdateBufferRegions" );
+      const UpdateBufferParams params
+      {
+        .mSrcBytes     { ts.data() },
+        .mSrcByteCount { ts.size() * ( int )sizeof( T ) },
+      };
+      UpdateBufferRegions( h, params, errors );
+    }
 
     virtual void UpdateTexture( TextureHandle, UpdateTextureParams, Errors& ) = 0;
 

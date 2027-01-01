@@ -208,13 +208,7 @@ namespace Tac
 
     if( buffer->mVtxCount )
     {
-      const Render::UpdateBufferParams vtxBufUpdate
-      {
-        .mSrcBytes     { vtxs.data() },
-        .mSrcByteCount { requiredByteCount },
-      };
-
-      TAC_CALL_RET( renderContext->UpdateBuffer( mRenderVtxBuf, vtxBufUpdate, errors ) );
+      TAC_CALL_RET( renderContext->UpdateBuffer( mRenderVtxBuf, vtxs, errors ) );
     }
     
     return buffer;
@@ -610,12 +604,7 @@ namespace Tac
       .mWorldToClip { proj * view },
     };
 
-    const Render::UpdateBufferParams updateConstBuf
-    {
-      .mSrcBytes     { &constBufData },
-      .mSrcByteCount { sizeof( Debug3DConstBuf ) },
-    };
-    renderContext->UpdateBuffer( gDebug3DCommonData.mConstBuf, updateConstBuf, errors );
+    renderContext->UpdateBuffer( gDebug3DCommonData.mConstBuf, constBufData, errors );
 
     const Render::DrawArgs drawArgs
     {

@@ -76,7 +76,7 @@ namespace Tac
         byteOffset += srcByteCount;
       }
 
-      TAC_CALL( renderContext->UpdateBuffer( mDstBuffer, updates, errors ) );
+      TAC_CALL( renderContext->UpdateBufferRegions( mDstBuffer, updates, errors ) );
     }
 
     Render::BufferHandle& mDstBuffer;
@@ -196,12 +196,7 @@ namespace Tac
       .mSDFOnEdge         { FontApi::GetSDFOnEdgeValue() },
       .mSDFPixelDistScale { FontApi::GetSDFPixelDistScale() },
     };
-    const Render::UpdateBufferParams updatePerFrame
-    {
-      .mSrcBytes     { &perFrame },
-      .mSrcByteCount { sizeof( PerFrameType ) },
-    };
-    TAC_CALL( context->UpdateBuffer( mPerFrame, &updatePerFrame, errors ) );
+    TAC_CALL( context->UpdateBuffer( mPerFrame, perFrame, errors ) );
   }
 
   static void UpdatePerObject( Render::IContext* context,
@@ -227,13 +222,7 @@ namespace Tac
       .mType  { drawType },
     };
 
-    const Render::UpdateBufferParams updatePerObj
-    {
-      .mSrcBytes     { &perObject },
-      .mSrcByteCount { sizeof( PerObjectType ) },
-    };
-
-    TAC_CALL( context->UpdateBuffer( mPerObject, &updatePerObj, errors ) );
+    TAC_CALL( context->UpdateBuffer( mPerObject, perObject, errors ) );
   }
 
 #if 0

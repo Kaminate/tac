@@ -57,9 +57,9 @@ namespace Tac::Render
     textureMgr->UpdateTexture( h, params, this, errors );
   }
 
-  void DX12Context::UpdateBuffer( BufferHandle h,
-                                  Span< const UpdateBufferParams > params,
-                                  Errors& errors )
+  void DX12Context::UpdateBufferRegions( BufferHandle h,
+                                         Span< const UpdateBufferParams > params,
+                                         Errors& errors )
   {
     DX12BufferMgr* bufferMgr{ &DX12Renderer::sRenderer.mBufMgr };
     TAC_ASSERT( bufferMgr );

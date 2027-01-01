@@ -28,7 +28,6 @@ namespace Tac
   static Render::PipelineHandle        sPipeline;
   static Render::IShaderVar*           sShaderConstants;
   static Render::BufferHandle          sConstantBuffer;
-  static Render::UpdateBufferParams    sConstantUpdateParams;
   static ConstantBuffer                sConstantData;
   static bool                          sInitialized;
   static bool                          sEnabled { true };
@@ -95,11 +94,6 @@ namespace Tac
       }, errors ) );
     sShaderConstants = renderDevice->GetShaderVariable( sPipeline, "sConstants" );
     sShaderConstants->SetResource( sConstantBuffer );
-    sConstantUpdateParams = Render::UpdateBufferParams 
-    {
-      .mSrcBytes     { &sConstantData },
-      .mSrcByteCount { sizeof( ConstantBuffer ) },
-    };
     sInitialized = true;
   }
 
@@ -137,7 +131,7 @@ namespace Tac
     renderContext->SetViewport( viewSize );
     renderContext->SetScissor( viewSize );
     renderContext->SetRenderTargets( Render::Targets{ .mColors{ dstColorTex }, .mDepth{ dstDepthTex }, } );
-    TAC_CALL( renderContext->UpdateBuffer( sConstantBuffer, sConstantUpdateParams, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( sConstantBuffer, sConstantData, errors ) );
     renderContext->SetPipeline( sPipeline );
     renderContext->CommitShaderVariables();
     renderContext->SetVertexBuffer( {} );

@@ -55,12 +55,7 @@ namespace Tac
       .mView{ view },
       .mProj{ proj },
     };
-    const Render::UpdateBufferParams update
-    {
-      .mSrcBytes{ &perFrame },
-      .mSrcByteCount{ sizeof( PerFrame ) },
-    };
-    renderContext->UpdateBuffer( sPerFrame, update, errors );
+    renderContext->UpdateBuffer( sPerFrame, perFrame, errors );
   }
 
   static void IconRendererUpdatePerObj( Render::IContext* renderContext,
@@ -76,12 +71,7 @@ namespace Tac
     {
       .mWorld { world },
     };
-    const Render::UpdateBufferParams update
-    {
-      .mSrcBytes{ &perObj },
-      .mSrcByteCount{ sizeof( PerObj ) },
-    };
-    renderContext->UpdateBuffer( sPerObj, update, errors );
+    renderContext->UpdateBuffer( sPerObj, perObj, errors );
   }
 
   static void RenderLightIcons( Render::IContext* renderContext, const World* world, Errors& errors )

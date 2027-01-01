@@ -292,13 +292,10 @@ namespace Tac
         .mHeight        { ( u32 )numGrid->mHeight },
       };
 
-      renderContext->UpdateBufferSimple( cbufhandle, cbufData, errors );
-      const Render::UpdateBufferParams updateData
-      {
-        .mSrcBytes     { cpuTextureIndices },
-        .mSrcByteCount { cpuTextureIndicesByteCount },
-      };
-      renderContext->UpdateBuffer( dataHandle, updateData, errors );
+      renderContext->UpdateBuffer( cbufhandle, cbufData, errors );
+      renderContext->UpdateBuffer( dataHandle,
+                                   Span< const u32 >( cpuTextureIndices, numGrid->mData.size() ),
+                                   errors );
       renderContext->CommitShaderVariables();
       renderContext->Draw(
         Render::DrawArgs

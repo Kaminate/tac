@@ -187,12 +187,7 @@ namespace Tac
   {
     const MeshPerFrameBuf perFrameData{ GetPerFrameBuf( camera, viewSize ) };
 
-    const Render::UpdateBufferParams updateBufferParams
-    {
-      .mSrcBytes     { &perFrameData },
-      .mSrcByteCount { sizeof( MeshPerFrameBuf ) },
-    };
-    TAC_CALL( renderContext->UpdateBuffer( mMeshPerFrameBuf, updateBufferParams, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( mMeshPerFrameBuf, perFrameData, errors ) );
   }
 
   static void UpdatePerObjectCBuf( const Model* model,
@@ -208,12 +203,7 @@ namespace Tac
       .Color { Render::PremultipliedAlpha::From_sRGB_linearAlpha( color ) },
     };
 
-    const Render::UpdateBufferParams updatePerObject
-    {
-      .mSrcBytes     { &perObjectData },
-      .mSrcByteCount { sizeof( MeshPerObjBuf ) },
-    };
-    TAC_CALL( renderContext->UpdateBuffer( mMeshPerObjBuf, updatePerObject, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( mMeshPerObjBuf, perObjectData, errors ) );
   }
 
   static void RenderMeshWorldAddDrawCall( Render::IContext* renderContext,
@@ -248,13 +238,8 @@ namespace Tac
     }
 
     mShaderMeshLights->SetResource( Render::CBufferLights::sHandle );
-    const Render::UpdateBufferParams updateLights
-    {
-      .mSrcBytes     { &cBufferLights },
-      .mSrcByteCount { sizeof( Render::CBufferLights ) },
-    };
     TAC_CALL( renderContext->UpdateBuffer( Render::CBufferLights::sHandle,
-                                           updateLights,
+                                           cBufferLights,
                                            errors ) );
 
     const int nShadowMaps{ shadowMaps.size() };

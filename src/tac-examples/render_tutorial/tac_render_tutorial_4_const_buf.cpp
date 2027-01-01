@@ -141,7 +141,7 @@ namespace Tac
     renderContext->ClearColor( swapChainColor, clearColor );
     renderContext->ClearDepth( swapChainDepth, 1 );
 
-    TAC_CALL( renderContext->UpdateBufferSimple( mConstantBuf, cbuf, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( mConstantBuf, cbuf, errors ) );
 
     renderContext->CommitShaderVariables();
     renderContext->Draw( drawArgs );

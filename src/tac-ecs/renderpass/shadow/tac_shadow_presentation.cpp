@@ -152,12 +152,7 @@ namespace Tac
                                             Errors & errors )
   {
     const ShadowPerFrame perFrame{ GetPerFrame( light ) }; 
-    const Render::UpdateBufferParams updatePerFrame
-    {
-      .mSrcBytes     { &perFrame },
-      .mSrcByteCount { sizeof(ShadowPerFrame) },
-    };
-    TAC_CALL( renderContext->UpdateBuffer( sCBufPerFrame, updatePerFrame, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( sCBufPerFrame, perFrame, errors ) );
   }
 
   static void UpdatePerObjConstantBuffer( Render::IContext* renderContext,
@@ -169,12 +164,7 @@ namespace Tac
       .mWorld { model->mEntity->mWorldTransform },
     }; 
 
-    const Render::UpdateBufferParams updatePerObj
-    {
-      .mSrcBytes     { &perObj },
-      .mSrcByteCount { sizeof(ShadowPerObj) },
-    };
-    TAC_CALL( renderContext->UpdateBuffer( sCBufPerObj, updatePerObj, errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( sCBufPerObj, perObj, errors ) );
   }
 
   static auto ShadowGetDepthState() -> Render::DepthState

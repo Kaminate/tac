@@ -172,12 +172,7 @@ namespace Tac
       .mView { view },
       .mProj { proj },
     };
-    const Render::UpdateBufferParams update
-    {
-      .mSrcBytes     { &perFrame },
-      .mSrcByteCount { sizeof( PerFrame ) },
-    };
-    renderContext->UpdateBuffer( sBufferPerFrame, update, errors );
+    renderContext->UpdateBuffer( sBufferPerFrame, perFrame, errors );
   }
 
   static auto WidgetRendererGetAxisColor( int i ) -> v4
@@ -208,12 +203,7 @@ namespace Tac
       .mWorld { GizmoMgr::WidgetRendererGetAxisWorld( i )  },
       .mColor { WidgetRendererGetAxisColor( i )  },
     };
-    const Render::UpdateBufferParams update
-    {
-      .mSrcBytes     { &perObj },
-      .mSrcByteCount { sizeof( PerObj ) },
-    };
-    renderContext->UpdateBuffer( sBufferPerObj, update, errors );
+    renderContext->UpdateBuffer( sBufferPerObj, perObj, errors );
   }
 
   void WidgetRenderer::RenderTranslationWidget( Render::IContext* renderContext,

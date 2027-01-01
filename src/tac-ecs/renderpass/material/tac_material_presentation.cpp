@@ -223,9 +223,9 @@ namespace Tac
 
     const ConstBufData_PerFrame constBufData_PerFrame{
       GetPerFrameParams( camera, viewSize ) };
-    TAC_CALL( renderContext->UpdateBufferSimple( sConstBufHandle_PerFrame,
-                                                 constBufData_PerFrame,
-                                                 errors ) );
+    TAC_CALL( renderContext->UpdateBuffer( sConstBufHandle_PerFrame,
+                                           constBufData_PerFrame,
+                                           errors ) );
 
     for( const Entity* entity : world->mEntities )
     {
@@ -264,9 +264,9 @@ namespace Tac
 
       TAC_DECL( const ConstBufData_Material constBufData_Material{
         GetMaterialParams( material, errors ) } );
-      TAC_CALL( renderContext->UpdateBufferSimple( sConstBufHandle_Material,
-                                                   constBufData_Material,
-                                                   errors ) );
+      TAC_CALL( renderContext->UpdateBuffer( sConstBufHandle_Material,
+                                             constBufData_Material,
+                                             errors ) );
 
 
 
@@ -318,9 +318,9 @@ namespace Tac
               .mMaterial       { material },
               .mRenderMaterial { renderMaterial },
             } ) };
-        TAC_CALL( renderContext->UpdateBufferSimple( sConstBufHandle_ShaderGraph,
-                                                     constBufData_ShaderGraph,
-                                                     errors ) );
+        TAC_CALL( renderContext->UpdateBuffer( sConstBufHandle_ShaderGraph,
+                                               constBufData_ShaderGraph,
+                                               errors ) );
 
         renderContext->CommitShaderVariables();
 

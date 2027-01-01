@@ -104,7 +104,7 @@ private:
 
   void TEMP_PRINT()
   {
-    if( kIsPointer< T > )
+    if( std::is_pointer_v< T > )
     {
       LogApi::LogMessagePrintLine( "----- SET BEGIN --------" );
       LogApi::LogMessagePrintLine( String() + "Capacity: " + ToString( mCapacity ) );

@@ -230,12 +230,6 @@ namespace Tac
     TAC_ASSERT( !boxGPUMesh->mSubMeshes.empty() );
     const GPUSubMesh* subMesh{ &boxGPUMesh->mSubMeshes[ 0 ] };
 
-    const Render::UpdateBufferParams updatePerFrame
-    {
-      .mSrcBytes     { &skyboxConstantBuffer },
-      .mSrcByteCount { sizeof( SkyboxConstantBuffer ) },
-    };
-
     const Render::DrawArgs drawArgs
     {
       .mIndexCount { subMesh->mIndexCount },
@@ -249,7 +243,7 @@ namespace Tac
     renderContext->SetViewport( viewSize );
     renderContext->SetScissor( viewSize );
     TAC_CALL( renderContext->UpdateBuffer( Render::DefaultCBufferPerFrame::sHandle,
-                                           updatePerFrame,
+                                           skyboxConstantBuffer,
                                            errors ) );
     renderContext->SetVertexBuffer( subMesh->mVertexBuffer );
     renderContext->SetIndexBuffer( subMesh->mIndexBuffer );
