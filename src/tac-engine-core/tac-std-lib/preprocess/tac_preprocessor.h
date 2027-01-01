@@ -15,7 +15,8 @@
 
 namespace Tac
 {
-  extern int asdf; // for edit-and-continue debug shenanigans
+  // Debug aid: write asdf++ anywhere, hot reload, and breakpoint it. Unused when not debugging.
+  extern int asdf;
 
 #if TAC_IS_DEBUG_MODE()
   constexpr bool kIsDebugMode { true };
