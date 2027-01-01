@@ -1014,7 +1014,7 @@ namespace Tac
 #else
 
       m_commandListBundle->Reset( m_commandAllocatorBundle.Get(), mPipelineState.Get() );
-      m_commandListBundle->SetPipelineState( mPipelineState.Get() ); // GPU-based validation bug(?): draws vanish without this
+      m_commandListBundle->SetPipelineState( mPipelineState.Get() ); // GPU-based validation bug 67201049: draws vanish without this
 #endif
 
       // Root signature... of the pipeline state?... which has already been created with said
