@@ -58,12 +58,33 @@ void Tac::PrefabUnitTest()
 
     // The uuid is assigned when spawning. It isn't saved, and a stale one in the file isn't loaded
     TAC_ASSERT( !saved.FindChild( "mEntityUUID" ) );
+    TAC_ASSERT( !saved.FindChild( "mWorldPosition" ) );
+    TAC_ASSERT( !saved.FindChild( "mWorldTransform" ) );
     Json stale{ saved };
     stale[ "mEntityUUID" ].SetNumber( 12345 );
     Entity* staleEntity{ world.SpawnEntity( uuidCounter.AllocateNewUUID() ) };
     const EntityUUID spawnedUUID{ staleEntity->mEntityUUID };
     staleEntity->Load( uuidCounter, stale );
     TAC_ASSERT( staleEntity->mEntityUUID == spawnedUUID );
+
+    // Copying into another world copies everything that's saved, the uuid, and the world transform
+    entity->mActive = !entity->mActive;
+    entity->mStatic = !entity->mStatic;
+    entity->mInheritParentScale = !entity->mInheritParentScale;
+    entity->mRelativeSpace.mPosition = { 1, 2, 3 };
+    world.ComputeTransformsRecursively();
+    World copyWorld;
+    Entity* copied{ copyWorld.SpawnEntity( uuidCounter.AllocateNewUUID() ) };
+    copied->DeepCopy( *entity );
+    TAC_ASSERT( copied->mEntityUUID == entity->mEntityUUID );
+    for( int i{}; i < 3; ++i )
+    {
+      TAC_ASSERT( copied->mWorldPosition[ i ] == ( float )( i + 1 ) );
+      TAC_ASSERT( copied->mWorldTransform.GetColumn( 3 )[ i ] == ( float )( i + 1 ) );
+    }
+    for( int i{}; i < 16; ++i )
+      TAC_ASSERT( copied->mWorldTransform.data()[ i ] == entity->mWorldTransform.data()[ i ] );
+    TAC_ASSERT_MSG( copied->Save().Stringify() == entity->Save().Stringify(), path );
 
     if( !sWarnings.empty() )
       failures += path + "\n" + sWarnings;
