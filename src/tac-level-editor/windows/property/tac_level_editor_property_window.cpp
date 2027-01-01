@@ -37,13 +37,13 @@ namespace Tac
   static void EntityImGuiScale( Entity* entity )
   {
     // true if requested to be uniform, false if requested to be separate
-    static Map< Entity*, bool > sRequests;
+    static Map< EntityUUID, bool > sRequests;
 
     v3& scale { entity->mRelativeSpace.mScale };
 
     bool isUniform{
-      sRequests.contains( entity )
-    ? sRequests[ entity ]
+      sRequests.contains( entity->mEntityUUID )
+    ? sRequests[ entity->mEntityUUID ]
     : scale.x == scale.y && scale.x == scale.z };
 
     if( isUniform )
@@ -59,7 +59,7 @@ namespace Tac
     }
 
     if( ImGuiCheckbox( "Uniform scale", &isUniform ) )
-      sRequests[ entity ] = isUniform;
+      sRequests[ entity->mEntityUUID ] = isUniform;
   }
 
   static void EntityImGui( Entity* entity )
@@ -186,15 +186,15 @@ namespace Tac
   {
     const bool previouslySelected { SelectedEntities::IsSelected( entity ) };
 
-    static Map< Entity*, bool > sExpand;
+    static Map< EntityUUID, bool > sExpand;
 
     const bool hasChildren{ !entity->mChildren.empty() };
-    const bool showChildren{ hasChildren && sExpand[ entity ] };
+    const bool showChildren{ hasChildren && sExpand[ entity->mEntityUUID ] };
 
     if( hasChildren )
     {
       if( ImGuiButton( showChildren ? "v" : ">" ) )
-        sExpand[ entity ] = !showChildren;
+        sExpand[ entity->mEntityUUID ] = !showChildren;
       ImGuiSameLine();
     }
 
