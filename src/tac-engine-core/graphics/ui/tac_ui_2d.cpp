@@ -976,7 +976,7 @@ void Tac::UI2DCommonDataInit( Errors& errors )
           .mFormat { Render::TexFmt::kRGBA8_unorm },
         } },
       .mMipCount     { 1 },
-      .mSubresources { &subresource },
+      .mSubresources { subresource },
       .mBinding      { Render::Binding::ShaderResource },
       .mOptionalName { "1x1white" },
     };

@@ -200,7 +200,7 @@ namespace Tac
 
       cubemapFaces[ iFace ] = Render::CreateTextureParams::CubemapFace
       {
-        .mSubresource{  &subresource  },
+        .mSubresource{ subresource },
       };
     }
 

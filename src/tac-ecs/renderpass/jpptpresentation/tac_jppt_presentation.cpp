@@ -782,7 +782,7 @@ FN_DECL ray GetRay(vec2 ImageUV)
     {
       .mImage                  { image },
       .mMipCount               { 1 },
-      .mSubresources           { &subresource },
+      .mSubresources           { subresource },
       .mBinding                { binding },
       .mUsage                  { Render::Usage::Default },
       .mCpuAccess              { Render::CPUAccess::None },

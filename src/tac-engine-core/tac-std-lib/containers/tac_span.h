@@ -8,7 +8,8 @@ namespace Tac
   struct Span
   {
     Span( T* ts, int tCount )                  : mTs{ ts },     mTCount{ tCount } {}
-    Span( T* t )                               : mTs{ t },      mTCount{ 1 } {}
+    template< int N >
+    Span( T ( &ts )[ N ] )                     : mTs{ ts },     mTCount{ N } {}
     Span( T* tBegin, T* tEnd )                 : mTs{ tBegin }, mTCount{ int( tEnd - tBegin ) } {}
     Span( T& t )                               : mTs{ &t },     mTCount{ 1 } {}
     Span() = default;

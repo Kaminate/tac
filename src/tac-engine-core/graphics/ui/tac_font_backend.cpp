@@ -330,7 +330,7 @@ namespace Tac
     {
       .mImage        { image },
       .mMipCount     { 1 },
-      .mSubresources { &subresource },
+      .mSubresources { subresource },
       .mBinding      { Render::Binding::ShaderResource },
       .mUsage        { Render::Usage::Default },
       .mCpuAccess    { Render::CPUAccess::Write },
