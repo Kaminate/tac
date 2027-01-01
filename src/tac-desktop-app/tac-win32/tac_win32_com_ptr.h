@@ -61,12 +61,12 @@ namespace Tac
     auto QueryInterface() const -> PCom< U >
     {
       PCom< U > u;
-      QueryInterface( u );
+      ( void )QueryInterface( u ); // assume E_NOINTERFACE on failure
       return u;
     }
 
     template< typename U >
-    auto QueryInterface( PCom<U>& u ) const -> HRESULT
+    [[nodiscard]] auto QueryInterface( PCom<U>& u ) const -> HRESULT
     {
       // If the call to QueryInterface is successful, IUnknown::AddRef is automatically
       // called on the COM object. Otherwise, the pointed address is set to nullptr
