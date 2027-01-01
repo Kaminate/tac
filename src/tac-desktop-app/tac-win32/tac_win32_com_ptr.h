@@ -39,7 +39,6 @@ namespace Tac
 
     // Member functions
     auto CreateAddress() -> T**      { TAC_ASSERT_MSG( !mT, "Overwriting pointer without releasing!" ); return &mT; }
-    auto Get() dynmc -> dynmc T*     { return mT; }
     auto Get() const -> dynmc T*     { return mT; }
 
     void swap( PCom& other )
@@ -71,7 +70,6 @@ namespace Tac
 
     // arrow operator
 
-    auto operator ->() dynmc -> dynmc T* { return mT; }
     auto operator ->() const -> dynmc T* { return mT; }
 
     // Conversion operators
