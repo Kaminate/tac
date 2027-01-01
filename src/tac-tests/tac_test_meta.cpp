@@ -40,7 +40,7 @@ namespace Tac
 void Tac::MetaVarUnitTest()
 {
   int i { 42 };
-  float f { 3.14f };
+  float f { 123.456f };
   TAC_META_REGISTER_VAR( i );
   TAC_META_REGISTER_VAR( f );
 
@@ -131,10 +131,10 @@ void Tac::MetaFnUnitTest()
   {
     int ret {};
     int arg0 { 10 };
-    float arg1 { 3.14f };
+    float arg1 { 123.456f };
     Array args{ Variable( arg0 ), Variable( arg1 ) };
     sTestAddMeta.Apply( Variable( ret ), args.data(), args.size() );
-    TAC_ASSERT( ret == 13 );
+    TAC_ASSERT( ret == 133 );
     TAC_ASSERT( sTestAddMeta.ArgCount() == 2 );
   }
 }
