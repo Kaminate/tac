@@ -281,31 +281,27 @@ namespace Tac
     for( EntityCount i {}; i < n; ++i )
     {
       TAC_DECL( const EntityUUID entityUUID{ reader->Read< EntityUUID >( errors ) } );
-
-      Entity* entity { world->FindEntity( entityUUID ) };
-
-      const ComponentRegistryBits oldComponents( entity );
       TAC_DECL( const ComponentRegistryBits newComponents{
         reader->Read< ComponentRegistryBits >( errors ) } );
 
+      Entity* entity { world->FindEntity( entityUUID ) };
+      TAC_RAISE_ERROR_IF( !entity, "Modified entity doesn't exist" );
+
       for( const ComponentInfo& componentInfo : ComponentInfo::Iterate() )
       {
-        const bool had { oldComponents.HasComponent( &componentInfo ) };
-        const bool has { newComponents.HasComponent( &componentInfo ) };
-        if( !had && !has )
-          continue;
+        Component* component{ entity->GetComponent( &componentInfo ) };
 
-        if( had && !has )
+        if( newComponents.HasComponent( &componentInfo ) )
         {
-          entity->RemoveComponent( &componentInfo );
-          continue;
-        }
+          if( !component )
+            component = entity->AddNewComponent( &componentInfo );
 
-        Component* component{ has ? entity->GetComponent( &componentInfo )
-                                  : entity->AddNewComponent( &componentInfo ) };
-        component->PreReadDifferences();
-        TAC_CALL( componentInfo.mNetVarRegistration.Read( reader, component, errors ) );
-        component->PostReadDifferences();
+          component->PreReadDifferences();
+          TAC_CALL( componentInfo.mNetVarRegistration.Read( reader, component, errors ) );
+          component->PostReadDifferences();
+        }
+        else if( component )
+          entity->RemoveComponent( &componentInfo );
       }
     }
   }
