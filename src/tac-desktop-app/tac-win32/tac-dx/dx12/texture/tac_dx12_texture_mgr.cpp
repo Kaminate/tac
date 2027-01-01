@@ -453,7 +453,7 @@ namespace Tac::Render
         if( optDesc.HasValue() )
         {
           DX12DescriptorSlot desc{ optDesc.GetValue() };
-          desc.mOwner->GetSlotAllocator()->Free( desc );
+          desc.mHeap->GetSlotAllocator()->Free( desc );
         }
       }
 

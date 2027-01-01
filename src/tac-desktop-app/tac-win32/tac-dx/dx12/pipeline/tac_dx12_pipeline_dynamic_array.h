@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_allocator.h" // DX12DescriptorRegion
 #include "tac-dx/dx12/program/tac_dx12_program_bind_desc.h"
 #include "tac-dx/dx12/pipeline/tac_dx12_pipeline_commit_params.h"
 #include "tac-dx/dx12/tac_dx12_transition_helper.h"

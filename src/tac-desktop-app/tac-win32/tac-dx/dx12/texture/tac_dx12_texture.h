@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tac-win32/tac_win32_com_ptr.h" // PCom
-#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_slot.h"
+#include "tac-dx/dx12/descriptor/tac_dx12_descriptor.h"
 #include "tac-dx/dx12/resource/tac_dx12_resource.h"
 #include "tac-std-lib/containers/tac_optional.h"
 #include "tac-rhi/render3/tac_render_api.h"

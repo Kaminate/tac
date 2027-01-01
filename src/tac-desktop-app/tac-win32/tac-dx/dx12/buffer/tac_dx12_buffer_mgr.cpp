@@ -495,7 +495,7 @@ namespace Tac::Render
     {
       for( const Optional< DX12DescriptorSlot >& optDesc : { buffer->mSRV, buffer->mUAV, buffer->mBindlessSRV } )
         if( optDesc.HasValue() )
-          optDesc->mOwner->GetSlotAllocator()->Free( optDesc.GetValue() );
+          optDesc->mHeap->GetSlotAllocator()->Free( optDesc.GetValue() );
 
       LogBufferAux( kDestroyBufferAction, h, buffer );
       FreeHandle( h );

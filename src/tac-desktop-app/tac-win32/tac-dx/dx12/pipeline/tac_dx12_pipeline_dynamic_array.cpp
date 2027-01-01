@@ -170,13 +170,13 @@ namespace Tac::Render
     const Span< DX12DescriptorSlot > srcDescriptors{ GetDescriptors( &transitionHelper ) };
     transitionHelper.ResourceBarrier( commandList );
     dynmc DX12DescriptorHeap& heap{ renderer.mDescriptorHeapMgr.mGPUHeaps[ heapType ] };
-    dynmc DX12DescriptorRegionAllocator* regionAllocator{ heap.GetRegionAllocator() };
+    dynmc DX12DescriptorRing* ring{ heap.GetRing() };
     const int nDescriptors{ srcDescriptors.size() };
-    DX12DescriptorRegion dstDescriptors { regionAllocator->Alloc( nDescriptors ) };
+    const DX12DescriptorRegion dstDescriptors { ring->Alloc( nDescriptors ) };
     for( int iDescriptor{}; iDescriptor < nDescriptors; ++iDescriptor )
     {
       const DX12DescriptorSlot cpuDescriptor { srcDescriptors[ iDescriptor ] };
-      const DX12DescriptorHeap* srcHeap{ cpuDescriptor.mOwner };
+      const DX12DescriptorHeap* srcHeap{ cpuDescriptor.mHeap };
       const D3D12_CPU_DESCRIPTOR_HANDLE src{ cpuDescriptor.GetCPUHandle() };
       const D3D12_CPU_DESCRIPTOR_HANDLE dst{ dstDescriptors.GetCPUHandle( iDescriptor ) };
       TAC_ASSERT( srcHeap );
@@ -192,7 +192,7 @@ namespace Tac::Render
     else
       commandList->SetGraphicsRootDescriptorTable( rootParameterIndex, gpuHandle );
 
-    commitParams.mDescriptorCache->AddDescriptorRegion( move( dstDescriptors ) );
+    commitParams.mDescriptorCache->AddDescriptorRegion( dstDescriptors );
   }
 
   // -----------------------------------------------------------------------------------------------
