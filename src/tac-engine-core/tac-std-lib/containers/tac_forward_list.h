@@ -26,18 +26,20 @@ private:
 public:
   struct ConstIterator
   {
-    operator bool()                { return mNode; }
+    explicit operator bool()       { return mNode; }
     auto operator *() -> const T&  { return mNode->mT; }
     void operator ++()             { mNode = mNode->mNext; }
+    bool operator == ( const ConstIterator& ) const = default;
 
     const Node* mNode {};
   };
 
   struct Iterator
   {
-    operator bool()          { return mNode; }
+    explicit operator bool() { return mNode; }
     auto operator *() -> T&  { return mNode->mT; }
     void operator ++()       { mNode = mNode->mNext; }
+    bool operator == ( const Iterator& ) const = default;
 
     Node* mNode {};
   };

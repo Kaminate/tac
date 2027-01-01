@@ -13,7 +13,7 @@ namespace Tac
     void     Init( Errors& );
     void     clear();
     void     operator = ( Win32Event&& ) noexcept;
-    operator bool() const;
+    explicit operator bool() const;
     explicit operator HANDLE() const;
 
     HANDLE mEvent{};

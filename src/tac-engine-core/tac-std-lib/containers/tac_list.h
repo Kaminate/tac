@@ -28,7 +28,7 @@ public:
 
   struct ConstIterator
   {
-    operator bool()                { return mNode; }
+    explicit operator bool()       { return mNode; }
     auto operator *() -> const T&  { return mNode->mT; }
     auto operator ->() -> dynmc T* { return &mNode->mT; }
     void operator ++()             { mNode = mNode->mNext; }
@@ -46,7 +46,7 @@ public:
 
   struct Iterator
   {
-    operator bool() { return mNode; }
+    explicit operator bool() { return mNode; }
     bool operator == ( const Iterator& ) const = default;
     auto operator *() -> dynmc T& { return mNode->mT; }
     auto operator ->() -> dynmc T* { return &mNode->mT; }

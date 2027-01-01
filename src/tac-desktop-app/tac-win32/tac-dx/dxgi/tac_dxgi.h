@@ -36,7 +36,7 @@ namespace Tac::Render
     void Resize( v2i, Errors& );
     auto GetIDXGISwapChain() -> IDXGISwapChain4*;
     auto operator ->() -> IDXGISwapChain4*;
-    operator bool();
+    explicit operator bool();
 
   private:
     PCom< IDXGISwapChain4 > mDXGISwapChain;

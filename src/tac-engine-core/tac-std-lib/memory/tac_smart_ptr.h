@@ -19,12 +19,15 @@ namespace Tac
     void clear()                              { Decrement(); mT = nullptr; mRefCounter = nullptr; }
     auto Get() -> T*                          { return mT; }
     operator T* ()                            { return mT; }
-    operator bool() const                     { return mT; }
+    explicit operator bool() const            { return mT; }
     void operator = ( T* t )                  { SmartPtr tmp{ t }; SwapWith( Tac::move( tmp ) ); }
     void operator = ( SmartPtr&& s ) noexcept { SwapWith( Tac::move( s ) ); }
     void operator = ( const SmartPtr& s )     { SmartPtr tmp{ s }; SwapWith( Tac::move( tmp ) ); }
     auto operator ->() dynmc -> dynmc T*      { return mT; }
     auto operator ->() const -> const T*      { return mT; }
+    bool operator == ( const SmartPtr& other ) const { return mT == other.mT; }
+    bool operator == ( decltype( nullptr ) ) const { return !mT; }
+    template< typename U > bool operator == ( U* t ) const { return mT == t; }
 
   private:
 
@@ -71,12 +74,15 @@ namespace Tac
     auto Get() dynmc -> dynmc T*                { return mT; }
     auto Get() const -> const T*                { return mT; }
     operator T* ()                              { return mT; }
-    operator bool() const                       { return mT; }
+    explicit operator bool() const              { return mT; }
     void operator = ( T* t )                    { UniquePtr tmp{ t }; SwapWith( Tac::move( tmp ) ); }
     void operator = ( UniquePtr&& u ) noexcept  { UniquePtr tmp{ Tac::move( u ) }; SwapWith( Tac::move( tmp ) ); }
     void operator = ( const UniquePtr& ) = delete;
     auto operator ->() dynmc -> dynmc T*        { return mT; }
     auto operator ->() const -> const T*        { return mT; }
+    bool operator == ( const UniquePtr& other ) const { return mT == other.mT; }
+    bool operator == ( decltype( nullptr ) ) const { return !mT; }
+    template< typename U > bool operator == ( U* t ) const { return mT == t; }
 
   private:
     void SwapWith( UniquePtr&& other )          { Swap( mT, other.mT ); }
@@ -99,12 +105,15 @@ namespace Tac
     void clear()                                            { static_assert( sizeof( T ) > 0 ); TAC_DELETE[] mT; mT = nullptr; }
     auto Get() dynmc -> dynmc T*                            { return mT; }
     auto Get() const -> const T*                            { return mT; }
-    operator bool() const                                   { return mT; }
+    explicit operator bool() const                          { return mT; }
     void operator = ( T* t )                                { UniquePtr tmp{ t }; SwapWith( Tac::move( tmp ) ); }
     void operator = ( UniquePtr&& u ) noexcept              { UniquePtr tmp{ Tac::move( u ) }; SwapWith( Tac::move( tmp ) ); }
     void operator = ( const UniquePtr& ) = delete;
     auto operator []( int i ) dynmc -> dynmc T&             { return mT[ i ]; }
     auto operator []( int i ) const -> const T&             { return mT[ i ]; }
+    bool operator == ( const UniquePtr& other ) const { return mT == other.mT; }
+    bool operator == ( decltype( nullptr ) ) const { return !mT; }
+    template< typename U > bool operator == ( U* t ) const { return mT == t; }
 
   private:
     void SwapWith( UniquePtr&& other )                      { Swap( mT, other.mT ); }

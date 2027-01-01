@@ -8,7 +8,7 @@ namespace Tac
   struct StackFrame
   {
     auto Stringify() const -> String;
-    operator bool() const { return mFile; }
+    explicit operator bool() const { return mFile; }
     int         mLine {};
     const char* mFile {};
     const char* mFn   {};

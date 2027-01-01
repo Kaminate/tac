@@ -144,7 +144,7 @@ namespace Tac
   struct RayPlane
   {
     RayPlane( Ray, Plane );
-    operator bool() const;
+    explicit operator bool() const;
     float mT     {};
     bool  mValid {};
   };
@@ -153,7 +153,7 @@ namespace Tac
   {
     RayTriangle( const Ray&, const Triangle& );
     auto GetIntersectionPoint( const Triangle& ) const -> v3;
-    operator bool() const;
+    explicit operator bool() const;
     float mT{};
     float mU{};
     float mV{};

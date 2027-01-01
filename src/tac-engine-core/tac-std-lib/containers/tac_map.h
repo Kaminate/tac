@@ -52,7 +52,7 @@ struct Tac::Map
     bool operator ==( const ConstIterator& ) const = default;
     void operator ++();
     auto operator *() const -> const Pair&            { return mCur->mPair; }
-    operator bool() const                             { return mCur && mCur->mOccupied; }
+    explicit operator bool() const                    { return mCur && mCur->mOccupied; }
     auto GetValue() const -> const TVal&              { return mCur->mPair.mSecond; }
 
     const Node* mCur       {};
@@ -64,7 +64,7 @@ struct Tac::Map
     bool operator ==( const Iterator& ) const = default;
     void operator ++();
     auto operator *() const -> Pair&                  { return mCur->mPair; }
-    operator bool() const                             { return mCur && mCur->mOccupied; }
+    explicit operator bool() const                    { return mCur && mCur->mOccupied; }
     auto GetValue() const -> dynmc TVal&              { return mCur->mPair.mSecond; }
 
     Node* mCur       {};

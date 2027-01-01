@@ -50,7 +50,7 @@ namespace Tac
     auto GetPosColumnNumber() const -> int; // 1-indexed
     auto GetRemainingByteCount() const -> int;
 
-    operator bool() const;
+    explicit operator bool() const;
 
   private:
 
