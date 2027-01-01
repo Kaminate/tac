@@ -9,33 +9,12 @@
 
 namespace Tac
 {
-  struct LocalizedStringStuff
-  {
-    LocalizedStringStuff() = default;
-    LocalizedStringStuff( CodepointString, StringView );
-    LocalizedStringStuff( CodepointView, StringView );
-    void SetCodepoints( CodepointView );
-    void SetCodepointsAndUTF8String( CodepointView , StringView );
-    void SetUTF8String( StringView );
-    auto GetUTF8String() const -> StringView;
-    auto GetCodepointView() const -> CodepointView;
-
-  private:
-    void SetUTF8StringOnly( StringView );
-    void SetCodepointsOnly( CodepointView );
-    void SetCodepointsOnly( CodepointString );
-
-    // TODO: don't bother storing the codepoints, just compute them on the fly
-    Vector< Codepoint > mCodepoints;
-    String              mUTF8String;
-  };
-
-  using LanguageMap = Map< Language, LocalizedStringStuff >;
+  using LanguageMap = Map< Language, String >; // utf-8
 
   struct LocalizedString
   {
     String      mReference;
-    LanguageMap mCodepoints;
+    LanguageMap mLanguageMap;
   };
 
   using LocalizedStrings = Vector< LocalizedString >;
@@ -61,12 +40,9 @@ namespace Tac
     TAC_ASSERT( language != Language::Count );
     parseData.EatWhitespace();
     const StringView utf8String{ parseData.EatRestOfLine() };
-    const CodepointString codepointString{ UTF8ToCodepointString( utf8String ) };
-    const CodepointView codepointView{ codepointString.data(), codepointString.size() };
-    TAC_ASSERT( !codepointString.empty() );
+    TAC_ASSERT( !utf8String.empty() );
 
-    LocalizedStringStuff& localizedStringStuff{ ( *languageMap )[ language ] };
-    localizedStringStuff.SetCodepointsAndUTF8String( codepointView, utf8String );
+    ( *languageMap )[ language ] = utf8String;
   }
 
   static bool LoadLocalizedString( LocalizedString* localizedString, ParseData& parseData )
@@ -75,16 +51,14 @@ namespace Tac
     if( reference.empty() )
       return false;
 
-    LanguageMap codepointMap;
+    LanguageMap languageMap;
     while( !parseData.EatWhitespace() && parseData.GetRemainingByteCount() )
-      LoadLanguageMapEntry( &codepointMap, parseData );
+      LoadLanguageMapEntry( &languageMap, parseData );
 
-    //localizedString->mReference = reference;
-    //localizedString->mCodepoints = codepointMap;
     *localizedString = LocalizedString
     {
-      .mReference { reference },
-      .mCodepoints { codepointMap },
+      .mReference   { reference },
+      .mLanguageMap { languageMap },
     };
     return true;
   }
@@ -95,62 +69,6 @@ namespace Tac
       if( ( StringView )str.mReference == reference )
         return &str;
     return nullptr;
-  }
-
-
-  LocalizedStringStuff::LocalizedStringStuff( CodepointString cv, StringView sv )
-  {
-    SetCodepointsOnly( cv );
-    SetUTF8StringOnly( sv );
-  }
-
-  LocalizedStringStuff::LocalizedStringStuff( CodepointView cv, StringView sv )
-  {
-    SetCodepointsOnly( cv );
-    SetUTF8StringOnly( sv );
-  }
-
-  void LocalizedStringStuff::SetUTF8String( StringView utf8String )
-  {
-    SetUTF8StringOnly( utf8String );
-    SetCodepointsOnly( UTF8ToCodepointString( utf8String ) );
-  }
-
-  auto LocalizedStringStuff::GetUTF8String() const -> StringView { return mUTF8String; }
-
-  auto LocalizedStringStuff::GetCodepointView() const -> CodepointView
-  {
-    return { mCodepoints.data(), mCodepoints.size() };
-  }
-
-  void LocalizedStringStuff::SetUTF8StringOnly( StringView utf8String )
-  {
-    mUTF8String = utf8String;
-  }
-
-  void LocalizedStringStuff::SetCodepointsOnly( CodepointString codepoints )
-  {
-    CodepointView view( codepoints.data(), codepoints.size() );
-    SetCodepointsOnly( view );
-  }
-
-  void LocalizedStringStuff::SetCodepointsOnly( CodepointView codepoints )
-  {
-    mCodepoints.resize( codepoints.size() );
-    for( int i{}; i < codepoints.size(); ++i )
-      mCodepoints[ i ] = codepoints[ i ];
-  }
-
-  void LocalizedStringStuff::SetCodepoints( CodepointView codepoints )
-  {
-    SetCodepointsOnly( codepoints );
-    SetUTF8StringOnly( CodepointsToUTF8( codepoints ) );
-  }
-
-  void LocalizedStringStuff::SetCodepointsAndUTF8String( CodepointView cv, StringView sv )
-  {
-    SetCodepointsOnly( cv );
-    SetUTF8StringOnly( sv );
   }
 
   //===--- Converter ---===//
@@ -268,11 +186,11 @@ auto Tac::LocalizationGetString( Language language, StringView reference ) -> Co
   if( !str )
     return {};
 
-  auto it{ str->mCodepoints.Find( language ) };
-  TAC_ASSERT( it != str->mCodepoints.end() );
+  auto it{ str->mLanguageMap.Find( language ) };
+  TAC_ASSERT( it != str->mLanguageMap.end() );
 
-  auto& [_, localizedStringStuff] {*it};
-  return localizedStringStuff.GetCodepointView();
+  auto& [_, utf8String] {*it};
+  return UTF8ToCodepointView( utf8String );
 }
 
 void Tac::LocalizationLoad( const UTF8Path& path, Errors& errors )
@@ -301,16 +219,16 @@ void Tac::LocalizationDebugImgui()
   //    continue;
   //  ImGui::Indent();
   //  OnDestruct( ImGui::Unindent() );
-  //  for( auto kvp : localizedStrings.mCodepoints )
+  //  for( auto kvp : localizedStrings.mLanguageMap )
   //  {
   //    auto language = kvp.first;
   //    auto& languageStr = LanguageToStr( language );
-  //    auto& codepoints = kvp.second;
+  //    auto& utf8String = kvp.second;
   //    if( !ImGui::CollapsingHeader( languageStr.c_str() ) )
   //      continue;
   //    ImGui::Indent();
   //    OnDestruct( ImGui::Unindent() );
-  //    ImGui::InputText( "", codepoints.mUTF8String );
+  //    ImGui::InputText( "", utf8String );
   //  }
   //}
 }
