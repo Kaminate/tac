@@ -76,6 +76,8 @@ namespace Tac
   // Angles
   // ---------------------
 
+  constexpr float kPi{ 3.14159265f };
+
   template< typename T > auto DegreesToRadians( T d ) -> T { return d * ( 3.14f / 180.0f ); }
   template< typename T > auto RadiansToDegrees( T r ) -> T { return r * ( 180.0f / 3.14f ); }
 
