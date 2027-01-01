@@ -17,7 +17,7 @@ namespace Tac
     const float d20 { Dot( v2, v0 ) };
     const float d21 { Dot( v2, v1 ) };
     const float denom { d00 * d11 - d01 * d01 };
-    const bool fucked { Abs( denom ) < 0.000001f };
+    const bool fucked { denom <= 0.000001f * d00 * d11 };
     if( fucked )
       return {};
 

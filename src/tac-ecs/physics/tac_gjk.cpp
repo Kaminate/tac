@@ -7,6 +7,8 @@
 #include "tac-std-lib/math/tac_math.h"
 #include "tac-std-lib/containers/tac_optional.h"
 
+#include <limits>
+
 namespace Tac
 {
 
@@ -95,7 +97,7 @@ namespace Tac
   auto ConvexPolygonSupport::GetFurthestPoint( const v3& dir ) const -> v3
   {
     int iLargestDot {};
-    float largestDot { -1 };
+    float largestDot { std::numeric_limits< float >::lowest() };
     const int pointCount { ( int )mPoints.size() };
     for( int i{}; i < pointCount; ++i )
     {
@@ -499,7 +501,7 @@ namespace Tac
       };
 
       const Optional< BarycentricTriOutput > optBaryOut { BarycentricTriangle( baryIn ) };
-      if( optBaryOut.HasValue() )
+      if( !optBaryOut.HasValue() )
         return;
 
       mEPALeftPoint
@@ -513,6 +515,7 @@ namespace Tac
         //  mEPAClosest.mV1.mLeftPoint - mEPAClosest.mV0.mLeftPoint,
         //  mEPAClosest.mV2.mLeftPoint - mEPAClosest.mV0.mLeftPoint ) );
       mEPAPenetrationDist = mEPAClosest.mPlaneDist;
+      mEPABarycentricFucked = false;
       return;
     }
 
