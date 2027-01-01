@@ -43,12 +43,16 @@ namespace Tac::Render
                     + " is not bound to a resource!" );
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     DX12BufferMgr* bufferMgr{ &renderer.mBufMgr };
-    const DX12Buffer* buffer{ bufferMgr->FindBuffer( mRootConstantBuffer ) };
+    DX12Buffer* buffer{ bufferMgr->FindBuffer( mRootConstantBuffer ) };
     TAC_ASSERT( buffer );
-    TAC_ASSERT( buffer->mResource.GetState() & D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER );
     const D3D12_GPU_VIRTUAL_ADDRESS gpuVirtualAddress{ buffer->mGPUVirtualAddr };
     TAC_ASSERT( gpuVirtualAddress );
     ID3D12GraphicsCommandList* commandList{ commitParams.mCommandList };
+
+    DX12TransitionHelper transitionHelper;
+    bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, &transitionHelper );
+    transitionHelper.ResourceBarrier( commandList );
+
     if( commitParams.mIsCompute )
       commandList->SetComputeRootConstantBufferView( mRootParameterIndex, gpuVirtualAddress );
     else

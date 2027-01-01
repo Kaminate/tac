@@ -326,7 +326,7 @@ namespace Tac::Render
     }.NameObject( resource );
 
     // Transition to the intended usage for context root signature binding
-    TransitionBuffer( params.mBinding, &buffer, commandList );
+    TransitionToReadStates( params.mBinding, &buffer, commandList );
 
     // do we context->SetSynchronous() ?
     TAC_CALL_RET( context->Execute( errors ) );
@@ -369,6 +369,9 @@ namespace Tac::Render
       return;
     }
 
+    if( ( buffer->mResource.GetState() & state ) == state )
+      return;
+
     transitionHelper->Append(
       DX12TransitionHelper::Params
       {
@@ -377,9 +380,9 @@ namespace Tac::Render
       } );
   }
 
-  void DX12BufferMgr::TransitionBuffer( Binding binding,
-                                        DX12Resource* resource,
-                                        ID3D12GraphicsCommandList* commandList )
+  void DX12BufferMgr::TransitionToReadStates( Binding binding,
+                                              DX12Resource* resource,
+                                              ID3D12GraphicsCommandList* commandList )
   {
       D3D12_RESOURCE_STATES usageFromBinding{ D3D12_RESOURCE_STATE_COMMON };
 
@@ -413,10 +416,6 @@ namespace Tac::Render
       
       if( binding & Binding::IndexBuffer )
         usageFromBinding |= D3D12_RESOURCE_STATE_INDEX_BUFFER;
-
-      // Unordered access can't be combined with other states
-      if( binding & Binding::UnorderedAccess )
-        usageFromBinding = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 
       DX12TransitionHelper transitionHelper;
       transitionHelper.Append(

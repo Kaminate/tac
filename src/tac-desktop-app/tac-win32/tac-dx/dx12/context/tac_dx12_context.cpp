@@ -327,6 +327,10 @@ namespace Tac::Render
         .Format         { Format },
       };
 
+      DX12TransitionHelper transitionHelper;
+      bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_INDEX_BUFFER, &transitionHelper );
+      transitionHelper.ResourceBarrier( commandList );
+
       commandList->IASetIndexBuffer( &indexBufferView );
     }
     else
@@ -364,6 +368,11 @@ namespace Tac::Render
     TAC_ASSERT( view.StrideInBytes );
 
     ID3D12GraphicsCommandList* commandList{ GetCommandList() };
+
+    DX12TransitionHelper transitionHelper;
+    bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, &transitionHelper );
+    transitionHelper.ResourceBarrier( commandList );
+
     commandList->IASetVertexBuffers( StartSlot, NumViews, &view );
   }
 

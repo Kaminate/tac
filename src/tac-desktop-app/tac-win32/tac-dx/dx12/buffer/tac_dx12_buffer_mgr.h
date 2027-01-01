@@ -50,7 +50,7 @@ namespace Tac::Render
     auto CreateDynamicBuffer( CreateBufferParams, Errors& ) -> BufferHandle;
     auto CreateNonDynamicBuffer( CreateBufferParams, Errors& ) -> BufferHandle;
     auto CreateBindings( BindingsParams ) -> DescriptorBindings;
-    void TransitionBuffer( Binding, DX12Resource*, ID3D12GraphicsCommandList* );
+    void TransitionToReadStates( Binding, DX12Resource*, ID3D12GraphicsCommandList* );
 
     DX12Buffers mBuffers{};
   };
