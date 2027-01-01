@@ -77,9 +77,9 @@ namespace Tac
   {
     auto gizmoMgr{ &GizmoMgr::sInstance };
     TAC_ASSERT( gizmoMgr->mGizmosEnabled && gizmoMgr->mTranslationGizmoVisible );
-    const m4 rots[]{ m4::RotRadZ( -3.14f / 2.0f ),
+    const m4 rots[]{ m4::RotRadZ( DegreesToRadians( -90.0f ) ),
                      m4::Identity(),
-                     m4::RotRadX( 3.14f / 2.0f ), };
+                     m4::RotRadX( DegreesToRadians( 90.0f ) ), };
     const v3 selectionGizmoOrigin{ gizmoMgr->mGizmoOrigin };
     const m4 world{ m4::Translate( selectionGizmoOrigin ) *
                     rots[ i ] *

@@ -85,12 +85,12 @@ namespace Tac
       zPhi = 0;
       if( r.m20 == -1.0f )
       {
-        yTheta = 3.14f / 2.0f;
+        yTheta = DegreesToRadians( 90.0f );
         xPsi = Atan2( r.m01, r.m02 );
       }
       else
       {
-        yTheta = -3.14f / 2.0f;
+        yTheta = DegreesToRadians( -90.0f );
         xPsi = Atan2( -r.m01, -r.m02 );
       }
     }

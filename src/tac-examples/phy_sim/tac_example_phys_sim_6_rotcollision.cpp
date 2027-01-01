@@ -304,7 +304,7 @@ namespace Tac
     mPlayer.mCapsuleHeight = 3.0f;
     mPlayer.mCapsuleRadius = 0.5f;
     mPlayer.mElasticity = 0.75f;
-    mPlayer.mAngRot = m3::RotRadZ( 3.14f / 2.0f );
+    mPlayer.mAngRot = m3::RotRadZ( DegreesToRadians( 90.0f ) );
     mPlayer.mColor = v3{ 37, 150, 190 } / 255.0f;
     mPlayer.ComputeThings();
 

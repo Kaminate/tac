@@ -120,9 +120,9 @@ namespace Tac
       return;
 
     const v3 selectionGizmoOrigin { gizmoMgr->mGizmoOrigin };
-    const m4 invArrowRots[]{ m4::RotRadZ( 3.14f / 2.0f ),
+    const m4 invArrowRots[]{ m4::RotRadZ( DegreesToRadians( 90.0f ) ),
                              m4::Identity(),
-                             m4::RotRadX( -3.14f / 2.0f ), };
+                             m4::RotRadX( DegreesToRadians( -90.0f ) ), };
     for( int i{}; i < 3; ++i )
     {
       const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
