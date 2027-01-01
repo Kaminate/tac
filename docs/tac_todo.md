@@ -2,6 +2,11 @@
 
 ---
 
+## Switch to enhanced barriers
+
+Replace D3D12_RESOURCE_STATES with sync / access / layout.
+https://microsoft.github.io/DirectX-Specs/d3d/D3D12EnhancedBarriers.html
+
 ## Create a material system
 
 
