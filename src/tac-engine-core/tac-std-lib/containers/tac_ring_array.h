@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
-#include "tac-std-lib/memory/tac_memory.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {
@@ -9,8 +9,6 @@ namespace Tac
   template< typename T, int N >
   struct RingArray
   {
-    RingArray()                  { mTs = TAC_NEW T[ N ]; }
-    ~RingArray()                 { TAC_DELETE[] mTs; }
     auto size() const -> int     { return mSize; }
     auto capacity() const -> int { return N; }
     auto back() -> T&            { return mTs[ ( mIndex + mSize - 1 + N ) % N ]; }
@@ -27,9 +25,9 @@ namespace Tac
     void DecrementIndex()        { mIndex = ( mIndex - 1 + N ) % N; }
     void IncrementIndex()        { mIndex = ( mIndex + 1 ) % N; }
 
-    T*   mTs    {};
-    int  mSize  {};
-    int  mIndex {};
+    T    mTs[ N ] {};
+    int  mSize    {};
+    int  mIndex   {};
   };
 
   template< typename T, int N >
