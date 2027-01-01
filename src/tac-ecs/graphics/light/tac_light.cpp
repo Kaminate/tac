@@ -6,14 +6,21 @@
 #include "tac-engine-core/graphics/camera/tac_camera.h"
 #include "tac-engine-core/graphics/tac_renderer_util.h"
 #include "tac-std-lib/math/tac_math.h"
+#include "tac-std-lib/math/tac_math_meta.h"
 #include "tac-std-lib/math/tac_matrix3.h"
 #include "tac-std-lib/tac_ints.h"
 #include "tac-std-lib/meta/tac_meta_composite.h"
+#include "tac-std-lib/meta/tac_meta_enum.h"
 #include "tac-std-lib/meta/tac_meta.h"
 
 namespace Tac
 {
   static ComponentInfo* sComponentInfo;
+
+  TAC_META_REGISTER_ENUM_BEGIN( Light::Type );
+  TAC_META_REGISTER_ENUM_VALUE( kDirectional );
+  TAC_META_REGISTER_ENUM_VALUE( kSpot );
+  TAC_META_REGISTER_ENUM_END( Light::Type );
 
   TAC_META_REGISTER_COMPOSITE_BEGIN( Light );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSpotHalfFOVRadians );
@@ -22,6 +29,9 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mOverrideClipPlanes );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mFarPlaneOverride );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mNearPlaneOverride );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mCastsShadows );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mColor );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mRadiance );
   TAC_META_REGISTER_COMPOSITE_END( Light );
 
   static auto CreateLightComponent( World* world ) -> Component*

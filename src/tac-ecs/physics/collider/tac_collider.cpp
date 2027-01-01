@@ -3,18 +3,41 @@
 #include "tac-ecs/physics/tac_physics.h"
 #include "tac-ecs/component/tac_component_registry.h"
 #include "tac-std-lib/math/tac_math_meta.h"
+#include "tac-std-lib/meta/tac_meta_composite.h"
+#include "tac-std-lib/meta/tac_meta_enum.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
 
 namespace Tac
 {
   static ComponentInfo* sEntry;
 
-  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider );
-  TAC_META_REGISTER_COMPOSITE_MEMBER( mVelocity );
-#if 0
+  TAC_META_REGISTER_ENUM_BEGIN( Collider::Type );
+  TAC_META_REGISTER_ENUM_VALUE( kSphere );
+  TAC_META_REGISTER_ENUM_VALUE( kCapsule );
+  TAC_META_REGISTER_ENUM_VALUE( kRectanglarPrism );
+  TAC_META_REGISTER_ENUM_END( Collider::Type );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider::SphereData );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mRadius );
+  TAC_META_REGISTER_COMPOSITE_END( Collider::SphereData );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider::CapsuleData );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRadius );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mTotalHeight );
-#endif
+  TAC_META_REGISTER_COMPOSITE_END( Collider::CapsuleData );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider::RectangularPrismData );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mHalfX );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mHalfY );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mHalfZ );
+  TAC_META_REGISTER_COMPOSITE_END( Collider::RectangularPrismData );
+
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Collider );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mType );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mSphereData );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mCapsuleData );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mRectangularPrismData );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mVelocity );
   TAC_META_REGISTER_COMPOSITE_END( Collider );
 
   auto Collider::GetCollider( Entity* entity ) -> Collider*
