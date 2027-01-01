@@ -23,6 +23,13 @@ namespace Tac
       TryAddRef();
     }
 
+    template< typename U >
+    PCom( const PCom< U >& other )
+    {
+      mT = other.Get();
+      TryAddRef();
+    }
+
     PCom( PCom&& other ) noexcept
     {
       swap( other );

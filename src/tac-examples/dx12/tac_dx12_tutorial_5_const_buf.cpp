@@ -1211,7 +1211,7 @@ namespace Tac
     TAC_CALL( CreatePipelineState( errors ) );
     TAC_CALL( CreateSamplerDescriptorHeap( errors ) );
     TAC_CALL( CreateSampler( errors ) );
-    mUploadPageManager.Init( m_device.QueryInterface< ID3D12Device >(), &mCommandQueue );
+    mUploadPageManager.Init( m_device, &mCommandQueue );
     mUploadAllocator.Init( &mUploadPageManager );
   }
 
