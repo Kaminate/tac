@@ -82,12 +82,13 @@ namespace Tac::Render
   void DX12ExampleContextManager::Init( DX12ExampleCommandAllocatorPool* commandAllocatorPool,
                                         DX12ExampleCommandQueue* commandQueue,
                                         DX12ExampleGPUUploadPageManager* uploadPageManager,
-                                        PCom< ID3D12Device > device )
+                                        PCom< ID3D12Device > device,
+                                        Errors& errors )
   {
     mCommandAllocatorPool = commandAllocatorPool;
     mCommandQueue = commandQueue;
     mUploadPageManager = uploadPageManager;
-    mDevice = device.QueryInterface<ID3D12Device5>();
+    TAC_DX12_CALL( device.QueryInterface( mDevice ) );
   }
 
   auto DX12ExampleContextManager::GetContext( Errors& errors ) -> DX12ExampleContextScope

@@ -7,10 +7,11 @@ namespace Tac::Render
 {
 
   void DX12ExampleCommandAllocatorPool::Init( PCom<ID3D12Device > device,
-                                         DX12ExampleCommandQueue* commandQueue )
+                                         DX12ExampleCommandQueue* commandQueue,
+                                         Errors& errors )
     {
       mCommandQueue = commandQueue;
-      m_device = device.QueryInterface<ID3D12Device5>();
+      TAC_DX12_CALL( device.QueryInterface( m_device ) );
     }
 
   void DX12ExampleCommandAllocatorPool::Retire( PCom< ID3D12CommandAllocator > allocator,

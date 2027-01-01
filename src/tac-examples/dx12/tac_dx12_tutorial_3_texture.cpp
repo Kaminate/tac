@@ -152,7 +152,7 @@ namespace Tac
                    D3D_FEATURE_LEVEL_12_1,
                    device.iid(),
                    device.ppv() ) );
-    mDevice = device.QueryInterface<ID3D12Device5>();
+    TAC_DX12_CALL( device.QueryInterface( mDevice ) );
     ID3D12Device* pDevice{ device.Get() };
     DX12SetName( pDevice, "Device" );
 

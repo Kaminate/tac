@@ -62,7 +62,8 @@ namespace Tac::Render
     void Init( DX12ExampleCommandAllocatorPool*,
                DX12ExampleCommandQueue*,
                DX12ExampleGPUUploadPageManager*,
-               PCom<ID3D12Device> );
+               PCom<ID3D12Device>,
+               Errors& );
     
     auto GetContext( Errors& ) -> DX12ExampleContextScope;
     void                              RetireContext( DX12ExampleContext );
