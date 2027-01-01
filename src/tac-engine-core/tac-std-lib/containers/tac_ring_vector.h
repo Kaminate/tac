@@ -12,7 +12,9 @@ namespace Tac
   struct RingVector
   {
     RingVector()                   { mTs = TAC_NEW T[ mCountAllocated = 10 ]; }
+    RingVector( const RingVector& ) = delete;
     ~RingVector()                  { TAC_DELETE[] mTs; }
+    void operator = ( const RingVector& ) = delete;
     void Push( T t )
     {
       if( mCountUsed == mCountAllocated )
