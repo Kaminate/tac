@@ -90,17 +90,14 @@ namespace Tac
     // im undeleting this idk why it was deleted
     void operator = ( T* t )
     {
-      TryRelease();
+      // AddRef the new before releasing the old, in case they are the same object
+      PCom old;
+      old.mT = mT;
       mT = t;
       TryAddRef();
     }
 
-    void operator = ( const PCom& other )
-    {
-      TryRelease();
-      mT = other.mT;
-      TryAddRef();
-    }
+    void operator = ( const PCom& other ) { *this = other.mT; }
 
     void operator = ( PCom&& other ) noexcept
     {
