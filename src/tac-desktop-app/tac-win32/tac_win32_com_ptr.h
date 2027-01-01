@@ -66,13 +66,15 @@ namespace Tac
     }
 
     template< typename U >
-    void QueryInterface( PCom<U>& u ) const
+    auto QueryInterface( PCom<U>& u ) const -> HRESULT
     {
       // If the call to QueryInterface is successful, IUnknown::AddRef is automatically
       // called on the COM object. Otherwise, the pointed address is set to nullptr
       // If we are null, u is unchanged
       if( IUnknown * unknown { static_cast< IUnknown* >( mT ) } )
-        unknown->QueryInterface( u.iid(), u.ppv() );
+        return unknown->QueryInterface( u.iid(), u.ppv() );
+
+      return E_POINTER;
     }
 
     // arrow operator
