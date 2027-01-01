@@ -21,7 +21,7 @@ namespace Tac::Render
 
   struct DX12ExampleGPUUploadPageManager
   {
-    void Init( ID3D12Device*, DX12ExampleCommandQueue* );
+    void Init( PCom< ID3D12Device >, DX12ExampleCommandQueue* );
     auto RequestPage( int byteCount, Errors& ) -> DX12ExampleGPUUploadPage;
     void UnretirePages();
     void RetirePage( DX12ExampleGPUUploadPage, FenceSignal );

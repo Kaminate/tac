@@ -1046,7 +1046,7 @@ namespace Tac
                           &mUploadPageManager,
                           m_device0 );
 
-    mUploadPageManager.Init( m_device.Get(), &mCommandQueue );
+    mUploadPageManager.Init( m_device0, &mCommandQueue );
   }
 
   void DX12AppHelloFrameBuf::Update(  Errors& )

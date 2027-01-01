@@ -11,7 +11,8 @@ namespace Tac::Render
 
   // DX12ExampleGPUUploadPageManager
 
-  void DX12ExampleGPUUploadPageManager::Init( ID3D12Device* device, DX12ExampleCommandQueue* commandQueue )
+  void DX12ExampleGPUUploadPageManager::Init( PCom< ID3D12Device > device,
+                                              DX12ExampleCommandQueue* commandQueue )
   {
     m_device = device;
     mCommandQueue = commandQueue;

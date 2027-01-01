@@ -15,8 +15,7 @@ namespace Tac
     // Constructors
     PCom() = default;
 
-    // = delete because reference counting is unclear
-    PCom( T* ) = delete;
+    PCom( T* ) = delete; // Because reference counting is unclear
 
     PCom( const PCom& other )
     {
@@ -88,16 +87,14 @@ namespace Tac
 
     // Assignment operators
 
-    void operator = ( T* t )
+    template< typename U > void operator = ( U* ) = delete; // Because reference counting is unclear
+
+    void operator = ( const PCom& other )
     {
       // AddRef the new before releasing the old, in case they are the same object
-      PCom old;
-      old.mT = mT;
-      mT = t;
-      TryAddRef();
+      PCom copy( other );
+      swap( Tac::move( copy ) );
     }
-
-    void operator = ( const PCom& other ) { *this = other.mT; }
 
     void operator = ( PCom&& other ) noexcept
     {
