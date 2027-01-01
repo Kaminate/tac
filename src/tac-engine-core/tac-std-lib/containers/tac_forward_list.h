@@ -81,10 +81,10 @@ void Tac::ForwardList<T>::Clear()
 template< typename T >
 void Tac::ForwardList<T>::assign( const ForwardList& other )
 {
-  Clear();
   ForwardList tmp;
   for( const T& t : other )
     tmp.PushFront( t );
+  Clear();
   for( const T& t : tmp )
     PushFront( t );
 }
