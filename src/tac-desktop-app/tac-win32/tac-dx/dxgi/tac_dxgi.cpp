@@ -414,19 +414,6 @@ namespace Tac
   }
 
 
-#if 0
-  auto Render::GetFormat( const DXGI_FORMAT format ) -> Format
-  {
-    for( const Render::FormatPair& formatPair : gFormatPairs )
-      if( formatPair.mFormatDXGI == format )
-        return formatPair.mFormat;
-    TAC_ASSERT_INVALID_CODE_PATH;
-    return {};
-  }
-#endif
-
-
-
   auto Render::DXGIFormatFromVertexAttributeFormat( const VertexAttributeFormat textureFormat ) -> DXGI_FORMAT
   {
     TAC_ASSERT_MSG( textureFormat.mPerElementByteCount != 16,
