@@ -25,8 +25,6 @@ namespace Tac
   bool IsLower( char );
   char ToUpper( char );
   bool IsUpper( char );
-  auto FormatPercentage( float number_between_0_and_1 ) -> String;
-  auto FormatPercentage( float curr, float maxi ) -> String;
   bool IsAscii( StringView );
 
 

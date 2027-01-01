@@ -17,32 +17,6 @@ auto Tac::ToLower( const StringView str ) -> String
   return result;
 }
 
-auto Tac::FormatPercentage( float num_0_to_1 ) -> String
-{
-  if( num_0_to_1 <= 0 )
-    return "0%";
-
-  if( num_0_to_1 >= 1 )
-    return "100%";
-
-  float t { num_0_to_1 * 100 };
-  const int num_0_to_100 { (int)( num_0_to_1 * 100 ) };
-  t -= ( int )t;
-  t *= 100;
-
-  String result;
-  result += ToString( num_0_to_100 );
-  result += ".";
-  result += ToString( ( int )t );
-  result += "%";
-  return result;
-}
-
-auto Tac::FormatPercentage( float curr, float maxi ) -> String
-{
-  return Tac::FormatPercentage( curr / maxi );
-}
-
 bool Tac::IsAscii( const StringView s )
 {
   for( char c : s )
