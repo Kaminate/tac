@@ -76,7 +76,7 @@ namespace Tac
 
     // Conversion operators
 
-    template< typename U > explicit operator U* ( ) const { return static_cast< U* >( mT ); }
+    template< typename U > explicit operator U* ( ) const { return mT; }
 
     explicit operator bool() const { return mT; }
 
