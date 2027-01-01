@@ -1,5 +1,5 @@
 cls
-pushd ..\
+pushd "%~dp0.."
 
 rmdir /S /Q build
 rmdir /S /Q build_vs2017
