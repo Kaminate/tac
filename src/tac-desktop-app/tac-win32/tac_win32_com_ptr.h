@@ -107,12 +107,14 @@ namespace Tac
 
     void TryAddRef()
     {
+      // Cast is purely for syntax highlighting
       if( IUnknown * unknown{ static_cast< IUnknown* >( mT ) } )
         unknown->AddRef();
     }
 
     void TryRelease()
     {
+      // Cast is purely for syntax highlighting
       if( IUnknown * unknown{ static_cast< IUnknown* >( mT ) } )
         unknown->Release();
     }
