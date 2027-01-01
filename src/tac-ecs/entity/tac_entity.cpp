@@ -27,6 +27,8 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mStatic );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mInheritParentScale );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRelativeSpace );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mWorldPosition );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mWorldTransform );
   TAC_META_REGISTER_COMPOSITE_END( Entity );
 
   // -----------------------------------------------------------------------------------------------
@@ -92,14 +94,7 @@ namespace Tac
     TAC_ASSERT( entity.mWorld );
     TAC_ASSERT( mWorld != entity.mWorld );
 
-    mEntityUUID = entity.mEntityUUID;
-    mName = entity.mName;
-    mRelativeSpace = entity.mRelativeSpace;
-    mWorldPosition = entity.mWorldPosition;
-    mWorldTransform = entity.mWorldTransform;
-    mInheritParentScale = entity.mInheritParentScale;
-    mActive = entity.mActive;
-    mStatic = entity.mStatic;
+    GetMetaType( entity ).Copy( { .mDst { this }, .mSrc { &entity } } );
 
     RemoveAllComponents();
 
@@ -159,9 +154,11 @@ namespace Tac
   static auto GetEntityJsonOptions() -> MetaCompositeType::JsonOptions
   {
     MetaCompositeType::JsonOptions options;
-    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mEntityUUID ) ); // Runtime only, never saved
-    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mComponents ) ); // Handled by hand
-    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mChildren ) );   // Handled by hand
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mEntityUUID ) );     // Runtime only, never saved
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mWorldPosition ) );  // Computed
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mWorldTransform ) ); // Computed
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mComponents ) );     // Handled by hand
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mChildren ) );       // Handled by hand
     return options;
   }
 
