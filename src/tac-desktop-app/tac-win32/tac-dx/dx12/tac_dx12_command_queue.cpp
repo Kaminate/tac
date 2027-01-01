@@ -94,7 +94,7 @@ namespace Tac::Render
       fence.iid(),
       fence.ppv() ) );
 
-    fence.QueryInterface( m_fence );
+    TAC_DX12_CALL( fence.QueryInterface( m_fence ) );
     DX12SetName( fence.Get(), "fence" );
 
     TAC_CALL( m_fenceEvent.Init( errors ) );
