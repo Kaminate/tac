@@ -143,11 +143,7 @@ namespace Tac
           continue;
 
         if( ImGuiButton( potentialParent->mName ) )
-        {
-          entity->Unparent();
-          potentialParent->mChildren.push_back( entity );
-          entity->mParent = potentialParent;
-        }
+          potentialParent->AddChild( entity );
       }
     }
 
