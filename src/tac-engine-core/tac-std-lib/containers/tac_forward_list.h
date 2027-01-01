@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tac-std-lib/memory/tac_memory.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {
@@ -17,8 +18,6 @@ struct Tac::ForwardList
 private:
   struct Node
   {
-    ~Node() { TAC_DELETE mNext; mNext = nullptr; }
-
     T        mT    {};
     Node*    mNext {};
   };
@@ -55,7 +54,7 @@ public:
   auto end() const -> ConstIterator        { return {}; }
   bool empty() const                       { return !mSize; }
   auto size() const -> int                 { return mSize; }
-  void Clear()                             { TAC_DELETE mHead; mHead = nullptr; mSize = 0; }
+  void Clear();
   void operator = ( const ForwardList& l ) { assign( l ); }
 
 private:
@@ -65,6 +64,19 @@ private:
   Node* mHead {};
   int   mSize {};
 };
+
+template< typename T >
+void Tac::ForwardList<T>::Clear()
+{
+  while( mHead )
+  {
+    Node* next{ mHead->mNext };
+    TAC_DELETE mHead;
+    mHead = next;
+  }
+
+  mSize = 0;
+}
 
 template< typename T >
 void Tac::ForwardList<T>::assign( const ForwardList& other )
@@ -87,9 +99,12 @@ void Tac::ForwardList<T>::PushFront( T t )
 template< typename T >
 auto Tac::ForwardList<T>::PopFront() -> T
 {
-  T t { mHead->mT };
+  TAC_ASSERT( mHead );
+  Node* oldHead{ mHead };
+  T t{ oldHead->mT };
+  mHead = oldHead->mNext;
+  TAC_DELETE oldHead;
   mSize--;
-  mHead = mHead->mNext;
   return t;
 }
 
