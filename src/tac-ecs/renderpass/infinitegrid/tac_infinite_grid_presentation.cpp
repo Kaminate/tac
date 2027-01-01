@@ -51,9 +51,9 @@ namespace Tac
       return;
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    sProgram = renderDevice->CreateProgram(
+    TAC_CALL( sProgram = renderDevice->CreateProgram(
       Render::ProgramParams{ .mInputs { "InfiniteGrid" }, },
-      errors );
+      errors ) );
     TAC_CALL( sPipeline = renderDevice->CreatePipeline(
       Render::PipelineParams
       {

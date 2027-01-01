@@ -534,7 +534,7 @@ namespace Tac
   {
     for( int i{}; i < mCellCount; ++i )
       if( FontAtlasCell* cell{ &mCells[ i ] }; cell->mNeedsGPUCopy )
-        UploadCellGPU( cell , errors );
+        TAC_CALL( UploadCellGPU( cell , errors ) );
   }
 
   void FontAtlas::DebugImgui()

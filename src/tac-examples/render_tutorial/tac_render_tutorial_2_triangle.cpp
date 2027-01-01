@@ -50,10 +50,10 @@ namespace Tac
     mColorFormat = AppWindowApi::GetSwapChainColorFormat();
     mDepthFormat = AppWindowApi::GetSwapChainDepthFormat();
 
-    InitWindow(  errors );
-    InitVertexBuffer( errors );
-    InitShader( errors );
-    InitRootSig( errors );
+    TAC_CALL( InitWindow( errors ) );
+    TAC_CALL( InitVertexBuffer( errors ) );
+    TAC_CALL( InitShader( errors ) );
+    TAC_CALL( InitRootSig( errors ) );
   }
 
   void HelloTriangle::InitWindow( Errors& errors )
@@ -126,8 +126,8 @@ namespace Tac
       .mVtxDecls     { vtxDecls },
     };
 
-    mPipelinePulling = renderDevice->CreatePipeline( paramsPulling, errors );
-    mPipelineInputLayout = renderDevice->CreatePipeline( paramsInputLayout, errors );
+    TAC_CALL( mPipelinePulling = renderDevice->CreatePipeline( paramsPulling, errors ) );
+    TAC_CALL( mPipelineInputLayout = renderDevice->CreatePipeline( paramsInputLayout, errors ) );
   }
 
   void HelloTriangle::Render( RenderParams , Errors& errors )

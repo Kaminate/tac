@@ -278,7 +278,7 @@ namespace Tac::Render
 
     ID3D12Resource* resource{ buffer.Get() };
 
-    DX12Context* context{ contextManager->GetContext( errors ) };
+    TAC_DECL_RET( DX12Context* context{ contextManager->GetContext( errors ) } );
     IContext::Scope contextScope{ context };
     ID3D12GraphicsCommandList* commandList{ context->GetCommandList() };
 
@@ -293,8 +293,8 @@ namespace Tac::Render
         } );
       transitionHelper.ResourceBarrier( commandList );
 
-      DX12UploadAllocator::DynAlloc allocation{
-        context->mGPUUploadAllocator.Allocate( byteCount, errors ) };
+      TAC_DECL_RET( const DX12UploadAllocator::DynAlloc allocation{
+        context->mGPUUploadAllocator.Allocate( byteCount, errors ) } );
 
       void* dst{ ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest };
       MemCpy( dst, params.mBytes, params.mByteCount );
@@ -506,8 +506,8 @@ namespace Tac::Render
     TAC_ASSERT( byteCount );
 
     dynmc DX12UploadAllocator* uploadAllocator{ &context->mGPUUploadAllocator };
-    const DX12UploadAllocator::DynAlloc allocation{
-      uploadAllocator->Allocate( byteCount, errors ) };
+    TAC_DECL( const DX12UploadAllocator::DynAlloc allocation{
+      uploadAllocator->Allocate( byteCount, errors ) } );
 
     buffer.mMappedCPUAddr = ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest;
     buffer.mGPUVirtualAddr = allocation.mPageGPUAddr + allocation.mResourceOffest;

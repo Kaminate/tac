@@ -77,7 +77,7 @@ namespace Tac
       .mGpuBufferMode { Render::GpuBufferMode::kByteAddress },
       .mOptionalName  { "tri verts" },
     };
-    mVtxBuf = renderDevice->CreateBuffer( vtxBufParams, errors );
+    TAC_CALL( mVtxBuf = renderDevice->CreateBuffer( vtxBufParams, errors ) );
 
     const Render::CreateBufferParams cBufParams
     {
@@ -89,7 +89,7 @@ namespace Tac
       .mGpuBufferMode {},
       .mOptionalName  { "cbuf" },
     };
-    mConstantBuf = renderDevice->CreateBuffer( cBufParams, errors );
+    TAC_CALL( mConstantBuf = renderDevice->CreateBuffer( cBufParams, errors ) );
 
     const Render::ProgramParams programParams{ .mInputs { "HelloConstBuf" }, };
     TAC_CALL( mShader = renderDevice->CreateProgram( programParams, errors ) );
@@ -100,7 +100,7 @@ namespace Tac
       .mRTVColorFmts { mColorFormat },
       .mDSVDepthFmt  { mDepthFormat },
     };
-    mPipeline = renderDevice->CreatePipeline( pipelineParams, errors );
+    TAC_CALL( mPipeline = renderDevice->CreatePipeline( pipelineParams, errors ) );
 
     mShaderConstantBuffer = renderDevice->GetShaderVariable( mPipeline, "MyCBufInst" );
     mShaderConstantBuffer->SetResource( mConstantBuf );

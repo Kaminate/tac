@@ -259,7 +259,7 @@ namespace Tac::Render
         dx12Resource = DX12Resource( resource, textureResourceDesc, intialResourceStates );
     }
 
-    DX12Context* context{ mContextManager->GetContext( errors ) };
+    TAC_DECL_RET( DX12Context* context{ mContextManager->GetContext( errors ) } );
     IContext::Scope contextScope{ context };
 
     if( hasImageBytes )
@@ -353,8 +353,8 @@ namespace Tac::Render
     const int uploadBytes{
       uploadCalculator.GetTotalSize() + D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT };
 
-    const DX12UploadAllocator::DynAlloc upload{
-      context->mGPUUploadAllocator.Allocate( ( int )uploadBytes, errors ) };
+    TAC_DECL( const DX12UploadAllocator::DynAlloc upload{
+      context->mGPUUploadAllocator.Allocate( ( int )uploadBytes, errors ) } );
 
     MemSet( ( char* )upload.mPageCPUAddr + upload.mResourceOffest, 0, upload.mByteCount );
 

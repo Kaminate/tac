@@ -749,12 +749,12 @@ namespace Tac
       TAC_CALL( idxCopyHelper.Copy( renderContext, errors ) );
     }
 
-    const Element& element{ GetElement( texFmt, errors ) };
+    TAC_DECL( const Element& element{ GetElement( texFmt, errors ) } );
     const ShortFixedString renderGroupStr{ "UI2D" };
 
     const Render::Targets renderTargets { .mColors { texture }, };
 
-    UpdatePerFrame( renderContext, textureSize, errors );
+    TAC_CALL( UpdatePerFrame( renderContext, textureSize, errors ) );
 
     renderContext->SetVertexBuffer( vB );
     renderContext->SetIndexBuffer( iB );
@@ -785,7 +785,7 @@ namespace Tac
 
         element.mShaderImage->SetResource( textureResource );
 
-        UpdatePerObject( renderContext, uidrawCall, errors );
+        TAC_CALL( UpdatePerObject( renderContext, uidrawCall, errors ) );
         renderContext->CommitShaderVariables();
         renderContext->Draw(
           Render::DrawArgs

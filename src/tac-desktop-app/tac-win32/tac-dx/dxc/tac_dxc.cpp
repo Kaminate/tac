@@ -434,7 +434,7 @@ namespace Tac::Render
                           pResults.ppv() ) };
     TAC_ASSERT( SUCCEEDED( compileHR ) );
 
-    CheckCompileSuccess( pResults.Get(), errors );
+    TAC_CALL_RET( CheckCompileSuccess( pResults.Get(), errors ) );
 
     ReflectShader( pUtils.Get(), pResults.Get(), reflInfo, mReflectShaderInputs );
     

@@ -85,7 +85,7 @@ namespace Tac
       .mGpuBufferMode { Render::GpuBufferMode::kByteAddress },
       .mOptionalName  { "tri verts" },
     };
-    mVtxBuf = renderDevice->CreateBuffer( vtxBufParams, errors );
+    TAC_CALL( mVtxBuf = renderDevice->CreateBuffer( vtxBufParams, errors ) );
 
     const Render::ProgramParams programParams{ .mInputs { "HelloTexture" }, };
     TAC_CALL( mShader = renderDevice->CreateProgram( programParams, errors ) );
@@ -103,7 +103,7 @@ namespace Tac
       .mRTVColorFmts { mColorFormat },
       .mDSVDepthFmt  { mDepthFormat },
     };
-    mPipeline = renderDevice->CreatePipeline( pipelineParams, errors );
+    TAC_CALL( mPipeline = renderDevice->CreatePipeline( pipelineParams, errors ) );
 
     mShaderVtxBuf = renderDevice->GetShaderVariable( mPipeline, "VertexBuffer" );
     mShaderSampler = renderDevice->GetShaderVariable( mPipeline, "Sampler" );

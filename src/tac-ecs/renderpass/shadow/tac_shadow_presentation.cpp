@@ -273,7 +273,7 @@ namespace Tac
     TAC_RENDER_GROUP_BLOCK( mRenderContext, String()
                             + "Light Shadow "
                             + ToString( ( UUID )light->mEntity->mEntityUUID ) );
-    CreateShadowMapResources( light, errors );
+    TAC_CALL( CreateShadowMapResources( light, errors ) );
 
     Render::IContext* renderContext{ mRenderContext };
     TAC_CALL( UpdatePerFrameConstantBuffer( renderContext, light, errors ) );
@@ -304,7 +304,7 @@ namespace Tac
       .mInputs     { "Shadow" },
       .mStackFrame { TAC_STACK_FRAME },
     };
-    sShader = renderDevice->CreateProgram( programParams, errors );
+    TAC_CALL( sShader = renderDevice->CreateProgram( programParams, errors ) );
 
     const Render::CreateBufferParams createPerFrame
     {
@@ -362,7 +362,7 @@ namespace Tac
   void ShadowPresentation::Render( World* world, Errors& errors )
   {
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    Render::IContext::Scope renderContextScope{ renderDevice->CreateRenderContext( errors ) };
+    TAC_DECL( Render::IContext::Scope renderContextScope{ renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{ renderContextScope.GetContext() };
 
     Graphics* graphics { Graphics::From( world ) };

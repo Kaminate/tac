@@ -515,7 +515,7 @@ namespace Tac
       if( !loadedModel )
         TAC_CALL( loadedModel = CreateLoadedModel( assetPath, errors ) );
 
-      AssetImporterAttemptLoadEntity( loadedModel, assetPath, errors );
+      TAC_CALL( AssetImporterAttemptLoadEntity( loadedModel, assetPath, errors ) );
       Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
       TAC_DECL( Render::IContext::Scope renderContextScope{
         renderDevice->CreateRenderContext( errors ) } );

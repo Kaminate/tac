@@ -11,8 +11,8 @@ namespace Tac
     sSavePath = path;
     if( sSavePath.Exists() )
     {
-      const String loaded{ sSavePath.LoadFilePath( errors ) };
-      sJson = Json::Parse( loaded, errors );
+      TAC_DECL( const String loaded{ sSavePath.LoadFilePath( errors ) } );
+      TAC_CALL( sJson = Json::Parse( loaded, errors ) );
     }
   }
 

@@ -97,7 +97,7 @@ namespace Tac
       .mInputs     { "Skybox" },
       .mStackFrame { TAC_STACK_FRAME },
     };
-    mShader = renderDevice->CreateProgram( programParams, errors );
+    TAC_CALL( mShader = renderDevice->CreateProgram( programParams, errors ) );
 
     const Render::VertexAttributeFormat posFmt{ Render::VertexAttributeFormat::GetVector3() };
     const Render::VertexDeclaration vtxDecl

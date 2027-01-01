@@ -49,7 +49,7 @@ namespace Tac::Render
   // even be a fair assumption...
   auto DX12ExampleProgramCompiler::Compile( const AssetPathStringView& path, Errors& errors ) const -> Result
   {
-    const String shaderStrProcessed { HLSLPreprocessor::ProcessFiles( { path }, errors ) };
+    TAC_DECL_RET( const String shaderStrProcessed { HLSLPreprocessor::ProcessFiles( { path }, errors ) } );
     TAC_DECL_RET( DXCCompileOutput compileOutput{ DXCCompile(
       DXCCompileParams
       {

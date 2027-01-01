@@ -604,7 +604,7 @@ namespace Tac
       .mWorldToClip { proj * view },
     };
 
-    renderContext->UpdateBuffer( gDebug3DCommonData.mConstBuf, constBufData, errors );
+    TAC_CALL( renderContext->UpdateBuffer( gDebug3DCommonData.mConstBuf, constBufData, errors ) );
 
     const Render::DrawArgs drawArgs
     {

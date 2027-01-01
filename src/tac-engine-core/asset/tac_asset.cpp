@@ -220,12 +220,12 @@ auto Tac::AssetSaveDialog( const AssetSaveDialogParams& params, Errors& errors )
 {
   const UTF8Path dir { sInitialWorkingDir / sAssetPathRootFolderName };
   const UTF8Path suggestedFilename { params.mSuggestedFilename };
-  const UTF8Path fsPath { OS::OSSaveDialog(
+  TAC_DECL_RET( const UTF8Path fsPath { OS::OSSaveDialog(
     SaveParams
     {
       .mDefaultFolder     { dir },
       .mSuggestedFilename { suggestedFilename },
-    }, errors ) };
+    }, errors ) } );
   return ModifyPathRelative( fsPath, errors );
 }
 

@@ -172,14 +172,14 @@ namespace Tac
         .mDepth  { renderParams.mDepth },
       } );
 
-    static Render::ProgramHandle program{
+    TAC_DECL( static Render::ProgramHandle program{
       renderDevice->CreateProgram(
         Render::ProgramParams
         {
           .mInputs{ "NumGrid" },
           .mStackFrame{ TAC_STACK_FRAME },
-        }, errors ) };
-    static Render::PipelineHandle pipeline{
+        }, errors ) } );
+    TAC_DECL( static Render::PipelineHandle pipeline{
       renderDevice->CreatePipeline(
         Render::PipelineParams
         {
@@ -210,9 +210,9 @@ namespace Tac
           .mPrimitiveTopology { Render::PrimitiveTopology::TriangleList },
           .mName              { "numgrid" },
           .mStackFrame        { TAC_STACK_FRAME },
-        }, errors ) };
+        }, errors ) } );
 
-    static Render::BufferHandle cbufhandle{ renderDevice->CreateBuffer(
+    TAC_DECL( static Render::BufferHandle cbufhandle{ renderDevice->CreateBuffer(
       Render::CreateBufferParams
       {
         .mUsage         { Render::Usage::Dynamic },
@@ -220,10 +220,10 @@ namespace Tac
         .mCpuAccess     { Render::CPUAccess::Write },
         .mOptionalName  { "numgrid_cbuf"},
         .mStackFrame    { TAC_STACK_FRAME },
-      }, errors ) };
+      }, errors ) } );
 
     // Shared by every grid, since each UpdateBuffer gets its own memory
-    static Render::BufferHandle dataHandle{ renderDevice->CreateBuffer(
+    TAC_DECL( static Render::BufferHandle dataHandle{ renderDevice->CreateBuffer(
       Render::CreateBufferParams
       {
         .mStride        { sizeof( u32 ) },
@@ -234,7 +234,7 @@ namespace Tac
         .mGpuBufferFmt  { Render::TexFmt::kR32_uint },
         .mOptionalName  { "numgrid_data" },
         .mStackFrame    { TAC_STACK_FRAME },
-      }, errors ) };
+      }, errors ) } );
     renderContext->SetPrimitiveTopology( Render::PrimitiveTopology::TriangleList );
     renderContext->SetPipeline( pipeline );
 
@@ -267,7 +267,7 @@ namespace Tac
 
       int bindlessIndexes[ 256 ] {};
       for( int i{}; i < numGrid->mImages.size(); ++i )
-        bindlessIndexes[ i ] = TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors );
+        TAC_CALL( bindlessIndexes[ i ] = TextureAssetManager::GetBindlessIndex( numGrid->mImages[ i ], errors ) );
 
       TAC_ASSERT( numGrid->mData.size() == numGrid->mWidth * numGrid->mHeight );
 
@@ -292,10 +292,10 @@ namespace Tac
         .mHeight        { ( u32 )numGrid->mHeight },
       };
 
-      renderContext->UpdateBuffer( cbufhandle, cbufData, errors );
-      renderContext->UpdateBuffer( dataHandle,
-                                   Span< const u32 >( cpuTextureIndices, numGrid->mData.size() ),
-                                   errors );
+      TAC_CALL( renderContext->UpdateBuffer( cbufhandle, cbufData, errors ) );
+      TAC_CALL( renderContext->UpdateBuffer( dataHandle,
+                                             Span< const u32 >( cpuTextureIndices, numGrid->mData.size() ),
+                                             errors ) );
       renderContext->CommitShaderVariables();
       renderContext->Draw(
         Render::DrawArgs

@@ -323,7 +323,7 @@ namespace Tac::Render
     transitionHelper.Append( transitionParams );
     if( !transitionHelper.empty() )
     {
-      IContext::Scope scope{ CreateRenderContext( errors ) };
+      TAC_DECL( IContext::Scope scope{ CreateRenderContext( errors ) } );
       DX12Context* context{ ( DX12Context* )scope.GetContext() };
       ID3D12GraphicsCommandList* commandList{ context->GetCommandList() };
       transitionHelper.ResourceBarrier( commandList );
