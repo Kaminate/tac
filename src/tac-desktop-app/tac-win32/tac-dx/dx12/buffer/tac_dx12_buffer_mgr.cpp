@@ -384,29 +384,13 @@ namespace Tac::Render
                                               DX12Resource* resource,
                                               ID3D12GraphicsCommandList* commandList )
   {
+      TAC_ASSERT_MSG( !( binding & ( Binding::RenderTarget | Binding::DepthStencil ) ),
+                      "That's for textures, not buffers" );
+
       D3D12_RESOURCE_STATES usageFromBinding{ D3D12_RESOURCE_STATE_COMMON };
 
       if( binding & Binding::ShaderResource )
         usageFromBinding |= D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE;
-
-      if( binding & Binding::RenderTarget )
-      {
-        // (new) How would this be hit? This is the buffer mgr, not the texture mgr
-        TAC_ASSERT_INVALID_CODE_PATH;
-
-        usageFromBinding |= D3D12_RESOURCE_STATE_RENDER_TARGET;
-        // D3D12_RESOURCE_STATE_PRESENT ?
-      }
-
-      if( binding & Binding::DepthStencil )
-      {
-        // (new) How would this be hit? This is the buffer mgr, not the texture mgr
-        TAC_ASSERT_INVALID_CODE_PATH;
-
-
-        usageFromBinding |= D3D12_RESOURCE_STATE_DEPTH_WRITE;
-        // D3D12_RESOURCE_STATE_DEPTH_READ ?
-      }
 
       if( binding & Binding::ConstantBuffer )
         usageFromBinding |= D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
