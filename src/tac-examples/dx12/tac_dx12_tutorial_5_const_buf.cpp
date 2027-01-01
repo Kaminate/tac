@@ -525,7 +525,7 @@ namespace Tac
       //D3D12_RESOURCE_STATES defaultHeapState = D3D12_RESOURCE_STATE_COPY_DEST;
       //
       // https://microsoft.github.io/DirectX-Specs/d3d/D3D12EnhancedBarriers.html#initial-resource-state
-      // Despite the fact that legacy resource creation API’s have an Initial State,
+      // Despite the fact that legacy resource creation APIï¿½s have an Initial State,
       // buffers do not have a layout, and thus are treated as though they have an initial state of
       // D3D12_RESOURCE_STATE_COMMON. 
       // ... am I using a legacy API?
@@ -1014,6 +1014,7 @@ namespace Tac
 #else
 
       m_commandListBundle->Reset( m_commandAllocatorBundle.Get(), mPipelineState.Get() );
+      m_commandListBundle->SetPipelineState( mPipelineState.Get() ); // GPU-based validation bug(?): draws vanish without this
 #endif
 
       // Root signature... of the pipeline state?... which has already been created with said
