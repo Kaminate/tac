@@ -29,7 +29,7 @@ auto Tac::GetColorSchemeA( float t ) -> v4
     v *= 0.15f;
     v += d[ i ];
     v *= 2.0f;
-    v *= 3.14f;
+    v *= kPi;
     v = Cos( v );
     v *= b[ i ];
     v += a[ i ];

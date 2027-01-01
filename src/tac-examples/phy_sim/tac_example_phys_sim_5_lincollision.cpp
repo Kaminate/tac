@@ -123,7 +123,7 @@ namespace Tac
 
   auto ExamplePhys5SimObj::Volume() -> float
   {
-    return (4.0f / 3.0f) * 3.14f * mRadius * mRadius * mRadius;
+    return (4.0f / 3.0f) * kPi * mRadius * mRadius * mRadius;
   }
 
   void ExamplePhys5SimObj::AddForce( v3 force )

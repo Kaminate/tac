@@ -500,7 +500,7 @@ auto Tac::SampleCosineWeightedHemisphere() -> Tac::SphericalCoordinate
   float xi_theta{ RandomFloat0To1() };
   float xi_phi{ RandomFloat0To1() };
   float theta{ Asin( Sqrt( xi_theta ) ) };
-  float phi{ 2 * 3.14f * xi_phi };
+  float phi{ 2 * kPi * xi_phi };
 
   return SphericalCoordinate
   {

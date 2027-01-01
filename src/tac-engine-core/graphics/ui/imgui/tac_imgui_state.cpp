@@ -486,7 +486,7 @@ namespace Tac
           const GameTimeDelta hoverTime{
             ImGuiGlobals::mElapsedSeconds -
             ImGuiGlobals::mHoverStartTime };
-          alphaTgt += 0.2f * ( .5f + .5f * ( float )Sin( -3.14f / 2 + hoverTime.mSeconds * 4 ) );
+          alphaTgt += 0.2f * ( .5f + .5f * ( float )Sin( -kPi / 2 + hoverTime.mSeconds * 4 ) );
         }
         
         const float kAlphaEps{ 0.01f };

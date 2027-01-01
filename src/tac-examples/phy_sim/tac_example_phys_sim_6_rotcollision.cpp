@@ -152,10 +152,10 @@ namespace Tac
   static auto InertiaTensorCapsule( float h, float r ) -> m3
   {
     // mass of the cylindar
-    float mcy { h * r * r * 3.14f };
+    float mcy { h * r * r * kPi };
 
     // mass of each hemisphere
-    float mhs { ( 2.0f / 3.0f ) * r * r * r * 3.14f };
+    float mhs { ( 2.0f / 3.0f ) * r * r * r * kPi };
 
     float ixx { mcy * ( ( 1 / 12.0f ) * h * h + ( 1 / 4.0f ) * r * r ) + 2 * mhs * ( ( 2 / 5.0f ) * r * r + ( 1 / 2.0f ) * h * h + ( 3 / 8.0f ) * h * r ) };
     float iyy { mcy * ( ( 1 / 2.0f ) * r * r ) + 2 * mhs * ( ( 2 / 5.0f ) * r * r ) };

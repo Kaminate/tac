@@ -118,7 +118,7 @@ namespace Tac
     // angular velocity is measured in radians per second.
     //   numerator:   angle rotated in radians
     //   denominator: rotation duration in seconds
-    mAngularVelocity = 2.0f * 3.14f / mDuration;
+    mAngularVelocity = 2.0f * kPi / mDuration;
 
     const float linearVelocity {  mOrbitRadius * mAngularVelocity };
 

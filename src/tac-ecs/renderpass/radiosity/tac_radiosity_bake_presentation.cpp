@@ -71,7 +71,7 @@ namespace Tac
           const v3 p0{ patch.mTriVerts[ 0 ] };
           const v3 p1{ patch.mTriVerts[ 1 ] };
           const v3 p2{ patch.mTriVerts[ 2 ] };
-          const v3 color{ patch.mTotalPower / patch.mArea / 3.14f };
+          const v3 color{ patch.mTotalPower / patch.mArea / kPi };
 
           world->mDebug3DDrawData->DebugDraw3DTriangle( p0, p1, p2, color );
         }

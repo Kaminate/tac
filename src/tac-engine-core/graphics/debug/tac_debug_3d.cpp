@@ -287,7 +287,7 @@ namespace Tac
     v3 prevPoint { p0 + tan1 };
     for( int i { 1 }; i <= kCircleSegmentCount; ++i )
     {
-      const float theta { 3.14f * 2.0f * ( float )i / ( float )kCircleSegmentCount };
+      const float theta { kPi * 2.0f * ( float )i / ( float )kCircleSegmentCount };
       const v3 point{ p0 + Cos( theta ) * tan1 + Sin( theta ) * tan2 };
       DebugDraw3DLine( prevPoint, point, color );
       prevPoint = point;
@@ -322,7 +322,7 @@ namespace Tac
     Vector< v3 > mPrevPts( kCylinderSegmentCount );
     Vector< v3 > mCurrPts( kCylinderSegmentCount );
     float hemisphereRads {  };
-    float dHemisphereRads { ( 3.14f * 0.5f ) / kHemisphereSegmentCount };
+    float dHemisphereRads { ( kPi * 0.5f ) / kHemisphereSegmentCount };
     v3 tan1;
     v3 tan2;
     GetFrameRH( mDirection, tan1, tan2 );
@@ -337,7 +337,7 @@ namespace Tac
       v3 circleOrigin { mOrigin + mDirection * circleOffset };
 
       float circleRads {  };
-      float dCircleRads { ( 3.14f * 2.0f ) / kCylinderSegmentCount };
+      float dCircleRads { ( kPi * 2.0f ) / kCylinderSegmentCount };
       for( int iCylinder {  }; iCylinder < kCylinderSegmentCount; ++iCylinder )
       {
         mCurrPts[ iCylinder ]
@@ -375,7 +375,7 @@ namespace Tac
     tan2 *= radius;
     for( int iSegment {}; iSegment < kCylinderSegmentCount; ++iSegment )
     {
-      const float angle { ( 3.14f * 2.0f ) * iSegment / ( float )kCylinderSegmentCount };
+      const float angle { ( kPi * 2.0f ) * iSegment / ( float )kCylinderSegmentCount };
       const float s { Sin( angle ) };
       const float c { Cos( angle ) };
       const v3 offset { c * tan1 + s * tan2 };

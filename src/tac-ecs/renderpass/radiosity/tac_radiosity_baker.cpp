@@ -306,7 +306,7 @@ namespace Tac
             const float normalLen{ normal.Length() };
             const float area{ normalLen / 2 };
             const v3 radiance{ material->mEmissive };
-            const v3 power{ radiance * area * 3.14f };
+            const v3 power{ radiance * area * kPi };
             const PatchPower patchPower
             {
               .mTriVerts           { triVerts },
@@ -417,7 +417,7 @@ namespace Tac
               Adjacency() = default;
               Adjacency(const PatchPower& patchPower)
               {
-                radiance = patchPower.mTotalPower / patchPower.mArea / 3.14f;
+                radiance = patchPower.mTotalPower / patchPower.mArea / kPi;
                 area = patchPower.mArea;
               }
 

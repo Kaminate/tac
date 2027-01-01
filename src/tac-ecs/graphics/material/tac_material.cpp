@@ -125,7 +125,7 @@ namespace Tac
     {
       float area{ 0.07f }; // m^2
       float luminousFlux{ 4000 }; // lm
-      float luminance{ luminousFlux / ( area * 3.14f ) }; // nits
+      float luminance{ luminousFlux / ( area * kPi ) }; // nits
       float luminousEfficacy{ 15 }; // lm/W
       v3 stdIllumA{ 109.85f, 100, 35.58f };
       v3 photometricXYZ{ stdIllumA / stdIllumA.y * luminance };
@@ -149,7 +149,7 @@ namespace Tac
       // luminance = luminous flux / ( A * pi )
 
       const float A{ GetArea() };
-      const Luminance luminance{ .mNits = sLuminousFlux.mLumens / ( A * 3.14f ) };
+      const Luminance luminance{ .mNits = sLuminousFlux.mLumens / ( A * kPi ) };
 
 
       // https://en.wikipedia.org/wiki/Standard_illuminant

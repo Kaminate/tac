@@ -149,7 +149,7 @@ namespace Tac
     
     camOrbitSpherical.mTheta += sThetaVel * TAC_DT;
     camOrbitSpherical.mPhi += sPhiVel * TAC_DT;
-    camOrbitSpherical.mTheta = Clamp( camOrbitSpherical.mTheta, vertLimit, 3.14f - vertLimit );
+    camOrbitSpherical.mTheta = Clamp( camOrbitSpherical.mTheta, vertLimit, kPi - vertLimit );
 
     camera->mPos = orbitCenter + camOrbitSpherical.ToCartesian();
 
@@ -163,7 +163,7 @@ namespace Tac
       SphericalCoordinate dirSphe{ SphericalCoordinate::FromCartesian( dirCart ) };
       dirSphe.mPhi += sPhiVel * sWASDCameraOrbitSpeed * sWASDCameraNoSnapScale;
       dirSphe.mTheta += -sThetaVel * sWASDCameraOrbitSpeed * sWASDCameraNoSnapScale;
-      dirSphe.mTheta = Clamp( dirSphe.mTheta, vertLimit, 3.14f - vertLimit );
+      dirSphe.mTheta = Clamp( dirSphe.mTheta, vertLimit, kPi - vertLimit );
       const v3 newForwards{ dirSphe.ToCartesian() };
       camera->SetForwards( newForwards );
     }
