@@ -96,7 +96,7 @@ namespace Tac::Render
     ID3D12Fence* pFence{ fence.Get() };
     DX12SetName( pFence, "fence" );
 
-    fence.QueryInterface( m_fence );
+    TAC_DX12_CALL( fence.QueryInterface( m_fence ) );
 
     TAC_CALL( m_fenceEvent.Init( errors ) );
   }

@@ -148,8 +148,7 @@ namespace Tac
                    m_commandList.iid(),
                    m_commandList.ppv() ) );
 
-    commandList.QueryInterface( m_commandList );
-    TAC_ASSERT(m_commandList);
+    TAC_DX12_CALL( commandList.QueryInterface( m_commandList ) );
   }
 
   void DX12AppHelloWindow::CreateFence( Errors& errors )
@@ -165,7 +164,7 @@ namespace Tac
                    fence.iid(),
                    fence.ppv() ) );
 
-    fence.QueryInterface(m_fence);
+    TAC_DX12_CALL( fence.QueryInterface( m_fence ) );
 
     m_fenceValue = 1;
 

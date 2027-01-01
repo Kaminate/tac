@@ -424,8 +424,7 @@ namespace Tac
                                                  commandList.iid(),
                                                  commandList.ppv() ) );
     TAC_ASSERT( commandList );
-    commandList.QueryInterface( m_commandList );
-    TAC_ASSERT( m_commandList );
+    TAC_DX12_CALL( commandList.QueryInterface( m_commandList ) );
     DX12SetName( m_commandList, "My Command List" );
   }
 
@@ -443,8 +442,7 @@ namespace Tac
                                                  commandList.ppv() ) );
 
     TAC_ASSERT( commandList );
-    commandList.QueryInterface( m_commandListBundle );
-    TAC_ASSERT( m_commandListBundle );
+    TAC_DX12_CALL( commandList.QueryInterface( m_commandListBundle ) );
     DX12SetName( m_commandListBundle, "my_bundle_cmdlist" );
   }
 

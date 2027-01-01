@@ -50,7 +50,7 @@ namespace Tac
       PCom<ID3D12Debug> dx12debug;
       TAC_DX12_CALL( D3D12GetDebugInterface( dx12debug.iid(), dx12debug.ppv() ) );
 
-      dx12debug.QueryInterface( m_debug );
+      TAC_DX12_CALL( dx12debug.QueryInterface( m_debug ) );
 
       // EnableDebugLayer must be called before the device is created
       TAC_ASSERT( !m_device );
@@ -95,8 +95,7 @@ namespace Tac
     if constexpr( kIsDebugMode )
     {
       TAC_ASSERT( m_debugLayerEnabled );
-      m_device.QueryInterface( m_infoQueue );
-      TAC_ASSERT( m_infoQueue );
+      TAC_DX12_CALL( m_device.QueryInterface( m_infoQueue ) );
 
       // Make the application debug break when bad things happen
       TAC_DX12_CALL( m_infoQueue->SetBreakOnSeverity( D3D12_MESSAGE_SEVERITY_CORRUPTION, TRUE ) );
@@ -135,8 +134,7 @@ namespace Tac
 
     if constexpr( kIsDebugMode )
     {
-      m_device.QueryInterface( m_debugDevice );
-      TAC_ASSERT( m_debugDevice );
+      TAC_DX12_CALL( m_device.QueryInterface( m_debugDevice ) );
     }
 
     InitDescriptorSizes();
@@ -541,8 +539,7 @@ namespace Tac
                    commandList.iid(),
                    commandList.ppv() ) );
     TAC_ASSERT( commandList );
-    commandList.QueryInterface( m_commandList );
-    TAC_ASSERT( m_commandList );
+    TAC_DX12_CALL( commandList.QueryInterface( m_commandList ) );
     DX12SetName( m_commandList, "My Command List" );
   }
 
@@ -561,8 +558,7 @@ namespace Tac
                    commandList.ppv() ) );
 
     TAC_ASSERT( commandList );
-    commandList.QueryInterface( m_commandListBundle );
-    TAC_ASSERT( m_commandListBundle );
+    TAC_DX12_CALL( commandList.QueryInterface( m_commandListBundle ) );
     DX12SetName( m_commandListBundle, "my_bundle_cmdlist" );
   }
 
@@ -717,7 +713,7 @@ namespace Tac
                    fence.iid(),
                    fence.ppv() ) );
 
-    fence.QueryInterface(m_fence);
+    TAC_DX12_CALL( fence.QueryInterface( m_fence ) );
     DX12SetName( fence, "fence" );
 
     m_fenceValue = 1;

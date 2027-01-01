@@ -34,8 +34,7 @@ namespace Tac::Render
 
     if constexpr( kIsDebugMode )
     {
-      mDevice.QueryInterface( mDebugDevice );
-      TAC_ASSERT( mDebugDevice );
+      TAC_DX12_CALL( mDevice.QueryInterface( mDebugDevice ) );
     }
   }
 
