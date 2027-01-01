@@ -348,13 +348,8 @@ namespace Tac
     if( !sIsGameRunning )
       return &sEditorCamera;
 
-    struct : public CameraVisitor
-    {
-      void operator()( CameraComponent* camera ) override { mCamera = camera; }
-      CameraComponent* mCamera{};
-    } cameraVisitor;
-    Graphics::From( &sGameWorld )->VisitCameras( &cameraVisitor );
-    return cameraVisitor.mCamera ? &cameraVisitor.mCamera->mCamera : nullptr;
+    CameraComponent* camera{ Graphics::From( &sGameWorld )->mCameras.GetFirst() };
+    return camera ? &camera->mCamera : nullptr;
   }
 
   auto Creation::GetWorld() -> World*   { return sIsGameRunning ? &sGameWorld : &sEditorWorld; }

@@ -14,12 +14,12 @@ namespace Tac
 
   static auto CreateSkyboxComponent( World* world ) -> Component*
   {
-    return Graphics::From( world )->CreateSkyboxComponent();
+    return Graphics::From( world )->mSkyboxes.Create();
   }
 
   static void DestroySkyboxComponent( World* world, Component* component )
   {
-    Graphics::From( world )->DestroySkyboxComponent( ( Skybox* )component );
+    Graphics::From( world )->mSkyboxes.Destroy( ( Skybox* )component );
   }
 
 	static ComponentInfo* sComponentInfo;

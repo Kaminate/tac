@@ -28,12 +28,12 @@ namespace Tac
 
   static auto CreateTerrainComponent( World* world ) -> Component*
   {
-    return Physics::GetSystem( world )->CreateTerrain();
+    return Physics::GetSystem( world )->mTerrains.Create();
   }
 
   static void DestroyTerrainComponent( World* world, Component* component )
   {
-    Physics::GetSystem( world )->DestroyTerrain( ( Terrain* )component );
+    Physics::GetSystem( world )->mTerrains.Destroy( ( Terrain* )component );
   }
 
   static void DebugTerrainComponent( Component* component )

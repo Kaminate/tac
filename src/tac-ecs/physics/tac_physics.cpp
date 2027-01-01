@@ -81,33 +81,6 @@ namespace Tac
     RegisterMetaphysics();
   }
 
-  auto Physics::CreateCollider() -> Collider*
-  {
-    auto collider { TAC_NEW Collider };
-    mColliders.insert( collider );
-    return collider;
-  }
-
-  auto Physics::CreateTerrain() -> Terrain*
-  {
-    auto terrain { TAC_NEW Terrain };
-    mTerrains.insert( terrain );
-    return terrain;
-  }
-
-  void Physics::DestroyCollider( Collider* collider )
-  {
-    mColliders.erase( collider );
-    TAC_DELETE collider;
-  }
-
-  void Physics::DestroyTerrain( Terrain* terrain )
-  {
-    mTerrains.erase( terrain );
-    TAC_DELETE terrain;
-  }
-
-
   void Physics::DebugDrawCapsules()
   {
     //Graphics* graphics = Graphics::Get( mWorld );
@@ -123,7 +96,7 @@ namespace Tac
   void Physics::DebugDrawTerrains()
   {
     // Load heightmap mesh from heightmap image
-    for( Terrain* terrain : mTerrains )
+    for( Terrain* terrain : mTerrains.mComponents )
     {
       if( Debug3DDrawData* drawData{ mWorld->mDebug3DDrawData } )
       {
@@ -148,7 +121,7 @@ namespace Tac
     /*TAC_PROFILE_BLOCK*/;
     const v3 a( 0, mGravity, 0 );
     const auto dt { 1.0f / 60.0f };
-    for( Collider* collider : mColliders )
+    for( Collider* collider : mColliders.mComponents )
     {
       if( mGravityOn )
         collider->mVelocity += a * dt;
@@ -161,12 +134,12 @@ namespace Tac
   {
     /*TAC_PROFILE_BLOCK*/;
     //Graphics* graphics = Graphics::Get( mWorld );
-    for( Terrain* terrain : mTerrains )
+    for( Terrain* terrain : mTerrains.mComponents )
     {
       for( const TerrainOBB& obb : terrain->mTerrainOBBs )
       {
         const ConvexPolygonSupport terrainSupport( obb.mPos, obb.mHalfExtents, obb.mEulerRads );
-        for( Collider* collider : mColliders )
+        for( Collider* collider : mColliders.mComponents )
         {
           //const CapsuleSupport capsuleSupport { GetSupport( collider ) };
 
@@ -319,7 +292,7 @@ namespace Tac
       ImGui::Indent();
       OnDestruct( ImGui::Unindent() );
       int iTerrain {};
-      for( Terrain* terrain : mTerrains )
+      for( Terrain* terrain : mTerrains.mComponents )
       {
         ImGui::PushID( terrain );
         OnDestruct( ImGui::PopID() );

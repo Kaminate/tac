@@ -1,9 +1,9 @@
 #pragma once
 
 #include "tac-std-lib/math/tac_vector3.h"
-#include "tac-std-lib/containers/tac_set.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
+#include "tac-ecs/component/tac_component_pool.h"
 #include "tac-ecs/system/tac_system.h"
 #include "tac-ecs/tac_space.h"
 
@@ -12,12 +12,6 @@ namespace Tac
   struct Physics : public System
   {
     Physics();
-
-    auto CreateCollider() -> Collider*;
-    void DestroyCollider( Collider* );
-
-    auto CreateTerrain() -> Terrain*;
-    void DestroyTerrain( Terrain* );
 
     void Integrate();
     void Narrowphase();
@@ -37,13 +31,9 @@ namespace Tac
 
     // ---------------------------------------------------------------------------------------------
 
-    using Terrains = Set< Terrain* >;
-    using Colliders = Set< Collider* >;
+    ComponentPool< Collider > mColliders;
+    ComponentPool< Terrain >  mTerrains;
 
-    // ---------------------------------------------------------------------------------------------
-
-    Colliders mColliders                {};
-    Terrains  mTerrains                 {};
     bool      mDebugDrawCollision       { true };
     float     mGravity                  { -9.8f };
     bool      mGravityOn                { true };

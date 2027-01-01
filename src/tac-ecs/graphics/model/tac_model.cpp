@@ -20,13 +20,13 @@ namespace Tac
 	static auto CreateModelComponent( World* world ) -> Component*
 	{
     Graphics* graphics{ Graphics::From( world ) };
-		return graphics->CreateModelComponent();
+		return graphics->mModels.Create();
 	}
 
 	static void DestroyModelComponent( World* world, Component* component )
 	{
     Graphics* graphics{ Graphics::From( world ) };
-    graphics->DestroyModelComponent( ( Model* )component );
+    graphics->mModels.Destroy( ( Model* )component );
 	}
 
 #if 0

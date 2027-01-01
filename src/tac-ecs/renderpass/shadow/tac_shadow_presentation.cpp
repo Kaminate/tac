@@ -32,28 +32,6 @@ namespace Tac
     m4 mWorld;
   };
 
-  struct ShadowModelVisitor : public ModelVisitor
-  {
-    void operator()( Model* model ) override;
-
-    Render::IContext*             mRenderContext {};
-    Render::TextureHandle         mShadowDepth;
-    Render::VertexDeclarations    mVertexDeclarations;
-    Errors                        mErrors;
-  };
-
-  // -----------------------------------------------------------------------------------------------
-
-  struct ShadowLightVisitor : public LightVisitor
-  {
-    
-    void operator()( Light* ) override;
-
-    Render::IContext* mRenderContext {};
-    Graphics*         graphics       {};
-    Errors*           mErrors        {};
-  };
-
   // -----------------------------------------------------------------------------------------------
 
   static Render::ProgramHandle  sShader;
@@ -231,10 +209,11 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  void ShadowModelVisitor::operator()( Model* model )
+  static void RenderModelShadow( Render::IContext* renderContext,
+                                 const Model* model,
+                                 const Render::VertexDeclarations& vtxDecls,
+                                 Errors& errors )
   {
-    Render::IContext* renderContext{ mRenderContext };
-    Errors& errors{ mErrors };
     const ModelAssetManager::Params meshParams
     {
       .mPath       { model->mModelPath },
@@ -245,7 +224,7 @@ namespace Tac
     if( !mesh )
       return;
 
-    TAC_DECL( const GPUMesh* gpuMesh{ mesh->GetGPUMesh( mVertexDeclarations, errors ) } );
+    TAC_DECL( const GPUMesh* gpuMesh{ mesh->GetGPUMesh( vtxDecls, errors ) } );
 
     TAC_CALL( UpdatePerObjConstantBuffer( renderContext, model, errors ) );
 
@@ -264,18 +243,19 @@ namespace Tac
     }
   }
 
-  void ShadowLightVisitor::operator()( Light* light )
+  static void RenderLightShadow( Render::IContext* renderContext,
+                                 const Graphics* graphics,
+                                 Light* light,
+                                 Errors& errors )
   {
-    Errors& errors{ *mErrors };
     if( !light->mCastsShadows )
       return;
 
-    TAC_RENDER_GROUP_BLOCK( mRenderContext, String()
+    TAC_RENDER_GROUP_BLOCK( renderContext, String()
                             + "Light Shadow "
                             + ToString( ( UUID )light->mEntity->mEntityUUID ) );
     TAC_CALL( CreateShadowMapResources( light, errors ) );
 
-    Render::IContext* renderContext{ mRenderContext };
     TAC_CALL( UpdatePerFrameConstantBuffer( renderContext, light, errors ) );
  
     const Render::Targets renderTargets
@@ -286,10 +266,12 @@ namespace Tac
     renderContext->SetViewport( v2i( light->mShadowResolution, light->mShadowResolution ) );
     renderContext->SetScissor( v2i( light->mShadowResolution, light->mShadowResolution ) );
 
-    ShadowModelVisitor modelVisitor;
-    modelVisitor.mShadowDepth = light->mShadowMapDepth;
-    modelVisitor.mVertexDeclarations = ShadowGetVtxDecls();
-    graphics->VisitModels( &modelVisitor );
+    const Render::VertexDeclarations vtxDecls{ ShadowGetVtxDecls() };
+    Errors modelErrors; // how should we handle this error?
+    graphics->mModels.ForEach( [ & ]( const Model* model )
+    {
+      RenderModelShadow( renderContext, model, vtxDecls, modelErrors );
+    } );
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -365,16 +347,14 @@ namespace Tac
     TAC_DECL( Render::IContext::Scope renderContextScope{ renderDevice->CreateRenderContext( errors ) } );
     Render::IContext* renderContext{ renderContextScope.GetContext() };
 
-    Graphics* graphics { Graphics::From( world ) };
-
-    ShadowLightVisitor lightVisitor;
-    lightVisitor.graphics = graphics;
-    lightVisitor.mErrors = &errors;
-    lightVisitor.mRenderContext = renderContext;
+    const Graphics* graphics{ Graphics::From( world ) };
 
     renderContext->DebugEventBegin( "Render Shadow Maps" );
     renderContext->SetPipeline( sPipeline );
-    graphics->VisitLights( &lightVisitor );
+    graphics->mLights.ForEach( [ & ]( Light* light )
+    {
+      RenderLightShadow( renderContext, graphics, light, errors );
+    } );
     renderContext->DebugEventEnd();
     TAC_CALL( renderContext->Execute( errors ) );
   }

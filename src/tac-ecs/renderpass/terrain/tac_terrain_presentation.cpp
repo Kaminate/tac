@@ -303,7 +303,7 @@ namespace Tac
     const Physics* physics{ Physics::GetSystem( world ) };
 
     TAC_RENDER_GROUP_BLOCK( renderContext, "Visit Terrains" );
-    for( Terrain* terrain : physics->mTerrains )
+    for( Terrain* terrain : physics->mTerrains.mComponents )
     {
       TAC_CALL( LoadTerrain( terrain, errors ) );
 

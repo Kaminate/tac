@@ -36,12 +36,12 @@ namespace Tac
 
   static auto CreateLightComponent( World* world ) -> Component*
   {
-    return Graphics::From( world )->CreateLightComponent();
+    return Graphics::From( world )->mLights.Create();
   }
 
   static void DestroyLightComponent( World* world, Component* component )
   {
-    Graphics::From( world )->DestroyLightComponent( ( Light* )component );
+    Graphics::From( world )->mLights.Destroy( ( Light* )component );
   }
 
 #if 0

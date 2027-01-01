@@ -9,6 +9,7 @@
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
 #include "tac-rhi/render3/tac_render_api.h"
 #include "tac-std-lib/error/tac_error_handling.h"
+#include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/tac_graphics.h"
 #include "tac-ecs/graphics/skybox/tac_skybox_component.h"
 
@@ -59,17 +60,7 @@ namespace Tac
 
   static auto GetSkybox( const World* world ) -> Skybox*
   {
-    const Graphics* graphics{ Graphics::From( world ) };
-    struct : public SkyboxVisitor
-    {
-      void operator()( Skybox* skybox ) override
-      {
-        mSkybox = skybox;
-      }
-      Skybox* mSkybox{};
-    } mySkyboxVisitor;
-    graphics->VisitSkyboxes( &mySkyboxVisitor );
-    return mySkyboxVisitor.mSkybox;
+    return Graphics::From( world )->mSkyboxes.GetFirst();
   }
 
   // -----------------------------------------------------------------------------------------------

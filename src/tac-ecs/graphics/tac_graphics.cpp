@@ -10,143 +10,17 @@
 #include "tac-ecs/renderpass/game/tac_game_presentation.h"
 #include "tac-ecs/world/tac_world.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
-#include "tac-std-lib/containers/tac_set.h"
-#include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 namespace Tac
 {
-
-  struct GraphicsImpl : public Graphics
-  {
-    // TODO: this shit is rediculous, i need a better ECS
-
-    auto CreateModelComponent() -> Model* override
-    {
-      auto model { TAC_NEW Model };
-      mModels.insert( model );
-      return model;
-    }
-    void DestroyModelComponent( Model* model ) override
-    {
-      mModels.erase( model );
-      TAC_DELETE model;
-    }
-    void VisitModels( ModelVisitor* modelVisitor ) const override
-    {
-      for( Model* model : mModels )
-        if( model->mEntity->mActive )
-          ( *modelVisitor )( model );
-    }
-    
-    auto CreateMaterialComponent() -> Material* override
-    {
-      auto material { TAC_NEW Material };
-      mMaterials.insert( material );
-      return material;
-    }
-    void DestroyMaterialComponent( Material* material ) override
-    {
-      mMaterials.erase( material );
-      TAC_DELETE material;
-    }
-    void VisitMaterials( MaterialVisitor* materialVisitor) const override
-    {
-      for( Material* material : mMaterials )
-        if( material->mEntity->mActive )
-          ( *materialVisitor )( material );
-    }
-
-    auto CreateSkyboxComponent() -> Skybox* override
-    {
-      auto skybox { TAC_NEW Skybox };
-      mSkyboxes.insert( skybox );
-      return skybox;
-    }
-    void DestroySkyboxComponent( Skybox* skybox ) override
-    {
-      mSkyboxes.erase( skybox );
-      TAC_DELETE skybox;
-    }
-    void VisitSkyboxes( SkyboxVisitor* skyboxVisitor ) const override
-    {
-      for( Skybox* skybox : mSkyboxes )
-        if( skybox->mEntity->mActive )
-          ( *skyboxVisitor )( skybox );
-    }
-
-    auto CreateLightComponent() -> Light* override
-    {
-      auto light { TAC_NEW Light };
-      mLights.insert( light );
-      return light;
-    }
-    void DestroyLightComponent( Light* light ) override
-    {
-       mLights.erase( light );
-      TAC_DELETE light;
-    }
-    void VisitLights( LightVisitor* lightVisitor ) const override
-    {
-      for( Light* light : mLights )
-        if( light->mEntity->mActive )
-          ( *lightVisitor )( light );
-    }
-
-
-    auto CreateCameraComponent() -> CameraComponent* override
-    {
-      auto camera { TAC_NEW CameraComponent };
-      mCameras.insert( camera );
-      return camera;
-    }
-    void DestroyCameraComponent( CameraComponent* camera ) override
-    {
-      mCameras.erase( camera );
-      TAC_DELETE camera;
-    }
-    void VisitCameras( CameraVisitor* visitor ) const override
-    {
-      for( CameraComponent* cam : mCameras )
-        if( cam->mEntity->mActive )
-          ( *visitor )( cam );
-    }
-
-    auto CreateSprite3DComponent() -> Sprite3D* override
-    {
-      auto sprite{ TAC_NEW Sprite3D };
-      mSprite3Ds.insert( sprite );
-      return sprite;
-    }
-    void DestroySprite3DComponent( Sprite3D* Sprite3D ) override
-    {
-      mSprite3Ds.erase( Sprite3D );
-      TAC_DELETE Sprite3D;
-    }
-    void VisitSprite3Ds( Sprite3DVisitor* visitor ) const override
-    {
-      for( Sprite3D* sprite : mSprite3Ds )
-        if( sprite->mEntity->mActive )
-          ( *visitor )( sprite );
-    }
-
-
-
-    Set< Model* >           mModels;
-    Set< Skybox* >          mSkyboxes;
-    Set< Light* >           mLights;
-    Set< Material* >        mMaterials;
-    Set< CameraComponent* > mCameras;
-    Set< Sprite3D* >        mSprite3Ds;
-  };
-
   static SystemInfo* sGraphicsInfo;
 
-  static auto CreateGraphicsSystem() -> System* { return TAC_NEW GraphicsImpl; }
+  static auto CreateGraphicsSystem() -> System* { return TAC_NEW Graphics; }
 
   void Graphics::Update()
   {
-    for( CameraComponent* cameraComponent : ( ( GraphicsImpl* )this )->mCameras )
+    for( CameraComponent* cameraComponent : mCameras.mComponents )
     {
       //dynmc Camera& camera{ cameraComponent->mCamera };
       cameraComponent->mCamera.mPos = cameraComponent->mEntity->mWorldTransform.GetColumn(3).xyz();

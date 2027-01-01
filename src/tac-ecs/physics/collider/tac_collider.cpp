@@ -49,12 +49,12 @@ namespace Tac
 
   auto Collider::CreateCollider( World* world ) -> Collider*
   {
-    return Physics::GetSystem( world )->CreateCollider();
+    return Physics::GetSystem( world )->mColliders.Create();
   }
 
   static void DestroyColliderComponent( World* world, Component* component )
   {
-    Physics::GetSystem( world )->DestroyCollider( ( Collider* )component );
+    Physics::GetSystem( world )->mColliders.Destroy( ( Collider* )component );
   }
 
   static auto CreateColliderComponent( World* world ) -> Component*

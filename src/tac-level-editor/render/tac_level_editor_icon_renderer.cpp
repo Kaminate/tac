@@ -82,7 +82,7 @@ namespace Tac
       lightTextureHandle.IsValid() )
     {
       sShaderTexture->SetResource( lightTextureHandle );
-      Graphics::From( world )->TVisitLights( [&]( Light* light )
+      Graphics::From( world )->mLights.ForEach( [&]( Light* light )
       {
         TAC_CALL( IconRendererUpdatePerObj( renderContext, light->mEntity, kLightIconSize, errors ) );
         renderContext->CommitShaderVariables();
@@ -99,7 +99,7 @@ namespace Tac
       textureHandle.IsValid() )
     {
       sShaderTexture->SetResource( textureHandle );
-      Graphics::From( world )->TVisitCameras( [&]( CameraComponent* cameraComponent )
+      Graphics::From( world )->mCameras.ForEach( [&]( CameraComponent* cameraComponent )
       {
         TAC_CALL( IconRendererUpdatePerObj( renderContext, cameraComponent->mEntity, kCameraIconSize, errors ) );
         renderContext->CommitShaderVariables();

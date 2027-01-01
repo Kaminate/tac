@@ -365,47 +365,20 @@ namespace Tac
     TAC_CALL( UpdatePerFrameCBuf( camera, viewSize, renderContext, errors ) );
 
     const Graphics* graphics{ Graphics::From( world ) };
-    struct : public ModelVisitor
-    {
-      void operator()( Model* model ) override
-      {
-        static struct : public LightVisitor
-        {
-          void operator()( Light* light ) override { mLights.push_back( light ); }
-          Vector< const Light* > mLights;
-        } sLightVisitor;
 
-        Errors& errors{ *mErrors };
-        sLightVisitor.mLights.resize( 0 );
+    static Vector< const Light* > sLights; // static to reuse the allocation
+    sLights.clear();
+    if( mUseLights )
+      graphics->mLights.ForEach( []( const Light* light ) { sLights.push_back( light ); } );
 
-        if( mUseLights )
-          mGraphics->VisitLights( &sLightVisitor );
-
-        sLightVisitor.mLights.resize(
-          Min( sLightVisitor.mLights.size(), Render::CBufferLights::TAC_MAX_SHADER_LIGHTS ) );
-
-        Span< const Light* > lightSpan( sLightVisitor.mLights.data(),
-                                        sLightVisitor.mLights.size() );
-
-        TAC_CALL( RenderMeshWorldAddDrawCall( mRenderContext,
-                                              lightSpan,
-                                              model,
-                                              mViewId,
-                                              errors ) );
-      }
-
-      Render::IContext* mRenderContext{};
-      Render::TextureHandle mViewId{};
-      const Graphics* mGraphics{};
-      Errors* mErrors{};
-    } myModelVisitor;
-    myModelVisitor.mViewId = viewId;
-    myModelVisitor.mGraphics = graphics;
-    myModelVisitor.mRenderContext = renderContext;
-    myModelVisitor.mErrors = &errors;
+    sLights.resize( Min( sLights.size(), Render::CBufferLights::TAC_MAX_SHADER_LIGHTS ) );
+    const Span< const Light* > lightSpan( sLights.data(), sLights.size() );
 
     TAC_RENDER_GROUP_BLOCK( renderContext, "Visit Models" );
-    graphics->VisitModels( &myModelVisitor );
+    graphics->mModels.ForEach( [ & ]( const Model* model )
+    {
+      TAC_CALL( RenderMeshWorldAddDrawCall( renderContext, lightSpan, model, viewId, errors ) );
+    } );
   }
 
 

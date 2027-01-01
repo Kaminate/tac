@@ -57,14 +57,14 @@ namespace Tac
     const ComponentInfo::ComponentCreateFn createFn{
       []( World* world ) -> Component*
       {
-        return Graphics::From( world )->CreateSprite3DComponent();
+        return Graphics::From( world )->mSprite3Ds.Create();
       }
     };
     const ComponentInfo::ComponentDestroyFn destroyFn{
       []( World* world, Component* component )
       {
         Graphics* graphics{ Graphics::From( world ) };
-        graphics->DestroySprite3DComponent( ( Sprite3D* )component );
+        graphics->mSprite3Ds.Destroy( ( Sprite3D* )component );
       }
     };
     * ( sEntry = ComponentInfo::Register() ) = ComponentInfo
