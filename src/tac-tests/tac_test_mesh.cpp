@@ -28,6 +28,22 @@ namespace Tac
 
 void Tac::MeshUnitTest()
 {
+  // Raycasting a flattened mesh misses, instead of asserting that the transform has an inverse
+  {
+    CPUMesh triangle;
+    for( const v3& v : { v3( -1, -1, 0 ), v3( 1, -1, 0 ), v3( 0, 1, 0 ) } )
+      triangle.mPositions.push_back( v4( v, 1 ) );
+    for( const CPUMesh::IndexType i : { 0, 1, 2 } )
+      triangle.mIndexes.push_back( i );
+    triangle.BuildBVH();
+
+    const Ray ray{ .mOrigin{ 0, 0, 5 }, .mDirection{ 0, 0, -1 } };
+    const v3 zero{};
+    TAC_ASSERT( triangle.Raycast_worldspace( ray, m4::Identity() ).IsValid() );
+    TAC_ASSERT( !triangle.Raycast_worldspace( ray, m4::Transform( v3( 1, 0, 1 ), zero, zero ) ).IsValid() );
+    TAC_ASSERT( !triangle.Raycast_worldspace( ray, m4::Transform( zero, zero, zero ) ).IsValid() );
+  }
+
   const CPUMesh cpuMesh{ MakeTwoSubMeshes() };
   const CPUSubMesh& subMesh{ cpuMesh.mSubMeshes[ 1 ] };
 

@@ -167,6 +167,7 @@ void Tac::SceneBVHUnitTest()
 
   SceneBVH sceneBVH;
   sceneBVH.AddInstance( &emptyMesh, m4::Identity(), v4( -1, 0, 0, 1 ) ); // gets skipped
+  sceneBVH.AddInstance( &meshes[ 0 ], m4::Transform( v3( 1, 0, 1 ), v3(), v3() ), v4( -1, 0, 0, 1 ) ); // flattened, also skipped
 
   Vector< TestInstance > instances;
   for( const m4& transform : transforms )

@@ -69,7 +69,15 @@ namespace Tac
       const float secondDist{ output.mRay1T };
       const v3 translate{ mTranslationGizmoDir * ( secondDist - mTranslationGizmoOffset ) };
       for( Entity* entity : SelectedEntities() )
-        entity->mRelativeSpace.mPosition += translate;
+      {
+        v3 relativeTranslate{ translate };
+        bool valid{};
+        if( const Entity* parent{ entity->mParent } )
+          if( const m4 inverse{ m4::Inverse( parent->mWorldTransform, &valid ) }; valid )
+            relativeTranslate = ( inverse * v4( translate, 0 ) ).xyz();
+
+        entity->mRelativeSpace.mPosition += relativeTranslate;
+      }
     }
   }
 

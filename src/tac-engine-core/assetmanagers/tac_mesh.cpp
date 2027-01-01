@@ -12,11 +12,8 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  static auto ConvertWorldToModelRay( const Ray& ray_worldspace, const m4& model_to_world ) -> Ray
+  static auto ConvertWorldToModelRay( const Ray& ray_worldspace, const m4& world_to_model ) -> Ray
   {
-    bool invExists{};
-    const m4 world_to_model{ m4::Inverse( model_to_world, &invExists ) };
-    TAC_ASSERT( invExists );
     return Ray{
         .mOrigin    { ( world_to_model * v4( ray_worldspace.mOrigin, 1 ) ).xyz() },
         .mDirection { ( world_to_model * v4( ray_worldspace.mDirection, 0 ) ).xyz() },
@@ -84,7 +81,12 @@ namespace Tac
 
   auto CPUMesh::Raycast_worldspace( const Ray& ray_worldspace, const m4& model_to_world ) const -> MeshRaycast::Result
   {
-    const Ray ray_modelspace{ ConvertWorldToModelRay( ray_worldspace, model_to_world ) };
+    bool invExists{};
+    const m4 world_to_model{ m4::Inverse( model_to_world, &invExists ) };
+    if( !invExists )
+      return {};
+
+    const Ray ray_modelspace{ ConvertWorldToModelRay( ray_worldspace, world_to_model ) };
     const MeshRaycast::Result result_modelspace{ Raycast_modelspace( ray_modelspace ) };
     if( !result_modelspace.IsValid() )
       return {};

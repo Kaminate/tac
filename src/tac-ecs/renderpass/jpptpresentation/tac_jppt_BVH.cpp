@@ -45,7 +45,8 @@ namespace Tac
 
     dynmc bool worldTransformInvExists{};
     const m4 worldTransformInv{ m4::Inverse( worldTransform, &worldTransformInvExists ) };
-    TAC_ASSERT( worldTransformInvExists );
+    if( !worldTransformInvExists )
+      return;
 
     mImpl->mInstances.push_back( BVHInstance
       {
