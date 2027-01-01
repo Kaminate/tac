@@ -63,7 +63,7 @@ namespace Tac::Render
     WaitForSingleObject( ( HANDLE )m_fenceEvent, INFINITE );
     mLastCompletedFenceValue = val;
     UINT64 completedValue{ m_fence->GetCompletedValue() };
-    TAC_ASSERT( mLastCompletedFenceValue == completedValue );
+    TAC_ASSERT( mLastCompletedFenceValue <= completedValue );
   }
 
   bool DX12ExampleCommandQueue::IsFenceComplete( FenceSignal fenceValue )

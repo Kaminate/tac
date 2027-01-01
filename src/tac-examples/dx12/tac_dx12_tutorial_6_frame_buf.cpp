@@ -76,7 +76,6 @@ namespace Tac
                    m_rtvHeap.iid(),
                    m_rtvHeap.ppv() ) );
     m_rtvCpuHeapStart = m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
-    m_rtvGpuHeapStart = m_rtvHeap->GetGPUDescriptorHandleForHeapStart();
   }
 
   void DX12AppHelloFrameBuf::CreateSamplerDescriptorHeap( Errors& errors )
@@ -718,12 +717,6 @@ namespace Tac
   {
     TAC_ASSERT( m_rtvHeap );
     return OffsetCpuDescHandle( m_rtvCpuHeapStart, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, i );
-  }
-
-  auto DX12AppHelloFrameBuf::GetRTVGpuDescHandle( int i ) const -> D3D12_GPU_DESCRIPTOR_HANDLE
-  {
-    TAC_ASSERT( m_rtvHeap );
-    return OffsetGpuDescHandle( m_rtvGpuHeapStart, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, i );
   }
 
   auto DX12AppHelloFrameBuf::GetSRVCpuDescHandle( int i ) const -> D3D12_CPU_DESCRIPTOR_HANDLE

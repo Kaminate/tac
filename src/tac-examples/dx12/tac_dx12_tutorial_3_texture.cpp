@@ -207,7 +207,6 @@ namespace Tac
                    m_rtvHeap.iid(),
                    m_rtvHeap.ppv() ) );
     m_rtvCpuHeapStart = m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
-    m_rtvGpuHeapStart = m_rtvHeap->GetGPUDescriptorHandleForHeapStart();
   }
 
   void DX12AppHelloTexture::CreateSamplerDescriptorHeap( Errors& errors )
@@ -631,8 +630,7 @@ namespace Tac
 
     const D3D12_HEAP_PROPERTIES defaultHeapProps{ .Type { D3D12_HEAP_TYPE_DEFAULT }, };
 
-    // we want to copy into here from the upload buffer
-    D3D12_RESOURCE_STATES defaultHeapState{ D3D12_RESOURCE_STATE_COPY_DEST };
+    D3D12_RESOURCE_STATES defaultHeapState{ D3D12_RESOURCE_STATE_COMMON }; // buffers always start in COMMON
 
     // Creates both a resource and an implicit heap,
     // such that the heap is big enough to contain the entire resource,
@@ -641,7 +639,7 @@ namespace Tac
       &defaultHeapProps,
       D3D12_HEAP_FLAG_NONE,
       &resourceDesc,
-      defaultHeapState, 
+      defaultHeapState,
       pOptimizedClearValue,
       m_vertexBuffer.iid(),
       m_vertexBuffer.ppv() ) );
@@ -670,6 +668,15 @@ namespace Tac
       TAC_DX12_CALL( m_commandList->Reset(
         ( ID3D12CommandAllocator* )m_commandAllocator,
         nullptr ) );
+
+      // Optional: CopyBufferRegion would implicitly promote COMMON to COPY_DEST
+      const TransitionParams copyDestTransitionParams
+      {
+        .mResource     { ( ID3D12Resource* )m_vertexBuffer },
+        .mCurrentState { &defaultHeapState },
+        .mTargetState  { D3D12_RESOURCE_STATE_COPY_DEST },
+      };
+      TransitionResource( copyDestTransitionParams );
 
       m_commandList->CopyBufferRegion( ( ID3D12Resource* )m_vertexBuffer, // dst
                                        0, // dstoffest
@@ -876,12 +883,6 @@ namespace Tac
   {
     TAC_ASSERT( m_rtvHeap );
     return OffsetCpuDescHandle( m_rtvCpuHeapStart, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, i );
-  }
-
-  D3D12_GPU_DESCRIPTOR_HANDLE DX12AppHelloTexture::GetRTVGpuDescHandle( int i ) const
-  {
-    TAC_ASSERT( m_rtvHeap );
-    return OffsetGpuDescHandle( m_rtvGpuHeapStart, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, i );
   }
 
   D3D12_CPU_DESCRIPTOR_HANDLE DX12AppHelloTexture::GetSRVCpuDescHandle( int i ) const

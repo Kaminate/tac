@@ -69,7 +69,6 @@ namespace Tac
     void CreateRenderTargetViews( Errors& );
     void ClearRenderTargetView();
     auto GetRTVCpuDescHandle( int ) const -> D3D12_CPU_DESCRIPTOR_HANDLE;
-    auto GetRTVGpuDescHandle( int ) const -> D3D12_GPU_DESCRIPTOR_HANDLE;
 
     auto GetSRVCpuDescHandle( int ) const -> D3D12_CPU_DESCRIPTOR_HANDLE;
     auto GetSRVGpuDescHandle( int ) const -> D3D12_GPU_DESCRIPTOR_HANDLE;
@@ -122,7 +121,6 @@ namespace Tac
     // rtvs
     PCom< ID3D12DescriptorHeap >       m_rtvHeap{};
     D3D12_CPU_DESCRIPTOR_HANDLE        m_rtvCpuHeapStart{};
-    D3D12_GPU_DESCRIPTOR_HANDLE        m_rtvGpuHeapStart{};
 
     // srvs
     PCom< ID3D12DescriptorHeap >       m_srvHeap{};
