@@ -4,13 +4,6 @@
 
 namespace Tac
 {
-#if 0
-  constexpr Render::BindingMask::operator Binding() const { return mBinding; }
-  constexpr Render::BindingMask::operator bool() const { return mBinding != Binding::None; }
-  constexpr auto Render::operator | ( Binding lhs, Binding rhs ) -> BindingMask { return { ( Binding )( ( int )lhs | ( int )rhs ) }; }
-  constexpr auto Render::operator & ( Binding lhs, Binding rhs ) -> BindingMask { return { ( Binding )( ( int )lhs & ( int )rhs ) }; }
-#endif
-
   auto Render::GetTexFmtSize( const TexFmt fmt ) -> int
   {
     switch( fmt )

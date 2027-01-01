@@ -258,8 +258,8 @@ namespace Tac::Render
 
   struct BindingMask
   {
-    constexpr operator Binding() const { return mBinding; }
-    constexpr operator bool() const    { return mBinding != Binding::None; }
+    constexpr operator Binding() const       { return mBinding; }
+    constexpr explicit operator bool() const { return mBinding != Binding::None; }
     Binding mBinding{};
   };
 
