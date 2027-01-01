@@ -50,7 +50,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 11,
       "mEulerRads":
       {
         "x": 0,
@@ -120,7 +119,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 12,
       "mEulerRads":
       {
         "x": 0,
@@ -190,7 +188,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 13,
       "mEulerRads":
       {
         "x": 0,
@@ -260,7 +257,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 14,
       "mEulerRads":
       {
         "x": 0,
@@ -330,7 +326,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 15,
       "mEulerRads":
       {
         "x": 0,
@@ -400,7 +395,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 16,
       "mEulerRads":
       {
         "x": 0,
@@ -470,7 +464,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 17,
       "mEulerRads":
       {
         "x": 0,
@@ -540,7 +533,6 @@
         "mModelPath": "assets/cornell-box/CornellBoxRadiosity_emission.glb"
       },
       "mActive": true,
-      "mEntityUUID": 18,
       "mEulerRads":
       {
         "x": 0,
@@ -563,7 +555,6 @@
       "mStatic": false
     }
   ],
-  "mEntityUUID": 10,
   "mEulerRads":
   {
     "x": 0,

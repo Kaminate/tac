@@ -7,16 +7,9 @@
         {
           "Model":
           {
-            "mColorRGB":
-            {
-              "b": 1,
-              "g": 0,
-              "r": 0
-            },
             "mModelIndex": 1,
             "mModelPath": "assets/editor/pandoras_cornell_box.glb"
           },
-          "mEntityUUID": 0,
           "mEulerRads":
           {
             "x": 0,
@@ -38,7 +31,6 @@
           }
         }
       ],
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -60,7 +52,6 @@
       }
     }
   ],
-  "mEntityUUID": 0,
   "mEulerRads":
   {
     "x": 0,

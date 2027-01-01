@@ -1,17 +1,10 @@
 {
   "Model":
   {
-    "mColorRGB":
-    {
-      "b": 1,
-      "g": 1,
-      "r": 1
-    },
     "mModelIndex": 0,
     "mModelPath": "assets/editor/single_triangle.obj"
   },
   "mActive": true,
-  "mEntityUUID": 1,
   "mEulerRads":
   {
     "x": 0,

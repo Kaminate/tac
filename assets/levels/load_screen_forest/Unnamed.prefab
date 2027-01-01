@@ -4,28 +4,15 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0,
-          "g": 0.200000,
-          "r": 0
-        },
-        "mGLTFPath": "assets/editor/Box.gltf"
+        "mModelPath": "assets/editor/Box.gltf"
       },
       "mChildren":
       [
         {
           "Model":
           {
-            "mColorRGB":
-            {
-              "b": 0,
-              "g": 0.200000,
-              "r": 0
-            },
-            "mGLTFPath": "assets/editor/Box.gltf"
+            "mModelPath": "assets/editor/Box.gltf"
           },
-          "mEntityUUID": 0,
           "mEulerRads":
           {
             "x": 0,
@@ -47,7 +34,6 @@
           }
         }
       ],
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -71,15 +57,8 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0.100000,
-          "g": 0.100000,
-          "r": 0
-        },
-        "mGLTFPath": "assets/editor/Box.gltf"
+        "mModelPath": "assets/editor/Box.gltf"
       },
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -103,28 +82,15 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0.010000,
-          "g": 0.100000,
-          "r": 0.020000
-        },
-        "mGLTFPath": "assets/editor/Box.gltf"
+        "mModelPath": "assets/editor/Box.gltf"
       },
       "mChildren":
       [
         {
           "Model":
           {
-            "mColorRGB":
-            {
-              "b": 0.010000,
-              "g": 0.100000,
-              "r": 0.020000
-            },
-            "mGLTFPath": "assets/editor/Box.gltf"
+            "mModelPath": "assets/editor/Box.gltf"
           },
-          "mEntityUUID": 0,
           "mEulerRads":
           {
             "x": 0,
@@ -146,7 +112,6 @@
           }
         }
       ],
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -170,15 +135,8 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0.100000,
-          "g": 0.100000,
-          "r": 0
-        },
-        "mGLTFPath": "assets/editor/Box.gltf"
+        "mModelPath": "assets/editor/Box.gltf"
       },
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -202,28 +160,15 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0.010000,
-          "g": 0.300000,
-          "r": 0.010000
-        },
-        "mGLTFPath": "assets/editor/Box.gltf"
+        "mModelPath": "assets/editor/Box.gltf"
       },
       "mChildren":
       [
         {
           "Model":
           {
-            "mColorRGB":
-            {
-              "b": 0.100000,
-              "g": 0.250000,
-              "r": 0.250000
-            },
-            "mGLTFPath": "assets/editor/Box.gltf"
+            "mModelPath": "assets/editor/Box.gltf"
           },
-          "mEntityUUID": 0,
           "mEulerRads":
           {
             "x": 0,
@@ -247,15 +192,8 @@
         {
           "Model":
           {
-            "mColorRGB":
-            {
-              "b": 1,
-              "g": 1.300000,
-              "r": 5
-            },
-            "mGLTFPath": "assets/editor/Box.gltf"
+            "mModelPath": "assets/editor/Box.gltf"
           },
-          "mEntityUUID": 0,
           "mEulerRads":
           {
             "x": 0,
@@ -277,7 +215,6 @@
           }
         }
       ],
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -299,7 +236,6 @@
       }
     },
     {
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -321,7 +257,6 @@
       }
     }
   ],
-  "mEntityUUID": 0,
   "mEulerRads":
   {
     "x": 0,

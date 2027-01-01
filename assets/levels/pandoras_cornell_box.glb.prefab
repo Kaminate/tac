@@ -4,7 +4,6 @@
   [
     {
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -3.029619,
@@ -28,17 +27,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0,
-          "g": 0,
-          "r": 1
-        },
         "mModelIndex": 0,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -62,17 +54,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 0,
-          "r": 0
-        },
         "mModelIndex": 1,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.085973,
@@ -96,17 +81,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 1,
-          "r": 1
-        },
         "mModelIndex": 2,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.871118,
@@ -130,17 +108,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 1,
-          "r": 1
-        },
         "mModelIndex": 3,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.600763,
@@ -164,17 +135,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 1,
-          "r": 1
-        },
         "mModelIndex": 4,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -1.079038,
@@ -198,17 +162,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 0.500000,
-          "r": 0.900000
-        },
         "mModelIndex": 5,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.643075,
@@ -232,17 +189,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 0.900000,
-          "r": 0.200000
-        },
         "mModelIndex": 6,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.587036,
@@ -266,17 +216,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 0.400000,
-          "g": 0.800000,
-          "r": 1
-        },
         "mModelIndex": 7,
         "mModelPath": "assets/editor/pandoras_cornell_box.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": -0.587036,
@@ -298,7 +241,6 @@
       }
     }
   ],
-  "mEntityUUID": 0,
   "mEulerRads":
   {
     "x": 0,

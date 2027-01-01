@@ -1,5 +1,4 @@
 {
-  "mEntityUUID": 1,
   "mPosition":
   {
     "x": 0,
@@ -22,7 +21,6 @@
   "mChildren":
   [
     {
-      "mEntityUUID": 2,
       "mPosition":
       {
         "x": 0,
@@ -45,19 +43,12 @@
       "Model":
       {
         "mModelIndex": 0,
-        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb",
-        "mColorRGB":
-        {
-          "g": 1,
-          "r": 1,
-          "b": 1
-        }
+        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
       },
       "Material": null,
       "mActive": true
     },
     {
-      "mEntityUUID": 3,
       "mPosition":
       {
         "x": 0,
@@ -80,13 +71,7 @@
       "Model":
       {
         "mModelIndex": 1,
-        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb",
-        "mColorRGB":
-        {
-          "g": 1,
-          "r": 1,
-          "b": 1
-        }
+        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
       },
       "Material": null,
       "mActive": true

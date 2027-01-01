@@ -1,8 +1,12 @@
 {
   "Collider":
   {
-    "mRadius": 1.009,
-    "mTotalHeight": 2,
+    "mCapsuleData":
+    {
+      "mRadius": 1.009,
+      "mTotalHeight": 2
+    },
+    "mType": "kCapsule",
     "mVelocity":
     {
       "x": 0,
@@ -65,7 +69,6 @@
             "mModelPath": "assets/glTF-sample/Box/Box.gltf"
           },
           "mActive": true,
-          "mEntityUUID": 12,
           "mEulerRads":
           {
             "x": 0,
@@ -88,7 +91,6 @@
           "mStatic": false
         }
       ],
-      "mEntityUUID": 11,
       "mEulerRads":
       {
         "x": -1.57,
@@ -111,7 +113,6 @@
       "mStatic": false
     }
   ],
-  "mEntityUUID": 10,
   "mEulerRads":
   {
     "x": 0,

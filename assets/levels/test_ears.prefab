@@ -5,17 +5,10 @@
     {
       "Model":
       {
-        "mColorRGB":
-        {
-          "b": 1,
-          "g": 1,
-          "r": 1
-        },
         "mModelIndex": 0,
         "mModelPath": "assets/editor/test_ears.glb"
       },
       "mActive": true,
-      "mEntityUUID": 0,
       "mEulerRads":
       {
         "x": 0,
@@ -37,7 +30,6 @@
       }
     }
   ],
-  "mEntityUUID": 0,
   "mEulerRads":
   {
     "x": 0,
