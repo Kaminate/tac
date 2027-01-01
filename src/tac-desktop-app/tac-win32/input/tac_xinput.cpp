@@ -1,6 +1,7 @@
 #include "tac_xinput.h" // self-inc
 
 #include "tac-win32/tac_win32.h"
+#include "tac-win32/tac_win32_com_ptr.h" // PCom
 #include "tac-std-lib/math/tac_math.h"
 #include "tac-engine-core/shell/tac_shell_time.h"
 #include "tac-std-lib/error/tac_error_handling.h"
@@ -19,12 +20,11 @@ namespace Tac
 
   struct DirectInputPerController : public Controller
   {
-    ~DirectInputPerController() override;
     void DebugImguiInner() override;
 
-    DIDEVICEINSTANCE          mInstance {};
-    IDirectInputDevice8*      mDevice   {};
-    DIJOYSTATE2               mJoystate {};
+    DIDEVICEINSTANCE            mInstance {};
+    PCom< IDirectInputDevice8 > mDevice   {};
+    DIJOYSTATE2                 mJoystate {};
   };
 
   struct XInput : public ControllerInput
@@ -95,11 +95,6 @@ namespace Tac
   }
 
   // -----------------------------------------------------------------------------------------------
-
-  DirectInputPerController::~DirectInputPerController()
-  {
-    mDevice->Release();
-  }
 
   void DirectInputPerController::DebugImguiInner()
   {
@@ -199,7 +194,7 @@ namespace Tac
       if( mForceIndexOverride && ( iController != mIndexOverride ) )
         continue;
 
-      IDirectInputDevice8* joystick { directInputPerController->mDevice };
+      IDirectInputDevice8* joystick { directInputPerController->mDevice.Get() };
       hr = joystick->Poll();
       if( FAILED( hr ) )
       {
@@ -244,9 +239,9 @@ namespace Tac
     if( controller )
       return;
 
-    IDirectInputDevice8* joystick {};
+    PCom< IDirectInputDevice8 > joystick;
     HRESULT hr{ mDirectInput->CreateDevice( pdidInstance->guidInstance,
-                                            &joystick,
+                                            joystick.CreateAddress(),
                                             nullptr ) };
     TAC_ASSERT( SUCCEEDED( hr ) ); // ???
     controller = TAC_NEW DirectInputPerController;
