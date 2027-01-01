@@ -24,6 +24,10 @@ void Tac::SpaceInit()
   for( const ComponentInfo& entry : ComponentInfo::Iterate() )
   {
     TAC_ASSERT( entry.mName );
+    TAC_ASSERT_MSG(
+      entry.mMetaType,
+      String() + "Component " + entry.mName + " is missing mMetaType. "
+      "This is required for serialization" );
   }
 
   sInitialized = true;
