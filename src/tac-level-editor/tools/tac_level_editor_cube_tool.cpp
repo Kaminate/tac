@@ -109,7 +109,7 @@ namespace Tac
     for( int i{}; i < 3; ++i )
       color[ i ]
       = v3( 0.3f, 0.1f, 0.3f )[ i ]
-      + v3( 0.2f, 0.2f, 0.2f )[ i ] * Cos( 6.283185f * (
+      + v3( 0.2f, 0.2f, 0.2f )[ i ] * Cos( 2 * kPi * (
         v3( 1.0f, 1.0f, 1.0f )[ i ] * t +
         v3( 0.1f, 0.2f, 0.2f )[ i ] ) );
     return v4( color, 1 );

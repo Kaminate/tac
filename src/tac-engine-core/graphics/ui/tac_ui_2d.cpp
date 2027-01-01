@@ -273,7 +273,7 @@ namespace Tac
       {
         .mView              { m4::Identity() },
         .mProjection        { OrthographicUIMatrix( ( float )w, ( float )h ) },
-        .mSecModTau         { ( float )Fmod( elapsedSeconds.mSeconds, 6.2831853 ) },
+        .mSecModTau         { ( float )Fmod( elapsedSeconds.mSeconds, 2 * kPiV< double > ) },
         .mSDFOnEdge         { FontApi::GetSDFOnEdgeValue() },
         .mSDFPixelDistScale { FontApi::GetSDFPixelDistScale() },
       };
