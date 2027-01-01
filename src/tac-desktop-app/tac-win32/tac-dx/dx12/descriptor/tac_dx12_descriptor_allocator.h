@@ -83,15 +83,17 @@ namespace Tac::Render
     int                    mPump             {};
   };
 
-  struct DX12DescriptorRegion : public DX12Descriptor
+  // Owns contiguous descriptors in a descriptor heap
+  struct DX12DescriptorRegion
   {
     DX12DescriptorRegion() = default;
-    DX12DescriptorRegion( DX12Descriptor,
-                          DX12DescriptorRegionAllocator*,
+    DX12DescriptorRegion( DX12DescriptorRegionAllocator*,
                           DX12DescriptorRegionAllocator::RegionIndex );
     DX12DescriptorRegion( DX12DescriptorRegion&& ) noexcept;
     ~DX12DescriptorRegion();
 
+    auto GetCPUHandle( int ) const -> D3D12_CPU_DESCRIPTOR_HANDLE;
+    auto GetGPUHandle() const -> D3D12_GPU_DESCRIPTOR_HANDLE;
     void Free( FenceSignal );
 
     void operator = ( DX12DescriptorRegion&& ) noexcept;
@@ -99,6 +101,9 @@ namespace Tac::Render
 
   private:
     void SwapWith( DX12DescriptorRegion&& );
+    DX12DescriptorHeap*                        mOwner           {};
+    int                                        mIndex           {};
+    int                                        mCount           {};
     DX12DescriptorRegionAllocator*             mRegionAllocator {};
     DX12DescriptorRegionAllocator::RegionIndex mRegionIndex     { DX12DescriptorRegionAllocator::RegionIndex::kNull };
   };

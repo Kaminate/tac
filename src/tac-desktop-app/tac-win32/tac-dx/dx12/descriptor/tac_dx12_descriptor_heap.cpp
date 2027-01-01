@@ -255,13 +255,11 @@ namespace Tac::Render
     {
       .mOwner { mOwner },
       .mIndex { i },
-      .mCount { 1 },
     };
   }
 
   void DX12DescriptorSlotAllocator::Free( DX12Descriptor allocation )
   {
-    TAC_ASSERT( allocation.mCount == 1 );
     TAC_ASSERT( allocation.mOwner == mOwner );
     mFreeIndexes.push_back( allocation.mIndex );
     mDebugNames[ allocation.mIndex ] = {};

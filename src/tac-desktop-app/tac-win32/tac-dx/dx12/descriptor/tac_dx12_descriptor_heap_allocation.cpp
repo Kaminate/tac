@@ -3,19 +3,14 @@
 
 namespace Tac::Render
 {
-  auto DX12Descriptor::GetCPUHandle( int offset ) const -> D3D12_CPU_DESCRIPTOR_HANDLE
+  auto DX12Descriptor::GetCPUHandle() const -> D3D12_CPU_DESCRIPTOR_HANDLE
   {
-    return mOwner->IndexCPUDescriptorHandle( mIndex + offset );
-  }
-
-  auto DX12Descriptor::GetGPUHandle( int offset ) const -> D3D12_GPU_DESCRIPTOR_HANDLE
-  {
-    return mOwner->IndexGPUDescriptorHandle( mIndex + offset);
+    return mOwner->IndexCPUDescriptorHandle( mIndex );
   }
 
   bool DX12Descriptor::IsValid() const
   {
-    return mCount && mOwner;
+    return mOwner;
   }
 
 } // namespace Tac::Render

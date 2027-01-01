@@ -27,15 +27,27 @@ namespace Tac::Render
 
   // -----------------------------------------------------------------------------------------------
 
-  DX12DescriptorRegion::DX12DescriptorRegion( DX12Descriptor desc,
-                                              DX12DescriptorRegionAllocator* mgr,
+  DX12DescriptorRegion::DX12DescriptorRegion( DX12DescriptorRegionAllocator* mgr,
                                               DX12DescriptorRegionAllocator::RegionIndex regionIndex )
   {
-    ( DX12Descriptor& )( *this ) = desc;
+    const DX12DescriptorRegionAllocator::RegionDesc* desc{ mgr->GetRegionAtIndex( regionIndex ) };
+    mOwner = mgr->mOwner;
+    mIndex = desc->mDescriptorIndex;
+    mCount = desc->mDescriptorCount;
     mRegionAllocator = mgr;
     mRegionIndex = regionIndex;
   }
 
+  auto DX12DescriptorRegion::GetCPUHandle( int i ) const -> D3D12_CPU_DESCRIPTOR_HANDLE
+  {
+    TAC_ASSERT_INDEX( i, mCount );
+    return mOwner->IndexCPUDescriptorHandle( mIndex + i );
+  }
+
+  auto DX12DescriptorRegion::GetGPUHandle() const -> D3D12_GPU_DESCRIPTOR_HANDLE
+  {
+    return mOwner->IndexGPUDescriptorHandle( mIndex );
+  }
 
   void DX12DescriptorRegion::operator = ( DX12DescriptorRegion&& other ) noexcept
   {
@@ -77,10 +89,12 @@ namespace Tac::Render
 
   void DX12DescriptorRegion::SwapWith( DX12DescriptorRegion&& other )
   {
-    TAC_ASSERT( !DX12Descriptor::IsValid() );
+    TAC_ASSERT( !mOwner );
     TAC_ASSERT( !mRegionAllocator );
     TAC_ASSERT( mRegionIndex == DX12DescriptorRegionAllocator::RegionIndex::kNull );
-    Swap( ( DX12Descriptor& )( *this ), ( DX12Descriptor& )other );
+    Swap( mOwner, other.mOwner );
+    Swap( mIndex, other.mIndex );
+    Swap( mCount, other.mCount );
     Swap( mRegionIndex, other.mRegionIndex );
     Swap( mRegionAllocator, other.mRegionAllocator );
   }
@@ -333,14 +347,7 @@ namespace Tac::Render
     DebugTitleEnd( dbgTitle + "( region: " + ToString( ( int )iAlloc ) + " )" );
 #endif
 
-    const DX12Descriptor descriptor
-    {
-      .mOwner { mOwner },
-      .mIndex { allocRegion->mDescriptorIndex },
-      .mCount { allocRegion->mDescriptorCount },
-    };
-
-    return { descriptor, this, iAlloc };
+    return { this, iAlloc };
   }
 
   auto DX12DescriptorRegionAllocator::DebugPendingFreeListString() -> String

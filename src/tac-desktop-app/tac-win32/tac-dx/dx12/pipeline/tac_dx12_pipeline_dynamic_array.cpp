@@ -141,7 +141,6 @@ namespace Tac::Render
   {
     CheckType( h );
 
-    TAC_ASSERT( i < mHandleIndexes.size() );
     mHandleIndexes[ i ] = h;
     mMaxBoundIndex = Max( mMaxBoundIndex, i );
   }

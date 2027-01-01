@@ -6,16 +6,14 @@ namespace Tac::Render
 {
   struct DX12DescriptorHeap;
 
-  // Represents an allocation from a descriptor heap
+  // A single descriptor in a descriptor heap
   struct DX12Descriptor
   {
-    auto GetCPUHandle( int = 0 ) const -> D3D12_CPU_DESCRIPTOR_HANDLE;
-    auto GetGPUHandle( int = 0 ) const -> D3D12_GPU_DESCRIPTOR_HANDLE;
+    auto GetCPUHandle() const -> D3D12_CPU_DESCRIPTOR_HANDLE;
     bool IsValid() const;
 
     DX12DescriptorHeap* mOwner {};
     int                 mIndex {};
-    int                 mCount {};
   };
 
 } // namespace Tac::Render
