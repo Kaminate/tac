@@ -379,29 +379,35 @@ namespace Tac
     {
     case Tac::Render::TexFmt::kUnknown:           return DXGI_FORMAT_UNKNOWN;
     case Tac::Render::TexFmt::kD24S8:             return DXGI_FORMAT_D24_UNORM_S8_UINT;
+    case Tac::Render::TexFmt::kD32_float:         return DXGI_FORMAT_D32_FLOAT;
     case Tac::Render::TexFmt::kRGBA16F:           return DXGI_FORMAT_R16G16B16A16_FLOAT;
     case Tac::Render::TexFmt::kR8_unorm:          return DXGI_FORMAT_R8_UNORM;
     case Tac::Render::TexFmt::kR16_uint:          return DXGI_FORMAT_R16_UINT;
     case Tac::Render::TexFmt::kR32_uint:          return DXGI_FORMAT_R32_UINT;
+    case Tac::Render::TexFmt::kR32_float:         return DXGI_FORMAT_R32_FLOAT;
     case Tac::Render::TexFmt::kRGBA8_unorm:       return DXGI_FORMAT_R8G8B8A8_UNORM;
     case Tac::Render::TexFmt::kRGBA8_unorm_srgb:  return DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
     default: TAC_ASSERT_INVALID_CASE( fmt );      return DXGI_FORMAT_UNKNOWN;
     }
   }
 
-  auto Render::DXGIFormatToTexFmt( DXGI_FORMAT fmt ) -> TexFmt
+  auto Render::DXGITypelessFormatFromTexFmt( TexFmt fmt ) -> DXGI_FORMAT
   {
     switch( fmt )
     {
-    case DXGI_FORMAT_UNKNOWN:                return Tac::Render::TexFmt::kUnknown;
-    case DXGI_FORMAT_D24_UNORM_S8_UINT:      return Tac::Render::TexFmt::kD24S8;
-    case DXGI_FORMAT_R16G16B16A16_FLOAT:     return Tac::Render::TexFmt::kRGBA16F;
-    case DXGI_FORMAT_R8_UNORM:               return Tac::Render::TexFmt::kR8_unorm;
-    case DXGI_FORMAT_R16_UINT:               return Tac::Render::TexFmt::kR16_uint;
-    case DXGI_FORMAT_R32_UINT:               return Tac::Render::TexFmt::kR32_uint;
-    case DXGI_FORMAT_R8G8B8A8_UNORM:         return Tac::Render::TexFmt::kRGBA8_unorm;
-    case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:    return Tac::Render::TexFmt::kRGBA8_unorm_srgb;
-    default: TAC_ASSERT_INVALID_CASE( fmt ); return Tac::Render::TexFmt::kUnknown;
+    case TexFmt::kD24S8:                     return DXGI_FORMAT_R24G8_TYPELESS;
+    case TexFmt::kD32_float:                 return DXGI_FORMAT_R32_TYPELESS;
+    default: TAC_ASSERT_INVALID_CASE( fmt ); return DXGI_FORMAT_UNKNOWN;
+    }
+  }
+
+  auto Render::DXGIFormatForDepthSRV( TexFmt fmt ) -> DXGI_FORMAT
+  {
+    switch( fmt )
+    {
+    case TexFmt::kD24S8:                     return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+    case TexFmt::kD32_float:                 return DXGI_FORMAT_R32_FLOAT;
+    default: TAC_ASSERT_INVALID_CASE( fmt ); return DXGI_FORMAT_UNKNOWN;
     }
   }
 

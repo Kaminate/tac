@@ -13,7 +13,7 @@ namespace Tac::Render
     return ( n & ( n - 1 ) ) == 0;
   }
 
-  static auto GetResourceFlags( Binding binding ) -> D3D12_RESOURCE_FLAGS
+  static auto GetTextureResourceFlags( Binding binding ) -> D3D12_RESOURCE_FLAGS
   {
     D3D12_RESOURCE_FLAGS Flags{};
 
@@ -21,7 +21,12 @@ namespace Tac::Render
       Flags |= D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
 
     if( binding & Binding::DepthStencil )
+    {
       Flags |= D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+
+      if( !( binding & Binding::ShaderResource ) )
+        Flags |= D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE;
+    }
 
     if( binding & Binding::UnorderedAccess )
       Flags |= D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
@@ -33,13 +38,19 @@ namespace Tac::Render
   {
     TAC_ASSERT( params.mMipCount );
     const Image& image{ params.mImage };
-    const DXGI_FORMAT dxgiFmt{ DXGIFormatFromTexFmt( image.mFormat ) };
+    // A depth texture that is also read by a shader needs a typeless resource,
+    // because its DSV and SRV have different formats
+    const bool isShaderReadableDepth{ params.mBinding & Binding::DepthStencil &&
+                                      params.mBinding & Binding::ShaderResource };
+    const DXGI_FORMAT dxgiFmt{ isShaderReadableDepth
+      ? DXGITypelessFormatFromTexFmt( image.mFormat )
+      : DXGIFormatFromTexFmt( image.mFormat ) };
     const DXGI_SAMPLE_DESC SampleDesc
     {
       .Count   { 1 },
       .Quality {},
     };
-    const D3D12_RESOURCE_FLAGS Flags{ GetResourceFlags( params.mBinding ) };
+    const D3D12_RESOURCE_FLAGS Flags{ GetTextureResourceFlags( params.mBinding ) };
     const D3D12_RESOURCE_DESC textureResourceDesc
     {
       .Dimension        { D3D12_RESOURCE_DIMENSION_TEXTURE2D },
@@ -168,13 +179,31 @@ namespace Tac::Render
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_DSV ] };
       mDSV = heap.GetSlotAllocator()->Allocate( name + " dsv" );
       const D3D12_CPU_DESCRIPTOR_HANDLE descDescriptor { mDSV->GetCPUHandle() };
-      const D3D12_DEPTH_STENCIL_VIEW_DESC* pDSVDesc{};
-      mDevice->CreateDepthStencilView( pResource, pDSVDesc, descDescriptor );
+      const D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc
+      {
+        .Format        { DXGIFormatFromTexFmt( ctp.mImage.mFormat ) },
+        .ViewDimension { D3D12_DSV_DIMENSION_TEXTURE2D },
+      };
+      mDevice->CreateDepthStencilView( pResource, &dsvDesc, descDescriptor );
     }
 
     if( binding & Binding::ShaderResource )
     {
+      D3D12_SHADER_RESOURCE_VIEW_DESC depthSRVDesc{};
       const D3D12_SHADER_RESOURCE_VIEW_DESC* pSRVDesc{};
+
+      // A depth texture's resource is typeless, so its srv must specify a format
+      if( binding & Binding::DepthStencil )
+      {
+        depthSRVDesc = D3D12_SHADER_RESOURCE_VIEW_DESC
+        {
+          .Format                  { DXGIFormatForDepthSRV( ctp.mImage.mFormat ) },
+          .ViewDimension           { D3D12_SRV_DIMENSION_TEXTURE2D },
+          .Shader4ComponentMapping { D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING },
+          .Texture2D               { .MipLevels { ( UINT )-1 } },
+        };
+        pSRVDesc = &depthSRVDesc;
+      }
 
       DX12DescriptorHeap& heap{ heapMgr.mCPUHeaps[ D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV ] };
       mSRV = heap.GetSlotAllocator()->Allocate( name + " srv");
@@ -280,6 +309,7 @@ namespace Tac::Render
     {
       .mResource          { dx12Resource },
       .mBinding           { params.mBinding },
+      .mFormat            { params.mImage.mFormat },
       .mName              { params.mOptionalName },
       .mRTV               { bindings.mRTV },
       .mDSV               { bindings.mDSV },
@@ -419,6 +449,7 @@ namespace Tac::Render
     *texture = DX12Texture
     {
       .mResource { dx12Resource },
+      .mFormat   { params.mColorFmt },
       .mRTV      { allocation },
     };
   }
@@ -546,7 +577,7 @@ namespace Tac::Render
         .mWidth  { ( int )footprint.Footprint.Width },
         .mHeight { ( int )footprint.Footprint.Height },
         .mDepth  { 1 },
-        .mFormat { DXGIFormatToTexFmt( textureDesc.Format ) },
+        .mFormat { texture->mFormat },
       },
     };
     output.mBytes.resize( ( int )( rowByteCount * rowCount ) );

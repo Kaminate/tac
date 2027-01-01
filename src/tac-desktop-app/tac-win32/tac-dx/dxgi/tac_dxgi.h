@@ -12,7 +12,8 @@ namespace Tac::Render
   void DXGIInit( Errors& );
   void DXGIUninit();
   auto DXGIFormatFromTexFmt( TexFmt ) -> DXGI_FORMAT;
-  auto DXGIFormatToTexFmt( DXGI_FORMAT ) -> TexFmt;
+  auto DXGITypelessFormatFromTexFmt( TexFmt ) -> DXGI_FORMAT; // for a resource whose views have different formats
+  auto DXGIFormatForDepthSRV( TexFmt ) -> DXGI_FORMAT;        // reading a depth texture in a shader
   auto DXGIFormatFromVertexAttributeFormat( VertexAttributeFormat ) -> DXGI_FORMAT;
   void DXGISetObjectName( IDXGIObject*, StringView );
   auto DXGIGetObjectName( IDXGIObject* ) -> String;

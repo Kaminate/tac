@@ -70,7 +70,7 @@ namespace Tac
     {
       .mWidth  { light->mShadowResolution },
       .mHeight { light->mShadowResolution },
-      .mFormat { Render::TexFmt::kR32_float },
+      .mFormat { Render::TexFmt::kD32_float },
     };
 
     const Render::Binding binding
@@ -82,6 +82,7 @@ namespace Tac
     const Render::CreateTextureParams params
     {
       .mImage        { image },
+      .mMipCount     { 1 },
       .mBinding      { binding },
       .mOptionalName { "shadowmap-depth" },
       .mStackFrame   { TAC_STACK_FRAME },
@@ -340,8 +341,7 @@ namespace Tac
       .mBlendState        { ShadowGetBlendState() },
       .mDepthState        { ShadowGetDepthState() },
       .mRasterizerState   { ShadowGetRasterizer() },
-      .mRTVColorFmts      { Render::TexFmt::kRGBA16F },
-      .mDSVDepthFmt       { Render::TexFmt::kD24S8 },
+      .mDSVDepthFmt       { Render::TexFmt::kD32_float },
       .mVtxDecls          { ShadowGetVtxDecls() },
       .mPrimitiveTopology { Render::PrimitiveTopology::TriangleList },
       .mName              { "shadow-pipeline" },

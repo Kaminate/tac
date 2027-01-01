@@ -15,20 +15,17 @@ namespace Tac::Render
 {
   static constexpr bool kLogBufferLifetimes{ kIsDebugMode && true };
 
-  static auto GetResourceFlags( Binding binding ) -> D3D12_RESOURCE_FLAGS
+  static auto GetBufferResourceFlags( Binding binding ) -> D3D12_RESOURCE_FLAGS
   {
     D3D12_RESOURCE_FLAGS ResourceFlags{ D3D12_RESOURCE_FLAG_NONE };
 
-    if( binding & Binding::ShaderResource )
-      ResourceFlags &= D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE;
-
     if( binding & Binding::UnorderedAccess )
-      ResourceFlags &= D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+      ResourceFlags |= D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
 
     return ResourceFlags;
   }
 
-  static auto GetSRVFormat( CreateBufferParams params ) -> DXGI_FORMAT
+  static auto GetViewFormat( CreateBufferParams params ) -> DXGI_FORMAT
   {
     switch( params.mGpuBufferMode )
     {
@@ -37,6 +34,38 @@ namespace Tac::Render
       case GpuBufferMode::kByteAddress: return DXGI_FORMAT_R32_TYPELESS;
       default: return DXGI_FORMAT_UNKNOWN;
     }
+  }
+
+  struct BufferViewElements
+  {
+    UINT64 mFirstElement        {};
+    UINT   mNumElements         {};
+    UINT   mStructureByteStride {};
+  };
+
+  static auto GetViewElements( const CreateBufferParams& params,
+                               int byteOffset,
+                               int byteCount ) -> BufferViewElements
+  {
+    TAC_ASSERT( params.mGpuBufferMode != GpuBufferMode::kUndefined );
+
+    const int elementByteCount{
+      params.mGpuBufferMode == GpuBufferMode::kByteAddress
+      ? 4 // due to DXGI_FORMAT_R32_TYPELESS
+      : params.mStride };
+    TAC_ASSERT( elementByteCount > 0 );
+    TAC_ASSERT( byteOffset % elementByteCount == 0 ); // alignment
+
+    // The D3D12_BUFFER_SRV/UAV api pretends the whole resource contains only one type of element,
+    // so it offsets by index instead of bytes (because microsoft is stupid).
+    return BufferViewElements
+    {
+      .mFirstElement        { ( UINT64 )( byteOffset / elementByteCount ) },
+      .mNumElements         { ( UINT )( byteCount / elementByteCount ) },
+      .mStructureByteStride { params.mGpuBufferMode == GpuBufferMode::kStructured
+                              ? ( UINT )params.mStride
+                              : ( UINT )0 },
+    };
   }
 
   static const char* kDestroyBufferAction{"[destroying_buffer]"};
@@ -98,40 +127,23 @@ namespace Tac::Render
         srv = heap.GetSlotAllocator()->Allocate( params.mOptionalName + " srv" );
       const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ srv.GetValue().GetCPUHandle() };
 
-      TAC_ASSERT( params.mGpuBufferMode != GpuBufferMode::kUndefined );
+      const BufferViewElements elements{ GetViewElements(
+        params, bindingsParams.mByteOffset, bindingsParams.mByteCount ) };
 
       const D3D12_BUFFER_SRV_FLAGS Flags{
         params.mGpuBufferMode == GpuBufferMode::kByteAddress
         ? D3D12_BUFFER_SRV_FLAG_RAW
         : D3D12_BUFFER_SRV_FLAG_NONE };
 
-      const int elementByteCount{
-        params.mGpuBufferMode == GpuBufferMode::kByteAddress
-        ? 4 // due to DXGI_FORMAT_R32_TYPELESS
-        : params.mStride };
-      TAC_ASSERT( elementByteCount > 0 );
-      TAC_ASSERT( bindingsParams.mByteOffset % elementByteCount == 0 ); // alignment
-
-      // The D3D12_BUFFER_SRV api pretends the whole resource contains only one type of element,
-      // so it offsets by index instead of bytes (because microsoft is stupid).
-      const UINT64 FirstElement{ ( UINT64 )( bindingsParams.mByteOffset / elementByteCount ) };
-
-      const UINT NumElements{ ( UINT )( bindingsParams.mByteCount / elementByteCount ) };
-
-      const UINT StructureByteStride{
-        params.mGpuBufferMode == GpuBufferMode::kStructured
-        ? ( UINT )params.mStride
-        : ( UINT )0 };
-
       const D3D12_BUFFER_SRV Buffer
       {
-        .FirstElement        { FirstElement },
-        .NumElements         { NumElements },
-        .StructureByteStride { StructureByteStride },
+        .FirstElement        { elements.mFirstElement },
+        .NumElements         { elements.mNumElements },
+        .StructureByteStride { elements.mStructureByteStride },
         .Flags               { Flags },
       };
 
-      const DXGI_FORMAT Format{ GetSRVFormat( params ) };
+      const DXGI_FORMAT Format{ GetViewFormat( params ) };
 
       const D3D12_SHADER_RESOURCE_VIEW_DESC Desc
       {
@@ -156,7 +168,31 @@ namespace Tac::Render
       if( !uav.HasValue() )
         uav = heap.GetSlotAllocator()->Allocate( params.mOptionalName + "uav" );
       const D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor{ uav.GetValue().GetCPUHandle() };
-      mDevice->CreateUnorderedAccessView( resource, nullptr, nullptr, DestDescriptor );
+
+      const BufferViewElements elements{ GetViewElements(
+        params, bindingsParams.mByteOffset, bindingsParams.mByteCount ) };
+
+      const D3D12_BUFFER_UAV_FLAGS Flags{
+        params.mGpuBufferMode == GpuBufferMode::kByteAddress
+        ? D3D12_BUFFER_UAV_FLAG_RAW
+        : D3D12_BUFFER_UAV_FLAG_NONE };
+
+      const D3D12_BUFFER_UAV Buffer
+      {
+        .FirstElement        { elements.mFirstElement },
+        .NumElements         { elements.mNumElements },
+        .StructureByteStride { elements.mStructureByteStride },
+        .Flags               { Flags },
+      };
+
+      const D3D12_UNORDERED_ACCESS_VIEW_DESC Desc
+      {
+        .Format        { GetViewFormat( params ) },
+        .ViewDimension { D3D12_UAV_DIMENSION_BUFFER },
+        .Buffer        { Buffer },
+      };
+
+      mDevice->CreateUnorderedAccessView( resource, nullptr, &Desc, DestDescriptor );
     }
 
     return DescriptorBindings
@@ -204,7 +240,7 @@ namespace Tac::Render
       .Quality {},
     };
 
-    const D3D12_RESOURCE_FLAGS ResourceFlags{ GetResourceFlags( params.mBinding ) };
+    const D3D12_RESOURCE_FLAGS ResourceFlags{ GetBufferResourceFlags( params.mBinding ) };
 
     const D3D12_RESOURCE_DESC ResourceDesc
     {
@@ -369,9 +405,6 @@ namespace Tac::Render
         // D3D12_RESOURCE_STATE_DEPTH_READ ?
       }
 
-      if( binding & Binding::UnorderedAccess )
-        usageFromBinding |= D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-
       if( binding & Binding::ConstantBuffer )
         usageFromBinding |= D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
 
@@ -380,6 +413,10 @@ namespace Tac::Render
       
       if( binding & Binding::IndexBuffer )
         usageFromBinding |= D3D12_RESOURCE_STATE_INDEX_BUFFER;
+
+      // Unordered access can't be combined with other states
+      if( binding & Binding::UnorderedAccess )
+        usageFromBinding = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 
       DX12TransitionHelper transitionHelper;
       transitionHelper.Append(

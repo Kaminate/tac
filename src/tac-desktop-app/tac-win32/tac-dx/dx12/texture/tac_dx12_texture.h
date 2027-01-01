@@ -14,6 +14,7 @@ namespace Tac::Render
   {
     DX12Resource                mResource    {};
     Binding                     mBinding     { Binding::None };
+    TexFmt                      mFormat      { TexFmt::kUnknown };
     String                      mName        {}; // for debugging
     Optional< DX12DescriptorSlot >  mRTV         {};
     Optional< DX12DescriptorSlot >  mDSV         {};

@@ -62,7 +62,6 @@ namespace Tac::Render
       DX12Buffer* buffer{ bufferMgr->FindBuffer( bufferHandle ) };
       TAC_ASSERT_MSG( buffer, "Cannot find buffer " + ToString( iHandle.GetIndex() ) + "!" );
       TAC_ASSERT_MSG( buffer->mResource, bufferMgr->DEBUG_StringifyBuffer( bufferHandle ) + " missing resource!" );
-      TAC_ASSERT( buffer->mResource.GetState() & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
       bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE, transitionHelper );
       return buffer->mSRV.GetValue();
     }
@@ -70,9 +69,7 @@ namespace Tac::Render
     case D3D12ProgramBindType::kBufferUAV:
     {
       DX12Buffer* buffer{ bufferMgr->FindBuffer( BufferHandle{ iHandle } ) };
-      const D3D12_RESOURCE_STATES stateBefore{ buffer->mResource.GetState() };
       TAC_ASSERT( buffer );
-      TAC_ASSERT( stateBefore & D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE );
       bufferMgr->RequireState( buffer, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, transitionHelper );
       const D3D12_RESOURCE_STATES stateAfter{ buffer->mResource.GetState() };
       TAC_ASSERT( stateAfter & D3D12_RESOURCE_STATE_UNORDERED_ACCESS );

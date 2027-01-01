@@ -24,6 +24,7 @@ namespace Tac::Render
   {
     kUnknown = 0,
     kD24S8,
+    kD32_float,
     kRGBA16F,
     kR8_unorm,
     kR16_uint,
