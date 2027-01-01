@@ -120,14 +120,19 @@ namespace Tac
   {
     TAC_ASSERT( !Contains( mChildren, child ) );
     TAC_ASSERT( child->mParent != this );
-    for( const Entity* above{ this }; above; above = above->mParent )
-      TAC_ASSERT( above != child ); // would make a loop
-
+    TAC_ASSERT( !child->SubtreeContains( this ) ); // would make a loop
     child->Unparent();
     child->mParent = this;
     mChildren.push_back( child );
   }
 
+  bool Entity::SubtreeContains( const Entity* other ) const
+  {
+    for( ; other; other = other->mParent )
+      if( other == this )
+        return true;
+    return false;
+  }
 
   void Entity::Unparent()
   {

@@ -118,17 +118,9 @@ namespace Tac
       }
     }
 
-    const auto isBelowEntity{ [ entity ]( const Entity* candidate )
-    {
-      for( const Entity* above{ candidate->mParent }; above; above = above->mParent )
-        if( above == entity )
-          return true;
-      return false;
-    } };
-
     Vector< Entity* > potentialParents; // Entities that we could re-parent this entity to
     for( Entity* candidate : entity->mWorld->mEntities )
-      if( candidate != entity && candidate != entity->mParent && !isBelowEntity( candidate ) )
+      if( candidate != entity->mParent && !entity->SubtreeContains( candidate ) )
         potentialParents.push_back( candidate );
 
     if( !potentialParents.empty() && ImGuiCollapsingHeader( "Set Parent" ) )

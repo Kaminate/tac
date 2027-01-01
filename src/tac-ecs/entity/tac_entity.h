@@ -33,6 +33,7 @@ namespace Tac
     void DeepCopy( const Entity& );
     void Unparent();
     void AddChild( Entity* );
+    bool SubtreeContains( const Entity* ) const;
     Json Save();
     void Load( EntityUUIDCounter&, const Json& );
 
