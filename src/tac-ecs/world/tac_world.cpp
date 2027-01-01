@@ -17,19 +17,10 @@ namespace Tac
                                             entity->mRelativeSpace.mEulerRads,
                                             entity->mRelativeSpace.mPosition ) };
     const m4 worldTransform { parentTransform * localTransform };
-    const m4 localTransformNoScale{ m4::Transform( v3( 1, 1, 1 ),
-                                                   entity->mRelativeSpace.mEulerRads,
-                                                   entity->mRelativeSpace.mPosition ) };
-    const m4 worldTransformNoScale { parentTransform * localTransformNoScale };
     entity->mWorldTransform = worldTransform;
     entity->mWorldPosition = ( worldTransform * v4( 0, 0, 0, 1 ) ).xyz();
     for( Entity* child : entity->mChildren )
-    {
-      const m4& parentTransformForChild{ child->mInheritParentScale
-        ? worldTransformNoScale
-        : worldTransform };
-      ComputeTransformsRecursivelyAux( parentTransformForChild, child );
-    }
+      ComputeTransformsRecursivelyAux( worldTransform, child );
   }
 
   World::World()
@@ -102,22 +93,7 @@ namespace Tac
     Entity* entity { *it };
 
     // Remove this entity from its parent's list of children
-    if( Entity * parent{ entity->mParent } )
-    {
-      int iEntity {};
-      int entityCount { parent->mChildren.size() };
-      while( iEntity < entityCount )
-      {
-        if( parent->mChildren[ iEntity ] == entity )
-        {
-          break;
-        }
-        iEntity++;
-      }
-      TAC_ASSERT( iEntity < entityCount );
-      parent->mChildren[ iEntity ] = parent->mChildren[ entityCount - 1 ];
-      parent->mChildren.pop_back();
-    }
+    entity->SetParent( nullptr, Entity::kPreserveLocalTransform );
 
     Vector< EntityIterator > treeIterators  { it };
     int iTreeIterator {};

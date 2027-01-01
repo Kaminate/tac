@@ -56,51 +56,15 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 
 
-  // On-rotation-deformation-zones-for-finite-strain-Cosserat-plasticity.pdf
   static auto DecomposeGLTFTransform( const cgltf_node* node ) -> RelativeSpace
   {
-    cgltf_float local[ 16 ]{}; // column major
-    cgltf_node_transform_local( node, local );
+    m4 local;
+    cgltf_node_transform_local( node, local.data() );
+    local.Transpose(); // glTF is column major
 
-    const v3 c0 { local[ 0 ],  local[ 1 ],  local[ 2 ] };
-    const v3 c1 { local[ 4 ],  local[ 5 ],  local[ 6 ] };
-    const v3 c2 { local[ 8 ],  local[ 9 ],  local[ 10 ] };
-    const v3 c3 { local[ 12 ], local[ 13 ], local[ 14 ] };
-    const v3 scale { Length( c0 ), Length( c1 ), Length( c2 ) };
-    const m3 r { m3::FromColumns( c0 / scale.x, c1 / scale.y, c2 / scale.z ) };
-
-    // Rot( x, y, z ) = rotZ( phi ) * rotY( theta ) * rotX( psi )
-    float zPhi{};
-    float yTheta{};
-    float xPsi{};
-
-    if( r.m20 != 1.0f && r.m20 != -1.0f )
-    {
-      yTheta = -Asin( Clamp( r.m20, -1.0f, 1.0f ) );
-      xPsi = Atan2( r.m21, r.m22 );
-      zPhi = Atan2( r.m10, r.m00 );
-    }
-    else
-    {
-      zPhi = 0;
-      if( r.m20 == -1.0f )
-      {
-        yTheta = DegreesToRadians( 90.0f );
-        xPsi = Atan2( r.m01, r.m02 );
-      }
-      else
-      {
-        yTheta = DegreesToRadians( -90.0f );
-        xPsi = Atan2( -r.m01, -r.m02 );
-      }
-    }
-
-    return RelativeSpace
-    {
-      .mPosition  { c3 },
-      .mEulerRads { xPsi, yTheta, zPhi },
-      .mScale     { scale },
-    };
+    RelativeSpace result;
+    local.Decompose( &result.mScale, &result.mEulerRads, &result.mPosition );
+    return result;
   }
 
   static void AssetImporterAttemptLoadEntity( AssetViewImportedModel* loadedModel,
@@ -212,17 +176,10 @@ namespace Tac
           }
         }
 
-        const int nChildren{ ( int )gltfNode.children_count };
-        for( int iChild{}; iChild < nChildren; ++iChild )
-        {
-          const cgltf_node* gltfChild{ gltfNode.children[ iChild ] };
-          Entity* ecsChild{ entityNodes[ gltfChild - gltfData->nodes ] };
-          // shouldnt this be recursive
-          entity->AddChild( ecsChild );
-        }
-
-        if( !gltfNode.parent )
-          loadedModel->mPrefab->AddChild( entity );
+        Entity* parent{ gltfNode.parent
+          ? entityNodes[ ( int )( gltfNode.parent - gltfData->nodes ) ]
+          : loadedModel->mPrefab };
+        entity->SetParent( parent, Entity::kPreserveLocalTransform );
       }
     }
 

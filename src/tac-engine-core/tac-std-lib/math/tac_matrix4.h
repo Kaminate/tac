@@ -32,6 +32,7 @@ namespace Tac
     void SetRow( int, const v4& );
     void SetColumn( int, const v4& );
     auto Determinant() const -> float;
+    bool Decompose( v3* scale, v3* eulerRads, v3* translate ) const;
 
     auto operator()( int iRow, int iCol ) dynmc -> dynmc float&;
     auto operator()( int iRow, int iCol ) const -> const float&;

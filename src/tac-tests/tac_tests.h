@@ -22,6 +22,7 @@ namespace Tac
   // tac_test_math.cpp
   void m2UnitTest();
   void m3UnitTest();
+  void m4UnitTest();
   void v3UnitTest();
 
   // tac_test_meta.cpp
@@ -44,6 +45,9 @@ namespace Tac
   // tac_test_components.cpp
   void ComponentJsonUnitTest();
   void EntityDiffUnitTest();
+
+  // tac_test_entity.cpp
+  void EntityParentUnitTest();
 
   // tac_test_scene_bvh.cpp
   void SceneBVHUnitTest();

@@ -69,6 +69,18 @@ namespace Tac
     float mB;
   };
 
+  // Returns the angles of a pure rotation matrix (m3::RotRadEuler)
+  // On-rotation-deformation-zones-for-finite-strain-Cosserat-plasticity.pdf
+  static auto RotationToEulerRads( const m3& r ) -> v3
+  {
+    const float cosY{ Sqrt( r.m00 * r.m00 + r.m10 * r.m10 ) };
+    const float radY{ Atan2( -r.m20, cosY ) };
+    if( cosY < 1e-4f ) // Gimbal lock, x and z rotate around the same axis, so only use x
+      return v3( Atan2( -r.m12, r.m11 ), radY, 0 );
+
+    return v3( Atan2( r.m21, r.m22 ), radY, Atan2( r.m10, r.m00 ) );
+  }
+
   m4::m4( const m3& m ) : m00( m.m00 ), m01( m.m01 ), m02( m.m02 ), 
                           m10( m.m10 ), m11( m.m11 ), m12( m.m12 ), 
                           m20( m.m20 ), m21( m.m21 ), m22( m.m22 )
@@ -237,6 +249,32 @@ namespace Tac
   {
     const m3 rot{ m3::RotRadEuler( eulerRads ) };
     return m4::Transform( scale, rot, translate );
+  }
+
+  bool m4::Decompose( v3* scale, v3* eulerRads, v3* translate ) const
+  {
+    m3 r{ ( m3 )*this };
+    const v3 x{ r.GetColumn( 0 ) };
+    const v3 y{ r.GetColumn( 1 ) };
+    const v3 z{ r.GetColumn( 2 ) };
+
+    *scale = v3( Length( x ), Length( y ), Length( z ) );
+    *eulerRads = {};
+    *translate = v3( m03, m13, m23 );
+
+    const float determinant{ r.Determinant() };
+    if( determinant == 0 )
+      return false;
+
+    if( determinant < 0 ) // Mirrored by a negative scale
+    {
+      r = m3::FromColumns( -x, y, z );
+      scale->x = -scale->x;
+    }
+
+    r.OrthoNormalize();
+    *eulerRads = RotationToEulerRads( r );
+    return true;
   }
 
   auto m4::Inverse( const m4& m, bool* resultExists ) -> m4

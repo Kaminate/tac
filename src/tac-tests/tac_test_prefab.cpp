@@ -70,7 +70,6 @@ void Tac::PrefabUnitTest()
     // Copying into another world copies everything that's saved, the uuid, and the world transform
     entity->mActive = !entity->mActive;
     entity->mStatic = !entity->mStatic;
-    entity->mInheritParentScale = !entity->mInheritParentScale;
     entity->mRelativeSpace.mPosition = { 1, 2, 3 };
     world.ComputeTransformsRecursively();
     World copyWorld;

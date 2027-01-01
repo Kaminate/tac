@@ -22,6 +22,12 @@ namespace Tac
 
   struct Entity
   {
+    enum ReparentMode
+    {
+      kPreserveWorldTransform, // Doesn't move in the world, mRelativeSpace changes
+      kPreserveLocalTransform, // mRelativeSpace is unchanged, so it may move in the world
+    };
+
     ~Entity();
 
     auto GetComponent( const ComponentInfo* ) dynmc -> dynmc Component*;
@@ -31,8 +37,7 @@ namespace Tac
     void RemoveComponent( const ComponentInfo* );
     void RemoveAllComponents();
     void DeepCopy( const Entity& );
-    void Unparent();
-    void AddChild( Entity* );
+    void SetParent( Entity*, ReparentMode = kPreserveWorldTransform );
     bool SubtreeContains( const Entity* ) const;
     Json Save();
     void Load( EntityUUIDCounter&, const Json& );
@@ -48,7 +53,6 @@ namespace Tac
     //                Used to construct mWorldPosition and mWorldTransform
     RelativeSpace     mRelativeSpace      {};
 
-    bool              mInheritParentScale {};
     bool              mActive             { true };
     bool              mStatic             {};
 

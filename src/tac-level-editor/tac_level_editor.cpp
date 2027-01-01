@@ -120,7 +120,6 @@ namespace Tac
   {
     Entity* copyEntity{ Creation::CreateEntity() };
     copyEntity->mRelativeSpace = relativeSpace;
-    copyEntity->mInheritParentScale = prefabEntity->mInheritParentScale;
     copyEntity->mName = prefabEntity->mName;
 
     for( Component* prefabComponent : prefabEntity->mComponents )
@@ -138,7 +137,7 @@ namespace Tac
     for( Entity* prefabChildEntity : prefabEntity->mChildren )
       if( Entity * copyChildEntity{
         InstantiateAsCopyAux( prefabChildEntity, prefabChildEntity->mRelativeSpace ) } )
-        copyEntity->AddChild( copyChildEntity );
+        copyChildEntity->SetParent( copyEntity, Entity::kPreserveLocalTransform );
 
     return copyEntity;
   }

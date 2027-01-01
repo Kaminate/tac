@@ -225,6 +225,27 @@ namespace Tac
     int      mTCapacity {};
   };
 
+  template< typename T, typename U >
+  auto Erase( Vector< T >& ts, const U value ) -> int
+  {
+    const int n{ ts.size() };
+    int kept{};
+    for( int i{}; i < n; ++i )
+    {
+      if( ts[ i ] == value )
+        continue;
+
+      if( kept != i )
+        ts[ kept ] = Tac::move( ts[ i ] );
+      ++kept;
+    }
+
+    while( ts.size() > kept )
+      ts.pop_back();
+
+    return n - kept;
+  }
+
   template< typename T >
   bool operator == ( const Vector<T>& a, const Vector<T>& b )
   {

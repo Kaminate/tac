@@ -29,6 +29,7 @@ namespace Tac
     { "TestJson",          JsonUnitTest },
     { "Testm2",            m2UnitTest },
     { "Testm3",            m3UnitTest },
+    { "Testm4",            m4UnitTest },
     { "Testv3",            v3UnitTest },
     { "TestMetaVar",       MetaVarUnitTest },
     { "TestMetaComposite", MetaCompositeUnitTest },
@@ -42,6 +43,7 @@ namespace Tac
     { "TestPrefab",        PrefabUnitTest },
     { "TestComponentJson", ComponentJsonUnitTest },
     { "TestEntityDiff",    EntityDiffUnitTest },
+    { "TestEntityParent",  EntityParentUnitTest },
   };
 
   static const TestCase* sCurTest       {};

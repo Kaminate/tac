@@ -94,7 +94,7 @@ namespace Tac
       ImGuiText( ShortFixedString::Concat( "Parent: ", entity->mParent->mName ) );
       ImGuiSameLine();
       if( ImGuiButton( "Unparent" ) )
-        entity->Unparent();
+        entity->SetParent( nullptr );
     }
 
     if( !entity->mChildren.empty() && ImGuiCollapsingHeader( "Children" ) )
@@ -113,7 +113,7 @@ namespace Tac
         ImGuiSameLine();
         if( ImGuiButton( "Remove" ) )
         {
-          child->Unparent();
+          child->SetParent( nullptr );
         }
       }
     }
@@ -135,7 +135,7 @@ namespace Tac
           continue;
 
         if( ImGuiButton( potentialParent->mName ) )
-          potentialParent->AddChild( entity );
+          entity->SetParent( potentialParent );
       }
     }
 

@@ -25,7 +25,6 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mName );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mActive );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mStatic );
-  TAC_META_REGISTER_COMPOSITE_MEMBER( mInheritParentScale );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRelativeSpace );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mWorldPosition );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mWorldTransform );
@@ -112,18 +111,8 @@ namespace Tac
     {
       Entity* toChild{ mWorld->SpawnEntity( fromChild->mEntityUUID ) };
       toChild->DeepCopy( *fromChild );
-      AddChild( toChild );
+      toChild->SetParent( this, kPreserveLocalTransform );
     }
-  }
-
-  void Entity::AddChild( Entity* child )
-  {
-    TAC_ASSERT( !Contains( mChildren, child ) );
-    TAC_ASSERT( child->mParent != this );
-    TAC_ASSERT( !child->SubtreeContains( this ) ); // would make a loop
-    child->Unparent();
-    child->mParent = this;
-    mChildren.push_back( child );
   }
 
   bool Entity::SubtreeContains( const Entity* other ) const
@@ -134,23 +123,66 @@ namespace Tac
     return false;
   }
 
-  void Entity::Unparent()
+  static auto ComputeWorldTransform( const Entity* entity ) -> m4
   {
-    if( !mParent )
+    if( !entity )
+      return m4::Identity();
+
+    const RelativeSpace& space{ entity->mRelativeSpace };
+    return ComputeWorldTransform( entity->mParent )
+      * m4::Transform( space.mScale, space.mEulerRads, space.mPosition );
+  }
+
+  // Returns the relative space that keeps the entity in place once it's parented to newParent
+  static auto ComputeRelativeSpace( const Entity* entity, const Entity* newParent ) -> RelativeSpace
+  {
+    const m4 oldParentTransform{ ComputeWorldTransform( entity->mParent ) };
+    const m4 newParentTransform{ ComputeWorldTransform( newParent ) };
+
+    bool newParentInverseValid{};
+    const m4 newParentInverse{ m4::Inverse( newParentTransform, &newParentInverseValid ) };
+    if( !newParentInverseValid )
+      return entity->mRelativeSpace;
+
+    const m4 oldLocalTransform{ m4::Transform(
+        v3( 1, 1, 1 ), // temporarily remove scale
+        entity->mRelativeSpace.mEulerRads,
+        entity->mRelativeSpace.mPosition ) };
+
+    const m4 newLocalTransform{ newParentInverse * oldParentTransform * oldLocalTransform };
+
+    RelativeSpace result;
+    if( !newLocalTransform.Decompose( &result.mScale, &result.mEulerRads, &result.mPosition ) )
+      return entity->mRelativeSpace;
+
+    for( int i{}; i < 3; ++i )
+      result.mScale[ i ] *= entity->mRelativeSpace.mScale[ i ]; // restore temporarily removed scale
+    return result;
+  }
+
+  void Entity::SetParent( Entity* newParent, ReparentMode mode )
+  {
+    if( newParent == mParent )
       return;
 
-    for( int iChild {}; iChild < mParent->mChildren.size(); ++iChild )
+    TAC_ASSERT( !SubtreeContains( newParent ) ); // would make a loop
+
+    if( mode == kPreserveWorldTransform )
+      mRelativeSpace = ComputeRelativeSpace( this, newParent );
+
+    if( mParent )
     {
-      if( mParent->mChildren[ iChild ] == this )
-      {
-        mParent->mChildren[ iChild ] = mParent->mChildren[ mParent->mChildren.size() - 1 ];
-        mParent->mChildren.pop_back();
-        break;
-      }
+      const int removed{ Erase( mParent->mChildren, this ) };
+      TAC_ASSERT( removed == 1 );
     }
 
-    mParent = nullptr;
-    // todo: relative positioning
+    mParent = newParent;
+
+    if( newParent )
+    {
+      TAC_ASSERT( !Contains( newParent->mChildren, this ) );
+      newParent->mChildren.push_back( this );
+    }
   }
 
   static auto GetEntityMeta( const Entity& entity ) -> const MetaCompositeType&
@@ -216,7 +248,7 @@ namespace Tac
       {
         Entity* childEntity { mWorld->SpawnEntity( uuidCounter.AllocateNewUUID() ) };
         childEntity->Load( uuidCounter, *childJson );
-        AddChild( childEntity );
+        childEntity->SetParent( this, kPreserveLocalTransform );
       }
     }
   }

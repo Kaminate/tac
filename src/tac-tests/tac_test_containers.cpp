@@ -489,6 +489,17 @@ void Tac::VectorUnitTest()
     TAC_ASSERT( v[ 0 ] == 7 && v[ 2 ] == 7 );
   }
 
+  // Erase removes every match, and keeps the order of the rest
+  {
+    Vector< int > v;
+    for( int i : { 1, 2, 3, 2, 4 } )
+      v.push_back( i );
+
+    TAC_ASSERT( Erase( v, v[ 1 ] ) == 2 ); // The value is one of its own elements
+    TAC_ASSERT( v.size() == 3 && v[ 0 ] == 1 && v[ 1 ] == 3 && v[ 2 ] == 4 );
+    TAC_ASSERT( Erase( v, 5 ) == 0 && v.size() == 3 );
+  }
+
   // Copying only needs a copy constructor: no default constructor, no copy assignment
   {
     {
