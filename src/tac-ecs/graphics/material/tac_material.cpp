@@ -1,6 +1,6 @@
 #include "tac_material.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/model/tac_model.h"
 #include "tac-ecs/graphics/tac_graphics.h"
@@ -268,8 +268,6 @@ namespace Tac
     }
   };
 
-  static ComponentInfo* sComponentInfo;
-
 #if 0
   static void SaveMaterialComponent( Json& json, Component* component )
   {
@@ -395,46 +393,27 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  auto Material::GetEntry() const -> const ComponentInfo* { return sComponentInfo; }
+  auto Material::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Material >::GetInfo(); }
 
   auto Material::GetMaterial( dynmc Entity* entity ) -> dynmc Material*
   {
-    return ( Material* )entity->GetComponent( sComponentInfo );
+    return ComponentRegistration< Material >::Get( entity );
   }
 
   auto Material::GetMaterial( const Entity* entity ) -> const Material*
   {
-    return ( Material* )entity->GetComponent( sComponentInfo );
+    return ComponentRegistration< Material >::Get( entity );
   }
 
   void Material::RegisterComponent()
   {
-    const MetaCompositeType* metaType{ ( MetaCompositeType* )&GetMetaType< Material >() };
-    const NetVarRegistration netVarRegistration {
-      .mNetMembers{NetMembers::AllSet()},
-      .mMetaType{metaType},
-    };
-    const ComponentInfo::ComponentCreateFn createFn {
-      []( World* world ) -> Component*
+    ComponentRegistration< Material >::Register<
+      []( World* world ) -> auto& { return Graphics::From( world )->mMaterials; } >(
       {
-        return Graphics::From( world )->mMaterials.Create();
-      }
-    };
-    const ComponentInfo::ComponentDestroyFn destroyFn {
-      []( World* world, Component* component )
-      {
-        Graphics::From( world )->mMaterials.Destroy( ( Material* )component );
-      }
-    };
-    *( sComponentInfo = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName               { "Material" },
-      .mCreateFn           { createFn },
-      .mDestroyFn          { destroyFn },
-      .mDebugImguiFn       { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
-      .mNetVarRegistration { netVarRegistration },
-      .mMetaType           { metaType },
-    };
+        .mName               { "Material" },
+        .mDebugImguiFn       { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
+        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+      } );
   }
 
   void Material::DebugImgui( Material* material )

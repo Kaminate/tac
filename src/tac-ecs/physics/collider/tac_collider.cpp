@@ -1,7 +1,7 @@
 #include "tac-ecs/physics/collider/tac_collider.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/physics/tac_physics.h"
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-std-lib/math/tac_math_meta.h"
 #include "tac-std-lib/meta/tac_meta_composite.h"
 #include "tac-std-lib/meta/tac_meta_enum.h"
@@ -9,8 +9,6 @@
 
 namespace Tac
 {
-  static ComponentInfo* sEntry;
-
   TAC_META_REGISTER_ENUM_BEGIN( Collider::Type );
   TAC_META_REGISTER_ENUM_VALUE( kSphere );
   TAC_META_REGISTER_ENUM_VALUE( kCapsule );
@@ -42,25 +40,10 @@ namespace Tac
 
   auto Collider::GetCollider( Entity* entity ) -> Collider*
   {
-    return ( Collider* )entity->GetComponent( sEntry );
+    return ComponentRegistration< Collider >::Get( entity );
   }
 
-  auto Collider::GetEntry() const -> const ComponentInfo* { return sEntry; }
-
-  auto Collider::CreateCollider( World* world ) -> Collider*
-  {
-    return Physics::GetSystem( world )->mColliders.Create();
-  }
-
-  static void DestroyColliderComponent( World* world, Component* component )
-  {
-    Physics::GetSystem( world )->mColliders.Destroy( ( Collider* )component );
-  }
-
-  static auto CreateColliderComponent( World* world ) -> Component*
-  {
-     return Collider::CreateCollider( world );
-  }
+  auto Collider::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Collider >::GetInfo(); }
 
   static void DebugComponent(  Component* component  )
   {
@@ -80,15 +63,13 @@ namespace Tac
     networkBits.Add( { "mRadius",      ( int )TAC_OFFSET_OF( Collider, mRadius ),      sizeof( float ), 1 } );
     networkBits.Add( { "mTotalHeight", ( int )TAC_OFFSET_OF( Collider, mTotalHeight ), sizeof( float ), 1 } );
 #endif
-    *( sEntry = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName         { "Collider" },
-      //sEntry->mNetVars = networkBits;
-      .mCreateFn     { CreateColliderComponent },
-      .mDestroyFn    { DestroyColliderComponent },
-      .mDebugImguiFn { DebugComponent },
-      .mMetaType     { &GetMetaType<Collider>() },
-    };
+    ComponentRegistration< Collider >::Register<
+      []( World* world ) -> auto& { return Physics::GetSystem( world )->mColliders; } >(
+      {
+        .mName         { "Collider" },
+        //sEntry->mNetVars = networkBits;
+        .mDebugImguiFn { DebugComponent },
+      } );
   }
 
 }

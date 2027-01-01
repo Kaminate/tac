@@ -3,7 +3,11 @@
 #include "tac-ecs/component/tac_component.h"
 #include "tac-ecs/component/tac_component_registry.h"
 #include "tac-ecs/entity/tac_entity.h"
+#include "tac-ecs/graphics/light/tac_light.h"
+#include "tac-ecs/graphics/tac_graphics.h"
 #include "tac-ecs/net/tac_entity_diff.h"
+#include "tac-ecs/physics/collider/tac_collider.h"
+#include "tac-ecs/physics/tac_physics.h"
 #include "tac-ecs/tac_space.h"
 #include "tac-ecs/world/tac_world.h"
 #include "tac-std-lib/dataprocess/tac_json.h"
@@ -70,6 +74,49 @@ namespace Tac
     TAC_ASSERT( reader.mIndex == writer.Size() ); // Read everything that was written
     return writer.Size();
   }
+
+  static void TestEntityDiff( const ComponentInfo* info )
+  {
+    const EntityUUID unchanged        { ( EntityUUID )1 };
+    const EntityUUID deleted          { ( EntityUUID )2 };
+    const EntityUUID componentAdded   { ( EntityUUID )3 };
+    const EntityUUID componentRemoved { ( EntityUUID )4 };
+    const EntityUUID created          { ( EntityUUID )5 };
+    const EntityUUID createdEmpty     { ( EntityUUID )6 };
+
+    World oldWorld;
+    SpawnWith( &oldWorld, unchanged, info );
+    SpawnWith( &oldWorld, deleted, info );
+    SpawnWith( &oldWorld, componentAdded, nullptr );
+    SpawnWith( &oldWorld, componentRemoved, info );
+
+    World clientWorld;
+    clientWorld.DeepCopy( oldWorld );
+
+    World newWorld;
+    newWorld.DeepCopy( oldWorld );
+    newWorld.KillEntity( deleted );
+    newWorld.FindEntity( componentAdded )->AddNewComponent( info );
+    newWorld.FindEntity( componentRemoved )->RemoveComponent( info );
+    SpawnWith( &newWorld, created, info );
+    SpawnWith( &newWorld, createdEmpty, nullptr );
+
+    SendDiff( &oldWorld, &newWorld, &clientWorld );
+
+    TAC_ASSERT( !clientWorld.FindEntity( deleted ) );
+    TAC_ASSERT( clientWorld.mEntities.size() == newWorld.mEntities.size() );
+    for( Entity* entity : newWorld.mEntities )
+    {
+      Entity* clientEntity{ clientWorld.FindEntity( entity->mEntityUUID ) };
+      TAC_ASSERT( clientEntity );
+      for( const ComponentInfo& other : ComponentInfo::Iterate() )
+        TAC_ASSERT( clientEntity->HasComponent( &other ) == entity->HasComponent( &other ) );
+    }
+
+    // The client has caught up, so there's nothing left to send except for the 3 counts
+    // ( deleted, created, modified )
+    TAC_ASSERT( SendDiff( &clientWorld, &newWorld, &clientWorld ) == 3 * sizeof( EntityCount ) );
+  }
 }
 
 // Every member of every component survives Entity::Save -> text -> Entity::Load
@@ -119,53 +166,73 @@ void Tac::ComponentJsonUnitTest()
 
 // Applying the difference between two worlds to a copy of the old one gives the new one
 //
-// This only covers entities and components being added and removed, using the one networked
-// component without members. Changed members can't be tested until MetaType::Read and
+// This only covers entities and components being added and removed, using the components which
+// don't send any members. Changed members can't be tested until MetaType::Read and
 // MetaType::Write are implemented. No type overrides them yet, so they assert.
 void Tac::EntityDiffUnitTest()
 {
   SpaceInit();
 
-  const ComponentInfo* info{ ComponentInfo::Find( "CameraComponent" ) };
-  TAC_ASSERT( info );
-
-  const EntityUUID unchanged        { ( EntityUUID )1 };
-  const EntityUUID deleted          { ( EntityUUID )2 };
-  const EntityUUID componentAdded   { ( EntityUUID )3 };
-  const EntityUUID componentRemoved { ( EntityUUID )4 };
-  const EntityUUID created          { ( EntityUUID )5 };
-  const EntityUUID createdEmpty     { ( EntityUUID )6 };
-
-  World oldWorld;
-  SpawnWith( &oldWorld, unchanged, info );
-  SpawnWith( &oldWorld, deleted, info );
-  SpawnWith( &oldWorld, componentAdded, nullptr );
-  SpawnWith( &oldWorld, componentRemoved, info );
-
-  World clientWorld;
-  clientWorld.DeepCopy( oldWorld );
-
-  World newWorld;
-  newWorld.DeepCopy( oldWorld );
-  newWorld.KillEntity( deleted );
-  newWorld.FindEntity( componentAdded )->AddNewComponent( info );
-  newWorld.FindEntity( componentRemoved )->RemoveComponent( info );
-  SpawnWith( &newWorld, created, info );
-  SpawnWith( &newWorld, createdEmpty, nullptr );
-
-  SendDiff( &oldWorld, &newWorld, &clientWorld );
-
-  TAC_ASSERT( !clientWorld.FindEntity( deleted ) );
-  TAC_ASSERT( clientWorld.mEntities.size() == newWorld.mEntities.size() );
-  for( Entity* entity : newWorld.mEntities )
+  int testedCount{};
+  for( const ComponentInfo& info : ComponentInfo::Iterate() )
   {
-    Entity* clientEntity{ clientWorld.FindEntity( entity->mEntityUUID ) };
-    TAC_ASSERT( clientEntity );
-    for( const ComponentInfo& other : ComponentInfo::Iterate() )
-      TAC_ASSERT( clientEntity->HasComponent( &other ) == entity->HasComponent( &other ) );
+    const NetVarRegistration& net{ info.mNetVarRegistration };
+    TAC_ASSERT_MSG( net.mMetaType, info.mName );
+    if( net.mNetMembers.Empty() || !net.mMetaType->GetMemberCount() )
+    {
+      TestEntityDiff( &info );
+      ++testedCount;
+    }
   }
 
-  // The client has caught up, so there's nothing left to send except for the 3 counts
-  // ( deleted, created, modified )
-  TAC_ASSERT( SendDiff( &clientWorld, &newWorld, &clientWorld ) == 3 * sizeof( EntityCount ) );
+  TAC_ASSERT( testedCount > 0 );
+}
+
+// Inactive entities are skipped, unless asked for
+void Tac::ComponentPoolUnitTest()
+{
+  SpaceInit();
+
+  World world;
+  const ComponentPool< Light >& lights{ Graphics::From( &world )->mLights };
+  for( Light* _ : lights.Iterate() )
+    TAC_ASSERT_INVALID_CODE_PATH;
+  TAC_ASSERT( !lights.FindAny() );
+
+  const int n{ 3 };
+  Entity* entities[ n ];
+  for( int i{}; i < n; ++i )
+    entities[ i ] = SpawnWith( &world, ( EntityUUID )( i + 1 ), ComponentInfo::Find( "Light" ) );
+
+  // Every combination, so that the skipped ones are at the start, middle, and end
+  for( int activeBits{}; activeBits < ( 1 << n ); ++activeBits )
+  {
+    int activeCount{};
+    for( int i{}; i < n; ++i )
+      activeCount += entities[ i ]->mActive = activeBits & ( 1 << i );
+
+    int defaultCount{};
+    for( Light* light : lights.Iterate() )
+    {
+      TAC_ASSERT( light->mEntity->mActive );
+      ++defaultCount;
+    }
+    TAC_ASSERT( defaultCount == activeCount );
+
+    int allCount{};
+    for( Light* _ : lights.Iterate( kIterateIncludeInactive ) )
+      ++allCount;
+    TAC_ASSERT( allCount == n );
+
+    TAC_ASSERT( ( lights.FindAny() != nullptr ) == ( activeCount > 0 ) );
+  }
+
+  // Inactive colliders don't fall
+  const ComponentInfo* colliderInfo{ ComponentInfo::Find( "Collider" ) };
+  Entity* falling{ SpawnWith( &world, ( EntityUUID )10, colliderInfo ) };
+  Entity* frozen{ SpawnWith( &world, ( EntityUUID )11, colliderInfo ) };
+  frozen->mActive = false;
+  Physics::GetSystem( &world )->Integrate();
+  TAC_ASSERT( falling->mRelativeSpace.mPosition.y < 0 );
+  TAC_ASSERT( frozen->mRelativeSpace.mPosition.y == 0 );
 }

@@ -20,7 +20,6 @@ namespace Tac
     struct RectangularPrismData { float mHalfX { 0.5f }; float mHalfY { 0.5f }; float mHalfZ { 0.5f }; };
 
     static void RegisterComponent();
-    static auto CreateCollider( World* ) -> Collider*;
     static auto GetCollider( Entity* ) -> Collider*;
     auto GetEntry() const -> const ComponentInfo* override;
 

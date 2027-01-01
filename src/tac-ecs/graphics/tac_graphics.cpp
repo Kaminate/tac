@@ -20,7 +20,7 @@ namespace Tac
 
   void Graphics::Update()
   {
-    for( CameraComponent* cameraComponent : mCameras.mComponents )
+    for( CameraComponent* cameraComponent : mCameras.Iterate( kIterateIncludeInactive ) )
     {
       //dynmc Camera& camera{ cameraComponent->mCamera };
       cameraComponent->mCamera.mPos = cameraComponent->mEntity->mWorldTransform.GetColumn(3).xyz();

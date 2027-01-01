@@ -348,7 +348,7 @@ namespace Tac
     if( !sIsGameRunning )
       return &sEditorCamera;
 
-    CameraComponent* camera{ Graphics::From( &sGameWorld )->mCameras.GetFirst() };
+    CameraComponent* camera{ Graphics::From( &sGameWorld )->mCameras.FindAny() };
     return camera ? &camera->mCamera : nullptr;
   }
 

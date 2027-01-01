@@ -82,12 +82,12 @@ namespace Tac
       lightTextureHandle.IsValid() )
     {
       sShaderTexture->SetResource( lightTextureHandle );
-      Graphics::From( world )->mLights.ForEach( [&]( Light* light )
+      for( Light* light : Graphics::From( world )->mLights.Iterate() )
       {
         TAC_CALL( IconRendererUpdatePerObj( renderContext, light->mEntity, kLightIconSize, errors ) );
         renderContext->CommitShaderVariables();
         renderContext->Draw( drawArgs );
-      } );
+      }
     }
   }
 
@@ -99,12 +99,12 @@ namespace Tac
       textureHandle.IsValid() )
     {
       sShaderTexture->SetResource( textureHandle );
-      Graphics::From( world )->mCameras.ForEach( [&]( CameraComponent* cameraComponent )
+      for( CameraComponent* cameraComponent : Graphics::From( world )->mCameras.Iterate() )
       {
         TAC_CALL( IconRendererUpdatePerObj( renderContext, cameraComponent->mEntity, kCameraIconSize, errors ) );
         renderContext->CommitShaderVariables();
         renderContext->Draw( drawArgs );
-      } );
+      }
     }
   }
 

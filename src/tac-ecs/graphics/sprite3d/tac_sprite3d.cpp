@@ -1,6 +1,6 @@
 #include "tac_sprite3d.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/tac_graphics.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
@@ -11,8 +11,6 @@
 
 namespace Tac
 {
-  static ComponentInfo* sEntry;
-
   TAC_META_REGISTER_COMPOSITE_BEGIN( Sprite3D );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mTexturePath );
   TAC_META_REGISTER_COMPOSITE_END( Sprite3D );
@@ -41,41 +39,21 @@ namespace Tac
     }
   }
 
-  auto Sprite3D::GetEntry() const -> const ComponentInfo* { return sEntry; }
+  auto Sprite3D::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Sprite3D >::GetInfo(); }
 
-	auto Sprite3D::GetSprite3D( const Entity* entity ) -> const Sprite3D* { return ( Sprite3D* )entity->GetComponent( sEntry ); }
+	auto Sprite3D::GetSprite3D( const Entity* entity ) -> const Sprite3D* { return ComponentRegistration< Sprite3D >::Get( entity ); }
 
-	auto Sprite3D::GetSprite3D( dynmc Entity* entity ) -> dynmc Sprite3D* { return ( Sprite3D* )entity->GetComponent( sEntry ); }
+	auto Sprite3D::GetSprite3D( dynmc Entity* entity ) -> dynmc Sprite3D* { return ComponentRegistration< Sprite3D >::Get( entity ); }
 
 	void Sprite3D::RegisterComponent()
 	{
-    const MetaCompositeType* metaType{ ( MetaCompositeType* )&GetMetaType< Sprite3D >() };
-    const NetVarRegistration netVarRegistration {
-      .mNetMembers { NetMembers::AllSet() },
-      .mMetaType   { metaType },
-    };
-    const ComponentInfo::ComponentCreateFn createFn{
-      []( World* world ) -> Component*
+    ComponentRegistration< Sprite3D >::Register<
+      []( World* world ) -> auto& { return Graphics::From( world )->mSprite3Ds; } >(
       {
-        return Graphics::From( world )->mSprite3Ds.Create();
-      }
-    };
-    const ComponentInfo::ComponentDestroyFn destroyFn{
-      []( World* world, Component* component )
-      {
-        Graphics* graphics{ Graphics::From( world ) };
-        graphics->mSprite3Ds.Destroy( ( Sprite3D* )component );
-      }
-    };
-    * ( sEntry = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName               { "Sprite3D" },
-      .mCreateFn           { createFn },
-      .mDestroyFn          { destroyFn },
-      .mDebugImguiFn       { Sprite3DDebugImgui },
-      .mNetVarRegistration { netVarRegistration },
-      .mMetaType           { metaType },
-    };
+        .mName               { "Sprite3D" },
+        .mDebugImguiFn       { Sprite3DDebugImgui },
+        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+      } );
 	}
 
 } // namespace Tac

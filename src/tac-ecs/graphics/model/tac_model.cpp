@@ -1,6 +1,6 @@
 #include "tac_model.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/tac_graphics.h"
 #include "tac-ecs/graphics/model/tac_model_debug.h"
@@ -9,25 +9,11 @@
 
 namespace Tac
 {
-  static ComponentInfo* sEntry;
-
   TAC_META_REGISTER_COMPOSITE_BEGIN( Model );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mModelPath );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mModelIndex );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mIsStatic );
   TAC_META_REGISTER_COMPOSITE_END( Model );
-
-	static auto CreateModelComponent( World* world ) -> Component*
-	{
-    Graphics* graphics{ Graphics::From( world ) };
-		return graphics->mModels.Create();
-	}
-
-	static void DestroyModelComponent( World* world, Component* component )
-	{
-    Graphics* graphics{ Graphics::From( world ) };
-    graphics->mModels.Destroy( ( Model* )component );
-	}
 
 #if 0
 	static void SaveModelComponent( Json& modelJson, Component* component )
@@ -87,11 +73,11 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-	auto Model::GetModel( const Entity* entity ) -> const Model* { return ( Model* )entity->GetComponent( sEntry ); }
+	auto Model::GetModel( const Entity* entity ) -> const Model* { return ComponentRegistration< Model >::Get( entity ); }
 
-	auto Model::GetModel( dynmc Entity* entity ) -> dynmc Model* { return ( Model* )entity->GetComponent( sEntry ); }
+	auto Model::GetModel( dynmc Entity* entity ) -> dynmc Model* { return ComponentRegistration< Model >::Get( entity ); }
 
-  auto Model::GetEntry() const -> const ComponentInfo* { return sEntry; }
+  auto Model::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Model >::GetInfo(); }
 
 	void Model::RegisterComponent()
 	{
@@ -129,29 +115,16 @@ namespace Tac
     netBits.Add( netIndex );
 #endif
 
-    const MetaCompositeType* metaType{ ( MetaCompositeType* )&GetMetaType< Model >() };
-
-    NetMembers netMembers{};
-    netMembers.SetAll();
-
-    const NetVarRegistration netVarRegistration
-    {
-      .mNetMembers { netMembers },
-      .mMetaType   { metaType },
-    };
-
-    * ( sEntry = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName               { "Model" },
-      .mCreateFn           { CreateModelComponent },
-      .mDestroyFn          { DestroyModelComponent },
-      .mDebugImguiFn       { ModelDebugImgui },
-      .mNetVarRegistration { netVarRegistration },
-      .mMetaType           { metaType },
-      //.mSaveFn       { SaveModelComponent },
-      //.mLoadFn       { LoadModelComponent },
-      //.mNetVars      { netBits },
-    };
+    ComponentRegistration< Model >::Register<
+      []( World* world ) -> auto& { return Graphics::From( world )->mModels; } >(
+      {
+        .mName               { "Model" },
+        .mDebugImguiFn       { ModelDebugImgui },
+        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+        //.mSaveFn       { SaveModelComponent },
+        //.mLoadFn       { LoadModelComponent },
+        //.mNetVars      { netBits },
+      } );
 	}
 
 } // namespace Tac

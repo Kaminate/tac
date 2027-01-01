@@ -43,6 +43,7 @@ namespace Tac
     { "TestPrefab",        PrefabUnitTest },
     { "TestComponentJson", ComponentJsonUnitTest },
     { "TestEntityDiff",    EntityDiffUnitTest },
+    { "TestComponentPool", ComponentPoolUnitTest },
     { "TestEntityParent",  EntityParentUnitTest },
   };
 

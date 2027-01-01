@@ -369,16 +369,17 @@ namespace Tac
     static Vector< const Light* > sLights; // static to reuse the allocation
     sLights.clear();
     if( mUseLights )
-      graphics->mLights.ForEach( []( const Light* light ) { sLights.push_back( light ); } );
+      for( const Light* light : graphics->mLights.Iterate() )
+        sLights.push_back( light );
 
     sLights.resize( Min( sLights.size(), Render::CBufferLights::TAC_MAX_SHADER_LIGHTS ) );
     const Span< const Light* > lightSpan( sLights.data(), sLights.size() );
 
     TAC_RENDER_GROUP_BLOCK( renderContext, "Visit Models" );
-    graphics->mModels.ForEach( [ & ]( const Model* model )
+    for( const Model* model : graphics->mModels.Iterate() )
     {
       TAC_CALL( RenderMeshWorldAddDrawCall( renderContext, lightSpan, model, viewId, errors ) );
-    } );
+    }
   }
 
 

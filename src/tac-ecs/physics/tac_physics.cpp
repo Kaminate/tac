@@ -96,7 +96,7 @@ namespace Tac
   void Physics::DebugDrawTerrains()
   {
     // Load heightmap mesh from heightmap image
-    for( Terrain* terrain : mTerrains.mComponents )
+    for( Terrain* terrain : mTerrains.Iterate() )
     {
       if( Debug3DDrawData* drawData{ mWorld->mDebug3DDrawData } )
       {
@@ -121,7 +121,7 @@ namespace Tac
     /*TAC_PROFILE_BLOCK*/;
     const v3 a( 0, mGravity, 0 );
     const auto dt { 1.0f / 60.0f };
-    for( Collider* collider : mColliders.mComponents )
+    for( Collider* collider : mColliders.Iterate() )
     {
       if( mGravityOn )
         collider->mVelocity += a * dt;
@@ -134,12 +134,12 @@ namespace Tac
   {
     /*TAC_PROFILE_BLOCK*/;
     //Graphics* graphics = Graphics::Get( mWorld );
-    for( Terrain* terrain : mTerrains.mComponents )
+    for( Terrain* terrain : mTerrains.Iterate() )
     {
       for( const TerrainOBB& obb : terrain->mTerrainOBBs )
       {
         const ConvexPolygonSupport terrainSupport( obb.mPos, obb.mHalfExtents, obb.mEulerRads );
-        for( Collider* collider : mColliders.mComponents )
+        for( Collider* collider : mColliders.Iterate() )
         {
           //const CapsuleSupport capsuleSupport { GetSupport( collider ) };
 
@@ -292,7 +292,7 @@ namespace Tac
       ImGui::Indent();
       OnDestruct( ImGui::Unindent() );
       int iTerrain {};
-      for( Terrain* terrain : mTerrains.mComponents )
+      for( Terrain* terrain : mTerrains.Iterate( kIterateIncludeInactive ) )
       {
         ImGui::PushID( terrain );
         OnDestruct( ImGui::PopID() );

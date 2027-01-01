@@ -45,6 +45,7 @@ namespace Tac
   // tac_test_components.cpp
   void ComponentJsonUnitTest();
   void EntityDiffUnitTest();
+  void ComponentPoolUnitTest();
 
   // tac_test_entity.cpp
   void EntityParentUnitTest();

@@ -1,6 +1,6 @@
 #include "tac_numgrid.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/world/tac_world.h"
 #include "tac-engine-core/assetmanagers/tac_texture_asset_manager.h"
 #include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
@@ -119,12 +119,11 @@ namespace Tac
   }
 
   static SystemInfo*    sInfo     {};
-  static ComponentInfo* sRegistry {};
 
   // -----------------------------------------------------------------------------------------------
 
-  auto NumGrid::GetComponent( const Entity* entity ) -> const NumGrid* { return ( const NumGrid* )entity->GetComponent( sRegistry ); }
-  auto NumGrid::GetComponent( dynmc Entity* entity ) -> dynmc NumGrid* { return ( dynmc NumGrid* )entity->GetComponent( sRegistry ); }
+  auto NumGrid::GetComponent( const Entity* entity ) -> const NumGrid* { return ComponentRegistration< NumGrid >::Get( entity ); }
+  auto NumGrid::GetComponent( dynmc Entity* entity ) -> dynmc NumGrid* { return ComponentRegistration< NumGrid >::Get( entity ); }
 
   auto NumGrid::GetWorldspaceCorners() const -> WorldspaceCorners
   {
@@ -137,7 +136,7 @@ namespace Tac
       point->xyz() = ( mEntity->mWorldTransform * *point ).xyz();
     return { .mBL{ bl.xyz() }, .mTL{ tl.xyz() }, .mTR{ tr.xyz() }, .mBR{ br.xyz() } };
   }
-  auto NumGrid::GetEntry() const -> const ComponentInfo* { return sRegistry; }
+  auto NumGrid::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< NumGrid >::GetInfo(); }
 
   // -----------------------------------------------------------------------------------------------
 
@@ -259,7 +258,7 @@ namespace Tac
     const m4 clipFromWorld{ clipFromView * viewFromWorld };
 
 
-    for( NumGrid* numGrid : mNumGrids )
+    for( NumGrid* numGrid : mNumGrids.Iterate() )
     {
       TAC_ASSERT( numGrid->mData.size() == numGrid->mWidth * numGrid->mHeight );
       if( numGrid->mData.empty() )
@@ -314,30 +313,12 @@ namespace Tac
         .mCreateFn { CreateNumGridSystem },
         .mDebugImGui { NumGridDebugImGui},
     };
-    const ComponentInfo::ComponentCreateFn numGridCreateFn{
-      []( World* world ) -> Component*
+    ComponentRegistration< NumGrid >::Register<
+      []( World* world ) -> auto& { return NumGridSys::GetSystem( world )->mNumGrids; } >(
       {
-        NumGridSys* numGridSys{ NumGridSys::GetSystem( world ) };
-        auto numGrid { TAC_NEW NumGrid };
-        numGridSys->mNumGrids.insert( numGrid );
-        return numGrid;
-      } };
-    const ComponentInfo::ComponentDestroyFn numGridDestroyFn {
-      []( World* world, Component* component )
-      {
-        NumGrid* numGrid{ ( NumGrid* )component };
-        NumGridSys* numGridSys{ NumGridSys::GetSystem( world ) };
-        numGridSys->mNumGrids.erase( numGrid );
-        TAC_DELETE numGrid;
-      } };
-    *( sRegistry = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName         { "NumGrid" },
-      .mCreateFn     { numGridCreateFn },
-      .mDestroyFn    { numGridDestroyFn },
-      .mDebugImguiFn { DebugNumGridComponent },
-      .mMetaType     { &GetMetaType< NumGrid >() }
-    };
+        .mName         { "NumGrid" },
+        .mDebugImguiFn { DebugNumGridComponent },
+      } );
   }
   auto NumGridSys::GetSystem( dynmc World* world ) -> dynmc NumGridSys*
   {

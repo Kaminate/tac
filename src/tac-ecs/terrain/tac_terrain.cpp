@@ -6,13 +6,11 @@
 #include "tac-std-lib/meta/tac_meta_composite.h"
 #include "tac-ecs/physics/tac_physics.h"
 #include "tac-ecs/entity/tac_entity.h"
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/world/tac_world.h"
 
 namespace Tac
 {
-  static ComponentInfo* sRegistry;
-
   TAC_META_REGISTER_COMPOSITE_BEGIN( Terrain );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideVertexCount );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideLength );
@@ -26,16 +24,6 @@ namespace Tac
 
   extern void TerrainDebugImgui( Terrain* );
 
-  static auto CreateTerrainComponent( World* world ) -> Component*
-  {
-    return Physics::GetSystem( world )->mTerrains.Create();
-  }
-
-  static void DestroyTerrainComponent( World* world, Component* component )
-  {
-    Physics::GetSystem( world )->mTerrains.Destroy( ( Terrain* )component );
-  }
-
   static void DebugTerrainComponent( Component* component )
   {
      TerrainDebugImgui( ( Terrain* )component );
@@ -48,24 +36,22 @@ namespace Tac
 
   void Terrain::SpaceInitPhysicsTerrain()
   {
-    *( sRegistry = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName         { "Terrain" },
-      .mCreateFn     { CreateTerrainComponent },
-      .mDestroyFn    { DestroyTerrainComponent },
-      .mDebugImguiFn { DebugTerrainComponent },
-      //sRegistry->mNetVarReaderWriter = ;
-      //sRegistry->mLoadFn = TerrainLoadPrefab;
-      //sRegistry->mSaveFn = TerrainSavePrefab;
-      .mMetaType     { &GetMetaType< Terrain >() },
-    };
+    ComponentRegistration< Terrain >::Register<
+      []( World* world ) -> auto& { return Physics::GetSystem( world )->mTerrains; } >(
+      {
+        .mName         { "Terrain" },
+        .mDebugImguiFn { DebugTerrainComponent },
+        //sRegistry->mNetVarReaderWriter = ;
+        //sRegistry->mLoadFn = TerrainLoadPrefab;
+        //sRegistry->mSaveFn = TerrainSavePrefab;
+      } );
   }
 
-  auto Terrain::GetEntry() const -> const ComponentInfo*{ return sRegistry; }
+  auto Terrain::GetEntry() const -> const ComponentInfo*{ return ComponentRegistration< Terrain >::GetInfo(); }
 
   auto Terrain::GetComponent( Entity* entity ) -> Terrain*
   {
-    return ( Terrain* )entity->GetComponent( sRegistry );
+    return ComponentRegistration< Terrain >::Get( entity );
   }
 
   void Terrain::LoadTestHeightmap()

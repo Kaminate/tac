@@ -60,7 +60,7 @@ namespace Tac
 
   static auto GetSkybox( const World* world ) -> Skybox*
   {
-    return Graphics::From( world )->mSkyboxes.GetFirst();
+    return Graphics::From( world )->mSkyboxes.FindAny();
   }
 
   // -----------------------------------------------------------------------------------------------

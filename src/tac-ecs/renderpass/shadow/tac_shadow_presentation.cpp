@@ -268,10 +268,10 @@ namespace Tac
 
     const Render::VertexDeclarations vtxDecls{ ShadowGetVtxDecls() };
     Errors modelErrors; // how should we handle this error?
-    graphics->mModels.ForEach( [ & ]( const Model* model )
+    for( const Model* model : graphics->mModels.Iterate() )
     {
       RenderModelShadow( renderContext, model, vtxDecls, modelErrors );
-    } );
+    }
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -351,10 +351,10 @@ namespace Tac
 
     renderContext->DebugEventBegin( "Render Shadow Maps" );
     renderContext->SetPipeline( sPipeline );
-    graphics->mLights.ForEach( [ & ]( Light* light )
+    for( Light* light : graphics->mLights.Iterate() )
     {
       RenderLightShadow( renderContext, graphics, light, errors );
-    } );
+    }
     renderContext->DebugEventEnd();
     TAC_CALL( renderContext->Execute( errors ) );
   }

@@ -15,6 +15,8 @@ namespace Tac
   template< typename T >
   struct Set : public std::set< T >
   {
+    using ConstIterator = std::set< T >::const_iterator;
+
     bool Contains( const T& t ) const { return this->contains( t ); }
   };
 }

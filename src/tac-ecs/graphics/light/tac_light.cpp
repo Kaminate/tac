@@ -1,6 +1,6 @@
 #include "tac_light.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component_registration.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/tac_graphics.h"
 #include "tac-engine-core/graphics/camera/tac_camera.h"
@@ -15,8 +15,6 @@
 
 namespace Tac
 {
-  static ComponentInfo* sComponentInfo;
-
   TAC_META_REGISTER_ENUM_BEGIN( Light::Type );
   TAC_META_REGISTER_ENUM_VALUE( kDirectional );
   TAC_META_REGISTER_ENUM_VALUE( kSpot );
@@ -33,16 +31,6 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mColor );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRadiance );
   TAC_META_REGISTER_COMPOSITE_END( Light );
-
-  static auto CreateLightComponent( World* world ) -> Component*
-  {
-    return Graphics::From( world )->mLights.Create();
-  }
-
-  static void DestroyLightComponent( World* world, Component* component )
-  {
-    Graphics::From( world )->mLights.Destroy( ( Light* )component );
-  }
 
 #if 0
   static void SaveLightComponent( Json& lightJson, Component* component )
@@ -83,32 +71,30 @@ namespace Tac
 
   void Light::RegisterComponent()
   {
-    *( sComponentInfo = ComponentInfo::Register() ) = ComponentInfo
-    {
-      .mName         { "Light" },
-      //sComponentInfo->mNetVars = ComponentLightBits;
-      .mCreateFn     { CreateLightComponent },
-      .mDestroyFn    { DestroyLightComponent },
-      .mDebugImguiFn { []( Component* c ) { LightDebugImgui( ( Light* )c ); } },
-      //sComponentInfo->mSaveFn = SaveLightComponent;
-      //sComponentInfo->mLoadFn = LoadLightComponent;
-      .mMetaType     {&GetMetaType< Light >()}
-    };
+    ComponentRegistration< Light >::Register<
+      []( World* world ) -> auto& { return Graphics::From( world )->mLights; } >(
+      {
+        .mName         { "Light" },
+        //sComponentInfo->mNetVars = ComponentLightBits;
+        .mDebugImguiFn { []( Component* c ) { LightDebugImgui( ( Light* )c ); } },
+        //sComponentInfo->mSaveFn = SaveLightComponent;
+        //sComponentInfo->mLoadFn = LoadLightComponent;
+      } );
   }
 
   auto Light::GetLight( dynmc Entity* entity ) -> dynmc Light*
   {
-    return ( Light* )entity->GetComponent( sComponentInfo );
+    return ComponentRegistration< Light >::Get( entity );
   }
 
   auto Light::GetLight( const Entity* entity ) -> const Light*
   {
-    return ( Light* )entity->GetComponent( sComponentInfo );
+    return ComponentRegistration< Light >::Get( entity );
   }
 
   auto Light::GetEntry() const-> const ComponentInfo*
   {
-    return sComponentInfo;
+    return ComponentRegistration< Light >::GetInfo();
   }
 
   auto Light::GetUnitDirection() const-> v3
