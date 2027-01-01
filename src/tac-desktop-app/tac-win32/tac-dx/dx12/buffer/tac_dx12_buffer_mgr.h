@@ -34,9 +34,9 @@ namespace Tac::Render
 
     struct DescriptorBindings
     {
-      Optional< DX12Descriptor > mSRV;
-      Optional< DX12Descriptor > mUAV;
-      Optional< DX12Descriptor > mBindlessSRV;
+      Optional< DX12DescriptorSlot > mSRV;
+      Optional< DX12DescriptorSlot > mUAV;
+      Optional< DX12DescriptorSlot > mBindlessSRV;
     };
 
     struct BindingsParams

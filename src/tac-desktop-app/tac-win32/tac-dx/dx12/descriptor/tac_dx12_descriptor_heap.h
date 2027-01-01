@@ -7,7 +7,7 @@
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/memory/tac_smart_ptr.h"
-#include "tac_dx12_descriptor_heap_allocation.h"
+#include "tac_dx12_descriptor_slot.h"
 
 #include <d3d12.h> // D3D12_DESCRIPTOR_HEAP_TYPE..., ID3D12Device*
 
@@ -21,8 +21,8 @@ namespace Tac::Render
   struct DX12DescriptorSlotAllocator
   {
     void Init( DX12DescriptorHeap*, UINT );
-    auto Allocate( StringView debugName ) -> DX12Descriptor;
-    void Free( DX12Descriptor );
+    auto Allocate( StringView debugName ) -> DX12DescriptorSlot;
+    void Free( DX12DescriptorSlot );
   private:
     int                 mUsedIndexCount {};
     Vector< int >       mFreeIndexes    {};

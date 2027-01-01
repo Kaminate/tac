@@ -23,7 +23,7 @@ namespace Tac::Render
 
   auto PipelineDynamicArray::GetDescriptor(
     IHandle ih,
-    DX12TransitionHelper* transitionHelper ) const -> DX12Descriptor
+    DX12TransitionHelper* transitionHelper ) const -> DX12DescriptorSlot
   {
     DX12Renderer&   renderer   { DX12Renderer::sRenderer };
     DX12TextureMgr* textureMgr { &renderer.mTexMgr };
@@ -114,22 +114,22 @@ namespace Tac::Render
   }
 
   auto PipelineDynamicArray::GetDescriptors(
-    DX12TransitionHelper* transitionHelper ) const -> Span< DX12Descriptor >
+    DX12TransitionHelper* transitionHelper ) const -> Span< DX12DescriptorSlot >
   {
     if( mMaxBoundIndex == -1 )
       return {};
 
     const int nBound{ mMaxBoundIndex + 1 };
     TAC_ASSERT( nBound <= mHandleIndexes.size() );
-    DX12Descriptor* dstBegin{ ( DX12Descriptor* )FrameMemoryAllocate( sizeof( DX12Descriptor ) * nBound ) };
-    DX12Descriptor* dstCur{ dstBegin };
+    DX12DescriptorSlot* dstBegin{ ( DX12DescriptorSlot* )FrameMemoryAllocate( sizeof( DX12DescriptorSlot ) * nBound ) };
+    DX12DescriptorSlot* dstCur{ dstBegin };
 
     const Render::HandleType handleType{ GetPipelineDynamicArrayHandleType( *this ) };
 
     for( const IHandle& iHandle : Span< const IHandle >( mHandleIndexes.begin(), nBound ) )
     {
       TAC_ASSERT( Tac::Render::IsValid( iHandle.GetIndex(), iHandle.GetGen(), handleType ) );
-      const DX12Descriptor descriptor{ GetDescriptor( iHandle, transitionHelper ) };
+      const DX12DescriptorSlot descriptor{ GetDescriptor( iHandle, transitionHelper ) };
       TAC_ASSERT( descriptor.IsValid() );
       *dstCur++ = descriptor;
     }
@@ -167,7 +167,7 @@ namespace Tac::Render
 
     const D3D12_DESCRIPTOR_HEAP_TYPE heapType{ GetHeapType( mProgramBindType ) };
     dynmc DX12TransitionHelper transitionHelper;
-    const Span< DX12Descriptor > srcDescriptors{ GetDescriptors( &transitionHelper ) };
+    const Span< DX12DescriptorSlot > srcDescriptors{ GetDescriptors( &transitionHelper ) };
     transitionHelper.ResourceBarrier( commandList );
     dynmc DX12DescriptorHeap& heap{ renderer.mDescriptorHeapMgr.mGPUHeaps[ heapType ] };
     dynmc DX12DescriptorRegionAllocator* regionAllocator{ heap.GetRegionAllocator() };
@@ -175,7 +175,7 @@ namespace Tac::Render
     DX12DescriptorRegion dstDescriptors { regionAllocator->Alloc( nDescriptors ) };
     for( int iDescriptor{}; iDescriptor < nDescriptors; ++iDescriptor )
     {
-      const DX12Descriptor cpuDescriptor { srcDescriptors[ iDescriptor ] };
+      const DX12DescriptorSlot cpuDescriptor { srcDescriptors[ iDescriptor ] };
       const DX12DescriptorHeap* srcHeap{ cpuDescriptor.mOwner };
       const D3D12_CPU_DESCRIPTOR_HANDLE src{ cpuDescriptor.GetCPUHandle() };
       const D3D12_CPU_DESCRIPTOR_HANDLE dst{ dstDescriptors.GetCPUHandle( iDescriptor ) };

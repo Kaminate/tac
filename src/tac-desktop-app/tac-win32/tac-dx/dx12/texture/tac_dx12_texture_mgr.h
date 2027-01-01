@@ -36,11 +36,11 @@ namespace Tac::Render
     {
       Bindings() = default;
       Bindings( ID3D12Resource*, const CreateTextureParams& );
-      Optional< DX12Descriptor > mRTV;
-      Optional< DX12Descriptor > mDSV;
-      Optional< DX12Descriptor > mSRV;
-      Optional< DX12Descriptor > mUAV;
-      Optional< DX12Descriptor > mBindlessSRV;
+      Optional< DX12DescriptorSlot > mRTV;
+      Optional< DX12DescriptorSlot > mDSV;
+      Optional< DX12DescriptorSlot > mSRV;
+      Optional< DX12DescriptorSlot > mUAV;
+      Optional< DX12DescriptorSlot > mBindlessSRV;
     };
 
     void UploadTextureData( DX12Resource*, UpdateTextureParams, DX12Context*, Errors& );

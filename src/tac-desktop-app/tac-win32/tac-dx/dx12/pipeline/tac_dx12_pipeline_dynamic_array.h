@@ -16,11 +16,11 @@ namespace Tac::Render
   // A new DX12DescriptorRegion is allocated for each draw call
   struct PipelineDynamicArray
   {
-    auto GetDescriptors( DX12TransitionHelper* ) const -> Span< DX12Descriptor >;
+    auto GetDescriptors( DX12TransitionHelper* ) const -> Span< DX12DescriptorSlot >;
     void BindAtIndex( ResourceHandle, int );
     void Commit( CommitParams, UINT rootParameterIndex );
     void CheckType( ResourceHandle );
-    auto GetDescriptor( IHandle, DX12TransitionHelper* ) const -> DX12Descriptor;
+    auto GetDescriptor( IHandle, DX12TransitionHelper* ) const -> DX12DescriptorSlot;
 
     Vector< IHandle >      mHandleIndexes        {};
     D3D12ProgramBindType   mProgramBindType      {};

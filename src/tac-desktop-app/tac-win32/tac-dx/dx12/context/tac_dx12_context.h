@@ -5,7 +5,7 @@
 #include "tac-std-lib/containers/tac_optional.h"
 #include "tac-std-lib/math/tac_vector4.h"
 #include "tac-dx/dx12/tac_dx12_gpu_upload_allocator.h"
-#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_heap_allocation.h"
+#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_slot.h"
 #include "tac-dx/dx12/descriptor/tac_dx12_descriptor_allocator.h"
 #include "tac-dx/dx12/descriptor/tac_dx12_descriptor_cache.h"
 #include "tac-rhi/render3/tac_render_api.h"

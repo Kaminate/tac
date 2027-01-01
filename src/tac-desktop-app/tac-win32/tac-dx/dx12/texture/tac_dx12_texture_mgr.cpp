@@ -407,7 +407,7 @@ namespace Tac::Render
     DX12Texture* texture{ FindTexture( h ) };
     TAC_ASSERT( texture );
 
-    const DX12Descriptor allocation{ heap.GetSlotAllocator()->Allocate( params.mName + " rtcolor " + ToString(idx) ) };
+    const DX12DescriptorSlot allocation{ heap.GetSlotAllocator()->Allocate( params.mName + " rtcolor " + ToString(idx) ) };
     const D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{ allocation.GetCPUHandle() };
 
     ID3D12Resource* pResource{ resource.Get() };
@@ -439,7 +439,7 @@ namespace Tac::Render
     {
       FreeHandle( h );
 
-      Optional< DX12Descriptor > optDescs[]
+      Optional< DX12DescriptorSlot > optDescs[]
       {
         texture->mRTV,
         texture->mDSV,
@@ -448,11 +448,11 @@ namespace Tac::Render
         texture->mBindlessSRV,
       };
 
-      for( const Optional< DX12Descriptor >& optDesc : optDescs )
+      for( const Optional< DX12DescriptorSlot >& optDesc : optDescs )
       {
         if( optDesc.HasValue() )
         {
-          DX12Descriptor desc{ optDesc.GetValue() };
+          DX12DescriptorSlot desc{ optDesc.GetValue() };
           desc.mOwner->GetSlotAllocator()->Free( desc );
         }
       }

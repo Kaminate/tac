@@ -88,9 +88,9 @@ namespace Tac::Render
       TAC_ASSERT( params.mStride );
     }
 
-    Optional< DX12Descriptor > srv{ bindingsParams.mOldBindings.mSRV };
-    Optional< DX12Descriptor > uav{ bindingsParams.mOldBindings.mUAV };
-    Optional< DX12Descriptor > bindlessSRV;
+    Optional< DX12DescriptorSlot > srv{ bindingsParams.mOldBindings.mSRV };
+    Optional< DX12DescriptorSlot > uav{ bindingsParams.mOldBindings.mUAV };
+    Optional< DX12DescriptorSlot > bindlessSRV;
 
     if( binding & Binding::ShaderResource )
     {
@@ -493,7 +493,7 @@ namespace Tac::Render
   {
     if( DX12Buffer* buffer{ FindBuffer( h ) })
     {
-      for( const Optional< DX12Descriptor >& optDesc : { buffer->mSRV, buffer->mUAV, buffer->mBindlessSRV } )
+      for( const Optional< DX12DescriptorSlot >& optDesc : { buffer->mSRV, buffer->mUAV, buffer->mBindlessSRV } )
         if( optDesc.HasValue() )
           optDesc->mOwner->GetSlotAllocator()->Free( optDesc.GetValue() );
 

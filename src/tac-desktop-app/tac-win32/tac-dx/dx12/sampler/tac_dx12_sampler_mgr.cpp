@@ -57,7 +57,7 @@ namespace Tac::Render
       .MinLOD         {},
       .MaxLOD         { D3D12_FLOAT32_MAX },
     };
-    const DX12Descriptor descriptor{ heap.GetSlotAllocator()->Allocate( params.mName ) };
+    const DX12DescriptorSlot descriptor{ heap.GetSlotAllocator()->Allocate( params.mName ) };
     const D3D12_CPU_DESCRIPTOR_HANDLE descriptorHandle { descriptor.GetCPUHandle() };
     const SamplerHandle h{ AllocSamplerHandle() };
     device->CreateSampler( &Desc, descriptorHandle );

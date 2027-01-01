@@ -7,7 +7,7 @@ namespace Tac::Render
   struct DX12DescriptorHeap;
 
   // A single descriptor in a descriptor heap
-  struct DX12Descriptor
+  struct DX12DescriptorSlot
   {
     auto GetCPUHandle() const -> D3D12_CPU_DESCRIPTOR_HANDLE;
     bool IsValid() const;

@@ -7,7 +7,7 @@
 #include "tac-dx/dx12/pipeline/tac_dx12_pipeline_bind_cache.h"
 #include "tac-dx/dx12/descriptor/tac_dx12_descriptor_cache.h"
 #include "tac-dx/dx12/tac_dx12_transition_helper.h"
-#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_heap_allocation.h" // DX12Descriptor
+#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_slot.h" // DX12DescriptorSlot
 
 #include <d3d12.h> // ID3D12PipelineState
 

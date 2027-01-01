@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_heap_allocation.h"
+#include "tac-dx/dx12/descriptor/tac_dx12_descriptor_slot.h"
 #include "tac-dx/dx12/descriptor/tac_dx12_descriptor_allocator.h"
 #include "tac-std-lib/containers/tac_span.h"
 

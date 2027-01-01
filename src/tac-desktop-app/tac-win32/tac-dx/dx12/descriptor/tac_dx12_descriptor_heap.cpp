@@ -235,7 +235,7 @@ namespace Tac::Render
     mDebugNames.resize( numDescriptors );
   }
 
-  auto DX12DescriptorSlotAllocator::Allocate( StringView debugName ) -> DX12Descriptor
+  auto DX12DescriptorSlotAllocator::Allocate( StringView debugName ) -> DX12DescriptorSlot
   {
     TAC_ASSERT( !debugName.empty() && debugName[ 0 ] != ' ' );
     dynmc int i{};
@@ -251,14 +251,14 @@ namespace Tac::Render
     }
 
     mDebugNames[ i ] = debugName;
-    return DX12Descriptor
+    return DX12DescriptorSlot
     {
       .mOwner { mOwner },
       .mIndex { i },
     };
   }
 
-  void DX12DescriptorSlotAllocator::Free( DX12Descriptor allocation )
+  void DX12DescriptorSlotAllocator::Free( DX12DescriptorSlot allocation )
   {
     TAC_ASSERT( allocation.mOwner == mOwner );
     mFreeIndexes.push_back( allocation.mIndex );
