@@ -6,6 +6,7 @@
 #include "tac-std-lib/meta/tac_meta_type.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
+#include "tac-std-lib/containers/tac_fixed_vector.h"
 #include "tac-std-lib/containers/tac_vector.h"
 
 namespace Tac
@@ -39,6 +40,12 @@ namespace Tac
 
   struct MetaCompositeType : public MetaType
   {
+    struct JsonOptions
+    {
+      void Skip( StringView name ) { mSkip.push_back( name ); }
+      FixedVector< StringView, 10 > mSkip {};
+    };
+
     MetaCompositeType() = default;
     auto GetName() const -> const char* override;
     void SetName( const char* );
@@ -53,6 +60,8 @@ namespace Tac
     auto FindMember( StringView ) const -> const MetaMember*;
     void JsonSerialize( Json* json, const void* v ) const override;
     void JsonDeserialize( const Json* json, void* v ) const override;
+    void JsonSerialize( Json* json, const void* v, const JsonOptions& ) const;
+    void JsonDeserialize( const Json* json, void* v, const JsonOptions& ) const;
     bool Equals( const void*, const void* ) const override;
     void Copy( CopyParams ) const override;
 

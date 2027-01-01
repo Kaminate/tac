@@ -1,5 +1,6 @@
 #include "tac_meta_composite.h" // self-inc
 
+#include "tac-std-lib/algorithm/tac_algorithm.h"
 #include "tac-std-lib/dataprocess/tac_json.h"
 #include "tac-std-lib/meta/tac_meta.h"
 #include "tac-std-lib/dataprocess/tac_log.h"
@@ -7,10 +8,12 @@
 namespace Tac
 {
   // Unknown fields are usually left over from a renamed or deleted member
-  static void WarnUnknownFields( const MetaCompositeType* metaType, const Json* json )
+  static void WarnUnknownFields( const MetaCompositeType* metaType,
+                                 const Json* json,
+                                 const MetaCompositeType::JsonOptions& options )
   {
     for( const auto& [ key, _ ] : json->mObjectChildrenMap )
-      if( !metaType->FindMember( key ) )
+      if( !metaType->FindMember( key ) && !Contains( options.mSkip, StringView( key ) ) )
         LogApi::LogMessagePrintLine( String() + metaType->GetName() + ": unknown field \"" + key + "\"",
                                      LogApi::kWarning );
   }
@@ -61,26 +64,36 @@ namespace Tac
     return nullptr;
   }
 
-  void MetaCompositeType::JsonSerialize( Json* json, const void* v ) const
+  void MetaCompositeType::JsonSerialize( Json* json, const void* v ) const { JsonSerialize( json, v, JsonOptions{} ); }
+
+  void MetaCompositeType::JsonSerialize( Json* json, const void* v, const JsonOptions& options ) const
   {
     const int n{ GetMemberCount() };
     for( int i {}; i < n; ++i )
     {
       const MetaMember& member { GetMember( i ) };
+      if( Contains( options.mSkip, member.mName ) )
+        continue;
+
       const void* settingBytes { member.Get( v ) };
       Json& child { json->GetChild( member.mName ) };
       member.mMetaType->JsonSerialize( &child, settingBytes );
     }
   }
 
-  void MetaCompositeType::JsonDeserialize( const Json* json, void* v ) const
+  void MetaCompositeType::JsonDeserialize( const Json* json, void* v ) const { JsonDeserialize( json, v, JsonOptions{} ); }
+
+  void MetaCompositeType::JsonDeserialize( const Json* json, void* v, const JsonOptions& options ) const
   {
-    WarnUnknownFields( this, json );
+    WarnUnknownFields( this, json, options );
 
     const int n{ GetMemberCount() };
     for( int i {}; i < n; ++i )
     {
       const MetaMember& member { GetMember( i ) };
+      if( Contains( options.mSkip, member.mName ) )
+        continue;
+
       if( const Json* child{ json->FindChild( member.mName ) } )
       {
         member.mMetaType->JsonDeserialize( child, member.Get( v ) );
