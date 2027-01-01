@@ -394,6 +394,41 @@ void Tac::FifoQueueUnitTest()
     myQueue.pop();
     TAC_ASSERT( myQueue.empty() );
   }
+
+  // Copy and compare
+  {
+    // Wraps around, so equal queues can have different memory layouts
+    FifoQueue< String > a;
+    for( const char* s : { "x", "y", "1", "2" } )
+      a.push( s );
+    a.pop();
+    a.pop();
+    a.push( "3" );
+    a.push( "4" );
+
+    FifoQueue< String > b( a );
+    TAC_ASSERT( b.size() == 4 );
+    TAC_ASSERT( b.front() == "1" );
+    TAC_ASSERT( b.back() == "4" );
+    TAC_ASSERT( a == b );
+
+    // The copy is independent
+    b.back() = "5";
+    TAC_ASSERT( a != b );
+    TAC_ASSERT( a.back() == "4" );
+
+    b.pop();
+    TAC_ASSERT( a != b );
+
+    b = a;
+    TAC_ASSERT( a == b );
+
+    const FifoQueue< String >& self{ a };
+    a = self;
+    TAC_ASSERT( a == b );
+
+    TAC_ASSERT( FifoQueue< String >() == FifoQueue< String >() );
+  }
 }
 
 namespace

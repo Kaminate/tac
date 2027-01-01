@@ -36,7 +36,7 @@ namespace Tac
     for( int i{}; i < N; ++i )
       if( a[ i ] != b[ i ] )
         return false;
-      return true;
+    return true;
   }
 
 #if 0

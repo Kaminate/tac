@@ -17,7 +17,7 @@ namespace Tac
     FifoQueue( const FifoQueue& v )
     {
       reserve( v.mTCount );
-      for( T& t : v )
+      for( const T& t : v )
         push( t );
     }
 
@@ -158,9 +158,12 @@ namespace Tac
 
     void operator =( const FifoQueue< T >& v )
     {
+      if( this == &v )
+        return;
+
       clear();
       reserve( v.mTCount );
-      for( T& t : v )
+      for( const T& t : v )
         push( t );
     }
 
@@ -180,9 +183,10 @@ namespace Tac
   bool operator == ( const FifoQueue<T>& a, const FifoQueue<T>& b )
   {
     if( a.size() != b.size() ) { return false; }
-    const int n{ a.size() };
-    for( int i{}; i < n; ++i )
-      if( a[i] != b[i] )
+    auto itA{ a.begin() };
+    auto itB{ b.begin() };
+    for( ; itA != a.end(); ++itA, ++itB )
+      if( *itA != *itB )
         return false;
     return true;
   }
