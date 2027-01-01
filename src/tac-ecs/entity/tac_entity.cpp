@@ -120,6 +120,9 @@ namespace Tac
   {
     TAC_ASSERT( !Contains( mChildren, child ) );
     TAC_ASSERT( child->mParent != this );
+    for( const Entity* above{ this }; above; above = above->mParent )
+      TAC_ASSERT( above != child ); // would make a loop
+
     child->Unparent();
     child->mParent = this;
     mChildren.push_back( child );
