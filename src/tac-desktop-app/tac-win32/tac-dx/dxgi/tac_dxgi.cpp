@@ -209,7 +209,9 @@ namespace Tac::Render
     // We will handle alt-enter ourselves
     TAC_DXGI_CALL_RET( sImpl.mFactory->MakeWindowAssociation( info.mHwnd, DXGI_MWA_NO_ALT_ENTER ) );
 
-    return swapChain1.QueryInterface< IDXGISwapChain4 >();
+    PCom< IDXGISwapChain4 > swapChain4;
+    TAC_DXGI_CALL_RET( swapChain1.QueryInterface( swapChain4 ) );
+    return swapChain4;
   }
 
   // -----------------------------------------------------------------------------------------------
