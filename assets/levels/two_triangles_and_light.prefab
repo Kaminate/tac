@@ -3,108 +3,129 @@
   "mChildren":
   [
     {
-      "Model":
-      {
-        "mModelIndex": -1,
-        "mModelPath": "assets/editor/single_triangle.obj"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Model":
+        {
+          "mModelIndex": -1,
+          "mModelPath": "assets/editor/single_triangle.obj"
+        }
       },
-      "mName": "front tri( single_triangle.obj )",
-      "mPosition":
+      "mName": "front tri( single_triangle.obj )\u0013",
+      "mRelativeSpace":
       {
-        "x": 0,
-        "y": 0,
-        "z": -16.767683
-      },
-      "mScale":
-      {
-        "x": 10,
-        "y": 10,
-        "z": 10
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": -16.767683
+        },
+        "mScale":
+        {
+          "x": 10,
+          "y": 10,
+          "z": 10
+        }
       }
     },
     {
-      "Light":
-      {
-        "mFarPlaneOverride": 200,
-        "mNearPlaneOverride": 1,
-        "mOverrideClipPlanes": true,
-        "mShadowResolution": 512,
-        "mSpotHalfFOVRadians": 0.500000,
-        "mType": "kSpot"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 1.570000,
-        "z": 0
+        "Light":
+        {
+          "mFarPlaneOverride": 200,
+          "mNearPlaneOverride": 1,
+          "mOverrideClipPlanes": true,
+          "mShadowResolution": 512,
+          "mSpotHalfFOVRadians": 0.500000,
+          "mType": "kSpot"
+        }
       },
-      "mName": "light",
-      "mPosition":
+      "mName": "light\r",
+      "mRelativeSpace":
       {
-        "x": 100,
-        "y": 7,
-        "z": 5
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 1.570000,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 100,
+          "y": 7,
+          "z": 5
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       }
     },
     {
-      "Model":
-      {
-        "mModelIndex": 1,
-        "mModelPath": "assets/editor/test_ears.glb"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 1.570000,
-        "z": 0
+        "Model":
+        {
+          "mModelIndex": 1,
+          "mModelPath": "assets/editor/test_ears.glb"
+        }
       },
-      "mName": "back tri ( test_ears.glb )",
-      "mPosition":
+      "mName": "back tri ( test_ears.glb )\u0013",
+      "mRelativeSpace":
       {
-        "x": -53.815483,
-        "y": 0,
-        "z": -15.930829
-      },
-      "mScale":
-      {
-        "x": 21.300001,
-        "y": 21.300001,
-        "z": 21.300001
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 1.570000,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": -53.815483,
+          "y": 0,
+          "z": -15.930829
+        },
+        "mScale":
+        {
+          "x": 21.300001,
+          "y": 21.300001,
+          "z": 21.300001
+        }
       }
     }
   ],
-  "mEulerRads":
-  {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
   "mName": "root",
-  "mPosition":
+  "mRelativeSpace":
   {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
-  "mScale":
-  {
-    "x": 1,
-    "y": 1,
-    "z": 1
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mPosition":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mScale":
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
   }
 }

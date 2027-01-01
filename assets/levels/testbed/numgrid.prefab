@@ -3,934 +3,991 @@
   "mChildren":
   [
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.469,
-          "y": 0.298,
-          "z": 0.499
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.469,
+            "y": 0.298,
+            "z": 0.499
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 11.5,
-        "y": 0.5,
-        "z": -5.855
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 11.5,
+          "y": 0.5,
+          "z": -5.855
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.317,
-          "y": -0.002,
-          "z": 0.194
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.317,
+            "y": -0.002,
+            "z": 0.194
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (1)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 21.665,
-        "y": 0.5,
-        "z": -6.69
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 21.665,
+          "y": 0.5,
+          "z": -6.69
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.499,
-          "y": 0.256,
-          "z": 0.456
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.499,
+            "y": 0.256,
+            "z": 0.456
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (2)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 5.908,
-        "y": 0.5,
-        "z": -10.6
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 5.908,
+          "y": 0.5,
+          "z": -10.6
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.483,
-          "y": 0.293,
-          "z": 0.495
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.483,
+            "y": 0.293,
+            "z": 0.495
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (3)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 15.564,
-        "y": 0.5,
-        "z": -3.953
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 15.564,
+          "y": 0.5,
+          "z": -3.953
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "NumGrid":
-      {
-        "mAsset": "",
-        "mData":
-        [
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          0,
-          0,
-          0,
-          0,
-          2,
-          2
-        ],
-        "mHeight": 20,
-        "mImages":
-        [
-          "assets/editor/numgrid/0.png",
-          "assets/editor/numgrid/1.png",
-          "assets/editor/numgrid/2.png"
-        ],
-        "mWidth": 16
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "NumGrid":
+        {
+          "mAsset": "",
+          "mData":
+          [
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2
+          ],
+          "mHeight": 20,
+          "mImages":
+          [
+            "assets/editor/numgrid/0.png",
+            "assets/editor/numgrid/1.png",
+            "assets/editor/numgrid/2.png"
+          ],
+          "mWidth": 16
+        }
       },
       "mName": "Entity",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "mScale":
-      {
-        "x": 2.838,
-        "y": 2.838,
-        "z": 2.838
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mScale":
+        {
+          "x": 2.838,
+          "y": 2.838,
+          "z": 2.838
+        }
       },
       "mStatic": false
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.471,
-          "y": 0.299,
-          "z": 0.499
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.471,
+            "y": 0.299,
+            "z": 0.499
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (4)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 30.5,
-        "y": 0.5,
-        "z": -52.5
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 30.5,
+          "y": 0.5,
+          "z": -52.5
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.318,
-          "y": -0.002,
-          "z": 0.197
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.318,
+            "y": -0.002,
+            "z": 0.197
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (5)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 37.5,
-        "y": 0.5,
-        "z": -48.5
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 37.5,
+          "y": 0.5,
+          "z": -48.5
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.499,
-          "y": 0.257,
-          "z": 0.457
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.499,
+            "y": 0.257,
+            "z": 0.457
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (6)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 31.5,
-        "y": 0.5,
-        "z": -44.5
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 31.5,
+          "y": 0.5,
+          "z": -44.5
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     },
     {
-      "Material":
-      {
-        "mColor":
-        {
-          "w": 1,
-          "x": 0.483,
-          "y": 0.295,
-          "z": 0.495
-        },
-        "mEmissive":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mIsGlTF_PBR_MetallicRoughness": true,
-        "mIsGlTF_PBR_SpecularGlossiness": false,
-        "mPBR_Factor_Diffuse":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mPBR_Factor_Glossiness": 0,
-        "mPBR_Factor_Metallic": 0,
-        "mPBR_Factor_Roughness": 1,
-        "mPBR_Factor_Specular":
-        {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "mRenderEnabled": true,
-        "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
-        "mTextureDiffuse": "",
-        "mTextureGlossiness": "",
-        "mTextureMetallic": "",
-        "mTextureRoughness": "",
-        "mTextureSpecular": ""
-      },
-      "Model":
-      {
-        "mIsStatic": false,
-        "mModelIndex": 0,
-        "mModelPath": "assets/essential/models/box/Box.gltf"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Material":
+        {
+          "mColor":
+          {
+            "w": 1,
+            "x": 0.483,
+            "y": 0.295,
+            "z": 0.495
+          },
+          "mEmissive":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mIsGlTF_PBR_MetallicRoughness": true,
+          "mIsGlTF_PBR_SpecularGlossiness": false,
+          "mPBR_Factor_Diffuse":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mPBR_Factor_Glossiness": 0,
+          "mPBR_Factor_Metallic": 0,
+          "mPBR_Factor_Roughness": 1,
+          "mPBR_Factor_Specular":
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "mRenderEnabled": true,
+          "mShaderGraph": "assets/shader-graphs/gltf_pbr.tac.sg",
+          "mTextureDiffuse": "",
+          "mTextureGlossiness": "",
+          "mTextureMetallic": "",
+          "mTextureRoughness": "",
+          "mTextureSpecular": ""
+        },
+        "Model":
+        {
+          "mIsStatic": false,
+          "mModelIndex": 0,
+          "mModelPath": "assets/essential/models/box/Box.gltf"
+        }
       },
       "mName": "Cube (7)",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 35.5,
-        "y": 0.5,
-        "z": -45.5
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 35.5,
+          "y": 0.5,
+          "z": -45.5
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
       "mStatic": true
     }
   ],
-  "mEulerRads":
+  "mName": "parent\r",
+  "mRelativeSpace":
   {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
-  "mName": "parent",
-  "mPosition":
-  {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
-  "mScale":
-  {
-    "x": 1,
-    "y": 1,
-    "z": 1
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mPosition":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mScale":
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
   },
   "mStatic": false
 }

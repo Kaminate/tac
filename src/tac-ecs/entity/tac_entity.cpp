@@ -5,33 +5,30 @@
 #include "tac-ecs/world/tac_world.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h"
 #include "tac-std-lib/dataprocess/tac_json.h"
+#include "tac-std-lib/dataprocess/tac_log.h"
+#include "tac-std-lib/math/tac_math_meta.h"
+#include "tac-std-lib/meta/tac_meta_composite.h"
+#include "tac-std-lib/string/tac_string_meta.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {
-  static auto Vector3FromJson( const Json& json ) -> v3
-  {
-    const auto GetNumber{ [ & ]( const StringView key ) -> float
-    {
-      const Json* child{ json.FindChild( key ) };
-      return child ? ( float )child->mNumber : 0;
-    } };
-    return { GetNumber( "x" ), GetNumber( "y" ), GetNumber( "z" ) };
-  }
+  TAC_META_REGISTER_COMPOSITE_BEGIN( RelativeSpace );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mPosition );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mEulerRads );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mScale );
+  TAC_META_REGISTER_COMPOSITE_END( RelativeSpace );
 
-  static auto Vector3ToJson( v3 v ) -> Json
-  {
-    Json json;
-    json.GetChild( "x" ).SetNumber( v.x );
-    json.GetChild( "y" ).SetNumber( v.y );
-    json.GetChild( "z" ).SetNumber( v.z );
-    return json;
-  }
-}
+  TAC_META_REGISTER_COMPOSITE_BEGIN( Entity );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mEntityUUID );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mName );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mActive );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mStatic );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mInheritParentScale );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mRelativeSpace );
+  TAC_META_REGISTER_COMPOSITE_END( Entity );
 
-namespace Tac
-{
   // -----------------------------------------------------------------------------------------------
 
   Entity::~Entity()
@@ -153,35 +150,35 @@ namespace Tac
     // todo: relative positioning
   }
 
+  static auto GetEntityMeta( const Entity& entity ) -> const MetaCompositeType&
+  {
+    return ( const MetaCompositeType& )GetMetaType( entity );
+  }
+
+  // Members that Entity::Save and Entity::Load don't leave to the meta
+  static auto GetEntityJsonOptions() -> MetaCompositeType::JsonOptions
+  {
+    MetaCompositeType::JsonOptions options;
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mEntityUUID ) ); // Runtime only, never saved
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mComponents ) ); // Handled by hand
+    options.Skip( TAC_TYPESAFE_STRINGIFY_MEMBER( Entity, mChildren ) );   // Handled by hand
+    return options;
+  }
+
   Json Entity::Save()
   {
-    Entity* entity { this };
-
     Json entityJson;
-    entityJson[ "mPosition" ] = Vector3ToJson( entity->mRelativeSpace.mPosition );
-    entityJson[ "mScale" ] = Vector3ToJson( entity->mRelativeSpace.mScale );
-    entityJson[ "mName" ].SetString( entity->mName );
-    entityJson[ "mEulerRads" ] = Vector3ToJson( entity->mRelativeSpace.mEulerRads );
-    entityJson[ "mActive" ].SetBool( entity->mActive );
-    entityJson[ "mStatic" ].SetBool( entity->mStatic );
-    // mEntityUUID is not saved, it is runtime only.
+    GetEntityMeta( *this ).JsonSerialize( &entityJson, this, GetEntityJsonOptions() );
 
-    for( Component* component : entity->mComponents )
+    for( const Component* component : mComponents )
     {
       const ComponentInfo* entry { component->GetEntry() };
-
-      Json componentJson;
+      Json& componentJson { entityJson[ "mComponents" ][ entry->mName ] };
       entry->mMetaType->JsonSerialize( &componentJson, component );
-
-      entityJson[ StringView( entry->mName ) ] = move( componentJson );
     }
 
-    if( !entity->mChildren.empty() )
-    {
-      Json& childrenJson { entityJson[ "mChildren" ] };
-      for( Entity* childEntity : entity->mChildren )
-        childrenJson.AddChild( childEntity->Save() );
-    }
+    for( Entity* childEntity : mChildren )
+      entityJson[ "mChildren" ].AddChild( childEntity->Save() );
 
     return entityJson;
   }
@@ -191,44 +188,30 @@ namespace Tac
     TAC_ASSERT_MSG( mEntityUUID != NullEntityUUID,
                     "This entity has not been spawned, and is therefore missing an ID" );
 
-    // If any of these are null, should that be an error?
-    const Json* jsonPos { prefabJson.FindChild( "mPosition" ) };
-    const Json* jsonScale { prefabJson.FindChild( "mScale" ) };
-    const Json* jsonEuler { prefabJson.FindChild( "mEulerRads" ) };
-    const Json* jsonName { prefabJson.FindChild( "mName" ) };
-    const Json* jsonActive { prefabJson.FindChild( "mActive" ) };
-    const Json* jsonStatic { prefabJson.FindChild( "mStatic" ) };
+    GetEntityMeta( *this ).JsonDeserialize( &prefabJson, this, GetEntityJsonOptions() );
 
-    Entity* entity { this };
-    entity->mRelativeSpace.mPosition = jsonPos ? Vector3FromJson( *jsonPos ) : entity->mRelativeSpace.mPosition;
-    entity->mRelativeSpace.mScale = jsonScale ? Vector3FromJson( *jsonScale ) : entity->mRelativeSpace.mScale;
-    entity->mRelativeSpace.mEulerRads = jsonEuler ? Vector3FromJson( *jsonEuler ) : entity->mRelativeSpace.mEulerRads;
-    entity->mName = jsonName ? jsonName->mString : entity->mName;
-    entity->mActive = jsonActive ? jsonActive->mBoolean : entity->mActive;
-    entity->mStatic = jsonStatic ? jsonStatic->mBoolean : entity->mStatic;
-
-    // I think these should have its own mComponents json node
-    // ^ 2025-11-11 totally agree, it's gross as it is.
-    //              You'd have to change all the .prefab files though
-    for( auto& [key, componentJson] : prefabJson.mObjectChildrenMap )
+    if( const Json* componentsJson{ prefabJson.FindChild( "mComponents" ) } )
     {
-      if( ComponentInfo * componentInfo{ ComponentInfo::Find( key.c_str() ) } )
+      for( const auto& [ key, componentJson ] : componentsJson->mObjectChildrenMap )
       {
-        Component* component{ entity->AddNewComponent( componentInfo ) };
-        componentInfo->mMetaType->JsonDeserialize( componentJson, component );
+        if( const ComponentInfo* componentInfo{ ComponentInfo::Find( key.c_str() ) } )
+        {
+          Component* component{ AddNewComponent( componentInfo ) };
+          componentInfo->mMetaType->JsonDeserialize( componentJson, component );
+        }
+        else
+          LogApi::LogMessagePrintLine( String() + "Entity: unknown component \"" + key + "\"",
+                                       LogApi::kWarning );
       }
     }
 
-
-    if( auto childrenJson{ prefabJson.mObjectChildrenMap.Find( "mChildren" ) };
-        childrenJson != prefabJson.mObjectChildrenMap.end() )
+    if( const Json* childrenJson{ prefabJson.FindChild( "mChildren" ) } )
     {
-      for( auto& [_, arrayElements] { ( *childrenJson ) };
-           Json* childJson : arrayElements->mArrayElements )
+      for( const Json* childJson : childrenJson->mArrayElements )
       {
         Entity* childEntity { mWorld->SpawnEntity( uuidCounter.AllocateNewUUID() ) };
         childEntity->Load( uuidCounter, *childJson );
-        entity->AddChild( childEntity );
+        AddChild( childEntity );
       }
     }
   }

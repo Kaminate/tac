@@ -1,81 +1,96 @@
 {
-  "mPosition":
-  {
-    "x": 0,
-    "y": 1,
-    "z": 0
-  },
-  "mName": "two_tri_radio.glb",
-  "mScale":
-  {
-    "x": 1,
-    "y": 1,
-    "z": 1
-  },
-  "mEulerRads":
-  {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
+  "mActive": true,
   "mChildren":
   [
     {
-      "mPosition":
+      "mActive": true,
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Model":
+        {
+          "mModelIndex": 0,
+          "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
+        },
+        "Material": null
       },
       "mName": "light obj",
-      "mScale":
+      "mRelativeSpace":
       {
-        "x": 1,
-        "y": 1,
-        "z": 1
-      },
-      "mEulerRads":
-      {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "Model":
-      {
-        "mModelIndex": 0,
-        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
-      },
-      "Material": null,
-      "mActive": true
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
     },
     {
-      "mPosition":
+      "mActive": true,
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
+        "Model":
+        {
+          "mModelIndex": 1,
+          "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
+        },
+        "Material": null
       },
       "mName": "ground obj",
-      "mScale":
+      "mRelativeSpace":
       {
-        "x": 1,
-        "y": 1,
-        "z": 1
-      },
-      "mEulerRads":
-      {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "Model":
-      {
-        "mModelIndex": 1,
-        "mModelPath": "assets/radiosity-tests/two-tris/two_tri_radio.glb"
-      },
-      "Material": null,
-      "mActive": true
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
     }
   ],
-  "mActive": true
+  "mName": "two_tri_radio.glb",
+  "mRelativeSpace":
+  {
+    "mPosition":
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "mScale":
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
 }

@@ -3,50 +3,59 @@
   "mChildren":
   [
     {
-      "Model":
-      {
-        "mModelIndex": 0,
-        "mModelPath": "assets/editor/test_ears.glb"
-      },
       "mActive": true,
-      "mEulerRads":
+      "mComponents":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0.305278
+        "Model":
+        {
+          "mModelIndex": 0,
+          "mModelPath": "assets/editor/test_ears.glb"
+        }
       },
       "mName": "tilted guy",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0.305278
+        },
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       }
     }
   ],
-  "mEulerRads":
-  {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
   "mName": "ears",
-  "mPosition":
+  "mRelativeSpace":
   {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
-  "mScale":
-  {
-    "x": 1,
-    "y": 1,
-    "z": 1
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mPosition":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mScale":
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
   }
 }

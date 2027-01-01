@@ -1,27 +1,33 @@
 {
-  "Model":
-  {
-    "mModelIndex": 0,
-    "mModelPath": "assets/editor/single_triangle.obj"
-  },
   "mActive": true,
-  "mEulerRads":
+  "mComponents":
   {
-    "x": 0,
-    "y": 0,
-    "z": 0
+    "Model":
+    {
+      "mModelIndex": 0,
+      "mModelPath": "assets/editor/single_triangle.obj"
+    }
   },
   "mName": "single triangle",
-  "mPosition":
+  "mRelativeSpace":
   {
-    "x": 2.510375,
-    "y": 0,
-    "z": -4.618429
-  },
-  "mScale":
-  {
-    "x": 6.700000,
-    "y": 6.700000,
-    "z": 6.700000
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mPosition":
+    {
+      "x": 2.510375,
+      "y": 0,
+      "z": -4.618429
+    },
+    "mScale":
+    {
+      "x": 6.700000,
+      "y": 6.700000,
+      "z": 6.700000
+    }
   }
 }

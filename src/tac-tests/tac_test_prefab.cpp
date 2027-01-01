@@ -47,7 +47,23 @@ void Tac::PrefabUnitTest()
 
     World world;
     EntityUUIDCounter uuidCounter;
-    world.SpawnEntity( uuidCounter.AllocateNewUUID() )->Load( uuidCounter, json );
+    Entity* entity{ world.SpawnEntity( uuidCounter.AllocateNewUUID() ) };
+    entity->Load( uuidCounter, json );
+
+    // Saving and reloading doesn't change anything
+    const Json saved{ entity->Save() };
+    Entity* reloaded{ world.SpawnEntity( uuidCounter.AllocateNewUUID() ) };
+    reloaded->Load( uuidCounter, saved );
+    TAC_ASSERT_MSG( saved.Stringify() == reloaded->Save().Stringify(), path );
+
+    // The uuid is assigned when spawning. It isn't saved, and a stale one in the file isn't loaded
+    TAC_ASSERT( !saved.FindChild( "mEntityUUID" ) );
+    Json stale{ saved };
+    stale[ "mEntityUUID" ].SetNumber( 12345 );
+    Entity* staleEntity{ world.SpawnEntity( uuidCounter.AllocateNewUUID() ) };
+    const EntityUUID spawnedUUID{ staleEntity->mEntityUUID };
+    staleEntity->Load( uuidCounter, stale );
+    TAC_ASSERT( staleEntity->mEntityUUID == spawnedUUID );
 
     if( !sWarnings.empty() )
       failures += path + "\n" + sWarnings;

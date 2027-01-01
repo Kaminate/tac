@@ -5,70 +5,82 @@
       "mChildren":
       [
         {
-          "Model":
+          "mComponents":
           {
-            "mModelIndex": 1,
-            "mModelPath": "assets/editor/pandoras_cornell_box.glb"
-          },
-          "mEulerRads":
-          {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "Model":
+            {
+              "mModelIndex": 1,
+              "mModelPath": "assets/editor/pandoras_cornell_box.glb"
+            }
           },
           "mName": "wall_right",
-          "mPosition":
+          "mRelativeSpace":
           {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "mScale":
-          {
-            "x": 1,
-            "y": 1,
-            "z": 1
+            "mEulerRads":
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "mPosition":
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "mScale":
+            {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
           }
         }
       ],
-      "mEulerRads":
-      {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
       "mName": "pandoras_cornell_box.glb",
-      "mPosition":
+      "mRelativeSpace":
       {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "mScale":
-      {
-        "x": 1,
-        "y": 1,
-        "z": 1
+        "mEulerRads":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mPosition":
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mScale":
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       }
     }
   ],
-  "mEulerRads":
-  {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
   "mName": "cornell scene",
-  "mPosition":
+  "mRelativeSpace":
   {
-    "x": 0,
-    "y": 0,
-    "z": 0
-  },
-  "mScale":
-  {
-    "x": 1,
-    "y": 1,
-    "z": 1
+    "mEulerRads":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mPosition":
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "mScale":
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
   }
 }
