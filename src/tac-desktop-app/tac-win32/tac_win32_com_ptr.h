@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tac-std-lib/error/tac_assert.h"
-#include "tac-std-lib/preprocess/tac_preprocessor.h" // Tac::move
+#include "tac-std-lib/preprocess/tac_preprocessor.h" // dynmc, Tac::move
 
 #include <unknwn.h> // IUnknown
 #include <guiddef.h>
@@ -25,7 +25,7 @@ namespace Tac
 
     PCom( PCom&& other ) noexcept
     {
-      swap( ( PCom&& )other );
+      swap( other );
     }
 
     ~PCom()
@@ -42,7 +42,7 @@ namespace Tac
     auto Get() dynmc -> dynmc T*     { return mT; }
     auto Get() const -> dynmc T*     { return mT; }
 
-    void swap( PCom&& other )
+    void swap( PCom& other )
     {
       T* t{ mT };
       mT = other.mT;
@@ -52,7 +52,7 @@ namespace Tac
     // Query Interface
 
     template< typename U >
-    auto QueryInterface() -> PCom< U >
+    auto QueryInterface() const -> PCom< U >
     {
       PCom< U > u;
       QueryInterface( u );
@@ -60,7 +60,7 @@ namespace Tac
     }
 
     template< typename U >
-    void QueryInterface( PCom<U>& u )
+    void QueryInterface( PCom<U>& u ) const
     {
       // If the call to QueryInterface is successful, IUnknown::AddRef is automatically
       // called on the COM object. Otherwise, the pointed address is set to nullptr
@@ -93,12 +93,13 @@ namespace Tac
     {
       // AddRef the new before releasing the old, in case they are the same object
       PCom copy( other );
-      swap( Tac::move( copy ) );
+      swap( copy );
     }
 
     void operator = ( PCom&& other ) noexcept
     {
-      swap( Tac::move( other ) );
+      PCom tmp( Tac::move( other ) );
+      swap( tmp ); // Release the old one now
     }
 
 
