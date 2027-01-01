@@ -6,6 +6,15 @@
 
 namespace Tac
 {
+  // Unknown fields are usually left over from a renamed or deleted member
+  static void WarnUnknownFields( const MetaCompositeType* metaType, const Json* json )
+  {
+    for( const auto& [ key, _ ] : json->mObjectChildrenMap )
+      if( !metaType->FindMember( key ) )
+        LogApi::LogMessagePrintLine( String() + metaType->GetName() + ": unknown field \"" + key + "\"",
+                                     LogApi::kWarning );
+  }
+
   void MetaCompositeType::SetName( const char* name )    { mName = name; }
   void MetaCompositeType::SetSize( int size )            { mSize = size; }
   void MetaCompositeType::AddMetaMember( MetaMember m )  { mMetaVars.push_back( m ); }
@@ -44,6 +53,14 @@ namespace Tac
 
   auto MetaCompositeType::GetMemberCount() const -> int { return mMetaVars.size(); }
 
+  auto MetaCompositeType::FindMember( const StringView name ) const -> const MetaMember*
+  {
+    for( const MetaMember& member : mMetaVars )
+      if( member.mName == name )
+        return &member;
+    return nullptr;
+  }
+
   void MetaCompositeType::JsonSerialize( Json* json, const void* v ) const
   {
     const int n{ GetMemberCount() };
@@ -58,6 +75,8 @@ namespace Tac
 
   void MetaCompositeType::JsonDeserialize( const Json* json, void* v ) const
   {
+    WarnUnknownFields( this, json );
+
     const int n{ GetMemberCount() };
     for( int i {}; i < n; ++i )
     {

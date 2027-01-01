@@ -50,6 +50,7 @@ namespace Tac
     void Cast( CastParams ) const override;
     auto GetMember( int ) const -> const MetaMember&;
     auto GetMemberCount() const -> int;
+    auto FindMember( StringView ) const -> const MetaMember*;
     void JsonSerialize( Json* json, const void* v ) const override;
     void JsonDeserialize( const Json* json, void* v ) const override;
     bool Equals( const void*, const void* ) const override;
