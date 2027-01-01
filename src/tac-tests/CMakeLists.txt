@@ -1,6 +1,7 @@
 add_executable( TacTests
   tac_tests.h
   tac_tests_main.cpp
+  tac_test_components.cpp
   tac_test_containers.cpp
   tac_test_math.cpp
   tac_test_mesh.cpp

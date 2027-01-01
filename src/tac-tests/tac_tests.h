@@ -41,6 +41,10 @@ namespace Tac
   // tac_test_prefab.cpp
   void PrefabUnitTest();
 
+  // tac_test_components.cpp
+  void ComponentJsonUnitTest();
+  void EntityDiffUnitTest();
+
   // tac_test_scene_bvh.cpp
   void SceneBVHUnitTest();
 }

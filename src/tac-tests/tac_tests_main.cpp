@@ -40,6 +40,8 @@ namespace Tac
     { "TestWavefrontObj",  WavefrontObjUnitTest },
     { "TestMesh",          MeshUnitTest },
     { "TestPrefab",        PrefabUnitTest },
+    { "TestComponentJson", ComponentJsonUnitTest },
+    { "TestEntityDiff",    EntityDiffUnitTest },
   };
 
   static const TestCase* sCurTest       {};
