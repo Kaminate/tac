@@ -438,8 +438,8 @@ namespace Tac
       const HRESULT rootSigHR{
                            D3D12SerializeVersionedRootSignature(
                            &desc,
-                           blob.CreateAddress(),
-                           blobErr.CreateAddress() ) };
+                           blob.ppt(),
+                           blobErr.ppt() ) };
 
       TAC_RAISE_ERROR_IF(
         FAILED( rootSigHR ),

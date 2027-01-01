@@ -61,7 +61,7 @@ namespace Tac
       return {};
     TAC_RAISE_ERROR_IF_RETURN( FAILED( showResult ), "Failed to show dialog" );
     PCom< IShellItem > pItem;
-    TAC_HR_CALL_RET( mDialog->GetResult( pItem.CreateAddress() ) );
+    TAC_HR_CALL_RET( mDialog->GetResult( pItem.ppt() ) );
     PWSTR pszFilePath{};
     TAC_HR_CALL_RET( pItem->GetDisplayName( SIGDN_FILESYSPATH, &pszFilePath ) );
     TAC_ON_DESTRUCT( CoTaskMemFree( pszFilePath ) );

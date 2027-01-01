@@ -241,7 +241,7 @@ namespace Tac
 
     PCom< IDirectInputDevice8 > joystick;
     HRESULT hr{ mDirectInput->CreateDevice( pdidInstance->guidInstance,
-                                            joystick.CreateAddress(),
+                                            joystick.ppt(),
                                             nullptr ) };
     TAC_ASSERT( SUCCEEDED( hr ) ); // ???
     controller = TAC_NEW DirectInputPerController;

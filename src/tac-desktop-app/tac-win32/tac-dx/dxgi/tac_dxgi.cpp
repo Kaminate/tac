@@ -138,7 +138,7 @@ namespace Tac::Render
     for( ;; )
     {
       PCom< IDXGIAdapter1 > currAdapter;
-      if( S_OK != factory->EnumAdapters1( iAdapter++, currAdapter.CreateAddress() ) )
+      if( S_OK != factory->EnumAdapters1( iAdapter++, currAdapter.ppt() ) )
           break;
 
       DXGI_ADAPTER_DESC1 desc{};
@@ -194,7 +194,7 @@ namespace Tac::Render
                                               &scd1,
                                               &scfsd,
                                               nullptr,
-                                              swapChain1.CreateAddress() ) };
+                                              swapChain1.ppt() ) };
     if( FAILED( createSwapChainHR ) )
     {
       const DWORD dwError{ ( DWORD )HRESULT_CODE( createSwapChainHR ) }; // ???

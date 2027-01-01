@@ -134,7 +134,7 @@ namespace Tac::Render
     PCom< IDxcBlobUtf8> pName8;
     TAC_ASSERT( SUCCEEDED( pUtils->GetBlobAsUtf8(
       ( IDxcBlob* )blob16,
-      pName8.CreateAddress() ) ) );
+      pName8.ppt() ) ) );
     return { pName8->GetStringPointer(), ( int )pName8->GetStringLength() };
   }
 
@@ -148,7 +148,7 @@ namespace Tac::Render
       return;
 
     PCom< IDxcVersionInfo > verInfo;
-    if( S_OK != pdbUtils->GetVersionInfo( verInfo.CreateAddress() ) )
+    if( S_OK != pdbUtils->GetVersionInfo( verInfo.ppt() ) )
       return;
 
     UINT32 commitCount{};
@@ -309,7 +309,7 @@ namespace Tac::Render
     TAC_DX12_CALL( pResults->GetOutput( DXC_OUT_PDB,
                        pPDB.iid(),
                        pPDB.ppv(),
-                       pPDBName.CreateAddress() ) );
+                       pPDBName.ppt() ) );
     TAC_RAISE_ERROR_IF( !pShader, "No shader pdb" );
     const String pdbName { GetBlob16AsUTF8( pPDBName.Get(), pUtils ) };
     const UTF8Path pdbPath { outputDir / pdbName };
@@ -445,7 +445,7 @@ namespace Tac::Render
                        DXC_OUT_OBJECT,
                        pShader.iid(),
                        pShader.ppv(),
-                       pShaderName.CreateAddress() ) );
+                       pShaderName.ppt() ) );
     TAC_RAISE_ERROR_IF_RETURN( !pShader, "No shader dxil" );
     if( !input.mOutputDir.empty() )
     {

@@ -218,8 +218,8 @@ namespace Tac::Render
 
     const HRESULT serializeHr{
       D3D12SerializeVersionedRootSignature( &desc,
-                                            blob.CreateAddress(),
-                                            blobErr.CreateAddress() ) };
+                                            blob.ppt(),
+                                            blobErr.ppt() ) };
 
     TAC_RAISE_ERROR_IF_RETURN(
       FAILED( serializeHr ),

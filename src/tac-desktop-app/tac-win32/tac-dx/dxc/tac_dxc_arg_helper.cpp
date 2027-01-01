@@ -29,7 +29,7 @@ namespace Tac::Render
       0,
       nullptr,
       0,
-      mArgs.CreateAddress() ) };
+      mArgs.ppt() ) };
     TAC_ASSERT( SUCCEEDED(hr) );
 
 

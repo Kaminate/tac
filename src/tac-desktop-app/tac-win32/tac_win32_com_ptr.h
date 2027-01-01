@@ -42,10 +42,10 @@ namespace Tac
 
     // IID_PPV_ARGS == iid(), ppv()
     auto iid() -> REFIID          { return __uuidof( *mT ); }
-    auto ppv() -> void**          { return ( void** )CreateAddress(); }
+    auto ppv() -> void**          { return ( void** )ppt(); }
+    auto ppt() -> T**             { TAC_ASSERT_MSG( !mT, "Overwriting pointer without releasing!" ); return &mT; }
 
     // Member functions
-    auto CreateAddress() -> T**      { TAC_ASSERT_MSG( !mT, "Overwriting pointer without releasing!" ); return &mT; }
     auto Get() const -> dynmc T*     { return mT; }
 
     void swap( PCom& other )
