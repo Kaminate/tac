@@ -32,7 +32,7 @@ namespace Tac
       return n ? mValStrs[ 0 ] : "";
     }
 
-    void Cast( MetaType::CastParams castParams ) const override                                       
+    void Cast( MetaType::CastParams ) const override                                       
     {
       TAC_ASSERT_INVALID_CODE_PATH;
     }
