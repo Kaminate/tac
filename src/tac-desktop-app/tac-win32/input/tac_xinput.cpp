@@ -207,10 +207,12 @@ namespace Tac
       if( hr == S_OK )
       {
         directInputPerController->mJoystate = js;
+        controller->mControllerStateCurr = ToControllerState( js );
       }
       else if( hr == E_PENDING )
       {
         // dont assign js while pending
+        TAC_NO_OP;
       }
       else if( hr == DIERR_INPUTLOST )
       {
@@ -218,7 +220,6 @@ namespace Tac
 
         TAC_DELETE controller;
         mControllers[ iController ] = nullptr;
-        controller = nullptr;
       }
       else
       {
@@ -227,9 +228,6 @@ namespace Tac
         TAC_ASSERT( hr != DIERR_NOTINITIALIZED );
         TAC_ASSERT_INVALID_CODE_PATH;
       }
-
-      if( controller )
-        controller->mControllerStateCurr = ToControllerState( js );
     }
   }
 
