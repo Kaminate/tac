@@ -445,53 +445,87 @@ namespace Tac::Render
     TAC_ASSERT( !paramSpan.empty() );
     TAC_ASSERT( h.IsValid() );
     DX12Buffer& buffer{ mBuffers[ h.GetIndex() ] };
-    //ID3D12Resource* resource{ buffer.mResource.Get() };
-
-    if( buffer.mCreateParams.mUsage == Usage::Default )
+    switch( const Usage usage{ buffer.mCreateParams.mUsage } )
     {
-      TAC_ASSERT( !buffer.mMappedCPUAddr );
-      TAC_DX12_CALL( buffer.mResource->Map( 0, nullptr, &buffer.mMappedCPUAddr ) );
+    case Usage::Default: UpdateDefaultBuffer( buffer, paramSpan, context, errors ); break;
+    case Usage::Dynamic: UpdateDynamicBuffer( buffer, paramSpan, context, errors ); break;
+    case Usage::Static:  TAC_ASSERT_CRITICAL( "Static buffers can't be updated" );  break;
+    default:             TAC_ASSERT_INVALID_CASE( usage );                          break;
+    }
+  }
+
+  void DX12BufferMgr::UpdateDefaultBuffer( DX12Buffer& buffer,
+                                           Span< const UpdateBufferParams > paramSpan,
+                                           DX12Context* context,
+                                           Errors& errors )
+  {
+    ID3D12GraphicsCommandList* commandList{ context->GetCommandList() };
+
+    DX12TransitionHelper transitionHelper;
+    RequireState( &buffer, D3D12_RESOURCE_STATE_COPY_DEST, &transitionHelper );
+    transitionHelper.ResourceBarrier( commandList );
+
+    for( const UpdateBufferParams& params : paramSpan )
+    {
+      if( !params.mSrcBytes || params.mSrcByteCount <= 0 )
+        continue;
+
+      TAC_ASSERT( params.mDstByteOffset >= 0 );
+      TAC_ASSERT( params.mDstByteOffset + params.mSrcByteCount <= buffer.mCreateParams.mByteCount );
+
+      TAC_DECL( const DX12UploadAllocator::DynAlloc allocation{
+        context->mGPUUploadAllocator.Allocate( params.mSrcByteCount, errors ) } );
+
+      MemCpy( ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest,
+              params.mSrcBytes,
+              params.mSrcByteCount );
+
+      commandList->CopyBufferRegion( buffer.mResource.Get(),
+                                     ( UINT64 )params.mDstByteOffset,
+                                     allocation.GetResource().Get(),
+                                     allocation.mResourceOffest,
+                                     ( UINT64 )params.mSrcByteCount );
     }
 
-    if( buffer.mCreateParams.mUsage == Usage::Dynamic )
-    {
-      // I guess we're allowing dynamic buffers to have an optional byte count
-      dynmc int byteCount{ buffer.mCreateParams.mByteCount };
-      if( !byteCount )
-        for( const UpdateBufferParams& param : paramSpan )
-          byteCount = Max( byteCount, param.mDstByteOffset + param.mSrcByteCount );
+    TransitionToReadStates( buffer.mCreateParams.mBinding, &buffer.mResource, commandList );
+  }
 
-      const int unalignedByteCount{ byteCount };
-      byteCount = RoundUpToNearestMultiple( byteCount, D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT );
-      TAC_ASSERT( byteCount );
+  void DX12BufferMgr::UpdateDynamicBuffer( DX12Buffer& buffer,
+                                           Span< const UpdateBufferParams > paramSpan,
+                                           DX12Context* context,
+                                           Errors& errors )
+  {
+    // I guess we're allowing dynamic buffers to have an optional byte count
+    dynmc int byteCount{ buffer.mCreateParams.mByteCount };
+    if( !byteCount )
+      for( const UpdateBufferParams& param : paramSpan )
+        byteCount = Max( byteCount, param.mDstByteOffset + param.mSrcByteCount );
 
-      dynmc DX12UploadAllocator* uploadAllocator{ &context->mGPUUploadAllocator };
-      const DX12UploadAllocator::DynAlloc allocation{
-        uploadAllocator->Allocate( byteCount, errors ) };
+    const int unalignedByteCount{ byteCount };
+    byteCount = RoundUpToNearestMultiple( byteCount, D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT );
+    TAC_ASSERT( byteCount );
 
-      buffer.mMappedCPUAddr = ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest;
-      buffer.mGPUVirtualAddr = allocation.mPageGPUAddr + allocation.mResourceOffest;
+    dynmc DX12UploadAllocator* uploadAllocator{ &context->mGPUUploadAllocator };
+    const DX12UploadAllocator::DynAlloc allocation{
+      uploadAllocator->Allocate( byteCount, errors ) };
 
-#if 0
-      buffer.mResource.SetState( allocation.GetResourceStates() ); // ???
-#else
-      buffer.mResource = allocation.GetResource();
-#endif
+    buffer.mMappedCPUAddr = ( char* )allocation.mPageCPUAddr + allocation.mResourceOffest;
+    buffer.mGPUVirtualAddr = allocation.mPageGPUAddr + allocation.mResourceOffest;
 
+    buffer.mResource = allocation.GetResource();
 
-      // The old descriptors can be overwritten, because committing shader variables copies them
-      const DescriptorBindings descriptorBindings{ CreateBindings(
-        BindingsParams
-        {
-          .mResource     { buffer.mResource },
-          .mByteOffset   { ( int )allocation.mResourceOffest },
-          .mByteCount    { unalignedByteCount },
-          .mCreateParams { buffer.mCreateParams },
-          .mOldBindings  { .mSRV{ buffer.mSRV }, .mUAV{ buffer.mUAV } },
-        } ) };
-      buffer.mSRV = descriptorBindings.mSRV;
-      buffer.mUAV = descriptorBindings.mUAV;
-    }
+    // The old descriptors can be overwritten, because committing shader variables copies them
+    const DescriptorBindings descriptorBindings{ CreateBindings(
+      BindingsParams
+      {
+        .mResource     { buffer.mResource },
+        .mByteOffset   { ( int )allocation.mResourceOffest },
+        .mByteCount    { unalignedByteCount },
+        .mCreateParams { buffer.mCreateParams },
+        .mOldBindings  { .mSRV{ buffer.mSRV }, .mUAV{ buffer.mUAV } },
+      } ) };
+    buffer.mSRV = descriptorBindings.mSRV;
+    buffer.mUAV = descriptorBindings.mUAV;
 
     for( const UpdateBufferParams& params : paramSpan )
     {
@@ -501,11 +535,6 @@ namespace Tac::Render
 
       char* dstBytes{ ( char* )buffer.mMappedCPUAddr + params.mDstByteOffset };
       MemCpy( dstBytes, params.mSrcBytes, params.mSrcByteCount );
-    }
-
-    if( buffer.mCreateParams.mUsage == Usage::Default  )
-    {
-      buffer.mResource->Unmap( 0, nullptr );
     }
   }
 

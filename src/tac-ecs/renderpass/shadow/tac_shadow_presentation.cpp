@@ -319,7 +319,7 @@ namespace Tac
     const Render::CreateBufferParams createPerFrame
     {
       .mByteCount     { sizeof( ShadowPerFrame ) },
-      .mUsage         { Render::Usage::Default },
+      .mUsage         { Render::Usage::Dynamic },
       .mBinding       { Render::Binding::ConstantBuffer },
       .mOptionalName  { "shadow-per-frame" },
     };
@@ -327,7 +327,7 @@ namespace Tac
     const Render::CreateBufferParams createPerObj
     {
       .mByteCount     { sizeof( ShadowPerObj ) },
-      .mUsage         { Render::Usage::Default },
+      .mUsage         { Render::Usage::Dynamic },
       .mBinding       { Render::Binding::ConstantBuffer },
       .mOptionalName  { "shadow-per-obj" },
     };
