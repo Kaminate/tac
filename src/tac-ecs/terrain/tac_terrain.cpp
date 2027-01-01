@@ -17,6 +17,7 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideVertexCount );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideLength );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mUpwardsHeight );
+  TAC_META_REGISTER_COMPOSITE_MEMBER( mPower );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mHeightmapTexturePath );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mGroundTexturePath );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mNoiseTexturePath );
@@ -56,6 +57,7 @@ namespace Tac
       //sRegistry->mNetVarReaderWriter = ;
       //sRegistry->mLoadFn = TerrainLoadPrefab;
       //sRegistry->mSaveFn = TerrainSavePrefab;
+      .mMetaType     { &GetMetaType< Terrain >() },
     };
   }
 
