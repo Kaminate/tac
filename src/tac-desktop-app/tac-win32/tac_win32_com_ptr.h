@@ -34,15 +34,15 @@ namespace Tac
     }
 
     // IID_PPV_ARGS == iid(), ppv()
-    REFIID iid()          { return __uuidof( *mT ); }
-    void** ppv()          { return ( void** )&mT; }
+    auto iid() -> REFIID          { return __uuidof( *mT ); }
+    auto ppv() -> void**          { return ( void** )&mT; }
 
     // Member functions
     auto CreateAddress() -> T** { return &mT; } // used during creation by a typed api
-    dynmc T* Get() dynmc     { return mT; }
+    auto Get() dynmc -> dynmc T*     { return mT; }
     // Even though this member fn is const, it returns a non-const T* because id3d12 objects are
     // not necessarily const-correct...
-    dynmc T* Get() const     { return mT; }
+    auto Get() const -> dynmc T*     { return mT; }
 
     void swap( PCom&& other )
     {
@@ -72,17 +72,22 @@ namespace Tac
 
     // arrow oprator
 
-    dynmc T* operator ->() dynmc { return mT; }
+    auto operator ->() dynmc -> dynmc T* { return mT; }
 
     // Even though this member fn is const, it returns a non-const T* because id3d12 objects are
     // not necessarily const-correct...
-    dynmc T* operator ->() const { return mT; }
+    auto operator ->() const -> dynmc T* { return mT; }
 
     // Conversion operators
 
     template< typename U > explicit operator U* ( ) const { return static_cast< U* >( mT ); }
 
-    operator bool() const { return mT; }
+    explicit operator bool() const { return mT; }
+
+    // Comparison operators
+
+    bool operator == ( const PCom& other ) const { return mT == other.mT; }
+    bool operator == ( const T* t ) const        { return mT == t; }
 
     // Assignment operators
 
