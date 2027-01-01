@@ -8,14 +8,11 @@ PUBLIC
   tac_map.h
   tac_optional.h
   tac_ring_array.h
-  tac_ring_buffer.h
   tac_ring_vector.h
   tac_set.h
   tac_span.h
   tac_vector.h
   tac_vector_meta.h
   tac_array_meta.h
-PRIVATE
-  tac_ring_buffer.cpp
 )
 

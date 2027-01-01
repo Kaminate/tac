@@ -215,7 +215,6 @@ namespace Tac
         .mMaxGpuFrameCount { Render::RenderApi::GetMaxGPUFrameCount() },
         .mSettingsNode     { sSettingsRoot.GetRootNode() },
       }, errors ) );
-    DesktopEventApi::Init();
     TAC_CALL( sApp->Init( errors ) );
     sCurrState = sApp->GameState_Create();
     sPrevState = sApp->GameState_Create();

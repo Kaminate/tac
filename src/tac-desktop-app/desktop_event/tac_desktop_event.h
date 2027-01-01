@@ -101,7 +101,6 @@ namespace Tac
     // -----------------------------------------------------------------------------------------------
 
 
-    static void Init();
     static void QueueEvent( const WindowActivationEvent& );
     static void QueueEvent( const WindowCreateEvent& );
     static void QueueEvent( const WindowDestroyEvent& );
@@ -114,18 +113,18 @@ namespace Tac
     static void QueueEvent( const WindowResizeEvent& );
     static void QueueEvent( const WindowVisibleEvent& );
     static void QueueEvent( const WindowDpiChangedEvent& );
-    static void HandleEvent( const CursorUnobscuredEvent& );
-    static void HandleEvent( const KeyInputEvent& );
-    static void HandleEvent( const KeyStateEvent& );
-    static void HandleEvent( const MouseMoveEvent& );
-    static void HandleEvent( const MouseWheelEvent& );
+    static void HandleEvent( const CursorUnobscuredEvent&, Errors& );
+    static void HandleEvent( const KeyInputEvent&, Errors& );
+    static void HandleEvent( const KeyStateEvent&, Errors& );
+    static void HandleEvent( const MouseMoveEvent&, Errors& );
+    static void HandleEvent( const MouseWheelEvent&, Errors& );
     static void HandleEvent( const WindowCreateEvent&, Errors& );
-    static void HandleEvent( const WindowDestroyEvent& );
-    static void HandleEvent( const WindowMoveEvent& );
+    static void HandleEvent( const WindowDestroyEvent&, Errors& );
+    static void HandleEvent( const WindowMoveEvent&, Errors& );
     static void HandleEvent( const WindowResizeEvent&, Errors& );
-    static void HandleEvent( const WindowVisibleEvent& );
-    static void HandleEvent( const WindowActivationEvent& );
-    static void HandleEvent( const WindowDpiChangedEvent& );
+    static void HandleEvent( const WindowVisibleEvent&, Errors& );
+    static void HandleEvent( const WindowActivationEvent&, Errors& );
+    static void HandleEvent( const WindowDpiChangedEvent&, Errors& );
     static void ApplyQueuedEvents( Errors& );
   };
 
