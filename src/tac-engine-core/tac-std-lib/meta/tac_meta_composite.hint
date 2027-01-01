@@ -1,6 +1,5 @@
 
 #define TAC_META_INSTANCE_NAME( T ) s##Meta##T
-#define TAC_META_TYPE_NAME( T )     Meta##T
 
 #define TAC_META_IMPL_INSTANCE( T, sT ) TAC_META_DECL( T ) { return sT; }
 
@@ -8,40 +7,40 @@
   static MetaT TAC_META_INSTANCE_NAME( T );                                \
   TAC_META_IMPL_INSTANCE( T, TAC_META_INSTANCE_NAME( T ) )
 
-#define TAC_META_IMPL( T )                                                 \
-  static const TAC_META_TYPE_NAME( T ) TAC_META_INSTANCE_NAME( T );        \
-  TAC_META_IMPL_INSTANCE( T, TAC_META_INSTANCE_NAME( T ) )
-
 
 #define TAC_META_MEMBER( T, M )                                                                    \
-  MetaMember                                                                                       \
+  Tac::MetaMember                                                                                  \
   {                                                                                                \
     .mName     { #M },                                                                             \
     .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                               \
-    .mMetaType { &GetMetaType< decltype( T::M ) >() },                                             \
+    .mMetaType { &Tac::GetMetaType< decltype( T::M ) >() },                                        \
   }
 
 
 #define TAC_REQUIRE_SEMICOLON           void missing_semicolon()
 
 #define TAC_META_REGISTER_COMPOSITE_BEGIN( T )                                                     \
-  struct TAC_META_TYPE_NAME( T ) : public MetaCompositeType                                        \
+  TAC_META_DECL( T )                                                                               \
   {                                                                                                \
-    using BaseType = T;                                                                            \
-    TAC_META_TYPE_NAME( T )()                                                                      \
+    struct Meta : public Tac::MetaCompositeType                                                    \
     {                                                                                              \
-      MetaCompositeType::SetName( #T );                                                            \
-      MetaCompositeType::SetSize( sizeof( T ) );                                                   \
-      TAC_REQUIRE_SEMICOLON
+      using BaseType = T;                                                                          \
+      Meta()                                                                                       \
+      {                                                                                            \
+        MetaCompositeType::SetName( #T );                                                          \
+        MetaCompositeType::SetSize( sizeof( T ) );                                                 \
+        TAC_REQUIRE_SEMICOLON
 
 #define TAC_META_REGISTER_COMPOSITE_MEMBER( M )                                                    \
-      MetaCompositeType::AddMetaMember( TAC_META_MEMBER( BaseType, M ) );                          \
-      TAC_REQUIRE_SEMICOLON
+        MetaCompositeType::AddMetaMember( TAC_META_MEMBER( BaseType, M ) );                        \
+        TAC_REQUIRE_SEMICOLON
 
 
 #define TAC_META_REGISTER_COMPOSITE_END( T )                                                       \
-    }                                                                                              \
-  };                                                                                               \
-  TAC_META_IMPL( T ); /* Define the GetMetaType() fn */                                            \
+      }                                                                                            \
+    };                                                                                             \
+    static const Meta sMeta;                                                                       \
+    return sMeta;                                                                                  \
+  }                                                                                                \
   TAC_REQUIRE_SEMICOLON
 

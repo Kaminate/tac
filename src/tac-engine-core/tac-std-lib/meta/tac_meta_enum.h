@@ -74,17 +74,20 @@ namespace Tac
 } // namespace Tac
 
 
-#define TAC_META_REGISTER_ENUM_BEGIN( T )  \
-struct Meta##T : public Tac::MetaEnum< T > \
-{                                          \
-  using value_type = T;                    \
-  Meta##T()                                \
-  {                                        \
-    SetName( #T )
+#define TAC_META_REGISTER_ENUM_BEGIN( T )         \
+  TAC_META_DECL( T )                              \
+  {                                               \
+    struct Meta : public Tac::MetaEnum< T >       \
+    {                                             \
+      using value_type = T;                       \
+      Meta()                                      \
+      {                                           \
+        SetName( #T )
 #define TAC_META_REGISTER_ENUM_VALUE( val ) AddValue( value_type::val, #val )
-#define TAC_META_REGISTER_ENUM_END( T )    \
-  }                                        \
-};                                         \
-TAC_META_IMPL( T )
-//static Meta##T sMeta##T( #T );             \
-//TAC_META_IMPL_INSTANCE( T, sMeta##T )
+#define TAC_META_REGISTER_ENUM_END( T )           \
+      }                                           \
+    };                                            \
+    static const Meta sMeta;                      \
+    return sMeta;                                 \
+  }                                               \
+  void missing_semicolon()

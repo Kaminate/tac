@@ -30,11 +30,11 @@ namespace Tac
   };
 
 #define TAC_META_MEMBER( T, M )                                                                    \
-  MetaMember                                                                                       \
+  Tac::MetaMember                                                                                  \
   {                                                                                                \
     .mName     { #M },                                                                             \
     .mAccessor { &Tac::MemberAccessor< T, &T::M > },                                               \
-    .mMetaType { &GetMetaType< decltype( T::M ) >() },                                             \
+    .mMetaType { &Tac::GetMetaType< decltype( T::M ) >() },                                        \
   }
 
   struct MetaCompositeType : public MetaType
@@ -70,28 +70,32 @@ namespace Tac
   // - TAC_META_REGISTER_COMPOSITE_END
   // are used to overload GetMetaType(const T&) to be used by GetMetaType<T>()
 
-// Step 1 of 3: Declare a struct and open its ctor
+// Step 1 of 3: Open GetMetaType( const T& ), and the ctor of a struct inside it
 #define TAC_META_REGISTER_COMPOSITE_BEGIN( T )                                                     \
-  struct TAC_META_TYPE_NAME( T ) : public MetaCompositeType                                        \
+  TAC_META_DECL( T )                                                                               \
   {                                                                                                \
-    using BaseType = T;                                                                            \
-    TAC_META_TYPE_NAME( T )()                                                                      \
+    struct Meta : public Tac::MetaCompositeType                                                    \
     {                                                                                              \
-      MetaCompositeType::SetName( #T );                                                            \
-      MetaCompositeType::SetSize( sizeof( T ) );                                                   \
-      TAC_REQUIRE_SEMICOLON
+      using BaseType = T;                                                                          \
+      Meta()                                                                                       \
+      {                                                                                            \
+        MetaCompositeType::SetName( #T );                                                          \
+        MetaCompositeType::SetSize( sizeof( T ) );                                                 \
+        TAC_REQUIRE_SEMICOLON
 
 
 // Step 2 of 3: Define a vector of metamembers
 #define TAC_META_REGISTER_COMPOSITE_MEMBER( M )                                                    \
-      MetaCompositeType::AddMetaMember( TAC_META_MEMBER( BaseType, M ) );                          \
-      TAC_REQUIRE_SEMICOLON
+        MetaCompositeType::AddMetaMember( TAC_META_MEMBER( BaseType, M ) );                        \
+        TAC_REQUIRE_SEMICOLON
 
 // Step 3 of 3
 #define TAC_META_REGISTER_COMPOSITE_END( T )                                                       \
-    }                                                                                              \
-  };                                                                                               \
-  TAC_META_IMPL( T ); /* Define the GetMetaType() fn */                                            \
+      }                                                                                            \
+    };                                                                                             \
+    static const Meta sMeta;                                                                       \
+    return sMeta;                                                                                  \
+  }                                                                                                \
   TAC_REQUIRE_SEMICOLON
 
 
