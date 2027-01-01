@@ -16,14 +16,13 @@ namespace Tac
       int   mCapacity {};
     };
 
-    using Arg = StringView;
-    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg, Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg, Arg ) -> ShortFixedString;
-    static auto Concat( Arg, Arg ) -> ShortFixedString;
+    template< class ... Args >
+    static auto Concat( const Args& ... args ) -> ShortFixedString
+    {
+      ShortFixedString result;
+      ( ( result += StringView( args ) ), ... );
+      return result;
+    }
 
     ShortFixedString() = default;
     ShortFixedString( const char* );
