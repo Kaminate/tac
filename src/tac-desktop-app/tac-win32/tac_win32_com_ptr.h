@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h" // Tac::move
 
 #include <unknwn.h> // IUnknown
@@ -14,7 +15,7 @@ namespace Tac
     // Constructors
     PCom() = default;
 
-    // why delete this?
+    // = delete because reference counting is unclear
     PCom( T* ) = delete;
 
     PCom( const PCom& other )
@@ -35,13 +36,11 @@ namespace Tac
 
     // IID_PPV_ARGS == iid(), ppv()
     auto iid() -> REFIID          { return __uuidof( *mT ); }
-    auto ppv() -> void**          { return ( void** )&mT; }
+    auto ppv() -> void**          { return ( void** )CreateAddress(); }
 
     // Member functions
-    auto CreateAddress() -> T** { return &mT; } // used during creation by a typed api
+    auto CreateAddress() -> T**      { TAC_ASSERT_MSG( !mT, "Overwriting pointer without releasing!" ); return &mT; }
     auto Get() dynmc -> dynmc T*     { return mT; }
-    // Even though this member fn is const, it returns a non-const T* because id3d12 objects are
-    // not necessarily const-correct...
     auto Get() const -> dynmc T*     { return mT; }
 
     void swap( PCom&& other )
@@ -66,16 +65,14 @@ namespace Tac
     {
       // If the call to QueryInterface is successful, IUnknown::AddRef is automatically
       // called on the COM object. Otherwise, the pointed address is set to nullptr
+      // If we are null, u is unchanged
       if( IUnknown * unknown { static_cast< IUnknown* >( mT ) } )
         unknown->QueryInterface( u.iid(), u.ppv() );
     }
 
-    // arrow oprator
+    // arrow operator
 
     auto operator ->() dynmc -> dynmc T* { return mT; }
-
-    // Even though this member fn is const, it returns a non-const T* because id3d12 objects are
-    // not necessarily const-correct...
     auto operator ->() const -> dynmc T* { return mT; }
 
     // Conversion operators
@@ -91,8 +88,6 @@ namespace Tac
 
     // Assignment operators
 
-    //void operator = (T*) = delete;
-    // im undeleting this idk why it was deleted
     void operator = ( T* t )
     {
       // AddRef the new before releasing the old, in case they are the same object
