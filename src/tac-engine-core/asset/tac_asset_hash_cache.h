@@ -18,6 +18,9 @@ namespace Tac
   inline bool operator == ( const AssetHash& a, const AssetHash& b ) { return a.mHashValue == b.mHashValue; }
   inline bool operator <  ( const AssetHash& a, const AssetHash& b ) { return a.mHashValue < b.mHashValue; }
 
+  // Lets AssetHash be a key in Tac::Map and Tac::Set
+  inline auto Hash( const AssetHash& h ) -> HashValue { return h.mHashValue; }
+
   struct AssetHashCache
   {
     static void Init( Errors& );

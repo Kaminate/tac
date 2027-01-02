@@ -7,12 +7,23 @@ auto Tac::Hash( i32 val ) -> Tac::HashValue { return Hash( ( u32 )val ); }
 
 auto Tac::Hash( u32 val ) -> Tac::HashValue
 {
-  return 37 * val;
+  // murmur3 finalizer. Map and Set mask off the low bits, so every input bit must affect them
+  val ^= val >> 16;
+  val *= 0x85ebca6b;
+  val ^= val >> 13;
+  val *= 0xc2b2ae35;
+  val ^= val >> 16;
+  return val;
 }
 
 auto Tac::Hash( u64 val ) -> Tac::HashValue
 {
-  return ( HashValue )( ( val * 0x9E3779B97F4A7C15 ) >> 32 ); // Fibonacci hash
+  // Two multiply rounds, so that evenly spaced keys (ie: aligned pointers) spread out in the low bits
+  val ^= val >> 32;
+  val *= 0x9E3779B97F4A7C15;
+  val ^= val >> 29;
+  val *= 0xBF58476D1CE4E5B9;
+  return ( HashValue )( val >> 32 );
 }
 
 auto Tac::Hash( const char* s ) -> Tac::HashValue { return Hash( StringView( s ) ); }

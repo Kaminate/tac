@@ -22,5 +22,9 @@ namespace Tac
 
   bool operator <  ( StringID, StringID );
   bool operator == ( StringID, StringID );
+
+  // Lets StringID be a key in Tac::Map and Tac::Set
+  inline auto Hash( StringID id ) -> HashValue { return id.GetValue(); }
+
   auto StringIDDebugLookup( StringID ) -> StringView;
 }

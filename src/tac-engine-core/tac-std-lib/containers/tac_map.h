@@ -36,8 +36,8 @@ struct Tac::Map
 {
   struct Pair
   {
-    TKey mFirst  {};
-    TVal mSecond {};
+    TKey first  {}; // named to match std::pair
+    TVal second {};
   };
 
   struct Node
@@ -52,8 +52,9 @@ struct Tac::Map
     bool operator ==( const ConstIterator& ) const = default;
     void operator ++();
     auto operator *() const -> const Pair&            { return mCur->mPair; }
+    auto operator ->() const -> const Pair*           { return &mCur->mPair; }
     explicit operator bool() const                    { return mCur && mCur->mOccupied; }
-    auto GetValue() const -> const TVal&              { return mCur->mPair.mSecond; }
+    auto GetValue() const -> const TVal&              { return mCur->mPair.second; }
 
     const Node* mCur       {};
     int         mRemaining {};
@@ -64,14 +65,15 @@ struct Tac::Map
     bool operator ==( const Iterator& ) const = default;
     void operator ++();
     auto operator *() const -> Pair&                  { return mCur->mPair; }
+    auto operator ->() const -> Pair*                 { return &mCur->mPair; }
     explicit operator bool() const                    { return mCur && mCur->mOccupied; }
-    auto GetValue() const -> dynmc TVal&              { return mCur->mPair.mSecond; }
+    auto GetValue() const -> dynmc TVal&              { return mCur->mPair.second; }
 
     Node* mCur       {};
     int   mRemaining {};
   };
 
-  Map()                                          { mNodes = TAC_NEW Node[ mCapacity = 10 ]; }
+  Map()                                          { mNodes = TAC_NEW Node[ mCapacity = 16 ]; }
   Map( const Map& other ) : Map()                { assign( other ); }
   ~Map()                                         { TAC_DELETE[] mNodes; }
 
@@ -80,28 +82,31 @@ struct Tac::Map
   auto begin() const -> ConstIterator;
   auto end() const -> ConstIterator              { return {}; }
 
-  void erase( TKey );
-  bool contains( TKey key ) const                { return FindNode( key )->mOccupied; }
+  void erase( const TKey& );
+  bool contains( const TKey& key ) const         { return FindNode( key )->mOccupied; }
   void Reserve( int );
   void clear();
   auto size() const -> int                       { return mSize; }
   bool empty() const                             { return !mSize; }
-  auto Find( TKey ) -> Iterator;
-  auto Find( TKey ) const -> ConstIterator;
-  auto FindVal( TKey ) const -> Optional< TVal >;
-  void insert_or_assign( TKey, TVal );
-  auto operator[]( TKey ) -> TVal&;
+  auto Find( const TKey& ) -> Iterator;
+  auto Find( const TKey& ) const -> ConstIterator;
+  auto FindVal( const TKey& ) const -> Optional< TVal >;
+  void insert_or_assign( const TKey&, TVal );
+  auto operator[]( const TKey& ) -> TVal&;
   void operator = ( const Map& m )               { assign( m ); }
 
 private:
-  auto OccupyNode( TKey key ) dynmc -> dynmc Node*;
-  auto FindNode( TKey key ) dynmc -> dynmc Node* { return &mNodes[ FindNodeIndex( key ) ]; }
-  auto FindNode( TKey key ) const -> const Node* { return &mNodes[ FindNodeIndex( key ) ]; }
-  auto FindNodeIndex( TKey ) const -> int;
+  auto OccupyNode( const TKey& ) dynmc -> dynmc Node*;
+  auto FindNode( const TKey& key ) dynmc -> dynmc Node* { return &mNodes[ FindNodeIndex( key, Hash( key ) ) ]; }
+  auto FindNode( const TKey& key ) const -> const Node* { return &mNodes[ FindNodeIndex( key, Hash( key ) ) ]; }
+  auto FindNodeIndex( const TKey&, HashValue ) const -> int;
+  auto FindEmptyIndex( HashValue ) const -> int;
+  auto BaseIndex( HashValue hash ) const -> int  { return ( int )( hash & ( HashValue )( mCapacity - 1 ) ); }
+  auto NextIndex( int i ) const -> int           { return ( i + 1 ) & ( mCapacity - 1 ); }
   void assign( const Map& );
 
   int   mSize     {};
-  int   mCapacity {};
+  int   mCapacity {}; // always a power of two
   Node* mNodes    {};
 };
 
@@ -132,106 +137,126 @@ auto Tac::Map< TKey, TVal >::begin() -> Map< TKey, TVal >::Iterator
 }
 
 template< typename TKey, typename TVal >
-void Tac::Map< TKey, TVal >::erase( TKey key )
+void Tac::Map< TKey, TVal >::erase( const TKey& key )
 {
   Node* node { FindNode( key ) };
+  if( !node->mOccupied )
+    return;
+
   *node = {};
+  --mSize;
 
-  int iEmpty { int(node - mNodes) };
-  int i { ( iEmpty + 1 ) % mCapacity };
-  for( ;; )
+  // Shift back the nodes that probed past the one we just emptied
+  const int mask { mCapacity - 1 };
+  int iEmpty { ( int )( node - mNodes ) };
+  for( int i { NextIndex( iEmpty ) }; mNodes[ i ].mOccupied; i = NextIndex( i ) )
   {
-    node = &mNodes[ i ];
-    if( !node->mOccupied )
-      break;
-
-    const int iDesired { (int)(node->mHash % mCapacity )};
-    if( iDesired != i && iDesired <= iEmpty )
+    // Distances are masked because the probe sequence can wrap around the end of the array
+    const int distFromDesired { ( i - BaseIndex( mNodes[ i ].mHash ) ) & mask };
+    const int distFromEmpty { ( i - iEmpty ) & mask };
+    if( distFromDesired >= distFromEmpty )
     {
-      mNodes[ iEmpty ] = *node;
-      *node = {};
+      mNodes[ iEmpty ] = Tac::move( mNodes[ i ] );
+      mNodes[ i ] = {};
       iEmpty = i;
     }
-
-    i = ( i + 1 ) % mCapacity;
   }
-
-  --mSize;
 }
 
 template< typename TKey, typename TVal >
-auto Tac::Map<TKey, TVal>::OccupyNode( TKey key ) dynmc -> dynmc Map<TKey, TVal>::Node*
+auto Tac::Map<TKey, TVal>::OccupyNode( const TKey& key ) dynmc -> dynmc Map<TKey, TVal>::Node*
 {
-  // We want to ensure that the array is at most half full, to better prevent collisiosn
-  if( mSize + 1 > mCapacity / 2 )
-    Reserve( mCapacity * 2 + 1 );
-
-  if( Node* node{ FindNode( key ) }; node->mOccupied )
+  const HashValue hash { Hash( key ) };
+  Node* node { &mNodes[ FindNodeIndex( key, hash ) ] };
+  if( node->mOccupied )
     return node;
 
-  Node* node { FindNode( key ) };
+  TKey newKey { key }; // copy before growing, in case key refers to something stored in this map
+
+  // We want to ensure that the array is at most half full, to better prevent collisions
+  if( mSize + 1 > mCapacity / 2 )
+  {
+    Reserve( mCapacity * 2 );
+    node = &mNodes[ FindEmptyIndex( hash ) ];
+  }
+
   node->mOccupied = true;
-  node->mHash = Tac::Hash( key );
-  node->mPair.mFirst = key;
+  node->mHash = hash;
+  node->mPair.first = Tac::move( newKey );
   mSize++;
 
   return node;
 }
 
 template< typename TKey, typename TVal >
-auto Tac::Map<TKey, TVal>::FindNodeIndex( TKey key ) const -> int
+auto Tac::Map<TKey, TVal>::FindNodeIndex( const TKey& key, HashValue hash ) const -> int
 {
-  const HashValue hash { Tac::Hash( key ) };
-  int i{ ( int )( hash % mCapacity ) };
+  int i { BaseIndex( hash ) };
   for( ;; )
   {
-    Node* node { &mNodes[ i ] };
-    if( !node->mOccupied || ( node->mHash == hash && node->mPair.mFirst == key ) )
+    const Node& node { mNodes[ i ] };
+    if( !node.mOccupied || ( node.mHash == hash && node.mPair.first == key ) )
       return i;
 
-    i = ( i + 1 ) % mCapacity;
+    i = NextIndex( i );
   }
+}
+
+template< typename TKey, typename TVal >
+auto Tac::Map<TKey, TVal>::FindEmptyIndex( HashValue hash ) const -> int
+{
+  int i { BaseIndex( hash ) };
+  while( mNodes[ i ].mOccupied )
+    i = NextIndex( i );
+
+  return i;
 }
 
 template< typename TKey, typename TVal >
 void Tac::Map< TKey, TVal >::Reserve( int capacity )
 {
-  if( capacity < mCapacity )
+  if( capacity <= mCapacity )
     return;
 
-  int oldCapacity { mCapacity };
+  const int oldCapacity { mCapacity };
   Node* oldNodes { mNodes };
 
-  mNodes = TAC_NEW Node[ mCapacity = capacity ];
-  mSize = 0;
+  while( mCapacity < capacity )
+    mCapacity *= 2; // stays a power of two
 
+  mNodes = TAC_NEW Node[ mCapacity ];
+
+  // The keys are already unique, so there is no need to compare or rehash them
   for( int i{}; i < oldCapacity; ++i )
     if( oldNodes[ i ].mOccupied )
-      this->operator[]( oldNodes[i].mPair.mFirst ) =  oldNodes[i].mPair.mSecond;
+      mNodes[ FindEmptyIndex( oldNodes[ i ].mHash ) ] = Tac::move( oldNodes[ i ] );
 
-  TAC_DELETE [] oldNodes;
+  TAC_DELETE[] oldNodes;
 }
 
 template< typename TKey, typename TVal >
-void Tac::Map< TKey, TVal >::insert_or_assign( TKey key, TVal val )
+void Tac::Map< TKey, TVal >::insert_or_assign( const TKey& key, TVal val )
 {
   Node* node { OccupyNode( key ) };
-  node->mPair.mSecond = val;
+  node->mPair.second = Tac::move( val );
 }
 
 template< typename TKey, typename TVal >
-auto Tac::Map< TKey, TVal >::operator[]( TKey key ) -> TVal&
+auto Tac::Map< TKey, TVal >::operator[]( const TKey& key ) -> TVal&
 {
   Node* node { OccupyNode( key ) };
-  return node->mPair.mSecond;
+  return node->mPair.second;
 }
 
 template< typename TKey, typename TVal >
 void Tac::Map<TKey, TVal>::assign( const Map& other )
 {
+  if( this == &other )
+    return;
+
   clear();
   for( const Pair& pair : other )
-    insert_or_assign( pair.mFirst, pair.mSecond );
+    insert_or_assign( pair.first, pair.second );
 }
 
 
@@ -245,24 +270,24 @@ void Tac::Map< TKey, TVal >::clear()
 
 
 template< typename TKey, typename TVal >
-auto Tac::Map< TKey, TVal >::Find( TKey key ) -> Map< TKey, TVal >::Iterator
+auto Tac::Map< TKey, TVal >::Find( const TKey& key ) -> Map< TKey, TVal >::Iterator
 {
   Node* node { FindNode( key ) };
   return node->mOccupied ? Iterator{ .mCur { node } } : Iterator{};
 }
 
 template< typename TKey, typename TVal >
-auto Tac::Map< TKey, TVal >::Find( TKey key ) const -> Map< TKey, TVal >::ConstIterator
+auto Tac::Map< TKey, TVal >::Find( const TKey& key ) const -> Map< TKey, TVal >::ConstIterator
 {
   const Node* node { FindNode( key ) };
   return node->mOccupied ? ConstIterator{ .mCur { node } } : ConstIterator{};
 }
 
 template< typename TKey, typename TVal >
-auto Tac::Map<TKey, TVal>::FindVal( TKey key ) const -> Optional< TVal >
+auto Tac::Map<TKey, TVal>::FindVal( const TKey& key ) const -> Optional< TVal >
 {
-  Node* node { &mNodes[ FindNodeIndex( key ) ] };
-  return node->mOccupied ? Optional( node->mPair.mSecond ) : Optional<TVal>{};
+  const Node* node { FindNode( key ) };
+  return node->mOccupied ? Optional( node->mPair.second ) : Optional<TVal>{};
 }
 
 template< typename TKey, typename TVal >

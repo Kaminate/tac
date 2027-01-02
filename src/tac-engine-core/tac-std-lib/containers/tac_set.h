@@ -1,8 +1,10 @@
 #pragma once
 
+#include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 #define TAC_SET_STL() 1
 
@@ -44,7 +46,7 @@ struct Tac::Set
   {
     bool        operator ==( const ConstIterator& ) const = default;
     void        operator ++();
-    auto operator *() -> const T& { return mCur->mT; }
+    auto operator *() const -> const T& { return mCur->mT; }
 
     const Node* mCur       {};
     int         mRemaining {};
@@ -54,86 +56,58 @@ struct Tac::Set
   {
     bool     operator ==( const Iterator& ) const = default;
     void     operator ++();
-    auto operator *() -> T& { return mCur->mT; }
+    auto operator *() const -> T& { return mCur->mT; }
 
     Node*    mCur       {};
     int      mRemaining {};
   };
 
-  Set()                                 { mNodes = TAC_NEW Node[ mCapacity = 10 ]; }
+  Set()                                 { mNodes = TAC_NEW Node[ mCapacity = 16 ]; }
   ~Set()                                { TAC_DELETE[] mNodes; }
 
-  Set( Set&& other )
-  {
-    TAC_ASSERT( false );
-  }
+  Set( Set&& other ) : Set()            { swap( other ); }
+  Set( const Set& other ) : Set()       { assign( other ); }
 
-  Set( const Set& other )
-  {
-    TAC_ASSERT( false );
-  }
-
-  void operator = ( Set&& other )
-  {
-    TAC_ASSERT( false );
-  }
-
-  void operator = ( const Set& other )
-  {
-    TAC_ASSERT( false );
-  }
+  void operator = ( Set&& other )       { Set tmp( Tac::move( other ) ); swap( tmp ); }
+  void operator = ( const Set& other )  { assign( other ); }
 
   auto begin() -> Iterator;
   auto end() -> Iterator                { return {}; }
   auto begin() const -> ConstIterator;
   auto end() const -> ConstIterator     { return {}; }
-  void Remove( T );
-  void erase( T t )                     { Remove( t ); }
-  bool Contains( T t ) const            { return FindNode( t )->mOccupied; }
+  void Remove( const T& );
+  void erase( const T& t )              { Remove( t ); }
+  bool Contains( const T& t ) const     { return FindNode( t )->mOccupied; }
+  bool contains( const T& t ) const     { return Contains( t ); }
   void clear();
   auto size() const -> int              { return mSize; }
   bool empty() const                    { return !mSize; }
-  bool insert( T );
+  bool insert( const T& );
   void Reserve( int );
 
 private:
-  auto FindNode( T t ) -> Node*         { return &mNodes[ FindNodeIndex(t) ]; }
-  auto FindNode( T t ) const -> const Node* { return &mNodes[ FindNodeIndex(t) ]; }
-  auto FindNodeIndex( T ) const -> int;
-  auto BaseNodeIndex( HashValue n ) const -> int { return int( unsigned( n ) % mCapacity ); }
+  auto FindNode( const T& t ) -> Node*             { return &mNodes[ FindNodeIndex( t, Hash( t ) ) ]; }
+  auto FindNode( const T& t ) const -> const Node* { return &mNodes[ FindNodeIndex( t, Hash( t ) ) ]; }
+  auto FindNodeIndex( const T&, HashValue ) const -> int;
+  auto FindEmptyIndex( HashValue ) const -> int;
+  auto BaseIndex( HashValue hash ) const -> int  { return ( int )( hash & ( HashValue )( mCapacity - 1 ) ); }
+  auto NextIndex( int i ) const -> int           { return ( i + 1 ) & ( mCapacity - 1 ); }
 
-
-
-  void TEMP_PRINT()
+  void assign( const Set& other )
   {
-    if( std::is_pointer_v< T > )
-    {
-      LogApi::LogMessagePrintLine( "----- SET BEGIN --------" );
-      LogApi::LogMessagePrintLine( String() + "Capacity: " + ToString( mCapacity ) );
-      LogApi::LogMessagePrintLine( String() + "Size: " + ToString( mSize ) );
-      for( int i{}; i < mCapacity; ++i )
-      {
-        Node& node{mNodes[i]};
-        node.mHash;
-        node.mOccupied;
-        node.mT;
+    if( this == &other )
+      return;
 
-        String s;
-        s += "node " + ToString( i ) + ": ";
-        s += "(occupied: " + String(node.mOccupied ? "true " : "false") + ")";
-        if( node.mOccupied )
-        {
-          s += "(hash: " + ToString( node.mHash ) + ")";
-          s += "(base hash: " + ToString( BaseNodeIndex(node.mHash ) ) + ")";
-          s += "(T: " + ToString( node.mT ) + ")";
-        }
-        LogApi::LogMessagePrintLine(s);
-      }
-      
-      LogApi::LogMessagePrintLine( "----- SET END   --------" );
+    clear();
+    for( const T& t : other )
+      insert( t );
+  }
 
-      
-    }
+  void swap( Set& other )
+  {
+    Tac::Swap( mSize, other.mSize );
+    Tac::Swap( mCapacity, other.mCapacity );
+    Tac::Swap( mNodes, other.mNodes );
   }
 
   void TEMP_ASSERT_OCCUPY()
@@ -151,7 +125,7 @@ private:
   }
 
   int           mSize     {};
-  int           mCapacity {};
+  int           mCapacity {}; // always a power of two
   Node*         mNodes    {};
 };
 
@@ -183,99 +157,100 @@ Tac::Set< T>::ConstIterator Tac::Set< T>::begin() const
 
 
 template< typename T>
-void Tac::Set< T>::Remove( T t )
+void Tac::Set< T>::Remove( const T& t )
 {
-  //TEMP_ASSERT_OCCUPY();
-  //TEMP_PRINT();
+  Node* node { FindNode( t ) };
+  if( !node->mOccupied )
+    return;
 
-
-
-
-  Node* node{ FindNode( t ) };
   *node = {};
   --mSize;
-  int iEmpty{ ( int )( node - mNodes ) };
-  int i{ ( iEmpty + 1 ) % mCapacity };
-  for( ;; )
-  {
-    node = &mNodes[ i ];
-    if( !node->mOccupied )
-      break;
 
-    //const int iDesired{ ( unsigned )node->mHash % mCapacity };
-    const int iDesired{ BaseNodeIndex( node->mHash ) };
-    if( iDesired != i && iDesired <= iEmpty )
+  // Shift back the nodes that probed past the one we just emptied
+  const int mask { mCapacity - 1 };
+  int iEmpty { ( int )( node - mNodes ) };
+  for( int i { NextIndex( iEmpty ) }; mNodes[ i ].mOccupied; i = NextIndex( i ) )
+  {
+    // Distances are masked because the probe sequence can wrap around the end of the array
+    const int distFromDesired { ( i - BaseIndex( mNodes[ i ].mHash ) ) & mask };
+    const int distFromEmpty { ( i - iEmpty ) & mask };
+    if( distFromDesired >= distFromEmpty )
     {
-      mNodes[ iEmpty ] = *node;
-      *node = {};
+      mNodes[ iEmpty ] = Tac::move( mNodes[ i ] );
+      mNodes[ i ] = {};
       iEmpty = i;
     }
-
-    i = ( i + 1 ) % mCapacity;
   }
-
-
-  //TEMP_ASSERT_OCCUPY();
 }
 
 template< typename T>
-int Tac::Set<T>::FindNodeIndex( T t ) const
+auto Tac::Set<T>::FindNodeIndex( const T& t, HashValue hash ) const -> int
 {
-  const HashValue hash{ Tac::Hash( t ) };
-  int i{ BaseNodeIndex( hash ) };
-  //int i{ ( int )( hash % mCapacity ) };
+  int i { BaseIndex( hash ) };
   for( ;; )
   {
-    const Node* node{ &mNodes[ i ] };
-    if( !node->mOccupied )
+    const Node& node { mNodes[ i ] };
+    if( !node.mOccupied || ( node.mHash == hash && node.mT == t ) )
       return i;
 
-    if( node->mHash == hash && node->mT == t )
-      return i;
-
-    i = ( i + 1 ) % mCapacity;
+    i = NextIndex( i );
   }
+}
 
+template< typename T>
+auto Tac::Set<T>::FindEmptyIndex( HashValue hash ) const -> int
+{
+  int i { BaseIndex( hash ) };
+  while( mNodes[ i ].mOccupied )
+    i = NextIndex( i );
+
+  return i;
 }
 
 
 template< typename T>
-bool Tac::Set<T>::insert( T t )
+bool Tac::Set<T>::insert( const T& t )
 {
-  // We want to ensure that the array is at most half full, to better prevent collisiosn
-  if( mSize + 1 > mCapacity / 2 )
-    Reserve( mCapacity * 2 + 1 );
-
-  Node* node { FindNode( t ) };
+  const HashValue hash { Hash( t ) };
+  Node* node { &mNodes[ FindNodeIndex( t, hash ) ] };
   if( node->mOccupied )
     return false;
 
-  *node = Node
-  {
-    .mHash     { Tac::Hash( t ) },
-    .mT        { t },
-    .mOccupied { true },
-  };
+  T newT { t }; // copy before growing, in case t refers to something stored in this set
 
+  // We want to ensure that the array is at most half full, to better prevent collisions
+  if( mSize + 1 > mCapacity / 2 )
+  {
+    Reserve( mCapacity * 2 );
+    node = &mNodes[ FindEmptyIndex( hash ) ];
+  }
+
+  node->mOccupied = true;
+  node->mHash = hash;
+  node->mT = Tac::move( newT );
   mSize++;
+
   return true;
 }
 
 template< typename T>
 void Tac::Set< T>::Reserve( int capacity )
 {
-  if( capacity < mCapacity )
+  if( capacity <= mCapacity )
     return;
 
-  int oldCapacity { mCapacity };
+  const int oldCapacity { mCapacity };
   Node* oldNodes { mNodes };
 
-  mSize = 0;
-  mNodes = TAC_NEW Node[ mCapacity = capacity ];
+  while( mCapacity < capacity )
+    mCapacity *= 2; // stays a power of two
 
+  mNodes = TAC_NEW Node[ mCapacity ];
+
+  // The keys are already unique, so there is no need to compare or rehash them
   for( int i{}; i < oldCapacity; ++i )
     if( oldNodes[ i ].mOccupied )
-      insert( oldNodes[ i ].mT );
+      mNodes[ FindEmptyIndex( oldNodes[ i ].mHash ) ] = Tac::move( oldNodes[ i ] );
 
   TAC_DELETE[] oldNodes;
 }
