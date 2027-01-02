@@ -2,13 +2,11 @@
 
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/containers/tac_span.h"
-#include "tac-std-lib/containers/tac_vector.h"
-#include "tac-engine-core/settings/tac_settings_node.h"
-#include "tac-ecs/tac_space_types.h"
-#include "tac-ecs/tac_space.h"
 
 namespace Tac
 {
+  struct Entity;
+
   struct SelectedEntities
   {
     static auto Iterate() -> Span< Entity* >;

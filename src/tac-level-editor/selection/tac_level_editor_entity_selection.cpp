@@ -5,6 +5,7 @@
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/world/tac_world.h"
 #include "tac-std-lib/algorithm/tac_algorithm.h"
+#include "tac-std-lib/containers/tac_vector.h"
 
 namespace Tac
 {
@@ -66,10 +67,7 @@ namespace Tac
 
   bool SelectedEntities::IsSelected( Entity* e )
   {
-    for( Entity* s : sSelectedEntities )
-      if( s == e )
-        return true;
-    return false;
+    return Contains( sSelectedEntities, e );
   }
 
   void SelectedEntities::Select( Entity* e )
