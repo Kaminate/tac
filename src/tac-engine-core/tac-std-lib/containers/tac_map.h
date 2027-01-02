@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/containers/tac_optional.h"
@@ -59,6 +60,7 @@ struct Tac::Map
   };
 
   Map() = default;
+  Map( Map&& other ) : Map()                     { swap( other ); }
   Map( const Map& other ) : Map()                { assign( other ); }
   ~Map()                                         { TAC_DELETE[] mNodes; }
 
@@ -78,6 +80,7 @@ struct Tac::Map
   auto FindVal( const TKey& ) const -> Optional< TVal >;
   void insert_or_assign( const TKey&, TVal );
   auto operator[]( const TKey& ) -> TVal&;
+  void operator = ( Map&& m )                    { Map tmp( Tac::move( m ) ); swap( tmp ); }
   void operator = ( const Map& m )               { assign( m ); }
 
 private:
@@ -89,6 +92,13 @@ private:
   auto BaseIndex( HashValue hash ) const -> int  { return ( int )( hash & ( HashValue )( mCapacity - 1 ) ); }
   auto NextIndex( int i ) const -> int           { return ( i + 1 ) & ( mCapacity - 1 ); }
   void assign( const Map& );
+
+  void swap( Map& other )
+  {
+    Tac::Swap( mSize, other.mSize );
+    Tac::Swap( mCapacity, other.mCapacity );
+    Tac::Swap( mNodes, other.mNodes );
+  }
 
   int   mSize     {};
   int   mCapacity {}; // zero until the first insert, then always a power of two

@@ -275,6 +275,25 @@ void Tac::MapUnitTest()
       Map< int, String > mapC;
       mapC = mapA;
     }
+
+    // Moving takes the entries without copying them
+    {
+      const String* val { &mapA[ 1 ] };
+      Map< int, String > mapD( move( mapA ) );
+      TAC_ASSERT( mapA.empty() );
+      TAC_ASSERT( &mapD[ 1 ] == val );
+
+      Map< int, String > mapE;
+      mapE[ 2 ] = "bye";
+      mapE = move( mapD );
+      TAC_ASSERT( mapD.empty() );
+      TAC_ASSERT( mapE.size() == 1 );
+      TAC_ASSERT( &mapE[ 1 ] == val );
+
+      // A moved-from map can be used again
+      mapD[ 3 ] = "again";
+      TAC_ASSERT( mapD.size() == 1 );
+    }
   }
 
   {
