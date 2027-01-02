@@ -670,6 +670,8 @@ namespace Tac
     renderContext->SetScissor( textureSize );
     renderContext->DebugEventBegin( renderGroupStr );
 
+    int baseVertex{};
+    int baseIndex{};
     for( UI2DDrawData* drawData : drawDatas ) //  simDraws->mDrawData )
     {
       Render::DebugGroup::Stack& debugGroupStack{ drawData->mDebugGroupStack };
@@ -695,11 +697,15 @@ namespace Tac
           Render::DrawArgs
           {
             .mIndexCount { uidrawCall.mIndexCount },
-            .mStartIndex { uidrawCall.mIIndexStart },
+            .mStartIndex { baseIndex + uidrawCall.mIIndexStart },
+            .mBaseVertex { baseVertex },
           } );
       }
 
       debugGroupStack.IterateEnd( debugGroupIterator );
+
+      baseVertex += drawData->mVtxs.size();
+      baseIndex += drawData->mIdxs.size();
     }
 
     renderContext->DebugEventEnd();

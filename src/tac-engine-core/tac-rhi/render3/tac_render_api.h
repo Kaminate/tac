@@ -401,6 +401,7 @@ namespace Tac::Render
     // ---------------------------------------------- //
     int mIndexCount    {};
     int mStartIndex    {};
+    int mBaseVertex    {};
   };
 
   struct IShaderVar

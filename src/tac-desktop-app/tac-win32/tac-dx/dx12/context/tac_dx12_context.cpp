@@ -426,7 +426,7 @@ namespace Tac::Render
         .StartIndexLocation    { ( UINT )args.mStartIndex },
 
         // A value added to each index before reading a vertex from the vertex buffer.
-        .BaseVertexLocation    {},
+        .BaseVertexLocation    { ( INT )args.mBaseVertex },
         .StartInstanceLocation {},
       };
       TAC_ASSERT( dx12DrawArgs.IndexCountPerInstance );
