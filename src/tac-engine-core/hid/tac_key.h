@@ -1,7 +1,5 @@
 #pragma once
 
-#include "tac-std-lib/string/tac_string_view.h"
-
 namespace Tac
 {
   enum class Key
@@ -31,6 +29,4 @@ namespace Tac
 
     Count,
   };
-  
-  auto KeyToString( Key ) -> StringView;
 }
