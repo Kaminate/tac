@@ -80,6 +80,7 @@ namespace Tac
     ImGuiSetNextWindowStretch();
     if( !ImGuiBegin( sWindowName, &sShowWindow ) )
       return;
+    TAC_ON_DESTRUCT( ImGuiEnd() );
 
     ImGuiSaveAs();
 
@@ -106,8 +107,6 @@ namespace Tac
     TAC_CALL( DesktopApp::DebugImGui( errors ) );
 
     TAC_CALL( CreationGameWindow::DebugImGui( errors ));
-
-    ImGuiEnd();
   }
 } // namespace Tac
 

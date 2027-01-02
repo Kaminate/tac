@@ -404,6 +404,7 @@ namespace Tac
       return;
     if( !ImGuiBegin( sWindowName) )
       return;
+    TAC_ON_DESTRUCT( ImGuiEnd() );
 
     sShowWindow |= !ImGuiButton( "Close Window" );
     TAC_CALL( ShaderGraphImGui( sShaderGraph, errors ) );
@@ -411,7 +412,6 @@ namespace Tac
                ( sCurrentFile.empty() ? ( StringView )"none" : ( StringView )sCurrentFile ) );
     TAC_CALL( FileSaveImGui( errors ) );
     TAC_CALL( FileLoadImGui( errors ) );
-    ImGuiEnd();
   }
 
 } // namespace Tac

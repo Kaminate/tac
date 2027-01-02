@@ -264,10 +264,13 @@ namespace Tac
     ImGuiSetNextWindowStretch();
     if( !ImGuiBegin(sWindowName, &sShowWindow ) )
       return;
+    TAC_ON_DESTRUCT( ImGuiEnd() );
 
-    ImGuiBeginGroup();
-    TAC_CALL( ImGuiHierarchy( errors ) );
-    ImGuiEndGroup();
+    {
+      ImGuiBeginGroup();
+      TAC_ON_DESTRUCT( ImGuiEndGroup() );
+      TAC_CALL( ImGuiHierarchy( errors ) );
+    }
 
     ImGuiSameLine();
 
@@ -277,7 +280,5 @@ namespace Tac
 
     if( ImGuiButton( "Close window" ) )
       sShowWindow = false;
-
-    ImGuiEnd();
   }
 }

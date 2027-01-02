@@ -469,6 +469,7 @@ namespace Tac
     ImGuiSetNextWindowMoveResize();
     if( !ImGuiBegin( sWindowName ) )
       return;
+    TAC_ON_DESTRUCT( ImGuiEnd() );
 
     TAC_PROFILE_BLOCK;
     ImGuiText( "--- Asset View ---" );
@@ -507,10 +508,8 @@ namespace Tac
     ImGuiSameLine();
 
     ImGuiBeginGroup();
+    TAC_ON_DESTRUCT( ImGuiEndGroup() );
     TAC_CALL( UIFiles( errors ) );
-    ImGuiEndGroup();
-
-    ImGuiEnd();
   }
 
   void CreationAssetView::Render( Errors& errors )
