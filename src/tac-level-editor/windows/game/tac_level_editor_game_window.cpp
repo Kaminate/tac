@@ -223,11 +223,17 @@ namespace Tac
 
   static void ImGuiCamera()
   {
-    Camera* camera{ Creation::GetCamera() };
     if( !ImGuiCollapsingHeader( "Camera" ) )
       return;
 
     TAC_IMGUI_INDENT_BLOCK;
+
+    Camera* camera{ Creation::GetCamera() };
+    if( !camera )
+    {
+      ImGuiText( "No camera" );
+      return;
+    }
 
     ImGuiDragFloat( "pan speed", &sWASDCameraPanSpeed );
     ImGuiDragFloat( "orbit speed", &sWASDCameraOrbitSpeed );
@@ -272,7 +278,7 @@ namespace Tac
       camera->SetForwards( SnapToUnitDir( camera->mForwards ) );
   }
 
-  static void CameraUpdateControls()
+  static void CameraUpdateControls( Camera& camera )
   {
     WindowHandle mWindowHandle{ ImGuiGetWindowHandle( sImguiWindowName ) };
     if( !AppWindowApi::IsHovered( mWindowHandle ) )
@@ -281,8 +287,7 @@ namespace Tac
     if( AppKeyboardApi::IsPressed( Key::Modifier ) )
       return;
     
-    dynmc Camera* camera{ Creation::GetCamera() };
-    const Camera oldCamera { *camera };
+    const Camera oldCamera { camera };
     const v2 mouseDeltaPos { AppKeyboardApi::GetMousePosDelta() };
     if( AppKeyboardApi::IsPressed( Key::MouseRight ) &&
         mouseDeltaPos != v2( 0, 0 ) )
@@ -293,52 +298,52 @@ namespace Tac
 
       if( angleRadians.x != 0 )
       {
-        const m3 matrix { m3::RotRadAngleAxis( -angleRadians.x, camera->mUp ) };
-        camera->mForwards = Normalize( matrix * camera->mForwards );
-        camera->mRight = Normalize( Cross( camera->mForwards, camera->mUp ) );
+        const m3 matrix { m3::RotRadAngleAxis( -angleRadians.x, camera.mUp ) };
+        camera.mForwards = Normalize( matrix * camera.mForwards );
+        camera.mRight = Normalize( Cross( camera.mForwards, camera.mUp ) );
       }
 
       if( angleRadians.y != 0 )
       {
-        const m3 matrix { m3::RotRadAngleAxis( -angleRadians.y, camera->mRight ) };
-        camera->mForwards = Normalize( matrix * camera->mForwards );
-        camera->mUp = Cross( camera->mRight, camera->mForwards );
+        const m3 matrix { m3::RotRadAngleAxis( -angleRadians.y, camera.mRight ) };
+        camera.mForwards = Normalize( matrix * camera.mForwards );
+        camera.mUp = Cross( camera.mRight, camera.mForwards );
       }
 
-      camera->mForwards.Normalize();
-      camera->mUp = Normalize( Cross( v3( camera->mRight.x, 0, camera->mRight.z ), camera->mForwards ) );
-      camera->mRight = Normalize( Cross( camera->mForwards, camera->mUp ) );
+      camera.mForwards.Normalize();
+      camera.mUp = Normalize( Cross( v3( camera.mRight.x, 0, camera.mRight.z ), camera.mForwards ) );
+      camera.mRight = Normalize( Cross( camera.mForwards, camera.mUp ) );
     }
 
     if( AppKeyboardApi::IsPressed( Key::MouseMiddle ) &&
         mouseDeltaPos != v2( 0, 0 ) )
     {
       const float unitsPerPixel { 5.0f / 100.0f };
-      camera->mPos += camera->mRight * -mouseDeltaPos.x * unitsPerPixel;
-      camera->mPos += camera->mUp * mouseDeltaPos.y * unitsPerPixel;
+      camera.mPos += camera.mRight * -mouseDeltaPos.x * unitsPerPixel;
+      camera.mPos += camera.mUp * mouseDeltaPos.y * unitsPerPixel;
     }
 
     const float mouseDeltaScroll { AppKeyboardApi::GetMouseWheelDelta() };
     if( mouseDeltaScroll )
     {
-      if( camera->mType == Camera::Type::kPerspective )
+      if( camera.mType == Camera::Type::kPerspective )
       {
         float unitsPerTick{ 1.0f };
         if( !SelectedEntities::empty() )
         {
           const v3 origin{ SelectedEntities::ComputeAveragePosition() };
-          unitsPerTick = Distance( origin, camera->mPos ) * 0.1f;
+          unitsPerTick = Distance( origin, camera.mPos ) * 0.1f;
         }
 
-        camera->mPos += camera->mForwards * mouseDeltaScroll * unitsPerTick;
+        camera.mPos += camera.mForwards * mouseDeltaScroll * unitsPerTick;
       }
-      if( camera->mType == Camera::Type::kOrthographic)
+      if( camera.mType == Camera::Type::kOrthographic)
       {
-        camera->mOrthoHeight = Max( 0.0f, camera->mOrthoHeight - mouseDeltaScroll );
+        camera.mOrthoHeight = Max( 0.0f, camera.mOrthoHeight - mouseDeltaScroll );
       }
     }
 
-    CameraWASDControls( camera );
+    CameraWASDControls( &camera );
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -407,6 +412,9 @@ namespace Tac
   {
     const WindowHandle windowHandle{ ImGuiGetWindowHandle( sImguiWindowName ) };
     if( !AppWindowApi::IsShown( windowHandle ) )
+      return;
+
+    if( !camera )
       return;
 
     Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
@@ -483,10 +491,17 @@ namespace Tac
       TAC_CALL( sSoul->Update( errors ) );
 #endif
 
-    CreationMousePicking::BeginFrame( windowHandle );
+    Camera* camera{ Creation::GetCamera() };
+    if( !camera )
+    {
+      ImGuiText( "No camera" );
+      return;
+    }
+
+    CreationMousePicking::BeginFrame( windowHandle, *camera );
     CameraUpdateSaved();
-    CameraUpdateControls();
-    GizmoMgr::sInstance.ComputeArrowLen();
+    CameraUpdateControls( *camera );
+    GizmoMgr::sInstance.ComputeArrowLen( *camera );
     TAC_CALL( CreationMousePicking::Update( errors ) );
     const Ray unitMousePickingRay{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
     TAC_CALL( GizmoMgr::sInstance.Update( unitMousePickingRay, errors ) );
@@ -497,7 +512,7 @@ namespace Tac
     if( GizmoMgr::sInstance.mGizmosEnabled &&
         GizmoMgr::sInstance.mSelectedGizmo )
       Creation::GetWorld()->mDebug3DDrawData->DebugDraw3DCircle( GizmoMgr::sInstance.mGizmoOrigin,
-                                                                 Creation::GetCamera()->mForwards,
+                                                                 camera->mForwards,
                                                                  GizmoMgr::sInstance.mArrowLen );
     //TAC_CALL( ImGuiOverlay( errors ) );
 

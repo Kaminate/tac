@@ -8,11 +8,13 @@
 #include "tac-engine-core/window/tac_window_handle.h"
 #include "tac-std-lib/error/tac_error_handling.h"
 
+namespace Tac { struct Camera; }
+
 namespace Tac
 {
   struct CreationMousePicking
   {
-    static void BeginFrame( WindowHandle );
+    static void BeginFrame( WindowHandle, const Camera& );
     static void Init( Errors& );
     static void Update( Errors& );
     static bool IsTranslationWidgetPicked( int );

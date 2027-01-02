@@ -234,9 +234,8 @@ namespace Tac
     }
   }
 
-  static auto ComputeUnitMouseRay_worldspace( WindowHandle mWindowHandle ) -> Ray
+  static auto ComputeUnitMouseRay_worldspace( WindowHandle mWindowHandle, const Camera& camera ) -> Ray
   {
-    const Camera* camera{ Creation::GetCamera() };
     const v2i windowSize{ AppWindowApi::GetSize( mWindowHandle ) };
     const v2i mousePos_screenspace { AppKeyboardApi::GetMousePosScreenspace() };
     const v2i windowPos_screenspace{ AppWindowApi::GetPos( mWindowHandle ) };
@@ -245,43 +244,43 @@ namespace Tac
                            ( ( float )mousePos_nwhspace.y / windowSize.y ) * -2 + 1,
                            1, // on far plane
                            1 );
-    switch( camera->mType )
+    switch( camera.mType )
     {
       case Camera::kOrthographic:
       {
         const float aspect{ ( float )windowSize.x / ( float )windowSize.y };
-        const v3 origin{ camera->mPos
-          + camera->mRight * mousePos_ndc.x *  camera->mOrthoHeight * aspect  / 2
-          + camera->mUp * mousePos_ndc.y * camera->mOrthoHeight / 2 };
+        const v3 origin{ camera.mPos
+          + camera.mRight * mousePos_ndc.x *  camera.mOrthoHeight * aspect  / 2
+          + camera.mUp * mousePos_ndc.y * camera.mOrthoHeight / 2 };
         return Ray
         {
           .mOrigin    { origin },
-          .mDirection { camera->mForwards },
+          .mDirection { camera.mForwards },
         };
       }
       case Camera::kPerspective:
       {
-          const m4 projInv{ camera->ProjInv(  (float)windowSize.x / (float)windowSize.y  ) };
-          const m4 viewInv{ camera->ViewInv() };
+          const m4 projInv{ camera.ProjInv(  (float)windowSize.x / (float)windowSize.y  ) };
+          const m4 viewInv{ camera.ViewInv() };
           dynmc v4 mouseDir_view{ projInv * mousePos_ndc };
           mouseDir_view.xyz() /= mouseDir_view.w;
           const v3 mouseDir_world{ Normalize( ( viewInv * v4( mouseDir_view.xyz(), 0 ) ).xyz() ) };
           return Ray
           {
-              .mOrigin    { camera->mPos },
+              .mOrigin    { camera.mPos },
               .mDirection { mouseDir_world },
           };
       }
       default:
-        TAC_ASSERT_INVALID_CASE( camera->mType );
+        TAC_ASSERT_INVALID_CASE( camera.mType );
         return {};
     }
   }
 
-  void CreationMousePicking::BeginFrame( WindowHandle windowHandle )
+  void CreationMousePicking::BeginFrame( WindowHandle windowHandle, const Camera& camera )
   {
     mWindowHovered = AppWindowApi::IsHovered( windowHandle );
-    sUnitMouseRay_worldspace = ComputeUnitMouseRay_worldspace( windowHandle );
+    sUnitMouseRay_worldspace = ComputeUnitMouseRay_worldspace( windowHandle, camera );
   }
 
   auto CreationMousePicking::GetUnitWorldspaceMouseRay() -> Ray { return sUnitMouseRay_worldspace; }

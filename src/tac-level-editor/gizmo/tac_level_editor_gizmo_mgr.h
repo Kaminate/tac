@@ -6,13 +6,15 @@
 #include "tac-std-lib/math/tac_matrix4.h"
 #include "tac-std-lib/math/tac_math.h"
 
+namespace Tac { struct Camera; }
+
 namespace Tac
 {
   struct GizmoMgr
   {
     void Update( Ray unitWorldspaceMouseRay, Errors& );
     bool IsTranslationWidgetActive( int ) const;
-    void ComputeArrowLen();
+    void ComputeArrowLen( const Camera& );
 
     static auto WidgetRendererGetAxisWorld( const int iAxis ) -> m4;
 
