@@ -125,6 +125,7 @@ namespace Tac
     return boxColor;
   }
 
+  // Destroys windows that haven't been requested recently
   static void ImGuiDeleteWindows()
   {
     dynmc int nAllWindows{ ImGuiGlobals::mAllWindows.size() };
@@ -140,9 +141,25 @@ namespace Tac
         // which goes back to imgui which iterates all windows
         ImGuiGlobals::mAllWindows[ iAllWindows ] = ImGuiGlobals::mAllWindows[ --nAllWindows ];
         ImGuiGlobals::mAllWindows.resize( nAllWindows );
+
+        if( ImGuiGlobals::mMovingWindow == window )
+          ImGuiGlobals::mMovingWindow = nullptr;
+
         if( window->mWindowHandleOwned )
         {
-          AppWindowApi::DestroyWindow( window->GetWindowHandle() );
+          const WindowHandle h{ window->GetWindowHandle() };
+          ImGuiDesktopWindowImpl* desktopWindow{ ImGuiGlobals::FindDesktopWindow( h ) };
+          TAC_ASSERT( desktopWindow );
+          Erase( ImGuiGlobals::mDesktopWindows, desktopWindow );
+
+          Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+          for( Render::BufferHandle b : desktopWindow->mRenderBuffers.mVBs )
+            renderDevice->DestroyBuffer( b );
+          for( Render::BufferHandle b : desktopWindow->mRenderBuffers.mIBs )
+            renderDevice->DestroyBuffer( b );
+
+          AppWindowApi::DestroyWindow( h );
+          TAC_DELETE desktopWindow;
         }
         TAC_DELETE window;
       }
@@ -412,50 +429,13 @@ void Tac::ImGuiPopID()
 // In Tac ImGui, this is not the case.
 bool Tac::ImGuiBegin( const StringView name, bool* open, ImGuiWindowFlags flags )
 {
-  ImGuiWindow* window{ ImGuiGlobals::FindWindow( name ) };
   if( open && !*open )
   {
-    if( window )
-    {
-      int iWnd{};
-      for( iWnd = 0; iWnd < ImGuiGlobals::mAllWindows.size(); ++iWnd )
-        if( ImGuiGlobals::mAllWindows[ iWnd ] == window )
-          break;
-      TAC_ASSERT( iWnd != ImGuiGlobals::mAllWindows.size() );
-
-      if( window->GetWindowHandle().IsValid() && window->mWindowHandleOwned )
-      {
-        int iImpl{};
-        ImGuiDesktopWindowImpl* desktopWindowImpl{ ImGuiGlobals::FindDesktopWindow( window->GetWindowHandle() ) };
-        TAC_ASSERT( desktopWindowImpl );
-        for( iImpl = 0; iImpl < ImGuiGlobals::mDesktopWindows.size(); ++iImpl )
-          if( ImGuiGlobals::mDesktopWindows[ iImpl ] == desktopWindowImpl )
-            break;
-        TAC_ASSERT( iWnd != ImGuiGlobals::mDesktopWindows.size() );
-
-        Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-        for( Render::BufferHandle b : desktopWindowImpl->mRenderBuffers.mVBs )
-          renderDevice->DestroyBuffer( b );
-        for( Render::BufferHandle b : desktopWindowImpl->mRenderBuffers.mIBs )
-          renderDevice->DestroyBuffer( b );
-        desktopWindowImpl->mRenderBuffers = {};
-
-        AppWindowApi::DestroyWindow( window->GetWindowHandle() );
-
-        TAC_DELETE desktopWindowImpl;
-        Swap( ImGuiGlobals::mDesktopWindows[ iImpl ], ImGuiGlobals::mDesktopWindows.back() );
-        ImGuiGlobals::mDesktopWindows.pop_back();
-      }
-
-      TAC_DELETE window;
-      Swap( ImGuiGlobals::mAllWindows[ iWnd ], ImGuiGlobals::mAllWindows.back() );
-      ImGuiGlobals::mAllWindows.pop_back();
-    }
-
     ImGuiNextWindow::gNextWindow = {};
-    return false;
+    return false; // Early out before updating mRequestTime, will get auto destroyed
   }
 
+  ImGuiWindow* window{ ImGuiGlobals::FindWindow( name ) };
   if( !window )
   {
     WindowHandle hDesktopWindow{ ImGuiNextWindow::gNextWindow.mWindowHandle };
