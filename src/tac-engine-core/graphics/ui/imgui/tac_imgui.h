@@ -197,7 +197,6 @@ namespace Tac
 
   void ImGuiText( StringView ); // draws the text as is
   void ImGuiTextFmt( const char* fmt, ... ); // printf-style
-  //void ImGuiText( StringView );
   bool ImGuiInputText( StringView label, String& text );
 
 
