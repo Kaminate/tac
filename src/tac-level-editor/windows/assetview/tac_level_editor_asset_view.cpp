@@ -44,6 +44,7 @@ namespace Tac
   static AssetPathString           sAssetViewFolderCur;
   static Vector< String >          sAssetViewFolderStack; // ie { "assets", "editor" }
   static Errors                    sAssetViewErrors;
+  static Vector< Errors >          sAssetViewImageErrors;
   static AssetPathStrings          sAssetViewFiles;
   static AssetPathStrings          sAssetViewFolders;
   static LoadedModels              sAssetViewLoadedModels;
@@ -424,7 +425,12 @@ namespace Tac
       goSameLine = false;
       ImGuiBeginChild( assetPath, { 200, 100 } );
       ImGuiText( assetPath.GetFilename() );
-      const Render::TextureHandle textureHandle{ TextureAssetManager::GetTexture( assetPath, sAssetViewErrors ) };
+
+      Errors imageErrors;
+      const Render::TextureHandle textureHandle{ TextureAssetManager::GetTexture( assetPath, imageErrors ) };
+      if( imageErrors )
+        sAssetViewImageErrors.push_back( imageErrors );
+
       if( textureHandle.IsValid() )
         ImGuiImage( textureHandle, v2( 50, 50 ) );
 
@@ -468,6 +474,8 @@ namespace Tac
     ImGuiText( "--- Asset View ---" );
     if( sAssetViewErrors )
       ImGuiText( sAssetViewErrors.ToString() );
+    for( const Errors& imageErrors : sAssetViewImageErrors )
+      ImGuiText( imageErrors.ToString() );
 
     const int oldStackSize { sAssetViewFolderStack.size() };
 
@@ -489,6 +497,8 @@ namespace Tac
       if( oldStackSize != sAssetViewFolderStack.size() || ImGuiButton( "Refresh" ) )
       {
         sAssetViewFolderCur = Join( sAssetViewFolderStack, "/" );
+        sAssetViewErrors.clear();
+        sAssetViewImageErrors.clear();
         PopulateFolderContents( sAssetViewErrors );
       }
     }
