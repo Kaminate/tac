@@ -50,7 +50,9 @@ namespace Tac
   void ScriptThread::OnMsg( const ScriptMsg* scriptMsg )
   {
     Vector< ScriptCallbackData* > toDelete;
-    for( ScriptCallbackData* scriptCallbackData : mMsgCallbacks )
+    // callbacks can add callbacks, so make a copy
+    FrameMemoryVector< ScriptCallbackData* > callbacks( mMsgCallbacks.begin(), mMsgCallbacks.end() );
+    for( ScriptCallbackData* scriptCallbackData : callbacks )
     {
       scriptCallbackData->mScriptCallbackFunction( scriptCallbackData, scriptMsg );
       if( scriptCallbackData->mRequestDeletion )
