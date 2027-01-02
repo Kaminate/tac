@@ -1,5 +1,6 @@
 #include "tac_frame_memory.h" // self-inc
 
+#include "tac-std-lib/math/tac_math.h" // RoundUpToNearestMultiple
 #include "tac-std-lib/memory/tac_memory.h"
 //#include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string.h"
@@ -29,6 +30,11 @@ namespace Tac
   auto ThreadAllocator::Allocate( int byteCount ) -> void*
   {
     TAC_ASSERT( byteCount <= mCapacity );
+
+    // Strings can leave mIndex at any offset, so realign for whatever type comes next
+    static constexpr int kAlignment { 16 };
+    mIndex = RoundUpToNearestMultiple( mIndex, kAlignment );
+
     if( mIndex + byteCount > mCapacity )
       mIndex = 0;
     void* result { mBytes + mIndex };
