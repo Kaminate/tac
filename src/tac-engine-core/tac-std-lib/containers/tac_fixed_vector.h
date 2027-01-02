@@ -24,7 +24,7 @@ namespace Tac
     void clear()                                   { mTCount = 0; }
     auto size() const -> int                       { return mTCount; }
     bool empty() const                             { return !mTCount; }
-    void resize( int newSize )                     { mTCount = newSize; }
+    void resize( int newSize )                     { TAC_ASSERT( newSize >= 0 && newSize <= N ); mTCount = newSize; }
     void push_back( const T& t )                   { TAC_ASSERT( mTCount < N ); mTs[ mTCount++ ] = t; }
     void pop_back()                                { TAC_ASSERT( mTCount ); mTCount--; }
     void append_range( const T*, int );
