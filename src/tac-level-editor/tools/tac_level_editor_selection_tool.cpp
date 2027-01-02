@@ -60,7 +60,6 @@ namespace Tac
       closestResult_modelspace.IsValid() )
     {
       const Triangle closestTri_modelspace{ meshData.GetTriangle( closestResult_modelspace.mTriIdx ) };
-      const v3 triColor{ 0, 1, 0 };
 
       v3 v0{ ( model->mEntity->mWorldTransform * v4( closestTri_modelspace[ 0 ], 1.0f ) ).xyz() };
       v3 v1{ ( model->mEntity->mWorldTransform * v4( closestTri_modelspace[ 1 ], 1.0f ) ).xyz() };

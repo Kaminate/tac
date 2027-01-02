@@ -11,13 +11,11 @@
 
 namespace Tac
 {
-  static WindowHandle       sWindowHandle   {};
   static Ghost*             sGhost          {};
   static bool               sCreateGhost    {};
   const char*               sGameName       { "Game" };
   static UI2DDrawData       sUI2DDrawData   {};
   static UI2DRenderData     sUI2DRenderData {};
-  static bool               sIsFullscreen   {};
 
   GameApp::GameApp( const Config& cfg ) : App( cfg ) {}
   void GameApp::Init( Errors& errors ) 

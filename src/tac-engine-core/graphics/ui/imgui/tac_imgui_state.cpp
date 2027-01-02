@@ -449,7 +449,6 @@ namespace Tac
       return;
 
     const ImGuiID id{ GetID( "##RESIZE" ) };
-    const UIStyle style{ ImGuiGlobals::mUIStyle };
     const float windowPaddingPx{ ImGuiGetWindowPaddingPx() };
     const v2i viewportPos_SS{ AppWindowApi::GetPos( mDesktopWindow->mWindowHandle ) };
     const v2 mousePos_VS{ GetMousePos_uiwindowspace() };

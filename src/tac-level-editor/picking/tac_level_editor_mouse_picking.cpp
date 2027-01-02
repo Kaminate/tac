@@ -118,10 +118,6 @@ namespace Tac
         || !mWindowHovered )
       return;
 
-    const v3 selectionGizmoOrigin { gizmoMgr->mGizmoOrigin };
-    const m4 invArrowRots[]{ m4::RotRadZ( DegreesToRadians( 90.0f ) ),
-                             m4::Identity(),
-                             m4::RotRadX( DegreesToRadians( -90.0f ) ), };
     for( int i{}; i < 3; ++i )
     {
       const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };

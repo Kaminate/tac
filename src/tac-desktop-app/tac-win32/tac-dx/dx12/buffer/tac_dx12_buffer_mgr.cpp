@@ -219,7 +219,6 @@ namespace Tac::Render
     TAC_ASSERT( params.mUsage != Usage::Dynamic );
     TAC_ASSERT( params.mByteCount );
     const int byteCount{ params.mByteCount };
-    const StackFrame sf { params.mStackFrame };
 
     DX12Renderer& renderer{ DX12Renderer::sRenderer };
     ID3D12Device* mDevice{ renderer.mDevice };
