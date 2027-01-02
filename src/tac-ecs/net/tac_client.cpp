@@ -17,7 +17,8 @@ namespace Tac
   {
     World* latestSnapshot{ mSnapshots.GetLatestSnapshot() };
     writer->Write( mSavedInputs.back().mInputDirection );
-    writer->Write( latestSnapshot->mElapsedSecs );
+    // A time of 0 means we have no snapshot yet, and need the full state
+    writer->Write( latestSnapshot ? latestSnapshot->mElapsedSecs : GameTime{} );
   }
 
   void ClientData::OnClientDisconnect()
@@ -59,7 +60,7 @@ namespace Tac
   {
     TAC_DECL( const GameTime newGameTime{ reader->Read< GameTime >( errors ) } );
     if( World* latestSnapshot{ mSnapshots.GetLatestSnapshot() };
-      newGameTime < latestSnapshot->mElapsedSecs )
+      latestSnapshot && newGameTime < latestSnapshot->mElapsedSecs )
       return;
 
     TAC_DECL( const GameTime oldGameTime{ reader->Read<GameTime >( errors ) } );
