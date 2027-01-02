@@ -213,6 +213,14 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
+  // Scales a length authored at the reference dpi to the current window's monitor dpi
+  static auto ToPx( const auto length )
+  {
+    return length
+      * ImGuiGlobals::mCurrentWindow->mDesktopWindow->mMonitorDpi
+      / ImGuiGlobals::mReferenceResolution.mDpi;
+  }
+
   static void ImGuiDrawCheckMark( const v2& pos, const  float boxWidth )
   {
     ImGuiWindow* window{ ImGuiGlobals::mCurrentWindow };
@@ -1320,28 +1328,20 @@ void Tac::ImGuiEndFrame( Errors& errors )
 }
 auto Tac::ImGuiGetFontSizePx() -> float           
 {
-  return ImGuiGetStyle().fontSize
-    * ImGuiGlobals::mCurrentWindow->mDesktopWindow->mMonitorDpi
-    / ImGuiGlobals::mReferenceResolution.mDpi;
+  return ToPx( ImGuiGetStyle().fontSize );
 }
 
 auto Tac::ImGuiGetWindowPaddingPx() -> float
 {
-  return ImGuiGetStyle().windowPadding
-    * ImGuiGlobals::mCurrentWindow->mDesktopWindow->mMonitorDpi
-    / ImGuiGlobals::mReferenceResolution.mDpi;
+  return ToPx( ImGuiGetStyle().windowPadding );
 }
 auto Tac::ImGuiGetItemSpacingPx() -> Tac::v2
 {
-  return ImGuiGetStyle().itemSpacing
-    * ImGuiGlobals::mCurrentWindow->mDesktopWindow->mMonitorDpi
-    / ImGuiGlobals::mReferenceResolution.mDpi;
+  return ToPx( ImGuiGetStyle().itemSpacing );
 }
 auto Tac::ImGuiGetButtonPaddingPx() -> float
 {
-  return ImGuiGetStyle().buttonPadding
-    * ImGuiGlobals::mCurrentWindow->mDesktopWindow->mMonitorDpi
-    / ImGuiGlobals::mReferenceResolution.mDpi;
+  return ToPx( ImGuiGetStyle().buttonPadding );
 }
 
 void Tac::ImGuiInit( const ImGuiInitParams& params, Errors& )
