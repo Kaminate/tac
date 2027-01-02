@@ -44,23 +44,14 @@ namespace Tac
   void DesktopEventApi::QueueEvent( const WindowVisibleEvent& data )    { sEventQueue.Push( data ); }
   void DesktopEventApi::QueueEvent( const WindowDpiChangedEvent& data ) { sEventQueue.Push( data ); }
 
-  void DesktopEventApi::ApplyQueuedEvents( Errors& errors )
-  {
-    while( !sEventQueue.empty() )
-    {
-      const DesktopEvent desktopEvent{ sEventQueue.Pop() };
-      TAC_CALL( std::visit( [ & ]( const auto& data ) { HandleEvent( data, errors ); }, desktopEvent ) );
-    }
-  }
-
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowVisibleEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::WindowVisibleEvent& data, Errors& ) 
   {
     if( AppWindowApiBackend::WindowState * windowState{
       AppWindowApiBackend::FindWindowStateFromNWH( data.mWindowHandle ) } )
       windowState->mShown = data.mVisible;
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowActivationEvent& data, Errors& )
+  static void HandleEvent( const DesktopEventApi::WindowActivationEvent& data, Errors& )
   {
     // Release all keys on deactivation
     if( data.mState == DesktopEventApi::WindowActivationEvent::State::Deactivated )
@@ -74,12 +65,12 @@ namespace Tac
     }
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowDestroyEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::WindowDestroyEvent& data, Errors& ) 
   {
     AppWindowApiBackend::OnWindowDestroyed( data.mWindowHandle );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowCreateEvent& data, Errors& errors ) 
+  static void HandleEvent( const DesktopEventApi::WindowCreateEvent& data, Errors& errors ) 
   {
     const AppWindowApiBackend::WindowCreatedParams params
     {
@@ -90,19 +81,19 @@ namespace Tac
     AppWindowApiBackend::OnWindowCreated( params, errors );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::CursorUnobscuredEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::CursorUnobscuredEvent& data, Errors& ) 
   {
     AppWindowApiBackend::sAppHovered = data.mWindowHandle;
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::KeyInputEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::KeyInputEvent& data, Errors& ) 
   {
     AppKeyboardApiBackend::sUIKeyboardBackend.SetCodepoint( data.mCodepoint );
     if( !UIKeyboardApi::sWantCaptureKeyboard )
       AppKeyboardApiBackend::sGameKeyboardBackend.SetCodepoint( data.mCodepoint );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::KeyStateEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::KeyStateEvent& data, Errors& ) 
   {
     const AppKeyboardApiBackend::KeyState state{ data.mDown
       ? AppKeyboardApiBackend::KeyState::Down
@@ -113,7 +104,7 @@ namespace Tac
       AppKeyboardApiBackend::sGameKeyboardBackend.SetKeyState( data.mKey, state );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::MouseMoveEvent& data, Errors& )
+  static void HandleEvent( const DesktopEventApi::MouseMoveEvent& data, Errors& )
   {
     if( const AppWindowApiBackend::WindowState * windowState{
       AppWindowApiBackend::FindWindowStateFromNWH( data.mWindowHandle ) } )
@@ -126,30 +117,38 @@ namespace Tac
 
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::MouseWheelEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::MouseWheelEvent& data, Errors& ) 
   {
     AppKeyboardApiBackend::sUIKeyboardBackend.AddMouseWheelDelta( data.mDelta );
     if( !UIKeyboardApi::sWantCaptureMouse )
       AppKeyboardApiBackend::sGameKeyboardBackend.AddMouseWheelDelta( data.mDelta );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowMoveEvent& data, Errors& ) 
+  static void HandleEvent( const DesktopEventApi::WindowMoveEvent& data, Errors& ) 
   {
     if( AppWindowApiBackend::WindowState * windowState{
       AppWindowApiBackend::FindWindowStateFromNWH( data.mWindowHandle ) } )
       windowState->mPos = v2i( data.mX, data.mY );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowResizeEvent& data, Errors& errors ) 
+  static void HandleEvent( const DesktopEventApi::WindowResizeEvent& data, Errors& errors ) 
   {
     AppWindowApiBackend::OnWindowSize( data.mWindowHandle, v2i( data.mWidth, data.mHeight ), errors );
   }
 
-  void DesktopEventApi::HandleEvent( const DesktopEventApi::WindowDpiChangedEvent& data, Errors& )
+  static void HandleEvent( const DesktopEventApi::WindowDpiChangedEvent& data, Errors& )
   {
     WindowHandle wh{ AppWindowApiBackend::FindWindowHandleFromNWH( data.mWindowHandle ) };
     ImGuiPlatformHandleDpiChange( wh );
   }
 
+  void DesktopEventApi::ApplyQueuedEvents( Errors& errors )
+  {
+    while( !sEventQueue.empty() )
+    {
+      const DesktopEvent desktopEvent{ sEventQueue.Pop() };
+      TAC_CALL( std::visit( [ & ]( const auto& data ) { HandleEvent( data, errors ); }, desktopEvent ) );
+    }
+  }
 
 } // namespace Tac
