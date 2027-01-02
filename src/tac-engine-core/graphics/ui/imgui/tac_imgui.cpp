@@ -670,7 +670,7 @@ void Tac::ImGuiSeparator()
 {
   ImGuiWindow* window{ ImGuiGlobals::mCurrentWindow };
   const float w{ window->GetRemainingWidth() };
-  const float h{ 1 }; // Tac::ImGuiGetFontSizePx() / 8
+  const float h{ Max( 1.0f, Round( ToPx( 1.0f ) ) ) };
   const v2 rectSize(w,h);
   const ImGuiRect origRect{ ImGuiRect::FromPosSize( window->mViewportSpaceCurrCursor, rectSize ) };
   window->ItemSize( rectSize );
