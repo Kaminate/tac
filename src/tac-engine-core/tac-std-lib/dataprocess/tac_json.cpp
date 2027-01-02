@@ -230,7 +230,7 @@ namespace Tac
       TAC_RAISE_ERROR_IF( key.empty(), At( parseData, "object key cannot be empty" ) );
       if( !parseData->EatUntilCharIsPrev( ':' ) )
         TAC_RAISE_ERROR( At( parseData, "Missing : after json key" ) );
-      TAC_CALL( ParseUnknownType( &json->GetChild( key ), parseData, errors ));
+      TAC_CALL( ParseUnknownType( &json->GetChild( key ), parseData, errors ) );
     }
   }
 
@@ -245,7 +245,7 @@ namespace Tac
       parseData->EatWhitespace();
 
       TAC_RAISE_ERROR_IF( !parseData->GetRemainingByteCount(), At( parseData, "Expected ]" ) );
-      
+
       if( parseData->EatStringExpected( "]" ) )
         break;
 
@@ -259,7 +259,7 @@ namespace Tac
         continue;
       }
 
-      TAC_CALL( ParseUnknownType( json->AddChild(), parseData, errors ));
+      TAC_CALL( ParseUnknownType( json->AddChild(), parseData, errors ) );
     }
   }
 
@@ -287,7 +287,7 @@ namespace Tac
     for( const Json* child : json.mArrayElements )
       *AddChild() = *child;
   }
-    
+
   Json::Json( String v )                      { SetString( v ); }
   Json::Json( const char* v )                 { SetString( v ); }
   Json::Json( StringView v )                  { SetString( v ); }
@@ -352,7 +352,6 @@ namespace Tac
         tabCount++;
         for( const auto& [childKey, childValue ] : mObjectChildrenMap )
         {
-
           result += Tab( indentation, tabCount ) + Quote( childKey ) + ":";
           result += ( childValue->mType == JsonType::Array ||
                       childValue->mType == JsonType::Object ) ? "\n" : " ";
@@ -405,7 +404,7 @@ namespace Tac
 
   auto Json::GetChild( StringView key ) -> Json&
   {
-    if( Json * child{ mObjectChildrenMap[ key ] } )
+    if( Json* child{ mObjectChildrenMap[ key ] } )
       return *child;
 
     auto child { TAC_NEW Json };
@@ -458,18 +457,12 @@ namespace Tac
   auto Json::operator = ( StringView v ) -> Json&         { SetString( v ); return *this; }
   auto Json::operator = ( const char* v ) -> Json&        { SetString( v ); return *this; }
   auto Json::operator = ( JsonNumber v ) -> Json&         { SetNumber( v ); return *this; }
-  auto Json::operator = ( int v ) -> Json&                { SetNumber( ( JsonNumber )v );return *this;  }
+  auto Json::operator = ( int v ) -> Json&                { SetNumber( ( JsonNumber )v ); return *this; }
   auto Json::operator = ( bool v ) -> Json&               { SetBool( v ); return *this; }
-
 
   Json Json::Parse( const char* bytes, int byteCount, Errors& errors )
   {
-    ParseData parseData( bytes, byteCount );
-
-    Json json;
-    ParseUnknownType( &json, &parseData, errors );
-
-    return json;
+    return Parse( StringView( bytes, byteCount ), errors );
   }
 
   Json Json::Parse( StringView s, Errors& errors )
@@ -481,6 +474,5 @@ namespace Tac
 
     return json;
   }
-
 
 } // namespace Tac
