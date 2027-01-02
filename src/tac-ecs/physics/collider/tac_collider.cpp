@@ -9,6 +9,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_ENUM_BEGIN( Collider::Type );
   TAC_META_REGISTER_ENUM_VALUE( kSphere );
   TAC_META_REGISTER_ENUM_VALUE( kCapsule );
@@ -38,12 +40,7 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mVelocity );
   TAC_META_REGISTER_COMPOSITE_END( Collider );
 
-  auto Collider::GetCollider( Entity* entity ) -> Collider*
-  {
-    return ComponentRegistration< Collider >::Get( entity );
-  }
-
-  auto Collider::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Collider >::GetInfo(); }
+  auto Collider::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
   static void DebugComponent(  Component* component  )
   {
@@ -63,10 +60,10 @@ namespace Tac
     networkBits.Add( { "mRadius",      ( int )TAC_OFFSET_OF( Collider, mRadius ),      sizeof( float ), 1 } );
     networkBits.Add( { "mTotalHeight", ( int )TAC_OFFSET_OF( Collider, mTotalHeight ), sizeof( float ), 1 } );
 #endif
-    ComponentRegistration< Collider >::Register<
-      []( World* world ) -> auto& { return Physics::GetSystem( world )->mColliders; } >(
+    sComponentInfo = Tac::RegisterComponent< Collider >(
       {
         .mName         { "Collider" },
+        .mGetPool      { []( World* world ) -> auto& { return Physics::GetSystem( world )->mColliders; } },
         //sEntry->mNetVars = networkBits;
         .mDebugImguiFn { DebugComponent },
       } );

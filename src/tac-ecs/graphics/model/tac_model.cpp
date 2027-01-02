@@ -9,6 +9,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_COMPOSITE_BEGIN( Model );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mModelPath );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mModelIndex );
@@ -73,11 +75,7 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-	auto Model::GetModel( const Entity* entity ) -> const Model* { return ComponentRegistration< Model >::Get( entity ); }
-
-	auto Model::GetModel( dynmc Entity* entity ) -> dynmc Model* { return ComponentRegistration< Model >::Get( entity ); }
-
-  auto Model::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Model >::GetInfo(); }
+  auto Model::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
 	void Model::RegisterComponent()
 	{
@@ -115,12 +113,12 @@ namespace Tac
     netBits.Add( netIndex );
 #endif
 
-    ComponentRegistration< Model >::Register<
-      []( World* world ) -> auto& { return Graphics::From( world )->mModels; } >(
+    sComponentInfo = Tac::RegisterComponent< Model >(
       {
-        .mName               { "Model" },
-        .mDebugImguiFn       { ModelDebugImgui },
-        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+        .mName         { "Model" },
+        .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mModels; } },
+        .mDebugImguiFn { ModelDebugImgui },
+        .mNetMembers   { NetMembers::AllSet() },
         //.mSaveFn       { SaveModelComponent },
         //.mLoadFn       { LoadModelComponent },
         //.mNetVars      { netBits },

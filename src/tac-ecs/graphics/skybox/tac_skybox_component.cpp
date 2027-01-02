@@ -8,28 +8,20 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_COMPOSITE_BEGIN( Skybox );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSkyboxDir );
   TAC_META_REGISTER_COMPOSITE_END( Skybox );
 
-	auto Skybox::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Skybox >::GetInfo(); }
-
-	auto Skybox::GetSkybox( const Entity* entity ) -> const Skybox*
-	{
-		return ComponentRegistration< Skybox >::Get( entity );
-	}
-
-	auto Skybox::GetSkybox( dynmc Entity* entity ) -> dynmc Skybox*
-	{
-		return ComponentRegistration< Skybox >::Get( entity );
-	}
+  auto Skybox::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
 	void Skybox::RegisterComponent()
 	{
-    ComponentRegistration< Skybox >::Register<
-      []( World* world ) -> auto& { return Graphics::From( world )->mSkyboxes; } >(
+    sComponentInfo = Tac::RegisterComponent< Skybox >(
       {
-        .mName       { "Skybox" },
+        .mName         { "Skybox" },
+        .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mSkyboxes; } },
         //sRegistryEntry->mNetVars = ComponentSkyboxBits;
         //sRegistryEntry->mDebugImguiFn = SkyboxDebugImgui;
         //sRegistryEntry->mSaveFn = SaveSkyboxComponent;

@@ -11,10 +11,9 @@ namespace Tac
 {
   struct Material : public Component
   {
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
 
-    static auto GetMaterial( dynmc Entity* ) -> dynmc Material*;
-    static auto GetMaterial( const Entity* ) -> const Material*;
     static void RegisterComponent();
     static void DebugImgui( Material* );
 

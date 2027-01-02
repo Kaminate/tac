@@ -15,9 +15,8 @@ namespace Tac
   {
     struct WorldspaceCorners { v3 mBL; v3 mTL; v3 mTR; v3 mBR; };
 
-    static auto GetComponent( const Entity* ) -> const NumGrid*;
-    static auto GetComponent( dynmc Entity* ) -> dynmc NumGrid*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
     auto GetWorldspaceCorners() const -> WorldspaceCorners;
 
     using GridImages = Vector< AssetPathString >;

@@ -26,11 +26,11 @@ namespace Tac
     if( !entity )
       return;
 
-    if( Material * material{ Material::GetMaterial( entity ) } )
+    if( Material * material{ entity->GetComponent< Material >() } )
       if( !material->mRenderEnabled )
         return;
 
-    Model* model{ Model::GetModel( entity ) };
+    Model* model{ entity->GetComponent< Model >() };
     if( !model )
       return;
 

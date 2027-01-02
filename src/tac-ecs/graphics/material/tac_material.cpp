@@ -14,6 +14,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   using Temperature = Blackbody::Temperature; 
 
   struct LuminousFlux { float mLumens; };
@@ -57,7 +59,7 @@ namespace Tac
       TAC_RAISE_ERROR_IF_RETURN( !sMaterial, "No material" );
       Entity* entity { sMaterial->mEntity };
       TAC_RAISE_ERROR_IF_RETURN( !entity, "No entity" );
-      Model* model { Model::GetModel(entity) };
+      Model* model { entity->GetComponent< Model >() };
       TAC_RAISE_ERROR_IF_RETURN( !model, "No model" );
       TAC_DECL_RET( const Mesh * mesh{
         ModelAssetManager::GetMesh(
@@ -393,26 +395,16 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
-  auto Material::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Material >::GetInfo(); }
-
-  auto Material::GetMaterial( dynmc Entity* entity ) -> dynmc Material*
-  {
-    return ComponentRegistration< Material >::Get( entity );
-  }
-
-  auto Material::GetMaterial( const Entity* entity ) -> const Material*
-  {
-    return ComponentRegistration< Material >::Get( entity );
-  }
+  auto Material::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
   void Material::RegisterComponent()
   {
-    ComponentRegistration< Material >::Register<
-      []( World* world ) -> auto& { return Graphics::From( world )->mMaterials; } >(
+    sComponentInfo = Tac::RegisterComponent< Material >(
       {
-        .mName               { "Material" },
-        .mDebugImguiFn       { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
-        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+        .mName         { "Material" },
+        .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mMaterials; } },
+        .mDebugImguiFn { []( Component* c ) { Material::DebugImgui( ( Material* )c ); } },
+        .mNetMembers   { NetMembers::AllSet() },
       } );
   }
 

@@ -10,9 +10,8 @@ namespace Tac
   struct Sprite3D : public Component
   {
     static void RegisterComponent();
-    static auto GetSprite3D( dynmc Entity* ) -> dynmc Sprite3D*;
-    static auto GetSprite3D( const Entity* ) -> const Sprite3D*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
 
     AssetPathString mTexturePath  {};
   };

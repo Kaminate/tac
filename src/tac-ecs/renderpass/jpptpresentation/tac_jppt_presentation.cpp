@@ -245,7 +245,7 @@ namespace Tac
     if( getMeshErrors )
       return;
 
-    Model* model{ ( Model* )entity->GetComponent( Model().GetEntry() ) };
+    Model* model{ entity->GetComponent< Model >() };
     if( !model )
       return;
 
@@ -288,7 +288,7 @@ namespace Tac
 
     Debug3DDrawData* drawData{ entity->mWorld->mDebug3DDrawData };
 
-    Model* model{ ( Model* )entity->GetComponent( Model().GetEntry() ) };
+    Model* model{ entity->GetComponent< Model >() };
     if( !model )
       return;
 
@@ -358,7 +358,7 @@ namespace Tac
     if( getMeshErrors )
       return;
 
-    Model* model{ ( Model* )entity->GetComponent( Model().GetEntry() ) };
+    Model* model{ entity->GetComponent< Model >() };
     if( !model )
       return;
 
@@ -401,7 +401,7 @@ namespace Tac
     UniquePtr< SceneBVH > sceneBVH{ TAC_NEW SceneBVH };
     for( const Entity* entity : world->mEntities )
     {
-      const Model* model{ Model::GetModel( entity ) };
+      const Model* model{ entity->GetComponent< Model >() };
       if( !model )
         continue;
 
@@ -414,7 +414,7 @@ namespace Tac
       if( !mesh )
         continue;
 
-      const Material* material{ Material::GetMaterial( entity ) };
+      const Material* material{ entity->GetComponent< Material >() };
       const v4 color{ material ? material->mColor : v4( 1, 1, 1, 1 ) };
       sceneBVH->AddInstance( mesh, entity->mWorldTransform, color );
     }

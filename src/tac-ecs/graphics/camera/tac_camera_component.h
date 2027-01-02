@@ -9,9 +9,8 @@ namespace Tac
   struct CameraComponent : public Component
   {
     static void RegisterComponent();
-    static auto GetCamera( dynmc Entity* ) -> dynmc CameraComponent*;
-    static auto GetCamera( const Entity* ) -> const CameraComponent*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
     Camera mCamera;
   };
 

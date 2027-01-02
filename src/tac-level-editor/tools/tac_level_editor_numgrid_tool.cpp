@@ -100,7 +100,7 @@ namespace Tac
 
       World* world{ Creation::GetWorld() };
       for( Entity* entity : world->mEntities )
-        if( NumGrid * numGrid{ NumGrid::GetComponent( entity ) } )
+        if( NumGrid * numGrid{ entity->GetComponent< NumGrid >() } )
           sNumGrid = numGrid;
     }
 

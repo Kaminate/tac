@@ -32,8 +32,8 @@ namespace Tac
   {
     Terrain();
     static void SpaceInitPhysicsTerrain();
-    static auto GetComponent( Entity* ) -> Terrain*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
     void LoadTestHeightmap();
     void PopulateGrid();
     auto GetGridIndex( int iRow, int iCol ) const -> int;

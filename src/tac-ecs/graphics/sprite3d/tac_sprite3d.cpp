@@ -11,6 +11,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_COMPOSITE_BEGIN( Sprite3D );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mTexturePath );
   TAC_META_REGISTER_COMPOSITE_END( Sprite3D );
@@ -39,20 +41,16 @@ namespace Tac
     }
   }
 
-  auto Sprite3D::GetEntry() const -> const ComponentInfo* { return ComponentRegistration< Sprite3D >::GetInfo(); }
-
-	auto Sprite3D::GetSprite3D( const Entity* entity ) -> const Sprite3D* { return ComponentRegistration< Sprite3D >::Get( entity ); }
-
-	auto Sprite3D::GetSprite3D( dynmc Entity* entity ) -> dynmc Sprite3D* { return ComponentRegistration< Sprite3D >::Get( entity ); }
+  auto Sprite3D::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
 	void Sprite3D::RegisterComponent()
 	{
-    ComponentRegistration< Sprite3D >::Register<
-      []( World* world ) -> auto& { return Graphics::From( world )->mSprite3Ds; } >(
+    sComponentInfo = Tac::RegisterComponent< Sprite3D >(
       {
-        .mName               { "Sprite3D" },
-        .mDebugImguiFn       { Sprite3DDebugImgui },
-        .mNetVarRegistration { .mNetMembers { NetMembers::AllSet() } },
+        .mName         { "Sprite3D" },
+        .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mSprite3Ds; } },
+        .mDebugImguiFn { Sprite3DDebugImgui },
+        .mNetMembers   { NetMembers::AllSet() },
       } );
 	}
 

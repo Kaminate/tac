@@ -39,7 +39,7 @@ namespace Tac
       entity->mRelativeSpace.mPosition = v3( RandomFloatMinus1To1() * 3.0f,
                                              5.2f,
                                              RandomFloatMinus1To1() * 3.0f );
-      entity->AddNewComponent( Collider().GetEntry() );
+      entity->AddNewComponent< Collider >();
       player->mEntityUUID = entity->mEntityUUID;
     }
   }

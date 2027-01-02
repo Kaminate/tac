@@ -40,7 +40,7 @@ namespace Tac
   {
     TAC_ASSERT( pickedEntity );
     const Ray mouseRay_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
-    const Model* model{ Model::GetModel( pickedEntity ) };
+    const Model* model{ pickedEntity->GetComponent< Model >() };
     if( !model )
     {
       return PickingPreview
@@ -139,17 +139,17 @@ namespace Tac
     entity->mStatic = true;
     entity->mName = GetCubeName();
 
-    auto model{ ( Model* )entity->AddNewComponent( Model().GetEntry() ) };
+    auto model{ entity->AddNewComponent< Model >() };
     model->mModelPath = "assets/essential/models/box/Box.gltf";
     model->mModelIndex = 0;
 
-    auto material{ ( Material* )entity->AddNewComponent( Material().GetEntry() ) };
+    auto material{ entity->AddNewComponent< Material >() };
     material->mColor = RandomColor();
     material->mShaderGraph = "assets/shader-graphs/gltf_pbr.tac.sg";
     material->mIsGlTF_PBR_MetallicRoughness = true;
     material->mPBR_Factor_Roughness = 1;
 
-    //auto collider{ (Collider*) entity->AddNewComponent( Collider().GetEntry() ) };
+    //auto collider{ entity->AddNewComponent< Collider >() };
     //collider->SET SHAPE AS CUBE;
 
   }

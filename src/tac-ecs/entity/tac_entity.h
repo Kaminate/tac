@@ -35,6 +35,12 @@ namespace Tac
     bool HasComponent( const ComponentInfo* ) const;
     auto AddNewComponent( const ComponentInfo* ) -> Component*;
     void RemoveComponent( const ComponentInfo* );
+
+    // ie GetComponent< Light >(). These use static_cast so that T must be a complete type
+    template< typename T > auto GetComponent() dynmc -> dynmc T* { return static_cast< dynmc T* >( GetComponent( T::GetInfo() ) ); }
+    template< typename T > auto GetComponent() const -> const T* { return static_cast< const T* >( GetComponent( T::GetInfo() ) ); }
+    template< typename T > auto AddNewComponent() -> T*          { return static_cast< T* >( AddNewComponent( T::GetInfo() ) ); }
+
     void RemoveAllComponents();
     void DeepCopy( const Entity& );
     void SetParent( Entity*, ReparentMode = kPreserveWorldTransform );

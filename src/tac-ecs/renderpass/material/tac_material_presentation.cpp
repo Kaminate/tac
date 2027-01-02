@@ -229,11 +229,11 @@ namespace Tac
 
     for( const Entity* entity : world->mEntities )
     {
-      const Model* model{ Model::GetModel( entity ) };
+      const Model* model{ entity->GetComponent< Model >() };
       if( !model )
         continue;
 
-      const Material* material{ Material::GetMaterial( entity ) };
+      const Material* material{ entity->GetComponent< Material >() };
       if( !material )
         continue;
 

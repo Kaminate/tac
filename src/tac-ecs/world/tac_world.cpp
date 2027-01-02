@@ -181,7 +181,7 @@ namespace Tac
       return;
 
     // update velocity
-    Collider* collider { Collider::GetCollider( entity ) };
+    Collider* collider { entity->GetComponent< Collider >() };
     if( !collider )
       return;
 

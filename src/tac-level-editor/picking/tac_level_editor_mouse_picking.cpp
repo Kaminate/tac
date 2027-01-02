@@ -78,23 +78,23 @@ namespace Tac
 
   static auto MousePickingEntity( const Entity* entity, Errors& errors ) -> RaycastResult
   {
-    if( const Material * material{ Material::GetMaterial( entity ) } )
+    if( const Material * material{ entity->GetComponent< Material >() } )
       if( !material->mRenderEnabled )
         return {};
 
-    if( const Model * model{ Model::GetModel( entity ) } )
+    if( const Model * model{ entity->GetComponent< Model >() } )
     {
       TAC_DECL_RET( const RaycastResult raycastResult{ MousePickingEntityModel( model, errors ) } );
       if( raycastResult.mHit )
         return raycastResult;
     }
 
-    if( const Light * light{ Light::GetLight( entity ) } )
+    if( const Light * light{ entity->GetComponent< Light >() } )
       if( const RaycastResult raycastResult{ MousePickingEntityLight( light ) };
           raycastResult.mHit )
         return raycastResult;
 
-    if( const NumGrid * numGrid{ NumGrid::GetComponent( entity ) } )
+    if( const NumGrid * numGrid{ entity->GetComponent< NumGrid >() } )
     {
       NumGrid::WorldspaceCorners worldspaceCorners{ numGrid->GetWorldspaceCorners() };
       const Ray ray_worldspace{ CreationMousePicking::GetUnitWorldspaceMouseRay() };

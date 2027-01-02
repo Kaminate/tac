@@ -125,7 +125,7 @@ namespace Tac
         entity->mRelativeSpace = DecomposeGLTFTransform( &gltfNode );
         if( gltfMesh )
         {
-          Model* model{ ( Model* )entity->AddNewComponent( Model().GetEntry() ) };
+          Model* model{ entity->AddNewComponent< Model >() };
           model->mModelPath = path;
           model->mModelIndex = ( int )( gltfMesh - gltfData->meshes );
 
@@ -150,7 +150,7 @@ namespace Tac
                   ? gltfMaterial->emissive_strength.emissive_strength
                   : 1 ) };
 
-              Material* ecsMaterial{ ( Material* )entity->AddNewComponent( Material{}.GetEntry() ) };
+              Material* ecsMaterial{ entity->AddNewComponent< Material >() };
               ecsMaterial->mShaderGraph = "assets/shader-graphs/gltf_pbr.tac.sg";
               ecsMaterial->mIsGlTF_PBR_MetallicRoughness = true;
               ecsMaterial->mPBR_Factor_Metallic = pbr_metallic_roughness->metallic_factor;

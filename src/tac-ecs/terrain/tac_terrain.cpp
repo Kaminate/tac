@@ -11,6 +11,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_COMPOSITE_BEGIN( Terrain );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideVertexCount );
   TAC_META_REGISTER_COMPOSITE_MEMBER( mSideLength );
@@ -36,10 +38,10 @@ namespace Tac
 
   void Terrain::SpaceInitPhysicsTerrain()
   {
-    ComponentRegistration< Terrain >::Register<
-      []( World* world ) -> auto& { return Physics::GetSystem( world )->mTerrains; } >(
+    sComponentInfo = Tac::RegisterComponent< Terrain >(
       {
         .mName         { "Terrain" },
+        .mGetPool      { []( World* world ) -> auto& { return Physics::GetSystem( world )->mTerrains; } },
         .mDebugImguiFn { DebugTerrainComponent },
         //sRegistry->mNetVarReaderWriter = ;
         //sRegistry->mLoadFn = TerrainLoadPrefab;
@@ -47,12 +49,7 @@ namespace Tac
       } );
   }
 
-  auto Terrain::GetEntry() const -> const ComponentInfo*{ return ComponentRegistration< Terrain >::GetInfo(); }
-
-  auto Terrain::GetComponent( Entity* entity ) -> Terrain*
-  {
-    return ComponentRegistration< Terrain >::Get( entity );
-  }
+  auto Terrain::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
   void Terrain::LoadTestHeightmap()
   {

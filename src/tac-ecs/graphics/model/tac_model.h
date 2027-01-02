@@ -12,9 +12,8 @@ namespace Tac
   struct Model : public Component
   {
     static void RegisterComponent();
-    static auto GetModel( dynmc Entity* ) -> dynmc Model*;
-    static auto GetModel( const Entity* ) -> const Model*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
 
     AssetPathString mModelPath  {};
     int             mModelIndex { -1 };

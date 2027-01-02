@@ -30,13 +30,13 @@ namespace Tac
     };
 
     static void RegisterComponent();
-    static auto GetLight( dynmc Entity* ) -> dynmc Light*;
-    static auto GetLight( const Entity* ) -> const Light*;
 
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
     void FreeRenderResources();
     auto GetCamera() const->Camera;
     auto GetUnitDirection() const ->v3;
+
     bool                  mOverrideClipPlanes     {};
     float                 mFarPlaneOverride       { 10000.0f };
     float                 mNearPlaneOverride      { 0.1f };
@@ -45,10 +45,7 @@ namespace Tac
     bool                  mCastsShadows           { true };
     int                   mShadowResolution       { 512 };
     bool                  mCreatedRenderResources {};
-
-    // this is a texture with a depth stencil view binding. ( depth buffer ) 
-    // basically this will be the only thing bound to the framebuffer, without color buffers.
-    Render::TextureHandle mShadowMapDepth;
+    Render::TextureHandle mShadowMapDepth         {};
     v3                    mColor                  { 1, 1, 1 } ;
     float                 mRadiance               { 5.0f }; // i guess?
   };

@@ -44,7 +44,7 @@ namespace Tac
         continue;
 
       lastTime = savedInput.mGameTime;
-      Collider* collider { Collider::GetCollider( entity ) };
+      Collider* collider { entity->GetComponent< Collider >() };
       if( !collider )
         continue;
 

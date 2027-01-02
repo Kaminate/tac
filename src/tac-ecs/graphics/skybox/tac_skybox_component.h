@@ -10,9 +10,8 @@ namespace Tac
   struct Skybox : public Component
   {
     static void RegisterComponent();
-    static auto GetSkybox( dynmc Entity* ) -> dynmc Skybox*;
-    static auto GetSkybox( const Entity* ) -> const Skybox*;
-    auto GetEntry() const -> const ComponentInfo* override;
+    static auto GetInfo() -> const ComponentInfo*;
+    auto GetEntry() const -> const ComponentInfo* override { return GetInfo(); }
     String mSkyboxDir;
   };
 

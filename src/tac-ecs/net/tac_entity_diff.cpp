@@ -38,7 +38,7 @@ namespace Tac
     // Each element in this array is a bitfield which represents dirty NetVars corresponding
     // to a single a component registry entry
     //
-    // Keyed by the component registration index, ie mData[ Model().GetEntry().GetIndex() ]
+    // Keyed by the component registration index, ie mData[ Model::GetInfo()->GetIndex() ]
     NetVarDiff mData[ 64 ]  {};
     bool       mDirty       {};
   };

@@ -15,6 +15,8 @@
 
 namespace Tac
 {
+  static const ComponentInfo* sComponentInfo;
+
   TAC_META_REGISTER_ENUM_BEGIN( Light::Type );
   TAC_META_REGISTER_ENUM_VALUE( kDirectional );
   TAC_META_REGISTER_ENUM_VALUE( kSpot );
@@ -71,10 +73,10 @@ namespace Tac
 
   void Light::RegisterComponent()
   {
-    ComponentRegistration< Light >::Register<
-      []( World* world ) -> auto& { return Graphics::From( world )->mLights; } >(
+    sComponentInfo = Tac::RegisterComponent< Light >(
       {
         .mName         { "Light" },
+        .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mLights; } },
         //sComponentInfo->mNetVars = ComponentLightBits;
         .mDebugImguiFn { []( Component* c ) { LightDebugImgui( ( Light* )c ); } },
         //sComponentInfo->mSaveFn = SaveLightComponent;
@@ -82,20 +84,7 @@ namespace Tac
       } );
   }
 
-  auto Light::GetLight( dynmc Entity* entity ) -> dynmc Light*
-  {
-    return ComponentRegistration< Light >::Get( entity );
-  }
-
-  auto Light::GetLight( const Entity* entity ) -> const Light*
-  {
-    return ComponentRegistration< Light >::Get( entity );
-  }
-
-  auto Light::GetEntry() const-> const ComponentInfo*
-  {
-    return ComponentRegistration< Light >::GetInfo();
-  }
+  auto Light::GetInfo() -> const ComponentInfo* { return sComponentInfo; }
 
   auto Light::GetUnitDirection() const-> v3
   {

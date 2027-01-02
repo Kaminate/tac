@@ -274,7 +274,7 @@ namespace Tac
     World* world{ mWorld };
     for( const Entity* entity : world->mEntities )
     {
-      const Model* model{ Model::GetModel( entity ) };
+      const Model* model{ entity->GetComponent< Model >() };
       if( !model )
         continue;
 
@@ -282,7 +282,7 @@ namespace Tac
       if( !mesh )
         continue;
 
-      const Material* material{ Material::GetMaterial( entity ) };
+      const Material* material{ entity->GetComponent< Material >() };
       const CPUMesh& cpuMesh{ *mesh->GetCPUMesh() };
       const m4 worldTransform{ model->mEntity->mWorldTransform };
 
