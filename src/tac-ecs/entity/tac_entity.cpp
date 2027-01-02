@@ -84,6 +84,7 @@ namespace Tac
   void Entity::RemoveComponent( const ComponentInfo* entry )
   {
     Component* component { mComponents.Remove( entry ) };
+    TAC_ASSERT( component );
     entry->mDestroyFn( mWorld, component );
   }
 
