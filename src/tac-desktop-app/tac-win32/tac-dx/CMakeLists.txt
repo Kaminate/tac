@@ -1,6 +1,8 @@
 add_library( TacDX )
 set_target_properties( TacDX PROPERTIES FOLDER "Engine/Desktop App" )
 target_include_directories( TacDX PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../ )
+target_sources( TacDX PRIVATE tac_dx_pch.h )
+target_precompile_headers( TacDX PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tac_dx_pch.h )
 
 add_subdirectory( dxc )
 add_subdirectory( dxgi )

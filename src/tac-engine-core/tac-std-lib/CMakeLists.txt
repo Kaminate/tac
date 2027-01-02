@@ -5,7 +5,6 @@ target_sources( TacStdLib PRIVATE
   tac_std_lib.natvis
   tac_std_lib.natstepfilter
   tac_ints.h
-  tac_std_lib_pch.h
 )
 
 add_subdirectory( algorithm )
@@ -36,17 +35,3 @@ endif()
 # -------------------------------------------------------------------------------------------------
 
 target_include_directories( TacStdLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../ )
-
-# -------------------------------------------------------------------------------------------------
-
-# This does weird things where sometimes after rebuilding ( without cleaning ) the program will immediately exit
-# without hitting main
-#
-# Given the list of input files (just tac_precompiled_header.h atm),
-# cmake precompiles them into cmake_pch.cxx and force includes them (/FI MSVC) into each of the target (TacStdLib)
-# source files.
-target_precompile_headers( TacStdLib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tac_std_lib_pch.h )
-
-# -------------------------------------------------------------------------------------------------
-
-
