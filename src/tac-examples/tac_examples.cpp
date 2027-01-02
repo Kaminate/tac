@@ -48,7 +48,18 @@ namespace Tac
   static WindowHandle       sDemoWindow;
   static Debug3DDrawBuffers sDebug3DDrawBuffers;
 
-  static void ExamplesInitCallback( Errors& errors )
+  struct ExamplesApp : public App
+  {
+    ExamplesApp( const Config& config ) : App( config ) {}
+    void Init( Errors& ) override;
+    void Update( Errors& ) override;
+    void Render( RenderParams, Errors& ) override;
+    auto GameState_Create() -> State override { return TAC_NEW ExampleState; }
+    void GameState_Update( IState* ) override;
+    void Uninit() override;
+  };
+
+  void ExamplesApp::Init( Errors& errors )
   {
     SpaceInit();
     TAC_CALL( GamePresentation::Init( errors ) );
@@ -60,7 +71,7 @@ namespace Tac
     ExampleStateMachine::SetNextExample( Max( settingExampleIndex, 0 ) );
   }
 
-  static void ExamplesUninitCallback()
+  void ExamplesApp::Uninit()
   {
     ExampleStateMachine::ClearCurrExample();
     GamePresentation::Uninit();
@@ -132,7 +143,7 @@ namespace Tac
     }
   }
 
-  static void ExamplesRenderCallback( App::RenderParams appRenderParams, Errors& errors )
+  void ExamplesApp::Render( App::RenderParams appRenderParams, Errors& errors )
   {
     if( !AppWindowApi::IsShown( sDemoWindow ) )
       return;
@@ -177,7 +188,7 @@ namespace Tac
       OS::OSAppStopRunning();
   }
 
-  static void ExamplesUpdateCallback( Errors& errors )
+  void ExamplesApp::Update( Errors& errors )
   {
     if( AppKeyboardApi::IsPressed( Key::Escape ) )
       OS::OSAppStopRunning();
@@ -187,34 +198,14 @@ namespace Tac
     CloseAppWhenAllWindowsClosed();
   }
 
-  struct ExamplesApp : public App
+  void ExamplesApp::GameState_Update( IState* state )
   {
-    ExamplesApp( const Config& config ) : App( config ) {}
-    void Init( Errors& errors ) override { ExamplesInitCallback( errors ); }
-
-    void Update( Errors& errors ) override
+    if( Example * ex{ ExampleStateMachine::GetCurrExample() } )
     {
-      ExamplesUpdateCallback( errors );
+      ( ( ExampleState* )state )->mCamera = *ex->mCamera;
+      ( ( ExampleState* )state )->mWorld.DeepCopy( *ex->mWorld );
     }
-
-    void Render( RenderParams renderParams, Errors& errors ) override
-    {
-      ExamplesRenderCallback( renderParams, errors );
-    }
-
-    auto GameState_Create() -> State override { return TAC_NEW ExampleState; }
-
-    void GameState_Update( IState* state ) override
-    {
-      if( Example * ex{ ExampleStateMachine::GetCurrExample() } )
-      {
-        ( ( ExampleState* )state )->mCamera = *ex->mCamera;
-        ( ( ExampleState* )state )->mWorld.DeepCopy( *ex->mWorld );
-      }
-    }
-
-    void Uninit() override { ExamplesUninitCallback(); }
-  };
+  }
 
   auto App::Create() -> App*
   {
