@@ -79,11 +79,11 @@ namespace Tac
 
   static void ExampleSelectorWindow( Errors& )
   {
-    ImGuiSetNextWindowStretch();
     static bool showWindow { true };
     if( !showWindow )
       return;
 
+    ImGuiSetNextWindowStretch();
     if( !ImGuiBegin( "Examples Selector" ) )
       return;
 

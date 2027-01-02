@@ -42,10 +42,11 @@ namespace Tac
       return;
 
     Initialize();
-    ImGuiSetNextWindowStretch();
 
     if( !Creation::CanShowWindow( sWindowName ) )
       return;
+
+    ImGuiSetNextWindowStretch();
     if( !ImGuiBegin( sWindowName) )
       return;
 

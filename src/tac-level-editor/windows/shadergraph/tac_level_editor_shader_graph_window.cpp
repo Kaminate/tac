@@ -399,9 +399,10 @@ namespace Tac
     if( !sShowWindow )
       return;
 
-    ImGuiSetNextWindowMoveResize();
     if( !Creation::CanShowWindow( sWindowName ) )
       return;
+
+    ImGuiSetNextWindowMoveResize();
     if( !ImGuiBegin( sWindowName) )
       return;
     TAC_ON_DESTRUCT( ImGuiEnd() );
