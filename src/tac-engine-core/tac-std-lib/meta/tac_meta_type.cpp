@@ -1,5 +1,7 @@
 #include "tac_meta_type.h"
 
+#include "tac-std-lib/error/tac_assert.h"
+
 namespace Tac
 {
   void MetaType::Read( ReadStream*, dynmc void* ) const

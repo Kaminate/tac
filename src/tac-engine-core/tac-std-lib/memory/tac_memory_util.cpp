@@ -4,6 +4,7 @@
 //#include "tac-std-lib/containers/tac_fixed_vector.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {

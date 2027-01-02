@@ -1,5 +1,7 @@
 #include "tac_string_literal.h" // self-inc
 
+#include "tac-std-lib/string/tac_string.h" // StrLen
+
 namespace Tac
 {
   StringLiteral::StringLiteral( const char* str  ) : mStr( str ) {}

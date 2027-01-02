@@ -3,6 +3,7 @@
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {

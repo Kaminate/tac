@@ -3,6 +3,7 @@
 #include "tac-std-lib/math/tac_matrix3.h"
 #include "tac-std-lib/math/tac_vector4.h"
 #include "tac-std-lib/math/tac_math.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 namespace Tac
 {

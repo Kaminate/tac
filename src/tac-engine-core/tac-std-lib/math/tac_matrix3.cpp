@@ -4,6 +4,7 @@
 #include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/math/tac_math.h" // Abs
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
+#include "tac-std-lib/error/tac_assert.h"
 
 //#include <cmath> // sin, cos, sqrt
 

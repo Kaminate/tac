@@ -1,5 +1,8 @@
 #include "tac_string_view.h" // self-inc
 
+#include "tac-std-lib/string/tac_string.h" // StrLen, MemCmp
+#include "tac-std-lib/error/tac_assert.h"
+
 namespace Tac
 {
   StringView::StringView( const char* str ) : mStr( str ), mLen( str ? StrLen( str ) : 0 ) { }

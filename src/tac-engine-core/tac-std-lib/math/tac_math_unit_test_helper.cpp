@@ -7,6 +7,7 @@
 #include "tac-std-lib/math/tac_matrix2.h"
 #include "tac-std-lib/math/tac_matrix3.h"
 #include "tac-std-lib/math/tac_matrix4.h"
+#include "tac-std-lib/error/tac_assert.h"
 
 bool Tac::IsAboutZero( float f, float eps )
 {
