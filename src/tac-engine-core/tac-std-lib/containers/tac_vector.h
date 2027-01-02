@@ -202,20 +202,6 @@ namespace Tac
     auto data() dynmc -> dynmc T*               { return mTs; }
     auto data() const -> const T*               { return mTs; }
 
-    // why do i use this fn?
-    //T*       insert( T* pos, std::initializer_list< T > ts )
-    //{
-    //  const int iPos { int( pos - mTs ) };
-    //  const int moveCount { mTCount - iPos };
-    //  reserve( mTCount + ( int )ts.size() );
-    //  pos = mTs + iPos;
-    //  for( int i{}; i < moveCount; ++i )
-    //    pos[ ts.size() + moveCount - i - 1 ] = Tac::move( pos[ moveCount - i - 1 ] );
-    //  for( auto it : ts )
-    //    *pos++ = it;
-    //  mTCount += ( int )ts.size();
-    //  return mTs + iPos;
-    //}
 
     auto operator[]( int i ) dynmc -> dynmc T&  { TAC_ASSERT_INDEX( i, mTCount ); return mTs[ i ]; }
     auto operator[]( int i ) const -> const T&  { TAC_ASSERT_INDEX( i, mTCount ); return mTs[ i ]; }
