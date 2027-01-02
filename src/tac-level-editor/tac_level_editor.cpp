@@ -96,8 +96,16 @@ namespace Tac
     static void Load()
     {
       SettingsNode node{ GetSettingsNode() };
+      bool anyShow{};
       for( const Data& data : sDatas )
+      {
         *data.mShow = node.GetChild( data.mName ).GetValueWithFallback( true ).mBoolean;
+        anyShow |= *data.mShow;
+      }
+
+      // Otherwise the editor would run with no visible windows, and no way to open one
+      if( !anyShow )
+        CreationMainWindow::sShowWindow = true;
     }
 
     static void Save()
