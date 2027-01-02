@@ -24,11 +24,12 @@ namespace Tac
 
     bool empty() const;
     void clear();
-    void Raise( StringView, StackFrame );
-    void Propagate( StackFrame );
     auto GetFrames() const -> Span< const StackFrame >;
     auto GetMessage() const -> StringView;
     auto ToString() const -> String;
+
+    void Raise( StringView, StackFrame ); // Should only be called from macros in this file
+    void Propagate( StackFrame );         // Should only be called from macros in this file
 
   private:
 

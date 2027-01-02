@@ -56,9 +56,8 @@ namespace Tac
     if( mTestHeightmapLoadErrors )
       return; // tried to load already, but load failed
 
-    const String imageMemory { LoadAssetPath( mHeightmapTexturePath, mTestHeightmapLoadErrors ) };
-    if( mTestHeightmapLoadErrors )
-      return;
+    Errors& errors{ mTestHeightmapLoadErrors };
+    TAC_DECL( const String imageMemory{ LoadAssetPath( mHeightmapTexturePath, errors ) } );
 
     int imageWidth{};
     int imageHeight{};
@@ -68,6 +67,9 @@ namespace Tac
                                              &imageHeight,
                                              nullptr,
                                              STBI_grey ) };
+    TAC_RAISE_ERROR_IF( !loaded, String()
+      + "Failed to decode heightmap " + mHeightmapTexturePath
+      + " ( stbi_failure_reason(): " + stbi_failure_reason() + " )" );
 
     const int byteCount { imageWidth * imageHeight };
     mTestHeightmapImageMemory.resize( byteCount );
