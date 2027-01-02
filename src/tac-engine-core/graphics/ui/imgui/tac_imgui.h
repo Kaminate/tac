@@ -20,7 +20,6 @@ namespace Tac
     ImGuiID( HashValue value = 0 ) : mValue( value ) {}
     bool        IsValid() const { return mValue; }
     operator    HashValue() const { return mValue; }
-    friend auto operator <=> ( const ImGuiID&, const ImGuiID& ) = default;
 
     HashValue mValue{};
   };
