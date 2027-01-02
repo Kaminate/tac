@@ -13,6 +13,8 @@ namespace Tac
 {
   static const String sWindowName{"Shader Graph"};
 
+  static Errors sShaderGraphErrors;
+
   // Helper struct that defines the allowed data types for system-value semantic
   struct SVSemantic
   {
@@ -308,6 +310,7 @@ namespace Tac
     ImGuiSameLine();
     if( ImGuiButton( "Select" ) )
     {
+      errors.clear();
       TAC_DECL( dynmc String assetPath{ AssetOpenDialog( errors ) } );
       if( !assetPath.empty() )
       {
@@ -336,13 +339,14 @@ namespace Tac
 
       if( ImGuiButton( "Open " + assetPath ) )
       {
+        errors.clear();
         //UTF8Path path{ sg.mMaterialShader };
         //UTF8Path dir{ path.parent_path() };
 
         //TAC_CALL( UTF8Paths paths{
         //  IterateFiles( dir, IterateType::Default, errors ) } );
 
-        OS::OSOpenPath( assetPath, errors );
+        TAC_CALL( OS::OSOpenPath( assetPath, errors ) );
       }
     }
   }
@@ -354,6 +358,7 @@ namespace Tac
 
     if( ImGuiButton( "File --> Save As" ) )
     {
+      errors.clear();
       const AssetSaveDialogParams saveParams{};
       TAC_CALL( savePath = AssetSaveDialog( saveParams, errors ) );
       shouldSave = !savePath.empty();
@@ -361,13 +366,14 @@ namespace Tac
 
     if( !sCurrentFile.empty() &&  ImGuiButton( "File --> Save" ) )
     {
+      errors.clear();
       shouldSave = true;
     }
 
     if( shouldSave )
     {
-      sCurrentFile = savePath;
       TAC_CALL( ShaderGraph::FileSave( sShaderGraph, savePath, errors ) );
+      sCurrentFile = savePath;
     }
   }
 
@@ -376,11 +382,15 @@ namespace Tac
     if( !ImGuiButton( "File --> Open" ) )
       return;
 
+    errors.clear();
+
     TAC_DECL( const AssetPathStringView openPath{ AssetOpenDialog( errors ) } );
     if( openPath.empty() )
       return;
 
-    TAC_CALL( sShaderGraph = ShaderGraph::FileLoad( openPath, errors ) );
+    // Load into a temporary so that a failure keeps the current shader graph
+    TAC_DECL( const ShaderGraph loaded{ ShaderGraph::FileLoad( openPath, errors ) } );
+    sShaderGraph = loaded;
     sCurrentFile = openPath;
   }
 
@@ -394,7 +404,7 @@ namespace Tac
     return sWindowName;
   }
 
-  void CreationShaderGraphWindow::Update( Errors& errors )
+  void CreationShaderGraphWindow::Update( Errors& )
   {
     if( !sShowWindow )
       return;
@@ -408,11 +418,13 @@ namespace Tac
     TAC_ON_DESTRUCT( ImGuiEnd() );
 
     sShowWindow |= !ImGuiButton( "Close Window" );
-    TAC_CALL( ShaderGraphImGui( sShaderGraph, errors ) );
+    ShaderGraphImGui( sShaderGraph, sShaderGraphErrors );
     ImGuiText( "Current shader graph: " +
                ( sCurrentFile.empty() ? ( StringView )"none" : ( StringView )sCurrentFile ) );
-    TAC_CALL( FileSaveImGui( errors ) );
-    TAC_CALL( FileLoadImGui( errors ) );
+    FileSaveImGui( sShaderGraphErrors );
+    FileLoadImGui( sShaderGraphErrors );
+    if( sShaderGraphErrors )
+      ImGuiText( sShaderGraphErrors.ToString() );
   }
 
 } // namespace Tac

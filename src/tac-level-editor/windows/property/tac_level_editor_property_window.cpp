@@ -16,6 +16,8 @@
 
 namespace Tac
 {
+  static Errors sOpenPrefabErrors;
+
   static void EntityImGuiRotation( Entity* entity )
   {
     v3& eulerRads { entity->mRelativeSpace.mEulerRads };
@@ -218,7 +220,14 @@ namespace Tac
       EntityImGui( entity );
   }
 
-  static void ImGuiHierarchy(  Errors& errors )
+  static void OpenPrefab( Errors& errors )
+  {
+    TAC_DECL( const AssetPathStringView prefabAssetPath{ AssetOpenDialog( errors ) } );
+    if( !prefabAssetPath.empty() )
+      TAC_CALL( PrefabLoadAtPath( prefabAssetPath, errors ) );
+  }
+
+  static void ImGuiHierarchy()
   {
     if( ImGuiBeginChild( "Hierarchy", v2( 250, -400 ) ) )
     {
@@ -235,10 +244,12 @@ namespace Tac
 
     if( ImGuiButton( "Open Prefab" ) )
     {
-      TAC_DECL( const AssetPathStringView prefabAssetPath{ AssetOpenDialog( errors ) } );
-      if( !prefabAssetPath.empty() )
-        TAC_CALL( PrefabLoadAtPath(  prefabAssetPath, errors ) );
+      sOpenPrefabErrors.clear();
+      OpenPrefab( sOpenPrefabErrors );
     }
+
+    if( sOpenPrefabErrors )
+      ImGuiText( sOpenPrefabErrors.ToString() );
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -252,7 +263,7 @@ namespace Tac
     return sWindowName;
   }
 
-  void CreationPropertyWindow::Update( Errors& errors )
+  void CreationPropertyWindow::Update( Errors& )
   {
     if( !sShowWindow)
       return;
@@ -269,7 +280,7 @@ namespace Tac
     {
       ImGuiBeginGroup();
       TAC_ON_DESTRUCT( ImGuiEndGroup() );
-      TAC_CALL( ImGuiHierarchy( errors ) );
+      ImGuiHierarchy();
     }
 
     ImGuiSameLine();
