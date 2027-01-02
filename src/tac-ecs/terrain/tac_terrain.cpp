@@ -43,9 +43,6 @@ namespace Tac
         .mName         { "Terrain" },
         .mGetPool      { []( World* world ) -> auto& { return Physics::GetSystem( world )->mTerrains; } },
         .mDebugImguiFn { DebugTerrainComponent },
-        //sRegistry->mNetVarReaderWriter = ;
-        //sRegistry->mLoadFn = TerrainLoadPrefab;
-        //sRegistry->mSaveFn = TerrainSavePrefab;
       } );
   }
 

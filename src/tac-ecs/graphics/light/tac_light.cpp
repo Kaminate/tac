@@ -34,53 +34,13 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_MEMBER( mRadiance );
   TAC_META_REGISTER_COMPOSITE_END( Light );
 
-#if 0
-  static void SaveLightComponent( Json& lightJson, Component* component )
-  {
-    auto light{ ( Light* )component };
-    lightJson[ TAC_MEMBER_NAME( Light, mSpotHalfFOVRadians ) ].SetNumber( light->mSpotHalfFOVRadians );
-    lightJson[ TAC_MEMBER_NAME( Light, mType ) ].SetString( LightTypeToString( light->mType ) );
-    lightJson[ TAC_MEMBER_NAME( Light, mShadowResolution ) ].SetNumber( light->mShadowResolution );
-    lightJson[ TAC_MEMBER_NAME( Light, mOverrideClipPlanes ) ].SetBool( light->mOverrideClipPlanes );
-    lightJson[ TAC_MEMBER_NAME( Light, mFarPlaneOverride ) ].SetNumber( light->mFarPlaneOverride );
-    lightJson[ TAC_MEMBER_NAME( Light, mNearPlaneOverride ) ].SetNumber( light->mNearPlaneOverride );
-  }
-
-  static void LoadLightComponent( Json& lightJson, Component* component )
-  {
-    auto light{ ( Light* )component };
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mSpotHalfFOVRadians ) ) )
-      light->mSpotHalfFOVRadians = ( float )lightJson[ TAC_MEMBER_NAME( Light, mSpotHalfFOVRadians ) ].mNumber;
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mType ) ) )
-      light->mType = LightTypeFromString( lightJson[ TAC_MEMBER_NAME( Light, mType ) ].mString );
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mShadowResolution ) ) )
-      light->mShadowResolution = ( int )lightJson[ TAC_MEMBER_NAME( Light, mShadowResolution ) ].mNumber;
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mOverrideClipPlanes ) ) )
-      light->mOverrideClipPlanes = ( bool )lightJson[ TAC_MEMBER_NAME( Light, mOverrideClipPlanes ) ].mBoolean;
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mFarPlaneOverride ) ) )
-      light->mFarPlaneOverride = ( float )lightJson[ TAC_MEMBER_NAME( Light, mFarPlaneOverride ) ].mNumber;
-
-    if( lightJson.HasChild( TAC_MEMBER_NAME( Light, mNearPlaneOverride ) ) )
-      light->mNearPlaneOverride = ( float )lightJson[ TAC_MEMBER_NAME( Light, mNearPlaneOverride ) ].mNumber;
-  }
-#endif
-
-
   void Light::RegisterComponent()
   {
     sComponentInfo = Tac::RegisterComponent< Light >(
       {
         .mName         { "Light" },
         .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mLights; } },
-        //sComponentInfo->mNetVars = ComponentLightBits;
         .mDebugImguiFn { []( Component* c ) { LightDebugImgui( ( Light* )c ); } },
-        //sComponentInfo->mSaveFn = SaveLightComponent;
-        //sComponentInfo->mLoadFn = LoadLightComponent;
       } );
   }
 
@@ -174,18 +134,6 @@ auto Tac::LightTypeToString( Light::Type type ) -> const char*
     case Light::kSpot: return "Spot";
     default: TAC_ASSERT_INVALID_CASE( type ); return nullptr;
   }
-}
-
-auto Tac::LightTypeFromString( const StringView str ) -> Light::Type
-{
-  for( int i{}; i < Light::Type::kCount; ++i )
-  {
-    auto curType { ( Light::Type )i };
-    const char* curTypeStr { LightTypeToString( curType ) };
-    if( ( StringView )curTypeStr == str )
-      return curType;
-  }
-  return Light::Type::kCount;
 }
 
 auto Tac::LightToShaderLight( const Light* light ) -> Render::ShaderLight

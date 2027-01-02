@@ -13,7 +13,7 @@
 // pipeline for key/secondary/indirect lights exist
 //
 
-namespace Tac { struct Camera; struct StringView; }
+namespace Tac { struct Camera; }
 namespace Tac::Render { struct ShaderLight; }
 
 namespace Tac
@@ -52,7 +52,6 @@ namespace Tac
 
   auto LightToShaderLight( const Light* ) -> Render::ShaderLight;
   auto LightTypeToString( Light::Type ) -> const char*;
-  auto LightTypeFromString( StringView ) -> Light::Type;
   auto LightDebugImgui( Light* ) -> void;
 
   TAC_META_DECL( Light );

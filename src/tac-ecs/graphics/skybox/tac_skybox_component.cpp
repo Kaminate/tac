@@ -22,10 +22,6 @@ namespace Tac
       {
         .mName         { "Skybox" },
         .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mSkyboxes; } },
-        //sRegistryEntry->mNetVars = ComponentSkyboxBits;
-        //sRegistryEntry->mDebugImguiFn = SkyboxDebugImgui;
-        //sRegistryEntry->mSaveFn = SaveSkyboxComponent;
-        //sRegistryEntry->mLoadFn = LoadSkyboxComponent;
       } );
 	}
 

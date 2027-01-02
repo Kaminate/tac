@@ -18,32 +18,6 @@ namespace Tac
   TAC_META_REGISTER_COMPOSITE_END( Model );
 
 #if 0
-	static void SaveModelComponent( Json& modelJson, Component* component )
-	{
-		auto model { ( Model* )component };
-		//Json colorRGBJson;
-		//colorRGBJson[ "r" ].SetNumber( model->mColorRGB[ 0 ] );
-		//colorRGBJson[ "g" ].SetNumber( model->mColorRGB[ 1 ] );
-		//colorRGBJson[ "b" ].SetNumber( model->mColorRGB[ 2 ] );
-		modelJson[ "mModelPath" ].SetString( model->mModelPath.c_str() );
-    modelJson[ "mModelIndex" ].SetNumber( model->mModelIndex );
-    //modelJson[ "mTryingNewThing" ].SetNumber( model->mTryingNewThing );
-		//modelJson[ "mColorRGB" ] = colorRGBJson;
-	}
-
-	static void LoadModelComponent( Json& modelJson, Component* component )
-	{
-		auto model { ( Model* )component };
-		//Json& colorRGBJson { modelJson[ "mColorRGB" ] };
-    model->mModelIndex = ( int )modelJson[ "mModelIndex" ].mNumber;
-		model->mModelPath = modelJson[ "mModelPath" ].mString;
-		//model->mColorRGB.x = ( float )colorRGBJson[ "r" ].mNumber;
-		//model->mColorRGB.y = ( float )colorRGBJson[ "g" ].mNumber;
-		//model->mColorRGB.z = ( float )colorRGBJson[ "b" ].mNumber;
-	}
-#endif
-
-#if 0
   struct AssetPathNetWriter : public NetVarWriter
   {
     void Write( Writer* writer, const void* src )
@@ -119,9 +93,6 @@ namespace Tac
         .mGetPool      { []( World* world ) -> auto& { return Graphics::From( world )->mModels; } },
         .mDebugImguiFn { ModelDebugImgui },
         .mNetMembers   { NetMembers::AllSet() },
-        //.mSaveFn       { SaveModelComponent },
-        //.mLoadFn       { LoadModelComponent },
-        //.mNetVars      { netBits },
       } );
 	}
 

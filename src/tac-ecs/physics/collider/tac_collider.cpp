@@ -64,7 +64,6 @@ namespace Tac
       {
         .mName         { "Collider" },
         .mGetPool      { []( World* world ) -> auto& { return Physics::GetSystem( world )->mColliders; } },
-        //sEntry->mNetVars = networkBits;
         .mDebugImguiFn { DebugComponent },
       } );
   }
