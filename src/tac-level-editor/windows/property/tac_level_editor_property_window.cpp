@@ -214,7 +214,7 @@ namespace Tac
 
   static void ImGuiSelectedEntities()
   {
-    for( Entity* entity : SelectedEntities() )
+    for( Entity* entity : SelectedEntities::Iterate() )
       EntityImGui( entity );
   }
 

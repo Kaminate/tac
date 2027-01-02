@@ -68,7 +68,7 @@ namespace Tac
 
       const float secondDist{ output.mRay1T };
       const v3 translate{ mTranslationGizmoDir * ( secondDist - mTranslationGizmoOffset ) };
-      for( Entity* entity : SelectedEntities() )
+      for( Entity* entity : SelectedEntities::Iterate() )
       {
         v3 relativeTranslate{ translate };
         bool valid{};

@@ -20,7 +20,7 @@ namespace Tac
   // The selected grid, or any grid if none are selected
   static auto FindNumGrid() -> NumGrid*
   {
-    for( Entity* entity : SelectedEntities() )
+    for( Entity* entity : SelectedEntities::Iterate() )
       if( NumGrid* numGrid{ entity->GetComponent< NumGrid >() } )
         return numGrid;
 

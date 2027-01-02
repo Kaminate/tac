@@ -10,24 +10,9 @@ namespace Tac
 {
   static Vector< Entity* > sSelectedEntities;
 
-  auto SelectedEntities::begin() -> Iterator
+  auto SelectedEntities::Iterate() -> Span< Entity* >
   {
-    return Iterator
-    {
-      .mBegin = sSelectedEntities.data(),
-      .mEnd = sSelectedEntities.data() + sSelectedEntities.size(),
-      .mCurr = sSelectedEntities.data(),
-    };
-  }
-
-  auto SelectedEntities::end() -> Iterator
-  {
-    return Iterator
-    {
-      .mBegin = sSelectedEntities.data(),
-      .mEnd = sSelectedEntities.data() + sSelectedEntities.size(),
-      .mCurr = sSelectedEntities.data() + sSelectedEntities.size(),
-    };
+    return { sSelectedEntities.data(), sSelectedEntities.size() };
   }
 
   void SelectedEntities::AddToSelection( Entity* e ) { sSelectedEntities.push_back( e ); }
@@ -100,9 +85,5 @@ namespace Tac
   {
     sSelectedEntities.clear();
   }
-
-  void SelectedEntities::Iterator::operator ++() { mCurr++; }
-  bool SelectedEntities::Iterator::operator != ( Iterator& i ) const { return mCurr != i.mCurr; }
-  auto SelectedEntities::Iterator::operator* () const -> Entity*{ return *mCurr; }
 
 } // namespace Tac
