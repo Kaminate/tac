@@ -19,7 +19,10 @@ namespace Tac
   struct World
   {
     World();
+    World( const World& ) = delete;
     ~World();
+
+    void operator = ( const World& ) = delete;
 
     auto GetSystem( const SystemInfo* ) dynmc -> dynmc System*;
     auto GetSystem( const SystemInfo* ) const -> const System*;
