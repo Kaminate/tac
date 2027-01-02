@@ -21,6 +21,29 @@ namespace Tac
 
     int mVals[ 16 ]{};
   };
+
+  // Hashes to one of the last 4 or first 4 slots, whatever the capacity.
+  // This makes lots of collisions, and probing that wraps around the end of the array.
+  struct WrapKey
+  {
+    bool operator ==( const WrapKey& ) const = default;
+
+    int mVal{};
+  };
+
+  static auto Hash( WrapKey key ) -> HashValue { return ( HashValue )( key.mVal % 8 - 4 ); }
+
+  // Deterministic, so that failures reproduce
+  struct FuzzRandom
+  {
+    auto Next( int n ) -> int
+    {
+      mState = mState * 1664525 + 1013904223;
+      return ( int )( ( mState >> 16 ) % ( u32 )n ); // the low bits aren't very random
+    }
+
+    u32 mState{ 1 };
+  };
 }
 
 void Tac::MemoryUnitTest()
@@ -315,6 +338,45 @@ void Tac::MapUnitTest()
 
   TAC_ASSERT( myMap.Find( 3 ) == myMap.end() );
 
+  // Randomly assign and erase, comparing against an array (0 means absent).
+  // More keys means more growth.
+  FuzzRandom random;
+  for( const int nKeys : { 4, 16, 64 } )
+  {
+    Map< WrapKey, int > map;
+    int expected[ 64 ]{};
+    for( int step{ 1 }; step <= 2000; ++step )
+    {
+      const int iKey{ random.Next( nKeys ) };
+      if( random.Next( 2 ) )
+      {
+        map.insert_or_assign( WrapKey{ iKey }, step );
+        expected[ iKey ] = step;
+      }
+      else
+      {
+        map.erase( WrapKey{ iKey } );
+        expected[ iKey ] = 0;
+      }
+
+      int size{};
+      for( int i{}; i < nKeys; ++i )
+      {
+        const auto it{ map.Find( WrapKey{ i } ) };
+        TAC_ASSERT( ( it ? it->second : 0 ) == expected[ i ] );
+        size += expected[ i ] ? 1 : 0;
+      }
+      TAC_ASSERT( map.size() == size );
+
+      int count{};
+      for( const auto& [ key, val ] : map )
+      {
+        TAC_ASSERT( expected[ key.mVal ] == val );
+        ++count;
+      }
+      TAC_ASSERT( count == size );
+    }
+  }
 }
 
 void Tac::SetUnitTest()
@@ -332,6 +394,45 @@ void Tac::SetUnitTest()
     ++count;
   }
   TAC_ASSERT( count == 3 );
+
+  // Randomly insert and erase, comparing against an array. More keys means more growth.
+  FuzzRandom random;
+  for( const int nKeys : { 4, 16, 64 } )
+  {
+    Set< WrapKey > set;
+    bool expected[ 64 ]{};
+    for( int step{}; step < 2000; ++step )
+    {
+      const int iKey{ random.Next( nKeys ) };
+      if( random.Next( 2 ) )
+      {
+        const bool inserted{ set.insert( WrapKey{ iKey } ) };
+        TAC_ASSERT( inserted == !expected[ iKey ] );
+        expected[ iKey ] = true;
+      }
+      else
+      {
+        set.erase( WrapKey{ iKey } );
+        expected[ iKey ] = false;
+      }
+
+      int size{};
+      for( int i{}; i < nKeys; ++i )
+      {
+        TAC_ASSERT( set.contains( WrapKey{ i } ) == expected[ i ] );
+        size += expected[ i ] ? 1 : 0;
+      }
+      TAC_ASSERT( set.size() == size );
+
+      int iterated{};
+      for( const WrapKey& key : set )
+      {
+        TAC_ASSERT( expected[ key.mVal ] );
+        ++iterated;
+      }
+      TAC_ASSERT( iterated == size );
+    }
+  }
 }
 
 void Tac::FifoQueueUnitTest()

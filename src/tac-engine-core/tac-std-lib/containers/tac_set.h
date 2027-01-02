@@ -8,7 +8,6 @@
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/memory/tac_memory.h"
-#include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 namespace Tac
@@ -93,20 +92,6 @@ private:
     Tac::Swap( mSize, other.mSize );
     Tac::Swap( mCapacity, other.mCapacity );
     Tac::Swap( mNodes, other.mNodes );
-  }
-
-  void TEMP_ASSERT_OCCUPY()
-  {
-    int nOccupied{};
-    for( int i{}; i < mCapacity; ++i )
-    {
-
-      Node& node{ mNodes[ i ] };
-      if( node.mOccupied )
-        ++nOccupied;
-    }
-
-    TAC_ASSERT(nOccupied == mSize);
   }
 
   int           mSize     {};
