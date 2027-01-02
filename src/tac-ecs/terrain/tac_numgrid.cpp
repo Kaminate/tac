@@ -23,11 +23,6 @@ namespace Tac
 
   static auto CreateNumGridSystem() -> System* { return TAC_NEW NumGridSys; }
 
-  static void NumGridDebugImGui( System* )
-  {
-    ImGuiText( "NumGridDebugImGui()" );
-  }
-
   static void DebugNumGridComponent( Component* component )
   {
     NumGrid* numGrid{ ( NumGrid* )component };
@@ -145,6 +140,7 @@ namespace Tac
 
   void NumGridSys::DebugImgui()
   {
+    ImGuiText( "NumGridSys::DebugImgui()" );
   }
 
   void NumGridSys::DebugRender( const RenderParams& renderParams, Errors& errors )
@@ -310,7 +306,6 @@ namespace Tac
     *( sInfo = SystemInfo::Register() ) = SystemInfo{
         .mName { "NumGrid" },
         .mCreateFn { CreateNumGridSystem },
-        .mDebugImGui { NumGridDebugImGui},
     };
     sComponentInfo = Tac::RegisterComponent< NumGrid >(
       {

@@ -8,7 +8,6 @@ target_sources( TacECS
   "tac_barycentric.cpp"
   "tac_barycentric.h"
   "tac_meta_physics.cpp"
-  "tac_physics_debug.cpp"
 )
 
 add_subdirectory( collider )

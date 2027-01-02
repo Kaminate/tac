@@ -2,6 +2,7 @@
 
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-engine-core/graphics/debug/tac_debug_3d.h"
+#include "tac-engine-core/graphics/ui/imgui/tac_imgui.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-ecs/physics/collider/tac_collider.h"
 #include "tac-ecs/entity/tac_entity.h"
@@ -16,8 +17,6 @@ namespace Tac
   // Extern declarations
 
   extern void RegisterMetaphysics();
-
-  extern void PhysicsDebugImgui( System* );
 
   // -----------------------------------------------------------------------------------------------
 
@@ -249,6 +248,8 @@ namespace Tac
 
   void Physics::DebugImgui()
   {
+    ImGuiText( "physics stuff" );
+
 #if TAC_TEMPORARILY_DISABLED()
 
     if( !ImGui::CollapsingHeader( "Physics" ) )
@@ -335,7 +336,6 @@ namespace Tac
     {
       .mName { "Physics"},
       .mCreateFn { CreatePhysicsSystem},
-      .mDebugImGui { PhysicsDebugImgui},
     };
 
     Terrain::SpaceInitPhysicsTerrain();

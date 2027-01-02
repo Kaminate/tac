@@ -19,9 +19,8 @@ namespace Tac
   {
     SettingsNode mSettingsNode{ Shell::sShellSettings };
     const String systemName{ mSettingsNode.GetChild( nSysPath ).GetValueWithFallback( "" ).mString };
-    for( const SystemInfo& entry : SystemInfo::Iterate() )
-      if( entry.mName == systemName.c_str() )
-        sSystemInfo = &entry;
+    if( const SystemInfo* systemInfo{ SystemInfo::Find( systemName ) } )
+      sSystemInfo = systemInfo;
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -67,7 +66,7 @@ namespace Tac
       }
     }
 
-    if( sSystemInfo && sSystemInfo->mDebugImGui )
+    if( sSystemInfo )
     {
       if( const ShortFixedString headerStr{
         ShortFixedString::Concat( sSystemInfo->mName, " Debug" ) };
@@ -75,7 +74,7 @@ namespace Tac
       {
         TAC_IMGUI_INDENT_BLOCK;
         World* world{ Creation::GetWorld() };
-        sSystemInfo->mDebugImGui( world->GetSystem( sSystemInfo ) );
+        world->GetSystem( sSystemInfo )->DebugImgui();
       }
     }
 

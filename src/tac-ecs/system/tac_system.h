@@ -24,7 +24,6 @@ namespace Tac
     };
 
     using SystemCreateFn = System* ( * )();
-    using SystemImGuiFn = void ( * )( System* );
 
     static auto Register() -> dynmc SystemInfo*;
     static auto Find( StringView ) -> const SystemInfo*;
@@ -33,7 +32,6 @@ namespace Tac
 
     const char*         mName       {};
     SystemCreateFn      mCreateFn   {};
-    SystemImGuiFn       mDebugImGui {};
   };
 
 

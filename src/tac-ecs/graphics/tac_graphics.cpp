@@ -30,37 +30,19 @@ namespace Tac
     }
   }
 
-  // Why does Graphics::DebugImgui() and GraphicsDebugImgui() exist
   void Graphics::DebugImgui()
   {
-    //if( !ImGui::CollapsingHeader( "Graphics" ) )
-    //  return;
-    //ImGui::Indent();
-    //OnDestruct( ImGui::Unindent() );
-    //ImGui::Text( "Debug draw vert count: %i", mDebugDrawVerts.size() );
-
-    ImGuiText( __FUNCTION__ );
-    ImGuiText( "Graphics::DebugImgui()" );
-  }
-
-  void Graphics::GraphicsDebugImgui( System* system )
-  {
-    Graphics* graphics { ( Graphics* )system };
-
   #if TAC_GAME_PRESENTATION_ENABLED()
     // ??????
-    GamePresentation::DebugImGui( graphics );
+    GamePresentation::DebugImGui( this );
   #endif
-
   }
-
 
   void Graphics::SpaceInitGraphics()
   {
     sGraphicsInfo = SystemInfo::Register();
     sGraphicsInfo->mName = "Graphics";
     sGraphicsInfo->mCreateFn = CreateGraphicsSystem;
-    sGraphicsInfo->mDebugImGui = GraphicsDebugImgui;
 
     Model::RegisterComponent();
     Skybox::RegisterComponent();

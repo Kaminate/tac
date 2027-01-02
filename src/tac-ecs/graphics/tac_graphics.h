@@ -15,7 +15,6 @@ namespace Tac
     static void SpaceInitGraphics();
     static auto From( dynmc World* ) -> dynmc Graphics*;
     static auto From( const World* ) -> const Graphics*;
-    static void GraphicsDebugImgui( System* );
 
     ComponentPool< Model >           mModels;
     ComponentPool< Skybox >          mSkyboxes;
