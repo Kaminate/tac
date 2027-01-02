@@ -1,5 +1,4 @@
 #include "tac_level_editor_gizmo_mgr.h" // self-inc
-#include "tac_level_editor.h" // self-inc
 
 #include "tac-level-editor/selection/tac_level_editor_entity_selection.h"
 #include "tac-level-editor/tools/tac_level_editor_tool.h"

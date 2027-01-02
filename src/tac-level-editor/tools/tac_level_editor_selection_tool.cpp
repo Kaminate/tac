@@ -16,7 +16,6 @@ namespace Tac
 
   static void MousePickingEntityDebug( const Ray ray_worldspace,
                                        const World* world,
-                                       const Camera* ,
                                        Errors& errors )
   {
     Debug3DDrawData* drawData{ world->mDebug3DDrawData };
@@ -107,11 +106,10 @@ namespace Tac
 
       if( CreationMousePicking::sDrawRaycast )
       {
-        Camera* camera{ Creation::GetCamera() };
         World* world{ Creation::GetWorld() };
         Ray ray{ CreationMousePicking::GetUnitWorldspaceMouseRay() };
         Errors errors;
-        TAC_CALL( MousePickingEntityDebug( ray, world, camera, errors ) );
+        TAC_CALL( MousePickingEntityDebug( ray, world, errors ) );
         TAC_ASSERT( !errors );
       }
 

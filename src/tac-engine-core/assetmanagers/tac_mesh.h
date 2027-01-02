@@ -8,7 +8,6 @@
 #include "tac-std-lib/math/tac_matrix4.h"
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/math/tac_vector2.h"
-#include "tac-std-lib/math/tac_vector3.h"
 #include "tac-std-lib/math/tac_vector4.h"
 #include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-rhi/render3/tac_render_api.h"
