@@ -62,7 +62,7 @@ struct Tac::Set
     int      mRemaining {};
   };
 
-  Set()                                 { mNodes = TAC_NEW Node[ mCapacity = 16 ]; }
+  Set() = default;
   ~Set()                                { TAC_DELETE[] mNodes; }
 
   Set( Set&& other ) : Set()            { swap( other ); }
@@ -77,7 +77,7 @@ struct Tac::Set
   auto end() const -> ConstIterator     { return {}; }
   void Remove( const T& );
   void erase( const T& t )              { Remove( t ); }
-  bool Contains( const T& t ) const     { return FindNode( t )->mOccupied; }
+  bool Contains( const T& t ) const     { return FindNode( t ); }
   bool contains( const T& t ) const     { return Contains( t ); }
   void clear();
   auto size() const -> int              { return mSize; }
@@ -86,8 +86,8 @@ struct Tac::Set
   void Reserve( int );
 
 private:
-  auto FindNode( const T& t ) -> Node*             { return &mNodes[ FindNodeIndex( t, Hash( t ) ) ]; }
-  auto FindNode( const T& t ) const -> const Node* { return &mNodes[ FindNodeIndex( t, Hash( t ) ) ]; }
+  auto FindNode( const T& ) -> Node*; // null if not found
+  auto FindNode( const T& ) const -> const Node*;
   auto FindNodeIndex( const T&, HashValue ) const -> int;
   auto FindEmptyIndex( HashValue ) const -> int;
   auto BaseIndex( HashValue hash ) const -> int  { return ( int )( hash & ( HashValue )( mCapacity - 1 ) ); }
@@ -125,7 +125,7 @@ private:
   }
 
   int           mSize     {};
-  int           mCapacity {}; // always a power of two
+  int           mCapacity {}; // zero until the first insert, then always a power of two
   Node*         mNodes    {};
 };
 
@@ -160,7 +160,7 @@ template< typename T>
 void Tac::Set< T>::Remove( const T& t )
 {
   Node* node { FindNode( t ) };
-  if( !node->mOccupied )
+  if( !node )
     return;
 
   *node = {};
@@ -181,6 +181,22 @@ void Tac::Set< T>::Remove( const T& t )
       iEmpty = i;
     }
   }
+}
+
+template< typename T>
+auto Tac::Set<T>::FindNode( const T& t ) const -> const Node*
+{
+  if( !mSize )
+    return nullptr;
+
+  const Node& node { mNodes[ FindNodeIndex( t, Hash( t ) ) ] };
+  return node.mOccupied ? &node : nullptr;
+}
+
+template< typename T>
+auto Tac::Set<T>::FindNode( const T& t ) -> Node*
+{
+  return const_cast< Node* >( const_cast< const Set* >( this )->FindNode( t ) );
 }
 
 template< typename T>
@@ -212,8 +228,8 @@ template< typename T>
 bool Tac::Set<T>::insert( const T& t )
 {
   const HashValue hash { Hash( t ) };
-  Node* node { &mNodes[ FindNodeIndex( t, hash ) ] };
-  if( node->mOccupied )
+  Node* node { mCapacity ? &mNodes[ FindNodeIndex( t, hash ) ] : nullptr };
+  if( node && node->mOccupied )
     return false;
 
   T newT { t }; // copy before growing, in case t refers to something stored in this set
@@ -221,7 +237,7 @@ bool Tac::Set<T>::insert( const T& t )
   // We want to ensure that the array is at most half full, to better prevent collisions
   if( mSize + 1 > mCapacity / 2 )
   {
-    Reserve( mCapacity * 2 );
+    Reserve( mCapacity + 1 ); // rounds up to the next power of two
     node = &mNodes[ FindEmptyIndex( hash ) ];
   }
 
@@ -241,6 +257,9 @@ void Tac::Set< T>::Reserve( int capacity )
 
   const int oldCapacity { mCapacity };
   Node* oldNodes { mNodes };
+
+  if( !mCapacity )
+    mCapacity = 8;
 
   while( mCapacity < capacity )
     mCapacity *= 2; // stays a power of two
