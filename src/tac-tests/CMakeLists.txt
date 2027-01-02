@@ -4,6 +4,7 @@ add_executable( TacTests
   tac_test_components.cpp
   tac_test_containers.cpp
   tac_test_entity.cpp
+  tac_test_frame_memory.cpp
   tac_test_math.cpp
   tac_test_mesh.cpp
   tac_test_meta.cpp

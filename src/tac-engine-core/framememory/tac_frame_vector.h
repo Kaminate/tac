@@ -1,10 +1,15 @@
 // This is a Vector that uses frame memory for allocation
+//
+// Elements are constructed, but never destructed, because the frame memory may have already been
+// reused by then. So an element that owns heap memory ( ie: String ) leaks it.
 
 #pragma once
 
 #include <initializer_list>
 
 #include "tac-engine-core/framememory/tac_frame_memory.h"
+#include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/memory/tac_memory.h" // TAC_PLACEMENT_NEW
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
 namespace Tac
@@ -31,49 +36,51 @@ namespace Tac
 
       FrameMemoryVector( int size, T initialValue )
       {
-        resize( size );
+        reserve( size );
         for( int i{}; i < size; ++i )
-          mTs[ i ] = initialValue;
+          push_back( initialValue );
       }
 
       FrameMemoryVector( T* tbegin, T* tend )
       {
         int size { ( int )( tend - tbegin ) };
-        resize( size );
+        reserve( size );
         for( int i{}; i < size; ++i )
-          mTs[ i ] = tbegin[ i ];
+          push_back( tbegin[ i ] );
       }
 
       FrameMemoryVector( std::initializer_list< T > ts )
       {
-        resize( ( int )ts.size() );
-        int i{};
-        for( T t : ts )
-          mTs[ i++ ] = t;
+        reserve( ( int )ts.size() );
+        for( const T& t : ts )
+          push_back( t );
       }
 
       void push_back( const T& t )
       {
+        T copy( t ); // t may be one of our elements, which reserve moves from
         const int newSize { mTCount + 1 };
         if( newSize > mTCapacity )
           reserve( int( newSize * 1.5f ) );
-        mTs[ mTCount++ ] = t;
+        TAC_PLACEMENT_NEW( &mTs[ mTCount++ ] )T( Tac::move( copy ) );
       }
 
       void resize( int newSize )
       {
         if( newSize > mTCount )
           reserve( newSize );
+        for( int i{ mTCount }; i < newSize; ++i )
+          TAC_PLACEMENT_NEW( &mTs[ i ] )T();
         mTCount = newSize;
       }
 
       void reserve( int capacity )
       {
-        if( capacity < mTCapacity )
+        if( capacity <= mTCapacity )
           return;
         auto newTs { ( T* )FrameMemoryAllocate( sizeof( T ) * capacity ) };
         for( int i{}; i < mTCount; ++i )
-          newTs[ i ] = Tac::move( mTs[i ] ); // std::move( mTs[ i ] );
+          TAC_PLACEMENT_NEW( &newTs[ i ] )T( Tac::move( mTs[ i ] ) );
         mTs = newTs;
         mTCapacity = capacity;
       }

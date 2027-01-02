@@ -14,6 +14,9 @@ namespace Tac
   void FifoQueueUnitTest();
   void VectorUnitTest();
 
+  // tac_test_frame_memory.cpp
+  void FrameMemoryUnitTest();
+
   // tac_test_serialization.cpp
   void StreamUnitTest();
   void JsonStringUnitTest();
