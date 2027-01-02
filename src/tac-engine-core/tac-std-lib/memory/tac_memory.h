@@ -10,7 +10,6 @@
 #include "tac-std-lib/tac_ints.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
-#include <memory>
 #include <new> // std::align_val_t
 
 //#include <cstddef> // std::size_t
