@@ -21,9 +21,9 @@ namespace Tac
     World();
     ~World();
 
-    void Init();
     auto GetSystem( const SystemInfo* ) dynmc -> dynmc System*;
     auto GetSystem( const SystemInfo* ) const -> const System*;
+    void Clear();
     void DeepCopy( const World& );
     void Step( GameTimeDelta );
     void DebugImgui();

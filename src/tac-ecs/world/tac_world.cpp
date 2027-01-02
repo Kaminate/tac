@@ -23,36 +23,40 @@ namespace Tac
       ComputeTransformsRecursivelyAux( worldTransform, child );
   }
 
-  World::World()
-  {
-    Init();
-  }
 
   World::~World()
   {
-    for( Player* player : mPlayers )
-      TAC_DELETE player;
-
-    for( Entity* entity : mEntities )
-      TAC_DELETE entity;
+    Clear();
 
     // Delete system last, so entities can remove their components
     for( System* system : mSystems )
       TAC_DELETE system;
   }
 
-  void World::Init()
+  World::World()
   {
-    if( mSystems.empty() )
+    for( const SystemInfo& entry : SystemInfo::Iterate() )
     {
-      for( const SystemInfo& entry : SystemInfo::Iterate() )
-      {
-        System* system{ entry.mCreateFn() };
-        TAC_ASSERT( system );
-        system->mWorld = this;
-        mSystems.push_back( system );
-      }
+      System* system{ entry.mCreateFn() };
+      TAC_ASSERT( system );
+      system->mWorld = this;
+      mSystems.push_back( system );
     }
+
+    TAC_ASSERT_MSG( !mSystems.empty(), "World created before Space" );
+  }
+
+  void World::Clear()
+  {
+    for( Player* player : mPlayers )
+      TAC_DELETE player;
+
+    mPlayers.clear();
+
+    for( Entity* entity : mEntities )
+      TAC_DELETE entity;
+
+    mEntities.clear();
   }
 
   auto World::SpawnEntity( EntityUUID entityUUID ) -> Entity*
@@ -248,15 +252,7 @@ namespace Tac
 
   void World::DeepCopy( const World& world )
   {
-    for( Player* player : mPlayers )
-      TAC_DELETE player;
-
-    mPlayers.clear();
-
-    for( Entity* entity : mEntities )
-      TAC_DELETE entity;
-
-    mEntities.clear();
+    Clear();
 
     mElapsedSecs = world.mElapsedSecs;
 

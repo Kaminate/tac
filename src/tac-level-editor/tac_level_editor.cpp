@@ -27,6 +27,7 @@
 #include "tac-level-editor/tools/tac_level_editor_tool.h"
 #include "tac-engine-core/os/tac_os.h"
 #include "tac-engine-core/shell/tac_shell.h"
+#include "tac-std-lib/memory/tac_smart_ptr.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/dataprocess/tac_log.h"
 
@@ -164,10 +165,10 @@ namespace Tac
   static bool                 sIsGameRunning           {};
   static Camera               sEditorCamera            {};
   static Debug3DDrawData      sEditorDebug3DDrawData   {};
-  static World                sEditorWorld             {};
+  static UniquePtr< World >   sEditorWorld             {};
   static EntityUUIDCounter    sEditorEntityUUIDCounter {};
   static Debug3DDrawData      sGameDebug3DDrawData     {};
-  static World                sGameWorld               {};
+  static UniquePtr< World >   sGameWorld               {};
   static EntityUUIDCounter    sGameEntityUUIDCounter   {};
   static StringView           sShowOnlyWindowName      {};
 
@@ -178,10 +179,10 @@ namespace Tac
     TAC_CALL(CreationMousePicking::Init( errors ));
     TAC_CALL(WidgetRenderer::Init( errors ));
     Toolbox::Init();
-    sGameWorld.Init();
-    sGameWorld.mDebug3DDrawData = &sGameDebug3DDrawData;
-    sEditorWorld.Init();
-    sEditorWorld.mDebug3DDrawData = &sEditorDebug3DDrawData;
+    sGameWorld = TAC_NEW World;
+    sGameWorld->mDebug3DDrawData = &sGameDebug3DDrawData;
+    sEditorWorld = TAC_NEW World;
+    sEditorWorld->mDebug3DDrawData = &sEditorDebug3DDrawData;
     sEditorCamera = Camera
     {
       .mPos       { 0, 1, 5 },
@@ -200,6 +201,10 @@ namespace Tac
     IconRenderer::Uninit();
     WidgetRenderer::Uninit();
     GamePresentation::Uninit(); 
+
+    SelectedEntities::clear();
+    sGameWorld.clear();
+    sEditorWorld.clear();
   }
 
   void Creation::Render( World* world, const Camera* camera, Errors& errors )
@@ -217,7 +222,7 @@ namespace Tac
     TAC_PROFILE_BLOCK;
     CheckSavePrefab();
 
-    for( World* worlds[]{ &sEditorWorld, &sGameWorld };
+    for( World* worlds[]{ sEditorWorld, sGameWorld };
          World* world : worlds )
       world->mDebug3DDrawData->Clear();
 
@@ -231,11 +236,11 @@ namespace Tac
     TAC_CALL( CreationProfileWindow::Update( errors ) );
 
     if( sIsGameRunning )
-      sGameWorld.Step( TAC_DT );
+      sGameWorld->Step( TAC_DT );
     else
     {
-      sGameWorld.ComputeTransformsRecursively();
-      sEditorWorld.ComputeTransformsRecursively();
+      sGameWorld->ComputeTransformsRecursively();
+      sEditorWorld->ComputeTransformsRecursively();
     }
 
     SelectedEntities::DeleteEntitiesCheck();
@@ -275,11 +280,11 @@ namespace Tac
     if( !sIsGameRunning )
       return &sEditorCamera;
 
-    CameraComponent* camera{ Graphics::From( &sGameWorld )->mCameras.FindAny() };
+    CameraComponent* camera{ Graphics::From( sGameWorld )->mCameras.FindAny() };
     return camera ? &camera->mCamera : nullptr;
   }
 
-  auto Creation::GetWorld() -> World*   { return sIsGameRunning ? &sGameWorld : &sEditorWorld; }
+  auto Creation::GetWorld() -> World*   { return sIsGameRunning ? sGameWorld : sEditorWorld; }
 
   auto Creation::GetEntityUUIDCounter() -> EntityUUIDCounter*
   {
