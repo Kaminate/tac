@@ -417,7 +417,9 @@ namespace Tac
       return;
     TAC_ON_DESTRUCT( ImGuiEnd() );
 
-    sShowWindow |= !ImGuiButton( "Close Window" );
+    if( ImGuiButton( "Close Window" ) )
+      sShowWindow = false;
+
     ShaderGraphImGui( sShaderGraph, sShaderGraphErrors );
     ImGuiText( "Current shader graph: " +
                ( sCurrentFile.empty() ? ( StringView )"none" : ( StringView )sCurrentFile ) );
