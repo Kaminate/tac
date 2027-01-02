@@ -180,6 +180,15 @@ namespace Tac
     TAC_CALL( renderContext->Execute( errors ) );
   }
 
+  static void CloseAppWhenAllWindowsClosed()
+  {
+    static bool anyEverOpen{};
+    const bool anyOpen{ sNavWindow.IsValid() || sDemoWindow.IsValid() };
+    anyEverOpen |= anyOpen;
+    if( anyEverOpen && !anyOpen )
+      OS::OSAppStopRunning();
+  }
+
   static void ExamplesUpdateCallback( Errors& errors )
   {
     if( AppKeyboardApi::IsPressed( Key::Escape ) )
@@ -187,6 +196,7 @@ namespace Tac
 
     TAC_CALL( ExampleDemoWindow( errors ) );
     TAC_CALL( ExampleSelectorWindow( errors ) );
+    CloseAppWhenAllWindowsClosed();
   }
 
   struct ExamplesApp : public App
