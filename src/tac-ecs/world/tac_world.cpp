@@ -232,22 +232,6 @@ namespace Tac
 
 
     mElapsedSecs += seconds;
-#if TAC_TEMPORARILY_DISABLED()
-    if( mDebugDrawEntityOrigins )
-    {
-      v3 boxSize { v3( 1, 1, 1 ) * 0.1f };
-      v3 boxRot  {};
-      Graphics* graphics { Graphics::From( this ) };
-      if( graphics )
-      {
-        for( Entity* entity : mEntities )
-        {
-          TAC_UNUSED_PARAMETER( entity );
-          graphics->DebugDrawOBB( entity->mPosition, boxSize, boxRot );
-        }
-      }
-    }
-#endif
   }
 
   void World::DeepCopy( const World& world )
@@ -305,8 +289,6 @@ namespace Tac
 
     //for( auto system : mSystems )
     //  system->DebugImgui();
-
-    //ImGui::Checkbox( "Draw Entity Origins", &mDebugDrawEntityOrigins );
 
   }
 

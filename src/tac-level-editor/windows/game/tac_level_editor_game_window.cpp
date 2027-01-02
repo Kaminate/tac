@@ -30,6 +30,7 @@
 namespace Tac
 {
   static bool                          sDrawGrid                 {};
+  static bool                          sDrawEntityOrigins        {};
   static float                         sWASDCameraPanSpeed       { 10 };
   static float                         sWASDCameraOrbitSpeed     { 5 };
   static bool                          sWASDCameraOrbitSnap      { true };
@@ -65,6 +66,16 @@ namespace Tac
       }
     }
     return biggestUnitDir;
+  }
+
+  // Helps find entities that have nothing else to render
+  static void DrawEntityOrigins( World* world )
+  {
+    const v3 halfExtents( 0.05f );
+    const v3 eulerRads{};
+    const v3 color( 1, 1, 0 );
+    for( const Entity* entity : world->mEntities )
+      world->mDebug3DDrawData->DebugDraw3DOBB( entity->mWorldPosition, halfExtents, eulerRads, color );
   }
 
   static void CameraWASDControlsPan( Camera* camera )
@@ -368,6 +379,7 @@ namespace Tac
       Creation::SetShowOnlyWindowName( sImguiWindowName );
 
     ImGuiCheckbox( "Draw grid", &sDrawGrid );
+    ImGuiCheckbox( "Draw entity origins", &sDrawEntityOrigins );
     ImGuiCheckbox( "hide ui", &mHideUI ); // for screenshots
     ImGuiCheckbox( "draw gizmos", &GizmoMgr::sInstance.mGizmosEnabled );
     ImGuiCheckbox( "Draw raycast", &CreationMousePicking::sDrawRaycast );
@@ -507,6 +519,9 @@ namespace Tac
 
     if( sDrawGrid )
       Creation::GetWorld()->mDebug3DDrawData->DebugDraw3DGrid();
+
+    if( sDrawEntityOrigins )
+      DrawEntityOrigins( Creation::GetWorld() );
 
     if( GizmoMgr::sInstance.mGizmosEnabled &&
         GizmoMgr::sInstance.mSelectedGizmo )
