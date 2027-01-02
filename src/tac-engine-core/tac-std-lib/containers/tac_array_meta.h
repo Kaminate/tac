@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tac-std-lib/meta/tac_meta_type.h"
+#include "tac-std-lib/meta/tac_meta.h" // GetMetaType< T >
 #include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/dataprocess/tac_json.h"

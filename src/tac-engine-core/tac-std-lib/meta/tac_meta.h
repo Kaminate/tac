@@ -26,8 +26,8 @@ namespace Tac
 
   auto GetNullMetaType() -> const MetaType&;
 
-  // For GetMetaType() to work, files that define new meta types must be included before this one
-  // ^ is this even true?
+  // Files that declare new meta types can be included before or after this one, because
+  // GetMetaType( t ) is found by argument-dependent lookup (ADL).
   template< typename T >
   auto GetMetaType() -> const MetaType& { T t{}; return GetMetaType( t ); }
 
