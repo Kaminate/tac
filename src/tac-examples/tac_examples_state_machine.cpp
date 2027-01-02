@@ -33,7 +33,7 @@ namespace Tac
 
   void ExampleStateMachine::Update( Errors& errors )
   {
-    if( ExampleIndexValid( sExampleIndexNext ) && sExampleIndexNext != sExampleIndexCurr )
+    if( sExampleIndexNext != sExampleIndexCurr )
     {
       sCurrExample.clear();
 

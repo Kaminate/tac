@@ -5,7 +5,6 @@
 namespace Tac { struct StringView; struct Example; }
 namespace Tac
 {
-  bool ExampleIndexValid( int );
   void ExampleRegistryPopulate();
   auto GetExampleIndex( const StringView ) -> int;
   auto GetExampleCount() -> int;

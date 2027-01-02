@@ -53,25 +53,11 @@ namespace Tac
     SpaceInit();
     TAC_CALL( GamePresentation::Init( errors ) );
 
-    // nav
-    //const int x { 50 };
-    //const int y { 50 };
-    //const int w { 400 };
-    //const int h { 200 };
-    //const int spacing { 50 };
-
-    // demo
-    //const int size { 600 };
-
-    //sNavWindow = CreateTrackedWindow( "Example.Nav", x, y, w, h );
-    //sDemoWindow = CreateTrackedWindow( "Example.Demo", x + w + spacing, y, size, size  );
-    //QuitProgramOnWindowClose( sNavWindow );
-
     ExampleRegistryPopulate();
     SettingsNode childNode{ Shell::sShellSettings.GetChild( "Example.Name" ) };
     const String settingExampleName { childNode.GetValueWithFallback( "" ).mString };
-    const int    settingExampleIndex { GetExampleIndex( settingExampleName ) };
-    ExampleStateMachine::SetNextExample( settingExampleIndex );
+    const int    settingExampleIndex { GetExampleIndex( settingExampleName ) }; // -1 if not found
+    ExampleStateMachine::SetNextExample( Max( settingExampleIndex, 0 ) );
   }
 
   static void ExamplesUninitCallback()
@@ -87,7 +73,6 @@ namespace Tac
     if( !showWindow )
       return;
 
-    //ImGuiSetNextWindowHandle( sNavWindow );
     if( !ImGuiBegin( "Examples Selector" ) )
       return;
 
@@ -98,9 +83,8 @@ namespace Tac
 
     sNavWindow = ImGuiGetWindowHandle();
 
-    int offset {  };
-    int iSelected { -1 };
     const int iCurrent { ExampleStateMachine::GetCurrExampleIndex() };
+    int iNext { iCurrent };
     const int n { GetExampleCount() };
     if( Example* ex { ExampleStateMachine::GetCurrExample()  })
     {
@@ -111,9 +95,11 @@ namespace Tac
                  + ToString( n )
                  + "): "
                  + ex->mName );
-      offset -= ImGuiButton( "Prev" ) ? 1 : 0;
+      if( ImGuiButton( "Prev" ) )
+        iNext = iCurrent - 1;
       ImGuiSameLine();
-      offset += ImGuiButton( "Next" ) ? 1 : 0;
+      if( ImGuiButton( "Next" ) )
+        iNext = iCurrent + 1;
     }
 
     if( ImGuiCollapsingHeader( "Select Example", ImGuiNodeFlags_DefaultOpen ) )
@@ -121,21 +107,17 @@ namespace Tac
       TAC_IMGUI_INDENT_BLOCK;
       for( int i {  }; i < n; ++i )
         if( ImGuiSelectable( GetExampleName(i), i == iCurrent ) )
-          iSelected = i;
+          iNext = i;
     }
 
-    if( offset )
-      ExampleStateMachine::SetNextExample( iCurrent + offset );
-
-    if( iSelected != -1 )
-      ExampleStateMachine::SetNextExample( iSelected );
+    if( iNext != iCurrent )
+      ExampleStateMachine::SetNextExample( iNext );
   }
 
   static void ExampleDemoWindow( Errors& errors )
   {
     ImGuiSetNextWindowStretch();
     ImGuiSetNextWindowDisableBG();
-    //ImGuiSetNextWindowHandle( sDemoWindow );
     if( !ImGuiBegin( "Examples Demo" ) )
       return;
 
@@ -152,7 +134,7 @@ namespace Tac
 
   static void ExamplesRenderCallback( App::RenderParams appRenderParams, Errors& errors )
   {
-    if( !sDemoWindow.IsValid() || !AppWindowApi::IsShown( sDemoWindow ) )
+    if( !AppWindowApi::IsShown( sDemoWindow ) )
       return;
 
     const v2i windowSize{ AppWindowApi::GetSize( sDemoWindow ) };
@@ -219,21 +201,6 @@ namespace Tac
     {
       ExamplesRenderCallback( renderParams, errors );
     }
-
-    //void Present( Errors& ) override
-    //{
-      //const SysWindowApi windowApi{ presentParams.mWindowApi };
-      //const WindowHandle handles[]{ sNavWindow, sDemoWindow };
-      //for( WindowHandle handle : handles )
-      //{
-      //  if( AppWindowApi::IsShown( handle ) )
-      //  {
-      //    const Render::SwapChainHandle swapChain{ AppWindowApi::GetSwapChainHandle( handle ) };
-      //    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-      //    TAC_CALL( renderDevice->Present( swapChain, errors ) );
-      //  }
-      //}
-    //}
 
     auto GameState_Create() -> State override { return TAC_NEW ExampleState; }
 

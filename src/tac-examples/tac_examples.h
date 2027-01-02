@@ -14,25 +14,15 @@ namespace Tac
 {
   struct Example
   {
-    using Callback = void* ( * )( );
-
     Example();
     virtual ~Example();
 
     // converts "foo.png" from the "FooExample" to "assets/example/FooExample/foo.png"
     auto GetFileAssetPath( const char* ) -> AssetPathString;
-    void TryCallFn( Callback fn ) { if( fn ) fn(); }
     auto GetWorldspaceKeyboardDir() -> v3;
 
-    virtual void Init()            { TryCallFn( mInitFn ); }
-    virtual void Update( Errors& ) { TryCallFn( mUpdateFn ); }
-    virtual void Render()          { TryCallFn( mRenderFn ); }
-    virtual void Uninit()          { TryCallFn( mUninitFn ); }
+    virtual void Update( Errors& ) = 0;
 
-    Callback            mInitFn          {};
-    Callback            mUpdateFn        {};
-    Callback            mRenderFn        {};
-    Callback            mUninitFn        {};
     Debug3DDrawData     mDebug3DDrawData {};
     UniquePtr< World >  mWorld           {};
     UniquePtr< Camera > mCamera          {};
