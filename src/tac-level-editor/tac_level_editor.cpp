@@ -144,92 +144,41 @@ namespace Tac
 
   struct ShowWindowHelper
   {
-  public:
-
-    static auto GetInstance() -> ShowWindowHelper&
+    static void Load()
     {
-      static ShowWindowHelper sInstance;
-      return sInstance;
+      SettingsNode node{ GetSettingsNode() };
+      for( const Data& data : sDatas )
+        *data.mShow = node.GetChild( data.mName ).GetValueWithFallback( true ).mBoolean;
     }
 
-    void Load()
+    static void Save()
     {
-      for( Data& data : mDatas )
-        Load( data );
-    } 
-    void Save()
-    {
-      for( Data& data : mDatas )
-        Save( data );
-    } 
+      SettingsNode node{ GetSettingsNode() };
+      for( const Data& data : sDatas )
+        node.GetChild( data.mName ).SetValue( *data.mShow );
+    }
 
   private:
     struct Data
     {
-      String mWindowName_savefile {};
-      String mWindowName_wndmgr   {};
-      bool*  mShow                {};
+      const char* mName;
+      bool*       mShow;
     };
 
-    ShowWindowHelper()
+    static auto GetSettingsNode() -> SettingsNode
     {
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "main" },
-        .mWindowName_wndmgr   { CreationMainWindow::GetWindowName()},
-        .mShow                { &CreationMainWindow::sShowWindow},
-      } );
-
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "property" },
-        .mWindowName_wndmgr   { CreationPropertyWindow::GetWindowName()},
-        .mShow                { &CreationPropertyWindow::sShowWindow},
-      } );
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "game" },
-        .mWindowName_wndmgr   { CreationGameWindow::GetWindowName()},
-        .mShow                { &CreationGameWindow::sShowWindow},
-      } );
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "asset" },
-        .mWindowName_wndmgr   { CreationAssetView::GetWindowName()},
-        .mShow                { &CreationAssetView::sShowWindow},
-      } );
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "system" },
-        .mWindowName_wndmgr   { CreationSystemWindow::GetWindowName()},
-        .mShow                { &CreationSystemWindow::sShowWindow},
-      } );
-      mDatas.push_back( Data 
-      {
-        .mWindowName_savefile { "shadergraph" },
-        .mWindowName_wndmgr   { CreationShaderGraphWindow::GetWindowName()},
-        .mShow                { &CreationShaderGraphWindow::sShowWindow},
-      } );
+      return Shell::sShellSettings.GetChild( "show window" );
     }
 
-    void Load( Data& data )
+    static inline const Data sDatas[]
     {
-      const ShortFixedString path{ MakePath( data.mWindowName_savefile ) };
-      *data.mShow = Shell::sShellSettings.GetChild( path ).GetValueWithFallback( true ).mBoolean;
-    }
-
-    void Save(Data&data)
-    {
-      const ShortFixedString path{ MakePath( data.mWindowName_savefile  ) };
-      Shell::sShellSettings.GetChild( path ).SetValue( *data.mShow );
-    }
-
-    auto MakePath( StringView name ) -> ShortFixedString
-    {
-      return ShortFixedString::Concat( "show window.", name );
-    }
-
-    Vector< Data > mDatas;
+      { "main",        &CreationMainWindow::sShowWindow },
+      { "property",    &CreationPropertyWindow::sShowWindow },
+      { "game",        &CreationGameWindow::sShowWindow },
+      { "asset",       &CreationAssetView::sShowWindow },
+      { "system",      &CreationSystemWindow::sShowWindow },
+      { "shadergraph", &CreationShaderGraphWindow::sShowWindow },
+    };
   };
 
   //===-------------- Creation -------------===//
@@ -246,7 +195,7 @@ namespace Tac
 
   void Creation::Init( Errors& errors )
   {
-    ShowWindowHelper::GetInstance().Load();
+    ShowWindowHelper::Load();
     TAC_CALL(IconRenderer::Init( errors ));
     TAC_CALL(CreationMousePicking::Init( errors ));
     TAC_CALL(WidgetRenderer::Init( errors ));
@@ -269,7 +218,7 @@ namespace Tac
 
   void Creation::Uninit()
   {
-    ShowWindowHelper::GetInstance().Save();
+    ShowWindowHelper::Save();
     IconRenderer::Uninit();
     WidgetRenderer::Uninit();
     GamePresentation::Uninit(); 
