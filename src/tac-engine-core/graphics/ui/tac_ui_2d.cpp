@@ -107,8 +107,6 @@ namespace Tac
   static Render::BufferHandle              mPerObject;
   static Render::BufferHandle              mPerFrame;
   static Render::TextureHandle             m1x1White;
-  static Render::ProgramHandle             mShader;
-  static Render::ProgramHandle             m2DTextShader;
   static const Render::BlendState          sPremultipliedAlphaBlendState
   {
     .mSrcRGB   { Render::BlendConstants::One },
@@ -225,8 +223,6 @@ namespace Tac
     TAC_CALL( context->UpdateBuffer( mPerObject, perObject, errors ) );
   }
 
-#if 0
-
   // When this function is called, vertexes are initially defined in UI space.
   //
   //  (0, 0)          (w, 0)
@@ -254,73 +250,6 @@ namespace Tac
   //    +---------------+
   // (-1, -1)        (1, -1)
   //
-  void UI2DDrawData::DrawToTexture( const Render::ViewHandle viewHandle,
-                                    int w,
-                                    int h,
-                                    Errors& errors )
-  {
-    Render::DebugGroup::Iterator debugGroupIterator { mDebugGroupStack.IterateBegin() };
-    if( mVtxs.size() && mIdxs.size() )
-    {
-      UpdateDrawInterface( this, &gDrawInterface, errors );
-      Render::BufferHandle& mBufferHandle { gDrawInterface.mBufferHandle };
-      Render::BufferHandle& mBufferHandle { gDrawInterface.mBufferHandle };
-
-      OrthographicUIMatrixUnitTest();
-
-      const GameTime elapsedSeconds { GameTimer::GetElapsedTime() };
-      const Render::DefaultCBufferPerFrame perFrameData
-      {
-        .mView              { m4::Identity() },
-        .mProjection        { OrthographicUIMatrix( ( float )w, ( float )h ) },
-        .mSecModTau         { ( float )Fmod( elapsedSeconds.mSeconds, 2 * kPiV< double > ) },
-        .mSDFOnEdge         { FontApi::GetSDFOnEdgeValue() },
-        .mSDFPixelDistScale { FontApi::GetSDFPixelDistScale() },
-      };
-
-      const Render::BufferHandle hPerFrame { Render::DefaultCBufferPerFrame::Handle };
-      const int perFrameSize { sizeof( Render::DefaultCBufferPerFrame ) };
-      Render::UpdateConstantBuffer( hPerFrame, &perFrameData, perFrameSize, TAC_STACK_FRAME );
-
-
-      for( const UI2DDrawCall& uidrawCall : mDrawCall2Ds )
-      {
-        mDebugGroupStack.IterateElement( debugGroupIterator,
-                                         uidrawCall.mDebugGroupIndex,
-                                         uidrawCall.mStackFrame );
-
-        const Render::TextureHandle texture{ uidrawCall.mTexture.IsValid() ?
-          uidrawCall.mTexture :
-          gUI2DCommonData.m1x1White };
-
-
-        const Render::BufferHandle hPerObj { Render::DefaultCBufferPerObject::Handle };
-        const int perObjSize { sizeof( Render::DefaultCBufferPerObject ) };
-        Render::UpdateConstantBuffer( hPerObj,
-                                      &uidrawCall.mUniformSource,
-                                      perObjSize,
-                                      uidrawCall.mStackFrame );
-        Render::SetBlendState( gUI2DCommonData.mBlendState );
-        Render::SetRasterizerState( gUI2DCommonData.mRasterizerState );
-        Render::SetSamplerState( { gUI2DCommonData.mSamplerState } );
-        Render::SetDepthState( gUI2DCommonData.mDepthState );
-        Render::SetVertexFormat( gUI2DCommonData.mFormat );
-        Render::SetVertexBuffer( mBufferHandle, uidrawCall.mIVertexStart, uidrawCall.mVertexCount );
-        Render::SetIndexBuffer( mBufferHandle, uidrawCall.mIIndexStart, uidrawCall.mIndexCount );
-        Render::SetTexture( { texture } );
-        Render::SetPrimitiveTopology( Render::PrimitiveTopology::TriangleList );
-        Render::SetShader( uidrawCall.mShader );
-        Render::Submit( viewHandle, uidrawCall.mStackFrame );
-      }
-    }
-
-    mDebugGroupStack.IterateEnd( debugGroupIterator, TAC_STACK_FRAME );
-    mDebugGroupStack = {};
-    mDrawCall2Ds.resize( 0 );
-    mVtxs.resize( 0 );
-    mIdxs.resize( 0 );
-  }
-#endif
 
   //void UI2DDrawData::DrawToTexture2( Render::IContext*,
   //                                   Render::TextureHandle,
@@ -981,136 +910,25 @@ void Tac::UI2DCommonDataInit( Errors& errors )
       .mOptionalName { "1x1white" },
     };
     TAC_CALL( m1x1White = renderDevice->CreateTexture( createTextureParams, errors ) );
-
-
-#if TAC_TEMPORARILY_DISABLED()
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    const u8 data[] { 255, 255, 255, 255 };
-    const Render::CreateTextureParams textureData
-    {
-      .mImage
-      {
-        .mWidth { 1 },
-        .mHeight { 1 },
-        .mFormat
-        {
-          .mElementCount { 4 },
-          .mPerElementByteCount { 1 },
-          .mPerElementDataType = Render::GraphicsType::unorm,
-        },
-      },
-      .mPitch { 1 },
-      .mImageBytes { data },
-      .mBinding { Render::Binding::ShaderResource },
-    };
-    m1x1White = Render::CreateTexture( textureData, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( m1x1White, "1x1white" );
-
-    const Render::ProgramParams programParams2D
-    {
-      .mFileStem   { "2D" },
-      .mStackFrame { TAC_STACK_FRAME },
-    };
-    mShader = renderDevice->CreateProgram( programParams2D, errors );
-
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    const Render::ProgramParams programParams2Dtext
-    {
-      .mFileStem   { "2Dtext" },
-      .mStackFrame { TAC_STACK_FRAME },
-    };
-    m2DTextShader = renderDevice->CreateProgram( programParams2Dtext, errors );
-
-    const Render::VertexDeclaration posData
-    {
-      .mAttribute { Render::Attribute::Position },
-      .mTextureFormat = Render::Format
-      {
-        .mElementCount        { 2 },
-        .mPerElementByteCount { sizeof( float ) },
-        .mPerElementDataType  { Render::GraphicsType::rea }l
-      },
-      .mAlignedByteOffset { TAC_OFFSET_OF( UI2DVertex, mPosition ) },
-    };
-
-    const Render::VertexDeclaration uvData
-    {
-      .mAttribute { Render::Attribute::Texcoord },
-      .mTextureFormat
-      { 
-        .mElementCount        { 2 },
-        .mPerElementByteCount { sizeof( float ) },
-        .mPerElementDataType  { Render::GraphicsType::rea }l
-      },
-      .mAlignedByteOffset { TAC_OFFSET_OF( UI2DVertex, mGLTexCoord ) },
-    };
-
-    Render::VertexDeclarations decls;
-    decls.push_back( posData );
-    decls.push_back( uvData );
-
-    mFormat = Render::CreateVertexFormat( decls, mShader, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( mFormat, "2dVtxFmt" );
-
-    const Render::BlendState blendStateData
-    {
-      .mSrcRGB   { Render::BlendConstants::One },
-      .mDstRGB   { Render::BlendConstants::OneMinusSrcA },
-      .mBlendRGB { Render::BlendMode::Add },
-      .mSrcA     { Render::BlendConstants::One },
-      .mDstA     { Render::BlendConstants::OneMinusSrcA },
-      .mBlendA   { Render::BlendMode::Add },
-    };
-    mBlendState = Render::CreateBlendState( blendStateData, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( mBlendState, "2dalphablend" );
-
-    const Render::DepthState depthStateData
-    {
-      .mDepthTest  {},
-      .mDepthWrite {},
-      .mDepthFunc  { Render::DepthFunc::Less },
-    };
-    mDepthState = Render::CreateDepthState( depthStateData, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( mDepthState, "2d-no-depth" );
-
-    const Render::RasterizerState rasterizerStateData
-    {
-      .mFillMode              { Render::FillMode::Solid },
-      .mCullMode              { Render::CullMode::None },
-      .mFrontCounterClockwise { true },
-      .mScissor               { true },
-      .mMultisample           {},
-    };
-    mRasterizerState = Render::CreateRasterizerState( rasterizerStateData, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( mRasterizerState , "2d-rast" );
-
-
-    const Render::SamplerState samplerStateData
-    {
-      .mU      { Render::AddressMode::Clamp },
-      .mV      { Render::AddressMode::Clamp },
-      .mFilter { Render::Filter::Linear },
-    };
-    mSamplerState = Render::CreateSamplerState( samplerStateData, TAC_STACK_FRAME );
-    Render::SetRenderObjectDebugName( mSamplerState  , "2d-samp" );
-#else
-    TAC_UNUSED_PARAMETER( errors );
-#endif
-
 }
 
 void Tac::UI2DCommonDataUninit()              
 {
-#if TAC_TEMPORARILY_DISABLED()
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-    renderDevice->DestroyTexture( m1x1White );
-    renderDevice->DestroyVertexFormat( mFormat );
-    renderDevice->DestroyProgram( mShader );
-    renderDevice->DestroyProgram( m2DTextShader );
-    renderDevice->DestroyDepthState( mDepthState );
-    renderDevice->DestroyBlendState( mBlendState );
-    renderDevice->DestroyRasterizerState( mRasterizerState );
-    renderDevice->DestroySamplerState( mSamplerState );
-#endif
+  Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
 
+  for( const Element& element : mElements )
+    renderDevice->DestroyPipeline( element.mPipeline );
+  mElements.clear();
+
+  renderDevice->DestroyTexture( m1x1White );
+  renderDevice->DestroyBuffer( mPerObject );
+  renderDevice->DestroyBuffer( mPerFrame );
+  renderDevice->DestroyProgram( mProgram );
+  renderDevice->DestroySampler( mSampler );
+
+  m1x1White = {};
+  mPerObject = {};
+  mPerFrame = {};
+  mProgram = {};
+  mSampler = {};
 }
