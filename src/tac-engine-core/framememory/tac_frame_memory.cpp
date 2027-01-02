@@ -1,11 +1,13 @@
 #include "tac_frame_memory.h" // self-inc
 
+#include "tac-std-lib/algorithm/tac_algorithm.h" // Max
 #include "tac-std-lib/math/tac_math.h" // RoundUpToNearestMultiple
 #include "tac-std-lib/memory/tac_memory.h"
 //#include "tac-std-lib/containers/tac_array.h"
 #include "tac-std-lib/string/tac_string.h"
 #include "tac-std-lib/string/tac_string_view.h"
 #include "tac-std-lib/error/tac_assert.h"
+#include "tac-std-lib/tac_ints.h" // UPtr
 
 namespace Tac
 {
@@ -14,10 +16,11 @@ namespace Tac
   struct ThreadAllocator
   {
     void Init( int byteCount );
-    auto Allocate( int byteCount ) -> void*;
+    auto Allocate( int byteCount, int alignment ) -> void*;
     bool IsAllocated( const void* );
     int   mCapacity {};
-    int   mIndex    {};
+    int   mIndex    {}; // reset each frame
+    int   mPeak     {};
     char* mBytes    {};
   };
 
@@ -27,22 +30,19 @@ namespace Tac
     mCapacity = byteCount;
   }
 
-  auto ThreadAllocator::Allocate( int byteCount ) -> void*
+  auto ThreadAllocator::Allocate( int byteCount, int alignment ) -> void*
   {
-    TAC_ASSERT( byteCount <= mCapacity );
-
-    // Strings can leave mIndex at any offset, so realign for whatever type comes next
-    static constexpr int kAlignment { 16 };
-    mIndex = RoundUpToNearestMultiple( mIndex, kAlignment );
-
-    if( mIndex + byteCount > mCapacity )
-      mIndex = 0;
-    void* result { mBytes + mIndex };
-    mIndex += byteCount;
-    return result;
+    // Align the address instead of mIndex, because mBytes may be less aligned than requested
+    const UPtr unaligned { ( UPtr )( mBytes + mIndex ) };
+    const UPtr aligned { RoundUpToNearestMultiple( unaligned, ( UPtr )alignment ) };
+    const int begin { mIndex + ( int )( aligned - unaligned ) };
+    TAC_ASSERT_MSG( begin + byteCount <= mCapacity, "Out of frame memory" );
+    mIndex = begin + byteCount;
+    mPeak = Max( mPeak, mIndex );
+    return mBytes + begin;
   }
 
-  bool  ThreadAllocator::IsAllocated( const void* ptr )
+  bool ThreadAllocator::IsAllocated( const void* ptr )
   {
     return ptr >= mBytes && ptr < mBytes + mCapacity;
   }
@@ -54,9 +54,9 @@ namespace Tac
   // -----------------------------------------------------------------------------------------------
 }
 
-auto Tac::FrameMemoryAllocate( int byteCount ) -> void*
+auto Tac::FrameMemoryAllocate( int byteCount, int alignment ) -> void*
 {
-  return sFrameAllocator.Allocate( byteCount );
+  return sFrameAllocator.Allocate( byteCount, alignment );
 }
 
 void Tac::FrameMemoryInitThreadAllocator( int byteCount )
@@ -64,6 +64,12 @@ void Tac::FrameMemoryInitThreadAllocator( int byteCount )
   TAC_ASSERT( byteCount && !sFrameAllocator.mBytes );
   sFrameAllocator.Init( byteCount );
 }
+
+void Tac::FrameMemoryBeginFrame()              { sFrameAllocator.mIndex = 0; }
+
+auto Tac::FrameMemoryGetPeakByteCount() -> int { return sFrameAllocator.mPeak; }
+
+auto Tac::FrameMemoryGetCapacity() -> int      { return sFrameAllocator.mCapacity; }
 
 auto Tac::FrameMemoryCopy( const void* src, int n ) -> StringView
 {

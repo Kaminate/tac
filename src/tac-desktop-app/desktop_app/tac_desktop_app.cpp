@@ -27,6 +27,7 @@
 #include "tac-std-lib/algorithm/tac_algorithm.h"
 #include "tac-std-lib/dataprocess/tac_log.h"
 #include "tac-std-lib/filesystem/tac_filesystem.h"
+#include "tac-std-lib/memory/tac_memory_util.h" // FormatBytes
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 #include "tac-std-lib/string/tac_string.h"
 
@@ -225,6 +226,7 @@ namespace Tac
     while( OS::OSAppIsRunning() )
     {
       ProfileSetFrameBegin();
+      FrameMemoryBeginFrame();
       TAC_CALL( Platform::PlatformFrameBegin( errors ) ); // poll wndproc
       TAC_CALL( DesktopEventApi::ApplyQueuedEvents( errors ) ); // apply queued wndproc events to keyboard/window state
       TAC_CALL( Platform::PlatformFrameEnd( errors ) );
@@ -287,6 +289,10 @@ namespace Tac
     if( ImGuiCollapsingHeader( "DesktopApp::DebugImGui" ) )
     {
       TAC_IMGUI_INDENT_BLOCK;
+      ImGuiText( String()
+        + "Frame memory peak: "
+        + FormatBytes( FrameMemoryGetPeakByteCount() ) + " / "
+        + FormatBytes( FrameMemoryGetCapacity() ) );
       Platform::PlatformImGui( errors );
     }
   }

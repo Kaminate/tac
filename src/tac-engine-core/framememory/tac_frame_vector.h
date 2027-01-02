@@ -34,7 +34,7 @@ namespace Tac
         resize( size );
       }
 
-      FrameMemoryVector( int size, T initialValue )
+      FrameMemoryVector( int size, const T& initialValue )
       {
         reserve( size );
         for( int i{}; i < size; ++i )
@@ -78,7 +78,7 @@ namespace Tac
       {
         if( capacity <= mTCapacity )
           return;
-        auto newTs { ( T* )FrameMemoryAllocate( sizeof( T ) * capacity ) };
+        auto newTs { ( T* )FrameMemoryAllocate( sizeof( T ) * capacity, alignof( T ) ) };
         for( int i{}; i < mTCount; ++i )
           TAC_PLACEMENT_NEW( &newTs[ i ] )T( Tac::move( mTs[ i ] ) );
         mTs = newTs;

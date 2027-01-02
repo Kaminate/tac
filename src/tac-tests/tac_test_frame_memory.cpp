@@ -33,20 +33,25 @@ namespace Tac
     int mVal   { 7 };
   };
 
+  // Needs more alignment than the frame memory itself has
+  struct alignas( 256 ) Aligned256 { int mVals[ 64 ]{}; };
+
   static bool IsAligned16( const void* p ) { return !( ( UPtr )p % 16 ); }
 
   // Fill frame memory with garbage, so that the tests can't pass by luck
   static void DirtyFrameMemory()
   {
+    FrameMemoryBeginFrame();
     auto bytes{ ( char* )FrameMemoryAllocate( kFrameMemoryByteCount ) };
     for( int i{}; i < kFrameMemoryByteCount; ++i )
       bytes[ i ] = 'z';
+    FrameMemoryBeginFrame();
   }
 
   static void TestFrameMemoryAlignment()
   {
-    // Enough iterations to wrap around the end of the frame memory
-    for( int i{}; i < 1000; ++i )
+    FrameMemoryBeginFrame();
+    for( int i{}; i < 80; ++i )
     {
       const StringView str{ FrameMemoryCopy( StringView( "abcd" ) ) };
       TAC_ASSERT( str == StringView( "abcd" ) );
@@ -58,6 +63,40 @@ namespace Tac
       TAC_ASSERT( FrameMemoryIsAllocated( bytes ) );
       TAC_ASSERT( FrameMemoryIsAllocated( bytes + byteCount - 1 ) );
     }
+  }
+
+  static void TestFrameMemoryVectorAlignment()
+  {
+    // The odd sized allocations in between mean that they can't all be aligned by luck
+    FrameMemoryBeginFrame();
+    for( int i{}; i < 4; ++i )
+    {
+      FrameMemoryAllocate( 1 + i * 2, 1 );
+      FrameMemoryVector< Aligned256 > v( 1 );
+      TAC_ASSERT( !( ( UPtr )v.data() % alignof( Aligned256 ) ) );
+    }
+
+    // Only pads as much as the type needs
+    const auto a{ ( const char* )FrameMemoryAllocate( 1, 1 ) };
+    TAC_ASSERT( FrameMemoryAllocate( 1, 1 ) == a + 1 );
+  }
+
+  static void TestFrameMemoryBeginFrame()
+  {
+    FrameMemoryBeginFrame();
+    const void* first{ FrameMemoryAllocate( 5 ) };
+    TAC_ASSERT( FrameMemoryAllocate( 5 ) == ( const char* )first + 16 );
+
+    // Each frame starts over, and can use all of the memory
+    FrameMemoryBeginFrame();
+    TAC_ASSERT( FrameMemoryAllocate( kFrameMemoryByteCount ) == first );
+    TAC_ASSERT( FrameMemoryGetCapacity() == kFrameMemoryByteCount );
+    TAC_ASSERT( FrameMemoryGetPeakByteCount() == kFrameMemoryByteCount );
+
+    // The peak is of all frames, not just the current one
+    FrameMemoryBeginFrame();
+    TAC_ASSERT( FrameMemoryAllocate( 5 ) == first );
+    TAC_ASSERT( FrameMemoryGetPeakByteCount() == kFrameMemoryByteCount );
   }
 
   static void TestFrameMemoryVector()
@@ -103,5 +142,7 @@ void Tac::FrameMemoryUnitTest()
 {
   FrameMemoryInitThreadAllocator( kFrameMemoryByteCount );
   TestFrameMemoryAlignment();
+  TestFrameMemoryVectorAlignment();
+  TestFrameMemoryBeginFrame();
   TestFrameMemoryVector();
 }
