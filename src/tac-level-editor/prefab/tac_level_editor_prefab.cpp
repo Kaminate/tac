@@ -244,9 +244,8 @@ void Tac::PrefabRemoveEntityRecursively(  Entity* entity )
 // What if one of its ancestors is a prefab?
 auto Tac::PrefabGetOrNull( Entity* entity ) -> Tac::AssetPathStringView
 {
-  for( Prefab* prefab : sPrefabs )
-    if( Contains( prefab->mEntities, entity ) )
-      return prefab->mAssetPath;
+  if( const Prefab* prefab{ PrefabFind( entity ) } )
+    return prefab->mAssetPath;
   return {};
 }
 
