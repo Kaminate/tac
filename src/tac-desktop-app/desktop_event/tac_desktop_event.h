@@ -1,9 +1,9 @@
 // The purpose of this file is to wrap lpfnWndProc (Tac::WindowProc).
 //
 // Event flow:
-//   1) A Win32 events from Tac::WindowProc() is queued using Tac::DesktopEvent()
-//   2) All queued events are dequeued by Tac::DesktopEventApplyQueue().
-//   3) These events are finally handled by Tac::IDesktopEventHandler.
+//   1) A Win32 event from Tac::WindowProc() is queued using DesktopEventApi::QueueEvent()
+//   2) All queued events are dequeued by DesktopEventApi::ApplyQueuedEvents().
+//   3) Each event is finally handled by its HandleEvent() overload in tac_desktop_event.cpp.
 //
 #pragma once
 
