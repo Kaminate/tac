@@ -471,22 +471,6 @@ namespace Tac
 
   auto m4::ProjPerspective( ProjectionMatrixParams params ) -> m4
   {
-    TAC_ASSERT( params.mViewSpaceNear > 0 );
-    TAC_ASSERT( params.mViewSpaceFar > 0 );
-    const AB ab( params );
-    const float A{ ab.mA };
-    const float B{ ab.mB };
-    const float cotTheta{ 1.0f / Tan( params.mFOVYRadians / 2.0f ) };
-    const float sX{ cotTheta / params.mAspectRatio }; // sX, sY map to -1, 1
-    const float sY{ cotTheta };
-    return { sX, 0, 0, 0,
-             0, sY, 0, 0,
-             0, 0, A, B,
-             0, 0, -1, 0 };
-  }
-
-  auto m4::ProjPerspective( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4
-  {
     //                                                        [ x y z ] 
     //                              [x'y'z']             +-----+
     //                                            +-----/      |
@@ -510,9 +494,13 @@ namespace Tac
     //
     // sX = d / (pW / 2) = cot(theta) / aspectRatio
     // sY = d / (pH / 2)
-    const float theta{ mFieldOfViewYRad / 2.0f };
-    const float cotTheta{ 1.0f / Tan( theta ) };
-    const float sX{ cotTheta / mAspectRatio }; // sX, sY map to -1, 1
+    TAC_ASSERT( params.mViewSpaceNear > 0 );
+    TAC_ASSERT( params.mViewSpaceFar > 0 );
+    const AB ab( params );
+    const float A{ ab.mA };
+    const float B{ ab.mB };
+    const float cotTheta{ 1.0f / Tan( params.mFOVYRadians / 2.0f ) };
+    const float sX{ cotTheta / params.mAspectRatio }; // sX, sY map to -1, 1
     const float sY{ cotTheta };
     return { sX, 0, 0, 0,
              0, sY, 0, 0,
@@ -530,19 +518,6 @@ namespace Tac
     const AB ab( params );
     const float A{ ab.mA };
     const float B{ ab.mB };
-    return { 1.0f / sX, 0, 0, 0,
-             0, 1.0f / sY, 0, 0,
-             0, 0, 0, -1,
-             0, 0, 1.0f / B, A / B };
-  }
-
-  auto m4::ProjPerspectiveInv( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4
-  {
-    // http://allenchou.net/2014/02/game-math-how-to-eyeball-the-inverse-of-a-matrix/
-    const float theta{ mFieldOfViewYRad / 2.0f };
-    const float cotTheta{ 1.0f / Tan( theta ) };
-    const float sX{ cotTheta / mAspectRatio }; // maps x to -1, 1
-    const float sY{ cotTheta }; // maps y to -1, 1
     return { 1.0f / sX, 0, 0, 0,
              0, 1.0f / sY, 0, 0,
              0, 0, 0, -1,

@@ -77,10 +77,8 @@ namespace Tac
     static auto TransformInverse( const v3& scale, const v3& eulerRads, const v3& translate ) -> m4;
     static auto View( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU ) -> m4;
     static auto ViewInv( const v3& camPos, const v3& camViewDir, const v3& camR, const v3& camU ) -> m4;
-    static auto ProjPerspective( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4;
     static auto ProjPerspective( ProjectionMatrixParams ) -> m4;
     static auto ProjPerspectiveInv( ProjectionMatrixParams ) -> m4;
-    static auto ProjPerspectiveInv( float A, float B, float mFieldOfViewYRad, float mAspectRatio ) -> m4;
     static auto ProjOrthographic( OrthographicMatrixParams ) -> m4;
     static auto ProjOrthographicInv( OrthographicMatrixParams ) -> m4;
   };
