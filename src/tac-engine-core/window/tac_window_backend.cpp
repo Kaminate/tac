@@ -48,6 +48,9 @@ namespace Tac
 
   auto AppWindowApiBackend::FindWindowStateFromWH( WindowHandle h ) -> WindowState*
   {
+    if( !h.GetGen() )
+      return nullptr;
+
     if( WindowHandle::Idx idx{ h.GetIdx() }; idx < kDesktopWindowCapacity )
       if( WindowState* state{ &sAppCurr[ idx ] }; state->mGeneration == h.GetGen() )
         return state;
@@ -87,12 +90,7 @@ namespace Tac
 
   bool WindowHandle::IsValid() const
   {
-    if( mGen )
-      if( AppWindowApiBackend::WindowState* windowState{
-          AppWindowApiBackend::FindWindowStateFromWH( *this ) };
-          windowState && windowState->mGeneration == mGen )
-        return true;
-    return false;
+    return AppWindowApiBackend::FindWindowStateFromWH( *this ) != nullptr;
   }
 
   // -----------------------------------------------------------------------------------------------
