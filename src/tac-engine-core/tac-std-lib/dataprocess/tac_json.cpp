@@ -192,7 +192,7 @@ namespace Tac
         TAC_RAISE_ERROR( At( parseData, "encountered f but no false" ) );
       json->SetBool( false );
     }
-    else if( c == '/' )
+    else if( parseData->PeekStringExpected( "//" ) )
     {
       parseData->EatRestOfLine();
       ParseUnknownType( json, parseData, errors );
@@ -228,7 +228,8 @@ namespace Tac
 
       TAC_DECL( const String key{ ParseQuotedString( parseData, errors ) } );
       TAC_RAISE_ERROR_IF( key.empty(), At( parseData, "object key cannot be empty" ) );
-      if( !parseData->EatUntilCharIsPrev( ':' ) )
+      parseData->EatWhitespace();
+      if( !parseData->EatStringExpected( ":" ) )
         TAC_RAISE_ERROR( At( parseData, "Missing : after json key" ) );
       TAC_CALL( ParseUnknownType( &json->GetChild( key ), parseData, errors ) );
     }

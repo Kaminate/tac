@@ -137,4 +137,34 @@ void Tac::JsonUnitTest()
     TAC_ASSERT( errors );
     TAC_ASSERT( errors.GetMessage().contains( "(line 3, column 8)" ) );
   }
+
+  // A lone / is not a comment, and only whitespace can be between a key and its colon
+  for( const char* bad : { "/ oops\n1",
+                           "{ \"a\": / oops\n1 }",
+                           "{ \"a\" junk : 1 }",
+                           "{ \"a\" 1, \"b\": 2 }" } )
+  {
+    Errors errors;
+    const Json parsed{ Json::Parse( bad, errors ) };
+    TAC_ASSERT( errors );
+  }
+
+  // Comments, whitespace before a colon, and sloppy commas are allowed
+  {
+    Errors errors;
+    const Json parsed{ Json::Parse( "// top\n{ \"a\" \n : // value\n [ ,1 2, ] }", errors ) };
+    TAC_ASSERT( !errors );
+    const Json* a{ parsed.FindChild( "a" ) };
+    TAC_ASSERT( a && a->mArrayElements.size() == 2 );
+    TAC_ASSERT( a->mArrayElements[ 0 ]->mNumber == 1 );
+    TAC_ASSERT( a->mArrayElements[ 1 ]->mNumber == 2 );
+  }
+
+  // Parsing part of a buffer doesn't read past byteCount
+  {
+    Errors errors;
+    const Json parsed{ Json::Parse( "12345", 2, errors ) };
+    TAC_ASSERT( !errors );
+    TAC_ASSERT( parsed.mNumber == 12 );
+  }
 }
