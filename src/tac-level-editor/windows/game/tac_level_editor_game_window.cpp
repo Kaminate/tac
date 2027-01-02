@@ -287,7 +287,6 @@ namespace Tac
     if( AppKeyboardApi::IsPressed( Key::Modifier ) )
       return;
     
-    const Camera oldCamera { camera };
     const v2 mouseDeltaPos { AppKeyboardApi::GetMousePosDelta() };
     if( AppKeyboardApi::IsPressed( Key::MouseRight ) &&
         mouseDeltaPos != v2( 0, 0 ) )
