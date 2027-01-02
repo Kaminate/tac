@@ -241,6 +241,9 @@ namespace Tac
 
   auto Creation::GetEditorCameraVisibleRelativeSpace( const Camera* camera ) -> RelativeSpace
   {
+    if( !camera ) // The running game might not have one
+      return {};
+
     return RelativeSpace
     {
       .mPosition { camera->mPos + camera->mForwards * 5.0f },
