@@ -338,6 +338,45 @@ void Tac::MapUnitTest()
 
   TAC_ASSERT( myMap.Find( 3 ) == myMap.end() );
 
+  // Copies have the same entries, and are independent of the original
+  {
+    Map< int, String > original;
+    for( int i{}; i < 20; ++i ) // enough to grow
+      original[ i ] = i % 2 ? "odd" : "even";
+
+    Map< int, String > constructed( original );
+    Map< int, String > assigned;
+    assigned[ 100 ] = "replaced by the assignment";
+    assigned = original;
+
+    for( Map< int, String >* copy : { &constructed, &assigned } )
+    {
+      TAC_ASSERT( copy->size() == 20 );
+      TAC_ASSERT( !copy->contains( 100 ) );
+      for( int i{}; i < 20; ++i )
+      {
+        const auto it{ copy->Find( i ) };
+        TAC_ASSERT( it );
+        TAC_ASSERT( it->second == ( i % 2 ? "odd" : "even" ) );
+      }
+
+      ( *copy )[ 0 ] = "changed";
+      copy->erase( 1 );
+      TAC_ASSERT( original.size() == 20 );
+      TAC_ASSERT( original[ 0 ] == "even" );
+      TAC_ASSERT( original.contains( 1 ) );
+    }
+
+    const Map< int, String >& self{ original };
+    original = self;
+    TAC_ASSERT( original.size() == 20 );
+    TAC_ASSERT( original[ 19 ] == "odd" );
+
+    original = Map< int, String >{};
+    TAC_ASSERT( original.empty() );
+    TAC_ASSERT( constructed.size() == 19 );
+  }
+
   // Randomly assign and erase, comparing against an array (0 means absent).
   // More keys means more growth.
   FuzzRandom random;
@@ -394,6 +433,39 @@ void Tac::SetUnitTest()
     ++count;
   }
   TAC_ASSERT( count == 3 );
+
+  // Copies have the same elements, and are independent of the original
+  {
+    Set< int > original;
+    for( int i{}; i < 20; ++i ) // enough to grow
+      original.insert( i );
+
+    Set< int > constructed( original );
+    Set< int > assigned;
+    assigned.insert( 100 );
+    assigned = original;
+
+    for( Set< int >* copy : { &constructed, &assigned } )
+    {
+      TAC_ASSERT( copy->size() == 20 );
+      TAC_ASSERT( !copy->contains( 100 ) );
+      for( int i{}; i < 20; ++i )
+      {
+        TAC_ASSERT( copy->contains( i ) );
+      }
+
+      copy->erase( 1 );
+      copy->insert( 200 );
+      TAC_ASSERT( original.size() == 20 );
+      TAC_ASSERT( original.contains( 1 ) );
+      TAC_ASSERT( !original.contains( 200 ) );
+    }
+
+    const Set< int >& self{ original };
+    original = self;
+    TAC_ASSERT( original.size() == 20 );
+    TAC_ASSERT( original.contains( 19 ) );
+  }
 
   // Randomly insert and erase, comparing against an array. More keys means more growth.
   FuzzRandom random;
