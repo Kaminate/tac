@@ -24,7 +24,8 @@ namespace Tac
         if( ImGuiButton( "Change Heightmap" ) )
         {
           mHeightmapFileDialogErrors.clear();
-          mTerrain->mHeightmapTexturePath = AssetOpenDialog( mHeightmapFileDialogErrors );
+          if( const AssetPathStringView newPath{ AssetOpenDialog( mHeightmapFileDialogErrors ) }; !newPath.empty() )
+            mTerrain->mHeightmapTexturePath = newPath;
         }
 
         if( !iterated || ImGuiButton("Refresh directory" ))
@@ -57,14 +58,16 @@ namespace Tac
 
       if( ImGuiButton( "Open Ground Texture" ) )
       {
-        mTerrain->mTestHeightmapLoadErrors.clear();
-        mTerrain->mGroundTexturePath = AssetOpenDialog( mTerrainTextureDialogErrors );
+        mTerrainTextureDialogErrors.clear();
+        if( const AssetPathStringView newPath{ AssetOpenDialog( mTerrainTextureDialogErrors ) }; !newPath.empty() )
+          mTerrain->mGroundTexturePath = newPath;
       }
 
       if( ImGuiButton( "Open Noise Texture" ) )
       {
         mNoiseTextureDialogErrors.clear();
-        mTerrain->mNoiseTexturePath = AssetOpenDialog( mNoiseTextureDialogErrors );
+        if( const AssetPathStringView newPath{ AssetOpenDialog( mNoiseTextureDialogErrors ) }; !newPath.empty() )
+          mTerrain->mNoiseTexturePath = newPath;
       }
 
       if( mTerrain->mTestHeightmapLoadErrors )
