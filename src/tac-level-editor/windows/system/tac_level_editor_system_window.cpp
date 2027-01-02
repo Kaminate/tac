@@ -17,6 +17,11 @@ namespace Tac
 
   static void Initialize()
   {
+    if( sInitialized )
+      return;
+
+    sInitialized = true;
+
     SettingsNode mSettingsNode{ Shell::sShellSettings };
     const String systemName{ mSettingsNode.GetChild( nSysPath ).GetValueWithFallback( "" ).mString };
     if( const SystemInfo* systemInfo{ SystemInfo::Find( systemName ) } )
