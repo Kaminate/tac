@@ -9,29 +9,29 @@ namespace Tac
   static int                  sExampleIndexNext{ -1 };
   static UniquePtr< Example > sCurrExample;
 
-  auto GetCurrExample() -> Example*
+  auto ExampleStateMachine::GetCurrExample() -> Example*
   {
     return sCurrExample;
   }
 
-  void SetNextExample( int i )
+  void ExampleStateMachine::SetNextExample( int i )
   {
     i += GetExampleCount();
     i %= GetExampleCount();
     sExampleIndexNext = i;
   }
 
-  void ExampleStateMachineUnint()
+  void ExampleStateMachine::ClearCurrExample()
   {
     sCurrExample.clear();
   }
 
-  auto GetCurrExampleIndex() -> int
+  auto ExampleStateMachine::GetCurrExampleIndex() -> int
   {
     return sExampleIndexCurr;
   }
 
-  void ExampleStateMachineUpdate( Errors& errors )
+  void ExampleStateMachine::Update( Errors& errors )
   {
     if( ExampleIndexValid( sExampleIndexNext ) && sExampleIndexNext != sExampleIndexCurr )
     {

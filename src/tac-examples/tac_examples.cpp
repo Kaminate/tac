@@ -50,6 +50,9 @@ namespace Tac
 
   static void ExamplesInitCallback( Errors& errors )
   {
+    SpaceInit();
+    TAC_CALL( GamePresentation::Init( errors ) );
+
     // nav
     //const int x { 50 };
     //const int y { 50 };
@@ -68,11 +71,14 @@ namespace Tac
     SettingsNode childNode{ Shell::sShellSettings.GetChild( "Example.Name" ) };
     const String settingExampleName { childNode.GetValueWithFallback( "" ).mString };
     const int    settingExampleIndex { GetExampleIndex( settingExampleName ) };
-    SetNextExample( settingExampleIndex );
-    TAC_CALL( GamePresentation::Init( errors ));
+    ExampleStateMachine::SetNextExample( settingExampleIndex );
   }
 
-  static void ExamplesUninitCallback() { ExampleStateMachineUnint(); }
+  static void ExamplesUninitCallback()
+  {
+    ExampleStateMachine::ClearCurrExample();
+    GamePresentation::Uninit();
+  }
 
   static void ExampleSelectorWindow( Errors& )
   {
@@ -94,9 +100,9 @@ namespace Tac
 
     int offset {  };
     int iSelected { -1 };
-    const int iCurrent { GetCurrExampleIndex() };
+    const int iCurrent { ExampleStateMachine::GetCurrExampleIndex() };
     const int n { GetExampleCount() };
-    if( Example* ex { GetCurrExample()  })
+    if( Example* ex { ExampleStateMachine::GetCurrExample()  })
     {
       ImGuiText( String()
                  + "Current Example ("
@@ -119,10 +125,10 @@ namespace Tac
     }
 
     if( offset )
-      SetNextExample( iCurrent + offset );
+      ExampleStateMachine::SetNextExample( iCurrent + offset );
 
     if( iSelected != -1 )
-      SetNextExample( iSelected );
+      ExampleStateMachine::SetNextExample( iSelected );
   }
 
   static void ExampleDemoWindow( Errors& errors )
@@ -135,9 +141,9 @@ namespace Tac
 
     sDemoWindow = ImGuiGetWindowHandle();
     TAC_ON_DESTRUCT( ImGuiEnd() );
-    const int iOld{ GetCurrExampleIndex() };
-    TAC_CALL( ExampleStateMachineUpdate( errors ) );
-    const int iNew { GetCurrExampleIndex() };
+    const int iOld{ ExampleStateMachine::GetCurrExampleIndex() };
+    TAC_CALL( ExampleStateMachine::Update( errors ) );
+    const int iNew { ExampleStateMachine::GetCurrExampleIndex() };
     if( iOld != iNew )
     {
       Shell::sShellSettings.GetChild( "Example.Name" ).SetValue( GetExampleName( iNew ) );
@@ -202,12 +208,7 @@ namespace Tac
   struct ExamplesApp : public App
   {
     ExamplesApp( const Config& config ) : App( config ) {}
-    void Init( Errors& errors ) override
-    {
-      SpaceInit();
-      TAC_CALL( GamePresentation::Init( errors ) );
-      ExamplesInitCallback( errors );
-    }
+    void Init( Errors& errors ) override { ExamplesInitCallback( errors ); }
 
     void Update( Errors& errors ) override
     {
@@ -238,7 +239,7 @@ namespace Tac
 
     void GameState_Update( IState* state ) override
     {
-      if( Example * ex{ GetCurrExample() } )
+      if( Example * ex{ ExampleStateMachine::GetCurrExample() } )
       {
         ( ( ExampleState* )state )->mCamera = *ex->mCamera;
         ( ( ExampleState* )state )->mWorld.DeepCopy( *ex->mWorld );
