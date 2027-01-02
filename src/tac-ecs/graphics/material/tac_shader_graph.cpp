@@ -51,7 +51,8 @@ namespace Tac
   auto ShaderGraph::FileLoad( AssetPathStringView path, Errors& errors ) -> ShaderGraph
   {
     TAC_ASSERT( !path.empty() );
-    TAC_ASSERT( path.starts_with( "assets/shader-graphs/" ) );
+    TAC_RAISE_ERROR_IF_RETURN( !path.starts_with( "assets/shader-graphs/" ),
+                               String() + path + " is not in assets/shader-graphs/" );
     TAC_DECL_RET( const String str{ LoadAssetPath( path, errors ) } );
     TAC_DECL_RET( const Json json{ Json::Parse( str, errors ) } );
     return ShaderGraph::JsonLoad( json );
