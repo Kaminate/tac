@@ -8,8 +8,18 @@
 #include <debugging>
 #endif
 
+// This shit will all disappear once we have std::breakpoint_if_debugging() (c++26 <debugging>)
 #if _WIN32
-#include <debugapi.h> // IsDebuggerPresent
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+
+#include <Windows.h> // IsDebuggerPresent, DebugBreak
+#undef GetMessage // Errors::GetMessage
 #endif
 
 namespace Tac
