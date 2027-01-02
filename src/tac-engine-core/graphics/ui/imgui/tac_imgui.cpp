@@ -678,15 +678,17 @@ void Tac::ImGuiSeparator()
     }, &clipRect );
 }
 
-void Tac::ImGuiText( const char* fmt, ... )//const StringView utf8 )
+void Tac::ImGuiTextFmt( const char* fmt, ... )
 {
-  const size_t bufSize{ 1024 };
   char buf[ 1024 ];
   va_list args{};
   va_start( args, fmt );
-  int n{ vsnprintf( buf, bufSize, fmt, args ) };
-  ImGuiText( n >= 0 ? StringView( buf, n ) : StringView( "<encoding error>" ) );
+  dynmc int n{ vsnprintf( buf, sizeof( buf ), fmt, args ) };
   va_end( args );
+
+  // vsnprintf returns the untruncated length, which can exceed what was written to buf
+  n = Min( n, ( int )sizeof( buf ) - 1 );
+  ImGuiText( n >= 0 ? StringView( buf, n ) : StringView( "<encoding error>" ) );
 }
 
 void Tac::ImGuiText( StringView utf8 )

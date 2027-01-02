@@ -50,7 +50,7 @@ namespace Tac
 
     static Errors numGridErrors;
     if( numGridErrors )
-      ImGuiText( "Errors: %s", numGridErrors.ToString().c_str() );
+      ImGuiTextFmt( "Errors: %s", numGridErrors.ToString().c_str() );
 
   
     if( ImGuiButton( "Zero Data" ) )
@@ -78,7 +78,7 @@ namespace Tac
       float aspect{ imgSize.x / ( float )imgSize.y };
 
       ImGuiBeginGroup();
-      ImGuiText( "Image %i", i );
+      ImGuiTextFmt( "Image %i", i );
       if( ImGuiButton( "Remove" ) )
         numGrid->mImages[ i ] = {};
       if( ImGuiButton( "Change" ) )

@@ -256,7 +256,7 @@ namespace Tac
       if( ImGuiDragFloat( "ortho height", &camera->mOrthoHeight ) )
         camera->mOrthoHeight = Max( camera->mOrthoHeight, 0.0f );
 
-    ImGuiText( "Type: %s", Camera::TypeToString( camera->mType ) );
+    ImGuiTextFmt( "Type: %s", Camera::TypeToString( camera->mType ) );
     if( ImGuiSameLine(), ImGuiButton( "Change" ) )
       camera->mType = ( Camera::Type )( ( camera->mType + 1 ) % Camera::Type::kCount );
 

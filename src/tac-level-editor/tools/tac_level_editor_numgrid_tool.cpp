@@ -76,7 +76,7 @@ namespace Tac
   {
     if( const NumGrid* numGrid{ FindNumGrid() } )
     {
-      ImGuiText( "Brush: %i", sBrushIndex );
+      ImGuiTextFmt( "Brush: %i", sBrushIndex );
 
       AssetPathStringView brushImgPath{ sBrushIndex < numGrid->mImages.size()
         ? ( AssetPathStringView )numGrid->mImages[ sBrushIndex ]

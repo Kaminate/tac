@@ -22,7 +22,7 @@ namespace Tac
   static void Sprite3DDebugImgui( Component* component )
   {
     Sprite3D* sprite{ ( Sprite3D* )component };
-    ImGuiText( "Texture Path: %s", sprite->mTexturePath.empty() ? "<n/a>" : sprite->mTexturePath.c_str() );
+    ImGuiTextFmt( "Texture Path: %s", sprite->mTexturePath.empty() ? "<n/a>" : sprite->mTexturePath.c_str() );
     static Errors sImGuiErrors;
     if( ImGuiButton( "Change Texture" ) )
       if( const AssetPathStringView newPath{ AssetOpenDialog( sImGuiErrors ) }; !newPath.empty() )
