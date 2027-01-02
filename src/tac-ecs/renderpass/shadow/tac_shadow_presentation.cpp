@@ -353,7 +353,7 @@ namespace Tac
     renderContext->SetPipeline( sPipeline );
     for( Light* light : graphics->mLights.Iterate() )
     {
-      RenderLightShadow( renderContext, graphics, light, errors );
+      TAC_CALL( RenderLightShadow( renderContext, graphics, light, errors ) );
     }
     renderContext->DebugEventEnd();
     TAC_CALL( renderContext->Execute( errors ) );
