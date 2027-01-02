@@ -147,6 +147,7 @@ namespace Tac
     }
 
     UTF8Path.replace( "\\", "/");
+    TAC_CALL_RET( AssetPathString::Validate( UTF8Path, errors ) );
     return FrameMemoryCopy( UTF8Path.c_str() );
   }
 
