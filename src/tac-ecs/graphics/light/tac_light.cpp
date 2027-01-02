@@ -125,16 +125,7 @@ namespace Tac
 
 } // namespace Tac
 
-auto Tac::LightTypeToString( Light::Type type ) -> const char*
-
-{
-  switch( type )
-  {
-    case Light::kDirectional: return "Directional";
-    case Light::kSpot: return "Spot";
-    default: TAC_ASSERT_INVALID_CASE( type ); return nullptr;
-  }
-}
+auto Tac::LightTypeToString( Light::Type type ) -> String { return GetMetaType( type ).ToString( &type ); }
 
 auto Tac::LightToShaderLight( const Light* light ) -> Render::ShaderLight
 {

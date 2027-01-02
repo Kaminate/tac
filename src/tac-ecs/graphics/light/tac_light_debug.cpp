@@ -11,25 +11,10 @@
 
 namespace Tac
 {
-  static struct LightTypeNames
-  {
-    LightTypeNames()
-    {
-      mNames[ Light::Type::kSpot ] = "Spot";
-      mNames[ Light::Type::kDirectional ] = "Directional";
-      for( int i{}; i < Light::Type::kCount; ++i )
-        TAC_ASSERT( mNames[ i ] );
-    }
-    auto GetName( const Light::Type type ) -> const char* { return mNames[ type ]; }
-    const char* mNames[ Light::Type::kCount ] {};
-  } sLightTypeNames;
-
-  static auto LightTypeToName( const Light::Type type ) -> const char* { return sLightTypeNames.GetName( type ); }
-
   static void LightDebugImguiType( Light* light )
   {
-    const char* lightTypeStr{ LightTypeToName( light->mType ) };
-    ImGuiText( String() + "Light type: " + ToString( lightTypeStr ) );
+    const String lightTypeStr{ LightTypeToString( light->mType ) };
+    ImGuiText( String() + "Light type: " + lightTypeStr );
     ImGuiText( "Change light type: " );
     for( Light::Type type { ( Light::Type )0 };
          type < Light::Type::kCount;
@@ -38,8 +23,7 @@ namespace Tac
       if( type == light->mType )
         continue;
       ImGuiSameLine();
-      const char* name { LightTypeToName( type ) };
-      if( ImGuiButton( name ) )
+      if( ImGuiButton( LightTypeToString( type ) ) )
         light->mType = type;
     }
 
