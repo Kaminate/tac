@@ -8,7 +8,14 @@
 namespace Tac
 {
   static const String sWindowName{ "Profile Window"};
+
+  auto CreationProfileWindow::GetWindowName() -> StringView
+  {
+    return sWindowName;
+  }
+
   bool CreationProfileWindow::sShowWindow{};
+
   void CreationProfileWindow::Update( Errors& )
   {
     if( !Creation::CanShowWindow( sWindowName ) )

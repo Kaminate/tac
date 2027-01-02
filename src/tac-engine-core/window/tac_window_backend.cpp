@@ -90,7 +90,7 @@ namespace Tac
     if( mGen )
       if( AppWindowApiBackend::WindowState* windowState{
           AppWindowApiBackend::FindWindowStateFromWH( *this ) };
-          windowState->mGeneration == mGen )
+          windowState && windowState->mGeneration == mGen )
         return true;
     return false;
   }

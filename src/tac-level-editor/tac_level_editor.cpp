@@ -65,57 +65,6 @@ namespace Tac
     }
   }
 
-  static void CloseAppWhenAllWindowsClosed()
-  {
-    StringView systemName{ CreationSystemWindow::GetWindowName() };
-    StringView mainName{ CreationMainWindow::GetWindowName() };
-    StringView assetName{ CreationAssetView::GetWindowName() };
-    StringView propertyName{ CreationPropertyWindow::GetWindowName() };
-    StringView shaderGraphName{ CreationShaderGraphWindow::GetWindowName() };
-    StringView gameName{ CreationGameWindow::GetWindowName() };
-
-    Array names
-    {
-      systemName ,
-      mainName ,
-      assetName ,
-      propertyName ,
-      shaderGraphName ,
-      gameName ,
-    };
-
-    int numShown{ 0 };
-    for( StringView name : names )
-    {
-      WindowHandle windowHandle{ ImGuiGetWindowHandle( name ) };
-      if( windowHandle.IsValid() )
-      {
-        bool shown{ AppWindowApi::IsShown( windowHandle ) };
-        if( shown )
-          numShown++;
-      }
-    }
-
-    /*
-    static bool hasAnyWindowShown;
-    const bool isAnyWindowShown{
-      CreationSystemWindow::sShowWindow ||
-      CreationMainWindow::sShowWindow ||
-      CreationAssetView::sShowWindow ||
-      CreationGameWindow::sShowWindow ||
-      CreationShaderGraphWindow::sShowWindow ||
-      CreationPropertyWindow::sShowWindow };
-    hasAnyWindowShown |= isAnyWindowShown;
-    if( hasAnyWindowShown && !isAnyWindowShown )
-      OS::OSAppStopRunning();
-      */
-
-    static bool anyEverShown{ false };
-    anyEverShown |= numShown > 0;
-    if( anyEverShown && !numShown)
-      OS::OSAppStopRunning();
-  }
-
   static auto InstantiateAsCopyAux( Entity* prefabEntity, const RelativeSpace& relativeSpace ) -> Entity*
   {
     Entity* copyEntity{ Creation::CreateEntity() };
@@ -158,11 +107,22 @@ namespace Tac
         node.GetChild( data.mName ).SetValue( *data.mShow );
     }
 
+    static bool IsAnyWindowShown()
+    {
+      for( const Data& data : sDatas )
+        if( const WindowHandle windowHandle{ ImGuiGetWindowHandle( data.mGetWindowName() ) };
+          windowHandle.IsValid() && AppWindowApi::IsShown( windowHandle ) )
+          return true;
+      return false;
+    }
+
   private:
+    using GetNameFn = StringView  (*)();
     struct Data
     {
       const char* mName;
       bool*       mShow;
+      GetNameFn   mGetWindowName;
     };
 
     static auto GetSettingsNode() -> SettingsNode
@@ -172,14 +132,24 @@ namespace Tac
 
     static inline const Data sDatas[]
     {
-      { "main",        &CreationMainWindow::sShowWindow },
-      { "property",    &CreationPropertyWindow::sShowWindow },
-      { "game",        &CreationGameWindow::sShowWindow },
-      { "asset",       &CreationAssetView::sShowWindow },
-      { "system",      &CreationSystemWindow::sShowWindow },
-      { "shadergraph", &CreationShaderGraphWindow::sShowWindow },
+      { "main",        &CreationMainWindow::sShowWindow,          CreationMainWindow::GetWindowName },
+      { "property",    &CreationPropertyWindow::sShowWindow,      CreationPropertyWindow::GetWindowName },
+      { "game",        &CreationGameWindow::sShowWindow,          CreationGameWindow::GetWindowName },
+      { "asset",       &CreationAssetView::sShowWindow,           CreationAssetView::GetWindowName },
+      { "system",      &CreationSystemWindow::sShowWindow,        CreationSystemWindow::GetWindowName },
+      { "shadergraph", &CreationShaderGraphWindow::sShowWindow,   CreationShaderGraphWindow::GetWindowName },
+      { "profile",     &CreationProfileWindow::sShowWindow,       CreationProfileWindow::GetWindowName },
     };
   };
+
+  static void CloseAppWhenAllWindowsClosed()
+  {
+    static bool anyEverShown{ false };
+    const bool anyShown{ ShowWindowHelper::IsAnyWindowShown() };
+    anyEverShown |= anyShown;
+    if( anyEverShown && !anyShown )
+      OS::OSAppStopRunning();
+  }
 
   //===-------------- Creation -------------===//
 

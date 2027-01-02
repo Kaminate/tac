@@ -11,6 +11,7 @@ namespace Tac
   struct CreationProfileWindow
   {
     static void Update( Errors& );
+    static auto GetWindowName() -> StringView;
     static bool sShowWindow;
   };
 }
