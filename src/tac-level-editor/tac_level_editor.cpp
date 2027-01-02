@@ -1,6 +1,6 @@
 #include "tac_level_editor.h" // self-inc
 
-#include "tac-ecs/component/tac_component_registry.h"
+#include "tac-ecs/component/tac_component.h"
 #include "tac-ecs/entity/tac_entity.h"
 #include "tac-ecs/graphics/camera/tac_camera_component.h"
 #include "tac-ecs/terrain/tac_terrain.h"
@@ -71,18 +71,11 @@ namespace Tac
     Entity* copyEntity{ Creation::CreateEntity() };
     copyEntity->mRelativeSpace = relativeSpace;
     copyEntity->mName = prefabEntity->mName;
+    copyEntity->mActive = prefabEntity->mActive;
+    copyEntity->mStatic = prefabEntity->mStatic;
 
-    for( Component* prefabComponent : prefabEntity->mComponents )
-    {
-      const ComponentInfo* entry{ prefabComponent->GetEntry() };
-      dynmc Component* copyComponent{ copyEntity->AddNewComponent( prefabComponent->GetEntry() ) };
-      entry->mMetaType->Copy(
-        MetaType::CopyParams
-        {
-          .mDst { copyComponent },
-          .mSrc { prefabComponent },
-        } );
-    }
+    for( const Component* prefabComponent : prefabEntity->mComponents )
+      copyEntity->AddNewComponent( prefabComponent->GetEntry() )->CopyFrom( prefabComponent );
                               
     for( Entity* prefabChildEntity : prefabEntity->mChildren )
       if( Entity * copyChildEntity{
