@@ -25,7 +25,7 @@ namespace Tac
       return;
     }
 
-    const m4 view{ m4::View( camera.mPos, camera.mForwards, camera.mRight, camera.mUp ) };
+    const m4 view{ camera.View() };
     const v3 pos{ SelectedEntities::ComputeAveragePosition() };
     const v4 posVS4{ view * v4( pos, 1 ) };
     const float clip_height{ Abs( Tan( camera.mFovyrad / 2.0f ) * posVS4.z * 2.0f ) };
