@@ -231,7 +231,7 @@ namespace Tac
     }
 
     if( ImGuiButton( "Create Entity" ) )
-      Creation::CreateEntity();
+      SelectedEntities::Select( Creation::CreateEntity() );
 
     if( ImGuiButton( "Open Prefab" ) )
     {

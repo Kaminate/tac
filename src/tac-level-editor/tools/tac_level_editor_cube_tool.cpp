@@ -8,6 +8,7 @@
 #include "tac-level-editor/windows/game/tac_level_editor_game_window.h"
 #include "tac-level-editor/tac_level_editor.h"
 #include "tac-level-editor/picking/tac_level_editor_mouse_picking.h"
+#include "tac-level-editor/selection/tac_level_editor_entity_selection.h"
 
 namespace Tac
 {
@@ -152,6 +153,7 @@ namespace Tac
     //auto collider{ entity->AddNewComponent< Collider >() };
     //collider->SET SHAPE AS CUBE;
 
+    SelectedEntities::Select( entity );
   }
 
   CubeTool CubeTool::sInstance;

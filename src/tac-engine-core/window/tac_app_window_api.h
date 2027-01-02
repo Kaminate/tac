@@ -13,7 +13,8 @@ namespace Tac
 {
   struct AppWindowApi
   {
-    static bool IsShown( WindowHandle );
+    static bool IsOpen( WindowHandle );  // not destroyed (can be hidden or minimized)
+    static bool IsShown( WindowHandle ); // not destroyed, hidden, or minimized
     static bool IsHovered( WindowHandle );
     static auto GetPos( WindowHandle ) -> v2i;
     static void SetPos( WindowHandle, v2i );

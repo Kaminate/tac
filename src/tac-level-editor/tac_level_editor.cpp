@@ -109,11 +109,10 @@ namespace Tac
         node.GetChild( data.mName ).SetValue( *data.mShow );
     }
 
-    static bool IsAnyWindowShown()
+    static bool IsAnyWindowOpen()
     {
       for( const Data& data : sDatas )
-        if( const WindowHandle windowHandle{ ImGuiGetWindowHandle( data.mGetWindowName() ) };
-          windowHandle.IsValid() && AppWindowApi::IsShown( windowHandle ) )
+        if( AppWindowApi::IsOpen( ImGuiGetWindowHandle( data.mGetWindowName() ) ) )
           return true;
       return false;
     }
@@ -146,10 +145,10 @@ namespace Tac
 
   static void CloseAppWhenAllWindowsClosed()
   {
-    static bool anyEverShown{ false };
-    const bool anyShown{ ShowWindowHelper::IsAnyWindowShown() };
-    anyEverShown |= anyShown;
-    if( anyEverShown && !anyShown )
+    static bool anyEverOpen{};
+    const bool anyOpen{ ShowWindowHelper::IsAnyWindowOpen() };
+    anyEverOpen |= anyOpen;
+    if( anyEverOpen && !anyOpen )
       OS::OSAppStopRunning();
   }
 
@@ -251,7 +250,9 @@ namespace Tac
   auto Creation::InstantiateAsCopy( Entity* prefabEntity ) -> Entity*
   {
     const RelativeSpace relativeSpace{ GetEditorCameraVisibleRelativeSpace( GetCamera() ) };
-    return InstantiateAsCopyAux( prefabEntity, relativeSpace );
+    Entity* copyEntity{ InstantiateAsCopyAux( prefabEntity, relativeSpace ) };
+    SelectedEntities::Select( copyEntity );
+    return copyEntity;
   }
 
   auto Creation::CreateEntity() -> Entity*
@@ -262,7 +263,6 @@ namespace Tac
     Entity* entity{ world->SpawnEntity( entityUUIDCounter->AllocateNewUUID() ) };
     entity->mName = CreationGetNewEntityName( world );
     entity->mRelativeSpace = GetEditorCameraVisibleRelativeSpace( camera );
-    SelectedEntities::Select( entity );
     return entity;
   }
 

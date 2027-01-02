@@ -192,6 +192,8 @@ namespace Tac
 
   // -----------------------------------------------------------------------------------------------
 
+  bool AppWindowApi::IsOpen( WindowHandle h ) { return h.IsValid(); }
+
   bool AppWindowApi::IsShown( WindowHandle h)
   {
     if( AppWindowApiBackend::WindowState * windowState{

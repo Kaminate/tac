@@ -183,7 +183,7 @@ namespace Tac
   static void CloseAppWhenAllWindowsClosed()
   {
     static bool anyEverOpen{};
-    const bool anyOpen{ sNavWindow.IsValid() || sDemoWindow.IsValid() };
+    const bool anyOpen{ AppWindowApi::IsOpen( sNavWindow ) || AppWindowApi::IsOpen( sDemoWindow ) };
     anyEverOpen |= anyOpen;
     if( anyEverOpen && !anyOpen )
       OS::OSAppStopRunning();
