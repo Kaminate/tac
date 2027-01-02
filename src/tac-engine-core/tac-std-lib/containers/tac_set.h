@@ -1,3 +1,8 @@
+// This file implements a hash set, using linear probing to be cache-friendly.
+//
+// Iteration order is unspecified.
+// Inserting or erasing can move entries, so don't hold on to pointers or iterators.
+
 #pragma once
 
 #include "tac-std-lib/algorithm/tac_algorithm.h" // Swap
@@ -5,26 +10,6 @@
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/error/tac_assert.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
-
-#define TAC_SET_STL() 1
-
-#if TAC_SET_STL()
-
-#include <set>
-
-namespace Tac
-{
-  template< typename T >
-  struct Set : public std::set< T >
-  {
-    using ConstIterator = std::set< T >::const_iterator;
-
-    bool Contains( const T& t ) const { return this->contains( t ); }
-  };
-}
-#else
-
-// hash map, collisions are cache-coherent via linear probing
 
 namespace Tac
 {
@@ -314,5 +299,3 @@ void Tac::Set<T>::ConstIterator::operator ++()
 
   mRemaining--;
 }
-
-#endif

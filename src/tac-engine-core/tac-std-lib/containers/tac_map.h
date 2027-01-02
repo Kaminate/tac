@@ -1,29 +1,14 @@
-#pragma once
+// This file implements a hash map, using linear probing to be cache-friendly.
+//
+// Iteration order is unspecified.
+// Inserting or erasing can move entries, so don't hold on to pointers or iterators.
 
-// hash map, collisions are cache-coherent via linear probing
+#pragma once
 
 #include "tac-std-lib/dataprocess/tac_hash.h"
 #include "tac-std-lib/memory/tac_memory.h"
 #include "tac-std-lib/containers/tac_optional.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
-
-#define TAC_MAP_STL() 1
-
-#if TAC_MAP_STL()
-
-#include <map>
-
-namespace Tac
-{
-  template< typename TKey, typename TVal >
-  struct Map : public std::map< TKey, TVal >
-  {
-    auto Find( const TKey& key ) dynmc -> std::map<TKey, TVal>::iterator       { return std::map<TKey, TVal>::find( key ); }
-    auto Find( const TKey& key ) const -> std::map<TKey, TVal>::const_iterator { return std::map<TKey, TVal>::find( key ); }
-  };
-}
-#else
-
 
 namespace Tac
 {
@@ -340,5 +325,3 @@ void Tac::Map<TKey, TVal>::ConstIterator::operator ++()
 
   mRemaining--;
 }
-
-#endif
