@@ -81,8 +81,8 @@ namespace Tac
   {
     if( !light->mCreatedRenderResources )
     {
+      TAC_CALL( CreateShadowMapFramebuffer( light, errors ) );
       light->mCreatedRenderResources = true;
-      CreateShadowMapFramebuffer( light, errors );
     }
   }
 
