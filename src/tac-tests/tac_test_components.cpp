@@ -195,7 +195,7 @@ void Tac::ComponentPoolUnitTest()
 
   World world;
   const ComponentPool< Light >& lights{ Graphics::From( &world )->mLights };
-  for( Light* _ : lights.Iterate() )
+  for( [[maybe_unused]] Light* _ : lights.Iterate() )
     TAC_ASSERT_INVALID_CODE_PATH;
   TAC_ASSERT( !lights.FindAny() );
 
@@ -220,7 +220,7 @@ void Tac::ComponentPoolUnitTest()
     TAC_ASSERT( defaultCount == activeCount );
 
     int allCount{};
-    for( Light* _ : lights.Iterate( kIterateIncludeInactive ) )
+    for( [[maybe_unused]] Light* _ : lights.Iterate( kIterateIncludeInactive ) )
       ++allCount;
     TAC_ASSERT( allCount == n );
 
