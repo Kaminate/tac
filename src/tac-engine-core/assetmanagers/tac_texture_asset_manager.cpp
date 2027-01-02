@@ -182,9 +182,6 @@ namespace Tac
     Render::CreateTextureParams::Subresource subresources[ 6 ];
     Render::CreateTextureParams::CubemapFaces cubemapFaces;
 
-    // TODO: cubemap mipmaps ( edge filtering )
-    mSubresources.resize( 6 );
-
     for( int iFace{}; iFace < 6; ++iFace )
     {
       const AsyncSubresourceData& faceMip0{ mSubresources[ iFace ] };
@@ -466,8 +463,14 @@ namespace Tac
 
   void TextureLoadJob::ExecuteTexCubemapJob( Errors& errors )
   {
-    TAC_DECL( UTF8Paths files{
+    TAC_DECL( const UTF8Paths allFiles{
       mFilepath.IterateFiles( UTF8Path::IterateType::Recursive, errors ) } );
+
+    // The .meta files live next to the images they describe
+    UTF8Paths files;
+    for( const UTF8Path& file : allFiles )
+      if( !file.ends_with( ".meta" ) )
+        files.push_back( file );
 
     if( files.size() != 6 )
     {
@@ -502,6 +505,9 @@ namespace Tac
 
     // todo: load hdr cubemaps in rgb16f?
     mTexFmt = Render::TexFmt::kRGBA8_unorm;
+
+    // TODO: cubemap mipmaps ( edge filtering )
+    mSubresources.resize( 6 );
 
     int prevW {};
     int prevH {};
