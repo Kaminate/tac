@@ -15,11 +15,10 @@
 
 namespace Tac
 {
-  static const wchar_t* sClassName               { L"tac" };
-  static HWND           sParentHWND              {};
-  static WindowHandle   sWindowUnderConstruction {};
-  static WindowHandle   sMouseHoveredWindow      {};
-  static HCURSOR        sCursor                  { ::LoadCursor( nullptr, IDC_ARROW ) };
+  static const wchar_t* sClassName          { L"tac" };
+  static HWND           sParentHWND         {};
+  static WindowHandle   sMouseHoveredWindow {};
+  static HCURSOR        sCursor             { ::LoadCursor( nullptr, IDC_ARROW ) };
 
   // -----------------------------------------------------------------------------------------------
 
@@ -96,25 +95,6 @@ namespace Tac
 
     const NativeWindowHandle nativeWindowHandle{ .mPointer{ hwnd } };
 
-    // [ ] Q: wtf is sWindowUnderConstruction???
-
-#if 0 // ???
-    const WindowHandle windowHandleFound{ HWNDToWindowHandle( hwnd ) };
-    const WindowHandle windowHandle{ windowHandleFound.IsValid()
-      ? windowHandleFound
-      : sWindowUnderConstruction };
-    if( !windowHandle.IsValid() )
-    {
-      switch( uMsg )
-      {
-        //case WM_NCACTIVATE: // ??????????????????????
-        case WM_NCDESTROY:
-          return DefWindowProc( hwnd, uMsg, wParam, lParam );
-        default: TAC_ASSERT_INVALID_CASE( uMsg );
-      }
-    }
-#endif
-
     switch( uMsg )
     {
       case WM_SHOWWINDOW:
@@ -148,9 +128,6 @@ namespace Tac
 
       case WM_CREATE:
       {
-        //const int i{ windowHandle.GetIndex() };
-        //sHWNDs[ i ] = hwnd;
-        sWindowUnderConstruction = {};
         auto windowInfo{ ( const CREATESTRUCTW* )lParam };
         TAC_ASSERT( windowInfo->cx && windowInfo->cy );
         DesktopEventApi::QueueEvent(
@@ -491,8 +468,6 @@ namespace Tac
 
   auto Platform::PlatformSpawnWindow( const PlatformSpawnWindowParams& params, Errors& errors ) -> NativeWindowHandle
   {
-    const WindowHandle& windowHandle{ params.mHandle };
-
     int x{ params.mPos.x };
     int y{ params.mPos.y };
     int w{ params.mSize.x };
@@ -522,7 +497,6 @@ namespace Tac
     // TODO: handle spawning a window not contained within any monitor
 
     TAC_ASSERT( w && h );
-    sWindowUnderConstruction = windowHandle;
     const HINSTANCE hinst{ Win32GetStartupInstance() };
 
     // Name of the window, displayed in the window's title bar or alt-tab menu,

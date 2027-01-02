@@ -9,10 +9,9 @@ namespace Tac
 {
   struct PlatformSpawnWindowParams
   {
-    WindowHandle mHandle;
-    StringView   mName;
-    v2i          mPos;
-    v2i          mSize;
+    StringView mName;
+    v2i        mPos;
+    v2i        mSize;
   };
 
   enum class PlatformMouseCursor

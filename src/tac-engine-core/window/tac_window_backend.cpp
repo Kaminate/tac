@@ -265,6 +265,20 @@ namespace Tac
 
   auto AppWindowApi::CreateWindow( WindowCreateParams params, Errors& errors ) -> WindowHandle
   {
+    // Checked before spawning, so that a native window always has a slot
+    TAC_RAISE_ERROR_IF_RETURN( sFreedHandles.empty() && sHandleCounter >= kDesktopWindowCapacity,
+                               "Too many windows" );
+
+    NativeWindowHandle nwh{};
+    TAC_CALL_RET( nwh = Platform::PlatformSpawnWindow(
+      PlatformSpawnWindowParams
+      {
+        .mName   { params.mName },
+        .mPos    { params.mPos },
+        .mSize   { params.mSize },
+      }, errors ) );
+
+    // The native window exists, so take a slot for it
     WindowHandle::Idx idx{};
     WindowHandle::Gen gen{};
     if( sFreedHandles.empty() )
@@ -282,16 +296,6 @@ namespace Tac
     }
 
     const WindowHandle h( idx, gen );
-
-    NativeWindowHandle nwh{};
-    TAC_CALL_RET( nwh = Platform::PlatformSpawnWindow(
-      PlatformSpawnWindowParams
-      {
-        .mHandle { h },
-        .mName   { params.mName },
-        .mPos    { params.mPos },
-        .mSize   { params.mSize },
-      }, errors ) );
 
     sAppCurr[ idx ] = AppWindowApiBackend::WindowState
     {
