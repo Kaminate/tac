@@ -25,6 +25,9 @@ namespace Tac
     HashValue mValue{};
   };
 
+  // Lets ImGuiID be a key in Tac::Map and Tac::Set
+  inline auto Hash( ImGuiID id ) -> HashValue { return id.mValue; }
+
   struct ImGuiDesktopWindow
   {
     virtual ~ImGuiDesktopWindow() = default;

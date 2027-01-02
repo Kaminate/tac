@@ -7,6 +7,7 @@
 #include "tac-std-lib/string/tac_codepoint.h"
 #include "tac-std-lib/preprocess/tac_preprocessor.h"
 
+#include <algorithm> // std::sort
 #include <cmath> // std::isfinite
 
 namespace Tac
@@ -351,9 +352,18 @@ namespace Tac
       {
         result += Tab( indentation, tabCount ) + "{\n";
         tabCount++;
-        for( const auto& [childKey, childValue ] : mObjectChildrenMap )
+
+        // Map order is unspecified, so sort the keys to keep saved files stable
+        Vector< const String* > childKeys;
+        for( const auto& [childKey, _] : mObjectChildrenMap )
+          childKeys.push_back( &childKey );
+        std::sort( childKeys.begin(), childKeys.end(),
+                   []( const String* a, const String* b ) { return *a < *b; } );
+
+        for( const String* childKey : childKeys )
         {
-          result += Tab( indentation, tabCount ) + Quote( childKey ) + ":";
+          const Json* childValue{ FindChild( *childKey ) };
+          result += Tab( indentation, tabCount ) + Quote( *childKey ) + ":";
           result += ( childValue->mType == JsonType::Array ||
                       childValue->mType == JsonType::Object ) ? "\n" : " ";
           result += childValue->Stringify( indentation, tabCount );
