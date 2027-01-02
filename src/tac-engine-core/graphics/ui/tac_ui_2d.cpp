@@ -251,23 +251,7 @@ namespace Tac
   // (-1, -1)        (1, -1)
   //
 
-  //void UI2DDrawData::DrawToTexture2( Render::IContext*,
-  //                                   Render::TextureHandle,
-  //                                   UI2DDrawGpuInterface* ,
-  //                                   Span< UI2DDrawData > ,
-  //                                   Errors& )
-  //{
-      //UpdateDrawInterface( this, &gDrawInterface, errors );
-  //}
-
   // -----------------------------------------------------------------------------------------------
-
-  //void                   UI2DDrawData::PushDebugGroup( const StringView prefix,
-  //                                                     const StringView suffix )
-  //{
-  //  const String debugGroup{ prefix + "(" + suffix + ")" };
-  //  mDebugGroupStack.Push( debugGroup );
-  //}
 
   void UI2DDrawData::PushDebugGroup( const StringView name )
   {
@@ -429,8 +413,6 @@ namespace Tac
 
     // do i really need to floor everything? does alignment on pixel grid matter?
     const float ascentPx{ ( float )( int )( fontFile->mUnscaledAscent * fontSizeScale ) };
-    //const float descentPx{ ( float )( int )( fontFile->mUnscaledDescent * fontSizeScale ) };
-    //const float linegapPx{ ( float )( int )( fontFile->mUnscaledLinegap * fontSizeScale ) };
     const float unscaledLineSpacing
     {
       fontFile->mUnscaledAscent -
@@ -438,10 +420,6 @@ namespace Tac
       fontFile->mUnscaledLinegap
     };
     const float lineSpacingPx { (float)(int)(unscaledLineSpacing * fontSizeScale) };
-
-    static v2 glyphMin{};
-    static v2 glyphMax{};
-
 
     v2 baselineCursorPos { textPos + v2( 0, ascentPx ) };
 
@@ -486,8 +464,8 @@ namespace Tac
                         ( float )fontAtlasCell->mGlyphMetrics.mSDFHeight );
 
       // 2025-12-02 fixme: this offset is causing text to not be centered inside buttons...
-      glyphMin = baselineCursorPos + fontSizeRelativeScale * ( sdfOffset );
-      glyphMax = baselineCursorPos + fontSizeRelativeScale * ( sdfOffset + sdfSize );
+      const v2 glyphMin{ baselineCursorPos + fontSizeRelativeScale * ( sdfOffset ) };
+      const v2 glyphMax{ baselineCursorPos + fontSizeRelativeScale * ( sdfOffset + sdfSize ) };
 
       const ImGuiRect glyphRect { ImGuiRect::FromMinMax( glyphMin, glyphMax ) };
       
@@ -606,8 +584,6 @@ namespace Tac
                                              const v2i textureSize,
                                              Errors& errors )
   {
-    //Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
-
     const int nFrames{ Render::RenderApi::GetMaxGPUFrameCount() };
     const int iFrame{ ( int )( Render::RenderApi::GetCurrentRenderFrameIndex() % ( u64 )nFrames ) };
 
@@ -693,7 +669,6 @@ namespace Tac
     renderContext->SetViewport( textureSize );
     renderContext->SetScissor( textureSize );
     renderContext->DebugEventBegin( renderGroupStr );
-    renderContext->DebugMarker( "hello hello" );
 
     for( UI2DDrawData* drawData : drawDatas ) //  simDraws->mDrawData )
     {
@@ -725,10 +700,6 @@ namespace Tac
       }
 
       debugGroupStack.IterateEnd( debugGroupIterator );
-
-      //for( ImGuiWindow* window : ImGuiGlobals::mAllWindows )
-      //  window->mDrawData->mDebugGroupStack.clear();
-
     }
 
     renderContext->DebugEventEnd();
@@ -786,8 +757,6 @@ auto Tac::CalculateTextSize( const Codepoint* codepoints,
 {
 #if TAC_FONT_ENABLED()
 
-  //float unscaledLineWidthMax = 0; // max width of all lines
-  //float unscaledLineWidthCur = 0;
   float xUnscaled {};
   float xUnscaledMax {};
 
@@ -795,14 +764,6 @@ auto Tac::CalculateTextSize( const Codepoint* codepoints,
   auto fontFile { FontApi::GetLanguageFontDims( defaultLanguage ) };
 
   int lineCount { 1 };
-
-  //auto AccountForLine = [ &unscaledLineWidthMax, &unscaledLineWidth, &xUnscaled ]()
-  //{
-  //  unscaledLineWidthMax = Max( unscaledLineWidthMax, unscaledLineWidth );
-  //  // if the string ends with a space ( ' ' )
-  //  // ( bitmap width is 0, advance width is nonzero )
-  //  unscaledLineWidthMax = Max( unscaledLineWidthMax, xUnscaled );
-  //};
 
   for( int iCodepoint{}; iCodepoint < codepointCount; ++iCodepoint )
   {
@@ -818,8 +779,6 @@ auto Tac::CalculateTextSize( const Codepoint* codepoints,
 
       if( codepoint == '\n' )
       {
-        //AccountForLine();
-        //unscaledLineWidthCur = 0;
         xUnscaled = 0;
         lineCount++;
       }
@@ -833,11 +792,7 @@ auto Tac::CalculateTextSize( const Codepoint* codepoints,
 
     xUnscaled += fontAtlasCell->mGlyphMetrics.mUnscaledAdvanceWidth;
     xUnscaledMax = Max( xUnscaledMax, xUnscaled );
-    //unscaledLineWidthCur = Max( unscaledLineWidthCur, xUnscaled );
-    //unscaledLineWidthMax = Max( unscaledLineWidthMax, unscaledLineWidthCur );
   }
-
-  //AccountForLine();
 
   const float fontSizeScale { fontFile->mScale * ( fontSize / TextPxHeight ) };
 
@@ -855,61 +810,60 @@ auto Tac::CalculateTextSize( const Codepoint* codepoints,
 }
 
 void Tac::UI2DCommonDataInit( Errors& errors )
-{ 
+{
+  Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
 
-    Render::IDevice* renderDevice{ Render::RenderApi::GetRenderDevice() };
+  mSampler = renderDevice->CreateSampler(
+    Render::CreateSamplerParams
+  {
+    .mFilter { Render::Filter::Linear },
+    .mName   { "imgui linear sampler" },
+  } );
 
-    mSampler = renderDevice->CreateSampler(
-      Render::CreateSamplerParams
-    {
-      .mFilter { Render::Filter::Linear },
-      .mName   { "imgui linear sampler" },
-    } );
+  TAC_CALL( mProgram = renderDevice->CreateProgram(
+    Render::ProgramParams{ .mInputs { "ImGui" }, },
+    errors ) );
 
-    TAC_CALL( mProgram = renderDevice->CreateProgram(
-      Render::ProgramParams{ .mInputs { "ImGui" }, },
-      errors ) );
+  TAC_CALL( mPerFrame = renderDevice->CreateBuffer(
+    Render::CreateBufferParams
+  {
+    .mByteCount     { sizeof( PerFrameType ) },
+    .mUsage         { Render::Usage::Dynamic },
+    .mBinding       { Render::Binding::ConstantBuffer },
+    .mOptionalName  { "UI2D_per_frame" },
+  }, errors ) );
 
-    TAC_CALL( mPerFrame = renderDevice->CreateBuffer(
-      Render::CreateBufferParams
-    {
-      .mByteCount     { sizeof( PerFrameType ) },
-      .mUsage         { Render::Usage::Dynamic },
-      .mBinding       { Render::Binding::ConstantBuffer },
-      .mOptionalName  { "UI2D_per_frame" },
-    }, errors ) );
-
-    TAC_CALL( mPerObject = renderDevice->CreateBuffer(
-      Render::CreateBufferParams 
-    {
-      .mByteCount     { sizeof( PerObjectType ) },
-      .mUsage         { Render::Usage::Dynamic },
-      .mBinding       { Render::Binding::ConstantBuffer },
-      .mOptionalName  { "UI2D_per_object" },
-    }, errors ) );
+  TAC_CALL( mPerObject = renderDevice->CreateBuffer(
+    Render::CreateBufferParams 
+  {
+    .mByteCount     { sizeof( PerObjectType ) },
+    .mUsage         { Render::Usage::Dynamic },
+    .mBinding       { Render::Binding::ConstantBuffer },
+    .mOptionalName  { "UI2D_per_object" },
+  }, errors ) );
 
 
-    const u8 data[] { 255, 255, 255, 255 };
-    const Render::CreateTextureParams::Subresource subresource
-    {
-      .mBytes { data },
-      .mPitch { 4 },
-    };
-    const Render::CreateTextureParams createTextureParams
-    {
-      .mImage        {
-        Render::Image
-        {
-          .mWidth  { 1 },
-          .mHeight { 1 },
-          .mFormat { Render::TexFmt::kRGBA8_unorm },
-        } },
-      .mMipCount     { 1 },
-      .mSubresources { subresource },
-      .mBinding      { Render::Binding::ShaderResource },
-      .mOptionalName { "1x1white" },
-    };
-    TAC_CALL( m1x1White = renderDevice->CreateTexture( createTextureParams, errors ) );
+  const u8 data[] { 255, 255, 255, 255 };
+  const Render::CreateTextureParams::Subresource subresource
+  {
+    .mBytes { data },
+    .mPitch { 4 },
+  };
+  const Render::CreateTextureParams createTextureParams
+  {
+    .mImage        {
+      Render::Image
+      {
+        .mWidth  { 1 },
+        .mHeight { 1 },
+        .mFormat { Render::TexFmt::kRGBA8_unorm },
+      } },
+    .mMipCount     { 1 },
+    .mSubresources { subresource },
+    .mBinding      { Render::Binding::ShaderResource },
+    .mOptionalName { "1x1white" },
+  };
+  TAC_CALL( m1x1White = renderDevice->CreateTexture( createTextureParams, errors ) );
 }
 
 void Tac::UI2DCommonDataUninit()              
